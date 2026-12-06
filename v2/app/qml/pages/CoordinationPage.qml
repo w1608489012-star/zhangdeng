@@ -991,7 +991,7 @@ Item {
                             visible: root.scenarioServiceEnabled()
                                 && scenarioInsight.standalonePermissionAudits.length === 0
                                 && scenarioInsight.standalonePermissionAuditStatus.includes("没有独立权限审计记录")
-                            text: "没有与任务关联的独立权限审计记录。"
+                            text: "暂无不关联具体任务的权限记录。"
                             color: Theme.Palette.textMuted
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true

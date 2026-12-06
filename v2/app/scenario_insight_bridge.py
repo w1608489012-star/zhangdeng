@@ -16,6 +16,7 @@ class ScenarioInsightBridge(QObject):
         self._closed = False
         self._status = "默认模式未连接情境与协调服务；不会读取正式数据。"
         self._error = ""
+        self._standalone_permission_audit_error = ""
         self._draft_dirty = False
         self._event_sources = []
         self._event_refresh_timer = QTimer(self)
@@ -142,6 +143,8 @@ class ScenarioInsightBridge(QObject):
             return "任务与权限记录服务已关闭；没有读取记录。"
         if not self.enabled:
             return "当前会话未连接权限记录；没有读取业务数据库。"
+        if self._standalone_permission_audit_error:
+            return self._standalone_permission_audit_error
         try:
             return str(self._adapter.standalone_permission_audit_status)
         except Exception:
@@ -264,12 +267,18 @@ class ScenarioInsightBridge(QObject):
         try:
             result = self._adapter.refresh()
             ok = bool(result.get("readable", False))
-            self._adapter.refresh_task_history()
+            history_ok = bool(self._adapter.refresh_task_history())
+            self._standalone_permission_audit_error = (
+                "" if history_ok else str(self._adapter.standalone_permission_audit_status)
+            )
             if not ok:
                 self._error = str(result.get("status", "本地状态未知；没有显示为空记录。"))[:240]
         except Exception:
             ok = False
             self._error = "刷新失败或结果未知；未执行建议或改动目标。"
+            self._standalone_permission_audit_error = (
+                "独立权限记录刷新失败或结果未知；没有显示为空记录。"
+            )
         self.changed.emit()
         return ok
 
@@ -283,11 +292,18 @@ class ScenarioInsightBridge(QObject):
             ok = bool(self._adapter.refresh_task_history())
             if not ok:
                 self._error = self._adapter.task_history_status
+                self._standalone_permission_audit_error = str(
+                    self._adapter.standalone_permission_audit_status
+                )
             else:
                 self._error = ""
+                self._standalone_permission_audit_error = ""
         except Exception:
             ok = False
             self._error = "统一任务历史读取失败或状态未知；没有显示为空记录。"
+            self._standalone_permission_audit_error = (
+                "独立权限记录刷新失败或结果未知；没有显示为空记录。"
+            )
         self.changed.emit()
         return ok
 
@@ -302,9 +318,18 @@ class ScenarioInsightBridge(QObject):
         except Exception:
             ok = False
         if not ok:
-            self._error = "更早的独立权限记录未完整读取；现有记录保持只读。"
+            try:
+                self._standalone_permission_audit_error = str(
+                    self._adapter.standalone_permission_audit_status
+                )
+            except Exception:
+                self._standalone_permission_audit_error = (
+                    "更早的独立权限记录读取失败；现有记录保留，但当前页未完成核验。"
+                )
+            self._error = self._standalone_permission_audit_error
         else:
             self._error = ""
+            self._standalone_permission_audit_error = ""
         self.changed.emit()
         return ok
 

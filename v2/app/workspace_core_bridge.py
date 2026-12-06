@@ -1304,9 +1304,13 @@ def create_persistent_app_workspace_bridge(
                                 task_id=None, skill_id="workspace.launch",
                                 permission="workspace.configuration", target_id=None,
                                 action="workspace_created", decision="completed",
-                                reason="用户创建本地工作空间配置；没有授予应用或目录权限",
+                                reason="系统依据历史删除审计自动恢复本地工作空间配置；未授予应用或目录权限",
                                 occurred_at_utc=timestamp,
-                                details={"workspace_id": workspace_id, "item_count": 0},
+                                details={
+                                    "workspace_id": workspace_id,
+                                    "item_count": 0,
+                                    "origin": "automatic_recovery",
+                                },
                             )
                             created_recovery_workspace = True
                         else:

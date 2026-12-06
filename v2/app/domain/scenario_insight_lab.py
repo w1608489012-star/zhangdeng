@@ -48,6 +48,39 @@ _FEATURE_ROUTES = {
     "personal.skills": "personal-skills", "diagnostics.center": "device",
 }
 
+# Exact task-independent audit contracts traced to V1 writers, plus the
+# compatible V2 automatic-recovery workspace_created record.
+_STANDALONE_PERMISSION_AUDIT_CONTRACTS = {
+    ("app.launch", "application.launch", "application_registered", "granted"): ("应用授权", "登记应用", "已授权", "positive-id"),
+    ("app.launch", "application.launch", "application_reauthorized", "granted"): ("应用授权", "重新核验应用", "已授权", "positive-id"),
+    ("app.launch", "application.launch", "application_grant_changed", "granted"): ("应用授权", "变更应用授权", "已授权", "positive-id"),
+    ("app.launch", "application.launch", "application_grant_changed", "revoked"): ("应用授权", "变更应用授权", "已撤权", "positive-id"),
+    ("file.search", "filesystem.search", "file_directory_authorization", "granted"): ("文件目录授权", "目录搜索权限", "已授权", "none"),
+    ("file.search", "filesystem.search", "file_directory_authorization", "not_granted"): ("文件目录授权", "目录搜索权限", "未授权", "none"),
+    ("file.rename", "filesystem.rename", "file_directory_authorization", "granted"): ("文件目录授权", "重命名权限记录", "已授权", "none"),
+    ("file.rename", "filesystem.rename", "file_directory_authorization", "not_granted"): ("文件目录授权", "重命名权限记录", "未授权", "none"),
+    ("filesystem.open_directory", "filesystem.open_directory", "file_directory_authorization", "granted"): ("文件目录授权", "目录定位权限", "已授权", "none"),
+    ("filesystem.open_directory", "filesystem.open_directory", "file_directory_authorization", "not_granted"): ("文件目录授权", "目录定位权限", "未授权", "none"),
+    ("file.search", "filesystem.search", "file_directory_grant_changed", "granted"): ("文件目录授权", "变更目录搜索权限", "已授权", "none"),
+    ("file.search", "filesystem.search", "file_directory_grant_changed", "revoked"): ("文件目录授权", "变更目录搜索权限", "已撤权", "none"),
+    ("file.rename", "filesystem.rename", "file_directory_grant_changed", "granted"): ("文件目录授权", "变更重命名权限记录", "已授权", "none"),
+    ("file.rename", "filesystem.rename", "file_directory_grant_changed", "revoked"): ("文件目录授权", "变更重命名权限记录", "已撤权", "none"),
+    ("filesystem.open_directory", "filesystem.open_directory", "file_directory_grant_changed", "granted"): ("文件目录授权", "变更目录定位权限", "已授权", "none"),
+    ("filesystem.open_directory", "filesystem.open_directory", "file_directory_grant_changed", "revoked"): ("文件目录授权", "变更目录定位权限", "已撤权", "none"),
+    ("file.rename", "filesystem.directory", "file_directory_state_changed", "enabled"): ("文件目录授权", "目录授权状态", "目录已启用", "none"),
+    ("file.rename", "filesystem.directory", "file_directory_state_changed", "revoked"): ("文件目录授权", "目录授权状态", "目录已撤权", "none"),
+    ("workspace.launch", "workspace.configuration", "workspace_created", "completed"): ("工作空间配置", "创建配置", "已记录", "none"),
+    ("workspace.launch", "workspace.configuration", "workspace_updated", "completed"): ("工作空间配置", "更新配置", "已记录", "none"),
+    ("workspace.launch", "workspace.configuration", "workspace_enabled", "enabled"): ("工作空间配置", "启用配置", "已启用", "none"),
+    ("workspace.launch", "workspace.configuration", "workspace_disabled", "revoked"): ("工作空间配置", "停用配置", "已停用", "none"),
+    ("workspace.launch", "workspace.configuration", "workspace_deleted", "deleted"): ("工作空间配置", "删除配置", "已删除", "none"),
+    ("workspace.launch", "favorite.configuration", "favorite_added", "completed"): ("快捷入口收藏", "添加收藏", "已记录", "none"),
+    ("workspace.launch", "favorite.configuration", "favorite_enabled", "enabled"): ("快捷入口收藏", "启用收藏", "已启用", "none"),
+    ("workspace.launch", "favorite.configuration", "favorite_disabled", "disabled"): ("快捷入口收藏", "停用收藏", "已停用", "none"),
+    ("workspace.launch", "favorite.configuration", "favorite_deleted", "deleted"): ("快捷入口收藏", "删除收藏", "已删除", "none"),
+    ("file.search", "filesystem.search", "organization_preview", "approved"): ("文件整理建议", "生成只读整理建议", "已允许", "none"),
+}
+
 
 class ScenarioInsightLabAdapter:
     """Expose bounded V1-backed operations only inside the REALUSE04 session."""
@@ -472,7 +505,11 @@ class ScenarioInsightLabAdapter:
     @staticmethod
     def _safe_history_timestamp(value: Any) -> str:
         raw = str(value or "")
-        if not raw or len(raw) > 64:
+        if not re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?"
+                r"(?:Z|[+-]\d{2}:\d{2})",
+                raw,
+        ):
             return "时间未知"
         try:
             parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
@@ -495,69 +532,30 @@ class ScenarioInsightLabAdapter:
         action_label = "记录需核查"
         decision_label = "状态需核查"
         recognized = False
-
-        if (skill_id == "app.launch" and permission == "application.launch"
-                and action in {"application_registered", "application_reauthorized", "application_grant_changed"}
-                and target_is_positive_id
-                and decision in {"granted", "revoked"}):
-            category = "应用授权"
-            action_label = {
-                "application_registered": "登记应用",
-                "application_reauthorized": "重新核验应用",
-                "application_grant_changed": "变更应用授权",
-            }[action]
-            decision_label = "已授权" if decision == "granted" else "已撤权"
-            recognized = True
-        elif (skill_id, permission) in {
-                ("file.search", "filesystem.search"),
-                ("file.rename", "filesystem.rename"),
-                ("filesystem.open_directory", "filesystem.open_directory"),
-        } and action in {"file_directory_authorization", "file_directory_grant_changed"} \
-                and target_id is None and decision in {"granted", "not_granted", "revoked"}:
-            category = "文件目录授权"
-            action_label = {
-                ("file.search", "filesystem.search"): "目录搜索权限",
-                ("file.rename", "filesystem.rename"): "重命名权限记录",
-                ("filesystem.open_directory", "filesystem.open_directory"): "目录定位权限",
-            }[(skill_id, permission)]
-            decision_label = {
-                "granted": "已授权", "not_granted": "未授权", "revoked": "已撤权",
-            }[decision]
-            if action == "file_directory_grant_changed":
-                action_label = "变更" + action_label
-            recognized = True
-        elif (skill_id == "file.rename" and permission == "filesystem.directory"
-                and target_id is None and action == "file_directory_state_changed"
-                and decision in {"enabled", "revoked"}):
-            category = "文件目录授权"
-            action_label = "目录授权状态"
-            decision_label = "目录已启用" if decision == "enabled" else "目录已撤权"
-            recognized = True
-        elif (skill_id == "workspace.launch" and permission == "workspace.configuration"
-                and target_id is None
-                and action in {"workspace_created", "workspace_updated", "workspace_enabled",
-                               "workspace_disabled", "workspace_deleted"}
-                and decision in {"completed", "enabled", "revoked", "deleted"}):
-            category = "工作空间配置"
-            action_label = {
-                "workspace_created": "创建配置",
-                "workspace_updated": "更新配置",
-                "workspace_enabled": "启用配置",
-                "workspace_disabled": "停用配置",
-                "workspace_deleted": "删除配置",
-            }[action]
-            decision_label = {
-                "completed": "已记录", "enabled": "已启用",
-                "revoked": "已停用", "deleted": "已删除",
-            }[decision]
-            recognized = True
+        contract = _STANDALONE_PERMISSION_AUDIT_CONTRACTS.get(
+            (skill_id, permission, action, decision),
+        )
+        if contract is not None:
+            expected_category, expected_action, expected_decision, target_rule = contract
+            target_matches = (
+                target_is_positive_id if target_rule == "positive-id" else target_id is None
+            )
+            if target_matches:
+                category = expected_category
+                action_label = expected_action
+                decision_label = expected_decision
+                recognized = True
         elif (skill_id in registered_skill_ids and permission == "skill.enable"
-                and action == "skill_state_changed" and target_id is None
-                and decision in {"enabled", "disabled"}):
-            category = "个人技能状态"
+              and action == "skill_state_changed" and target_id is None
+              and decision in {"enabled", "disabled"}):
+            # LocalStore.set_skill_enabled writes the built-in V1 skill
+            # registry. Personal skill cards use a separate store.
+            category = "通用技能状态"
             action_label = "更改技能状态"
             decision_label = "已启用" if decision == "enabled" else "已停用"
             recognized = True
+
+        safe_timestamp = self._safe_history_timestamp(row["occurred_at_utc"])
 
         audit_id = int(row["id"])
         opaque_key = hmac.new(
@@ -568,8 +566,12 @@ class ScenarioInsightLabAdapter:
             "category": category,
             "action": action_label,
             "decision": decision_label,
-            "timeUtc": self._safe_history_timestamp(row["occurred_at_utc"]),
-            "verification": "verified" if recognized else "needs_review",
+            "timeUtc": safe_timestamp,
+            # "verified" means the row matches a known writer schema and a
+            # valid explicit timezone, not independent proof of the event.
+            "verification": (
+                "verified" if recognized and safe_timestamp != "时间未知" else "needs_review"
+            ),
         }
 
     def _read_standalone_permission_audit_page(
@@ -612,9 +614,11 @@ class ScenarioInsightLabAdapter:
         self._check_scope()
         connection = self.store.connection
         savepoint = "task_history_read_snapshot"
-        connection.execute(f"SAVEPOINT {savepoint}")
-        before = int(self.store.connection.total_changes)
+        savepoint_started = False
         try:
+            connection.execute(f"SAVEPOINT {savepoint}")
+            savepoint_started = True
+            before = int(self.store.connection.total_changes)
             rows = self.store.list_tasks(limit=MAX_TASK_HISTORY)
             entries: list[dict[str, Any]] = []
             details_by_key: dict[str, dict[str, Any]] = {}
@@ -719,12 +723,14 @@ class ScenarioInsightLabAdapter:
             if int(self.store.connection.total_changes) != before:
                 raise sqlite3.DatabaseError("read-only history query changed SQLite data")
             connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-        except (sqlite3.Error, OSError, ValueError, TypeError, KeyError):
-            try:
-                connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
-                connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-            except sqlite3.Error:
-                pass
+            savepoint_started = False
+        except Exception:
+            if savepoint_started:
+                try:
+                    connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                    connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+                except Exception:
+                    pass
             self._task_history = ()
             self._task_history_details = {}
             self._selected_task = {}
@@ -779,10 +785,12 @@ class ScenarioInsightLabAdapter:
             return False
         connection = self.store.connection
         savepoint = "standalone_permission_audit_read_page"
-        before = int(connection.total_changes)
         previous_cursor = self._standalone_permission_audit_cursor
-        connection.execute(f"SAVEPOINT {savepoint}")
+        savepoint_started = False
         try:
+            before = int(connection.total_changes)
+            connection.execute(f"SAVEPOINT {savepoint}")
+            savepoint_started = True
             registered_skill_ids = {
                 str(item[0]) for item in connection.execute("SELECT skill_id FROM skills").fetchall()
             }
@@ -792,14 +800,16 @@ class ScenarioInsightLabAdapter:
             if int(connection.total_changes) != before:
                 raise sqlite3.DatabaseError("permission audit read page changed SQLite data")
             connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-        except (sqlite3.Error, OSError, ValueError, TypeError, KeyError):
-            try:
-                connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
-                connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-            except sqlite3.Error:
-                pass
+            savepoint_started = False
+        except Exception:
+            if savepoint_started:
+                try:
+                    connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                    connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+                except Exception:
+                    pass
             self._standalone_permission_audit_status = (
-                "更早的独立权限记录读取失败；已读取记录保留，未报告为完整。"
+                "更早的独立权限记录本次读取失败；当前显示仍是上次成功读取的记录，结果不完整。"
             )
             return False
         existing = {row["recordKey"] for row in self._standalone_permission_audits}
