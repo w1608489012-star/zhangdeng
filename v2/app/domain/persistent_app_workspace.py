@@ -13,6 +13,7 @@ import sqlite3
 import stat
 import tempfile
 import uuid
+from datetime import datetime, timezone
 
 
 class PersistentWorkspaceError(RuntimeError):
@@ -25,23 +26,60 @@ def has_confirmed_workspace_deletion(connection: sqlite3.Connection, workspace_i
     if not identity:
         return False
     try:
-        rows = connection.execute(
-            """SELECT details_json FROM permission_audit
-               WHERE task_id IS NULL AND skill_id = 'workspace.launch'
-                 AND permission = 'workspace.configuration'
-                 AND action = 'workspace_deleted' AND decision = 'deleted'
-               ORDER BY id DESC LIMIT 5000"""
-        ).fetchall()
+        # Page through the exact V1 deletion contract. A fixed newest-N window
+        # can hide a still-valid durable fact in a long-lived profile.
+        last_id: int | None = None
+        while True:
+            if last_id is None:
+                rows = connection.execute(
+                    """SELECT id, target_id, reason, occurred_at_utc, details_json
+                       FROM permission_audit
+                       WHERE task_id IS NULL AND skill_id = 'workspace.launch'
+                         AND permission = 'workspace.configuration'
+                         AND action = 'workspace_deleted' AND decision = 'deleted'
+                       ORDER BY id DESC LIMIT 256"""
+                ).fetchall()
+            else:
+                rows = connection.execute(
+                    """SELECT id, target_id, reason, occurred_at_utc, details_json
+                       FROM permission_audit
+                       WHERE task_id IS NULL AND skill_id = 'workspace.launch'
+                         AND permission = 'workspace.configuration'
+                         AND action = 'workspace_deleted' AND decision = 'deleted'
+                         AND id < ?
+                       ORDER BY id DESC LIMIT 256""",
+                    (last_id,),
+                ).fetchall()
+            for row in rows:
+                # Match the V1 writer's complete deletion identity; a similar
+                # but malformed audit row is not sufficient recovery evidence.
+                if (row[1] is not None
+                        or str(row[2] or "") != "用户删除工作空间配置；既有运行记录保留"
+                        or not str(row[3] or "")):
+                    continue
+                try:
+                    occurred = datetime.fromisoformat(str(row[3]).replace("Z", "+00:00"))
+                except (TypeError, ValueError, OverflowError):
+                    continue
+                if (occurred.tzinfo is None or occurred.utcoffset() is None
+                        or occurred.utcoffset() != timezone.utc.utcoffset(occurred)):
+                    continue
+                try:
+                    details = json.loads(str(row[4] or "{}"))
+                except (TypeError, ValueError):
+                    continue
+                version = details.get("version") if isinstance(details, dict) else None
+                if (isinstance(details, dict)
+                        and set(details) == {"workspace_id", "version"}
+                        and str(details.get("workspace_id") or "") == identity
+                        and isinstance(version, int) and not isinstance(version, bool)
+                        and version >= 1):
+                    return True
+            if len(rows) < 256:
+                return False
+            last_id = int(rows[-1][0])
     except sqlite3.Error:
         return False
-    for row in rows:
-        try:
-            details = json.loads(str(row[0] or "{}"))
-        except (TypeError, ValueError):
-            continue
-        if isinstance(details, dict) and str(details.get("workspace_id") or "") == identity:
-            return True
-    return False
 
 
 PRODUCT_DIRECTORY = "ZhangdengV2-Lab"

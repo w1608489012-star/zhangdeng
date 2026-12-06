@@ -1198,6 +1198,8 @@ def create_persistent_app_workspace_bridge(
     is allowed to open them.
     """
     import sys
+    import uuid
+    from datetime import datetime, timezone
     source = str(Path(repository_root) / "src")
     if source not in sys.path:
         sys.path.insert(0, source)
@@ -1209,7 +1211,7 @@ def create_persistent_app_workspace_bridge(
         resolve_persistent_data_root,
     )
     from super_brain.automation import WorkspaceService
-    from super_brain.storage import LocalStore
+    from super_brain.storage import LocalStore, _iso
     from super_brain.tasking import TaskService
 
     root = resolve_persistent_data_root(local_app_data_root, profile=profile)
@@ -1251,80 +1253,97 @@ def create_persistent_app_workspace_bridge(
                     raise PersistentWorkspaceError(
                         "已保存工作空间身份不存在且没有匹配的删除审计；原数据保持不变并拒绝写入。"
                     )
-                # Repair only the exact historical failure mode: a valid profile
-                # marker whose target has a durable V1 workspace_deleted audit.
+                # Recovery is one transaction: the selected identity and any
+                # empty replacement workspace become durable together. Do not
+                # call WorkspaceService.create_workspace here; its V1 store
+                # method owns and commits its own transaction.
                 connection = store.connection
                 if connection.in_transaction:
                     raise PersistentWorkspaceError(
                         "恢复档案身份前发现未结束事务；原数据保持不变并拒绝写入。"
                     )
-                connection.execute("BEGIN IMMEDIATE")
-                try:
-                    latest = connection.execute(
-                        f"SELECT schema_version, workspace_id FROM {meta_table} LIMIT 2"
-                    ).fetchall()
-                    if (len(latest) != 1
-                            or int(latest[0]["schema_version"]) != meta_schema_version
-                            or str(latest[0]["workspace_id"]) != workspace_id
-                            or not has_confirmed_workspace_deletion(connection, workspace_id)):
-                        raise PersistentWorkspaceError(
-                            "恢复档案身份的审计或标记发生变化；原数据保持不变。"
-                        )
-                    fallback = connection.execute(
-                        "SELECT workspace_id FROM workspaces "
-                        "ORDER BY created_at_utc, workspace_id LIMIT 1"
-                    ).fetchone()
-                    connection.commit()
-                except Exception:
+                previous_workspace_id = str(rows[0]["workspace_id"])
+                created_recovery_workspace = False
+                with store._file_authorization_mutation():
                     if connection.in_transaction:
-                        connection.rollback()
-                    raise
-                if fallback is None:
-                    # A legacy profile may have had its last workspace deleted
-                    # before the guard existed. Preserve every existing table
-                    # and history row; create only an empty recovery workspace.
-                    workspace_id = service.create_workspace(
-                        WORKSPACE_NAME, "自动恢复的空白工作空间；尚未配置启动目标。", [],
-                    )
+                        raise PersistentWorkspaceError(
+                            "恢复档案身份前发现未结束事务；原数据保持不变并拒绝写入。"
+                        )
+                    connection.execute("BEGIN IMMEDIATE")
+                    try:
+                        latest = connection.execute(
+                            f"SELECT schema_version, workspace_id FROM {meta_table} LIMIT 2"
+                        ).fetchall()
+                        if (len(latest) != 1
+                                or int(latest[0]["schema_version"]) != meta_schema_version
+                                or str(latest[0]["workspace_id"]) != previous_workspace_id
+                                or not has_confirmed_workspace_deletion(connection, previous_workspace_id)):
+                            raise PersistentWorkspaceError(
+                                "恢复档案身份的审计或标记发生变化；原数据保持不变。"
+                            )
+                        fallback = connection.execute(
+                            "SELECT workspace_id FROM workspaces "
+                            "ORDER BY created_at_utc, workspace_id LIMIT 1"
+                        ).fetchone()
+                        if fallback is None:
+                            # Preserve every existing history row. Create one
+                            # empty recovery record and its V1-format audit in
+                            # the same transaction as the identity update.
+                            workspace_id = str(uuid.uuid4())
+                            timestamp = _iso(datetime.now(timezone.utc))
+                            connection.execute(
+                                """INSERT INTO workspaces
+                                   (workspace_id, name, description, enabled, version,
+                                    created_at_utc, updated_at_utc)
+                                   VALUES (?, ?, ?, 1, 1, ?, ?)""",
+                                (workspace_id, WORKSPACE_NAME,
+                                 "自动恢复的空白工作空间；尚未配置启动目标。",
+                                 timestamp, timestamp),
+                            )
+                            store._insert_permission_audit(
+                                task_id=None, skill_id="workspace.launch",
+                                permission="workspace.configuration", target_id=None,
+                                action="workspace_created", decision="completed",
+                                reason="用户创建本地工作空间配置；没有授予应用或目录权限",
+                                occurred_at_utc=timestamp,
+                                details={"workspace_id": workspace_id, "item_count": 0},
+                            )
+                            created_recovery_workspace = True
+                        else:
+                            workspace_id = str(fallback["workspace_id"])
+
+                        changed = connection.execute(
+                            f"UPDATE {meta_table} SET workspace_id=? "
+                            "WHERE schema_version=? AND workspace_id=?",
+                            (workspace_id, meta_schema_version, previous_workspace_id),
+                        )
+                        if changed.rowcount != 1:
+                            raise PersistentWorkspaceError(
+                                "恢复档案身份更新未能唯一提交；原数据保持并拒绝继续。"
+                            )
+                        if connection.execute(
+                            "SELECT 1 FROM workspaces WHERE workspace_id=? LIMIT 1",
+                            (workspace_id,),
+                        ).fetchone() is None:
+                            raise PersistentWorkspaceError(
+                                "恢复后的工作空间身份无法核验；原数据保持并拒绝继续。"
+                            )
+                        connection.commit()
+                    except BaseException:
+                        if connection.in_transaction:
+                            connection.rollback()
+                        raise
+                if created_recovery_workspace:
+                    store.notify_scenario_target_state_changed()
                     recovery_status = (
                         "已核实历史删除记录并创建空白工作空间以恢复档案访问；"
                         "原数据库及其他历史数据均予以保留。"
                     )
                 else:
-                    workspace_id = str(fallback["workspace_id"])
                     recovery_status = (
                         "已依据历史删除审计恢复到现存工作空间；"
                         "原数据库及其他工作空间均予以保留。"
                     )
-                connection.execute("BEGIN IMMEDIATE")
-                try:
-                    current_marker = connection.execute(
-                        f"SELECT schema_version, workspace_id FROM {meta_table} LIMIT 2"
-                    ).fetchall()
-                    if (len(current_marker) != 1
-                            or int(current_marker[0]["schema_version"]) != meta_schema_version
-                            or str(current_marker[0]["workspace_id"]) != str(rows[0]["workspace_id"])
-                            or connection.execute(
-                                "SELECT 1 FROM workspaces WHERE workspace_id=? LIMIT 1",
-                                (workspace_id,),
-                            ).fetchone() is None):
-                        raise PersistentWorkspaceError(
-                            "恢复后的工作空间身份无法原子核验；原数据保持并拒绝继续。"
-                        )
-                    changed = connection.execute(
-                        f"UPDATE {meta_table} SET workspace_id=? "
-                        "WHERE schema_version=? AND workspace_id=?",
-                        (workspace_id, meta_schema_version, str(rows[0]["workspace_id"])),
-                    )
-                    if changed.rowcount != 1:
-                        raise PersistentWorkspaceError(
-                            "恢复档案身份更新未能唯一提交；原数据保持并拒绝继续。"
-                        )
-                    connection.commit()
-                except Exception:
-                    if connection.in_transaction:
-                        connection.rollback()
-                    raise
                 workspace = store.workspace(workspace_id)
         workspace = store.workspace(workspace_id)
         if workspace is None:
