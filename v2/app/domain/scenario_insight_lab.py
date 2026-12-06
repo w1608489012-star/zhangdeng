@@ -724,13 +724,14 @@ class ScenarioInsightLabAdapter:
                 raise sqlite3.DatabaseError("read-only history query changed SQLite data")
             connection.execute(f"RELEASE SAVEPOINT {savepoint}")
             savepoint_started = False
-        except Exception:
+        except Exception as read_error:
+            rollback_ok = True
             if savepoint_started:
                 try:
                     connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
                     connection.execute(f"RELEASE SAVEPOINT {savepoint}")
                 except Exception:
-                    pass
+                    rollback_ok = False
             self._task_history = ()
             self._task_history_details = {}
             self._selected_task = {}
@@ -739,9 +740,15 @@ class ScenarioInsightLabAdapter:
             self._standalone_permission_audit_cursor = None
             self._standalone_permission_audit_has_more = False
             self._standalone_permission_audit_status = (
-                "独立权限审计读取失败或结构未知；没有显示为空记录。"
+                "独立权限审计读取失败或结构未知"
+                f"（{type(read_error).__name__}）；没有显示为空记录。"
+                + (" 读取快照回滚状态未知。" if not rollback_ok else "")
             )
-            self.task_history_status = "任务历史读取失败或结构未知；没有将未知显示为空记录。"
+            self.task_history_status = (
+                "任务历史读取失败或结构未知"
+                f"（{type(read_error).__name__}）；没有将未知显示为空记录。"
+                + (" 读取快照回滚状态未知。" if not rollback_ok else "")
+            )
             return False
         previous_key = str(self._selected_task.get("selectionKey", ""))
         self._task_history = tuple(entries)
@@ -801,15 +808,18 @@ class ScenarioInsightLabAdapter:
                 raise sqlite3.DatabaseError("permission audit read page changed SQLite data")
             connection.execute(f"RELEASE SAVEPOINT {savepoint}")
             savepoint_started = False
-        except Exception:
+        except Exception as read_error:
+            rollback_ok = True
             if savepoint_started:
                 try:
                     connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
                     connection.execute(f"RELEASE SAVEPOINT {savepoint}")
                 except Exception:
-                    pass
+                    rollback_ok = False
             self._standalone_permission_audit_status = (
-                "更早的独立权限记录本次读取失败；当前显示仍是上次成功读取的记录，结果不完整。"
+                "更早的独立权限记录本次读取失败"
+                f"（{type(read_error).__name__}）；当前显示仍是上次成功读取的记录，结果不完整。"
+                + (" 读取快照回滚状态未知。" if not rollback_ok else "")
             )
             return False
         existing = {row["recordKey"] for row in self._standalone_permission_audits}

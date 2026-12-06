@@ -315,8 +315,15 @@ class ScenarioInsightBridge(QObject):
             return False
         try:
             ok = bool(self._adapter.load_more_standalone_permission_audits())
-        except Exception:
+        except Exception as read_error:
             ok = False
+            self._standalone_permission_audit_error = (
+                "更早的独立权限记录读取失败或结果未知"
+                f"（{type(read_error).__name__}）；当前结果未核验完整。"
+            )
+            self._error = self._standalone_permission_audit_error
+            self.changed.emit()
+            return False
         if not ok:
             try:
                 self._standalone_permission_audit_error = str(
