@@ -1232,21 +1232,67 @@ def create_persistent_app_workspace_bridge(
         from domain.scenario_insight_lab import install_shared_snapshot_connection_guard
         install_shared_snapshot_connection_guard(store)
 
+        # Existing files have already passed PersistentDataLease's read-only
+        # identity preflight. Only a genuinely new database may receive the
+        # first-boot seed; an existing markerless file remains fail-closed.
+        bootstrap_required = new_database
         tasks = TaskService(store, sample_interval_seconds=10)
         service = WorkspaceService(tasks)
-        if new_database:
-            workspace_id = service.create_workspace(
-                WORKSPACE_NAME, WORKSPACE_DESCRIPTION, [],
-            )
-            with store.connection:
-                store.connection.execute(
-                    f"CREATE TABLE {meta_table} ("
-                    "schema_version INTEGER NOT NULL, workspace_id TEXT NOT NULL UNIQUE)"
+        if bootstrap_required:
+            connection = store.connection
+            if connection.in_transaction:
+                raise PersistentWorkspaceError(
+                    "首次初始化前发现未结束事务；没有创建默认工作空间。"
                 )
-                store.connection.execute(
-                    f"INSERT INTO {meta_table}(schema_version, workspace_id) VALUES (?, ?)",
-                    (meta_schema_version, workspace_id),
-                )
+            workspace_id = str(uuid.uuid4())
+            timestamp = _iso(datetime.now(timezone.utc))
+            with store._file_authorization_mutation():
+                if connection.in_transaction:
+                    raise PersistentWorkspaceError(
+                        "首次初始化前发现未结束事务；没有创建默认工作空间。"
+                    )
+                connection.execute("BEGIN IMMEDIATE")
+                try:
+                    connection.execute(
+                        """INSERT INTO workspaces
+                           (workspace_id, name, description, enabled, version,
+                            created_at_utc, updated_at_utc)
+                           VALUES (?, ?, ?, 1, 1, ?, ?)""",
+                        (workspace_id, WORKSPACE_NAME, WORKSPACE_DESCRIPTION,
+                         timestamp, timestamp),
+                    )
+                    store._insert_permission_audit(
+                        task_id=None, skill_id="workspace.launch",
+                        permission="workspace.configuration", target_id=None,
+                        action="workspace_created", decision="completed",
+                        reason="系统首次启动初始化本地默认工作空间配置；未授予应用或目录权限",
+                        occurred_at_utc=timestamp,
+                        details={
+                            "workspace_id": workspace_id,
+                            "item_count": 0,
+                            "origin": "initial_bootstrap",
+                        },
+                    )
+                    connection.execute(
+                        f"CREATE TABLE {meta_table} ("
+                        "schema_version INTEGER NOT NULL, workspace_id TEXT NOT NULL UNIQUE)"
+                    )
+                    connection.execute(
+                        f"INSERT INTO {meta_table}(schema_version, workspace_id) VALUES (?, ?)",
+                        (meta_schema_version, workspace_id),
+                    )
+                    connection.commit()
+                    if connection.in_transaction:
+                        raise PersistentWorkspaceError(
+                            "首次初始化提交后事务状态仍未结束；拒绝继续打开档案。"
+                        )
+                except BaseException:
+                    if connection.in_transaction:
+                        connection.rollback()
+                    raise
+            # Keep the same process-local change notification as the V1
+            # create_workspace path, after the atomic bootstrap has committed.
+            store.notify_scenario_target_state_changed()
         else:
             rows = store.connection.execute(
                 f"SELECT schema_version, workspace_id FROM {meta_table} LIMIT 2"
