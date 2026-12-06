@@ -1224,6 +1224,14 @@ def create_persistent_app_workspace_bridge(
     recovery_status = ""
     try:
         store = LocalStore(path)
+        # The persistent-session LocalStore connection is shared by the V2
+        # workspace, task, workflow, automation, coordination and audit
+        # adapters.  Install the SQLite-level snapshot failure gate before
+        # constructing any of those consumers so a later unclean read
+        # snapshot can stop every consumer of this exact connection.
+        from domain.scenario_insight_lab import install_shared_snapshot_connection_guard
+        install_shared_snapshot_connection_guard(store)
+
         tasks = TaskService(store, sample_interval_seconds=10)
         service = WorkspaceService(tasks)
         if new_database:

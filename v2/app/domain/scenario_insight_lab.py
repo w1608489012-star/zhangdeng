@@ -82,6 +82,49 @@ _STANDALONE_PERMISSION_AUDIT_CONTRACTS = {
 }
 
 
+def install_shared_snapshot_connection_guard(store):
+    """Guard every consumer of the persistent LocalStore connection after an
+    owned read snapshot can no longer prove that SQLite returned to a safe
+    state.  SQLite's authorizer is connection-wide; re-registering it on
+    poison also invalidates Python sqlite's cached prepared statements.
+    """
+    state = getattr(store, "_scenario_snapshot_connection_guard", None)
+    if state is not None:
+        return state
+    connection = store.connection
+    state = {
+        "lock": threading.RLock(),
+        "poisoned": False,
+        "reason": "",
+        "recovery_active": False,
+        "recovery_thread": None,
+        "active_snapshot": None,
+        "snapshot_savepoint": "",
+        "snapshot_attempted": False,
+        "snapshot_owner_thread": None,
+        "authorizer": None,
+    }
+
+    def authorize(action, arg1, arg2, _database, _trigger):
+        with state["lock"]:
+            if not state["poisoned"]:
+                return sqlite3.SQLITE_OK
+            if (state["recovery_active"]
+                    and state["recovery_thread"] == threading.get_ident()):
+                if action == sqlite3.SQLITE_TRANSACTION and str(arg1).upper() == "ROLLBACK":
+                    return sqlite3.SQLITE_OK
+                # The only read permitted while recovering is the literal
+                # SELECT 1 health probe; it has no table reads or functions.
+                if action == sqlite3.SQLITE_SELECT and arg1 is None and arg2 is None:
+                    return sqlite3.SQLITE_OK
+            return sqlite3.SQLITE_DENY
+
+    state["authorizer"] = authorize
+    connection.set_authorizer(authorize)
+    store._scenario_snapshot_connection_guard = state
+    return state
+
+
 class ScenarioInsightLabAdapter:
     """Expose bounded V1-backed operations only inside the REALUSE04 session."""
 
@@ -96,6 +139,7 @@ class ScenarioInsightLabAdapter:
             raise ValueError("情境建议与洞察需要现有持久化工作空间会话")
         self.tasks = workspace_core.tasks
         self.store = self.tasks.store
+        self._snapshot_connection_guard = install_shared_snapshot_connection_guard(self.store)
         raw_db = getattr(workspace_core, "isolated_database_path", None)
         raw_root = getattr(workspace_core, "isolated_root", None)
         if not raw_db or not raw_root:
@@ -201,6 +245,131 @@ class ScenarioInsightLabAdapter:
         if (database != Path(self.store.database_path).resolve(strict=True)
                 or not database.is_relative_to(root) or not data_dir.is_relative_to(root)):
             raise RuntimeError("持久化会话身份或目录范围已变化；拒绝继续访问")
+
+    def _snapshot_connection_unavailable(self) -> str:
+        state = self._snapshot_connection_guard
+        with state["lock"]:
+            if state["poisoned"]:
+                return "共享数据库连接事务状态无法确认；已停止继续读取和写入，请关闭会话后重新核验。"
+        return ""
+
+    def _begin_read_snapshot(self, connection, savepoint: str) -> str:
+        state = self._snapshot_connection_guard
+        unavailable = self._snapshot_connection_unavailable()
+        if unavailable:
+            raise sqlite3.OperationalError(unavailable)
+        if connection.in_transaction:
+            raise sqlite3.OperationalError(
+                "只读快照未开始：共享连接已有调用方事务，不能取得事务所有权。"
+            )
+        token = secrets.token_hex(16)
+        with state["lock"]:
+            if state["active_snapshot"] is not None:
+                raise sqlite3.OperationalError("另一个共享连接快照尚未结束。")
+            state["active_snapshot"] = token
+            state["snapshot_savepoint"] = savepoint
+            state["snapshot_attempted"] = True
+            state["snapshot_owner_thread"] = threading.get_ident()
+        try:
+            connection.execute(f"SAVEPOINT {savepoint}")
+        except Exception:
+            # This operation started with a clean connection. If SQLite now
+            # reports an open transaction, only this attempted SAVEPOINT can
+            # have created it on the connection's owning thread.
+            if connection.in_transaction:
+                self._cleanup_owned_read_snapshot(token, savepoint)
+            else:
+                self._clear_read_snapshot_owner(token)
+            raise
+        return token
+
+    def _clear_read_snapshot_owner(self, token: str) -> None:
+        state = self._snapshot_connection_guard
+        with state["lock"]:
+            if state["active_snapshot"] == token:
+                state["active_snapshot"] = None
+                state["snapshot_savepoint"] = ""
+                state["snapshot_attempted"] = False
+                state["snapshot_owner_thread"] = None
+
+    def _finish_read_snapshot(self, connection, token: str, savepoint: str) -> None:
+        connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+        if connection.in_transaction:
+            raise sqlite3.DatabaseError("读取快照释放后事务仍处于打开状态")
+        self._clear_read_snapshot_owner(token)
+
+    def _cleanup_owned_read_snapshot(self, token: str, savepoint: str) -> str:
+        """Release an owned read snapshot or poison the whole shared connection.
+
+        A whole-connection rollback is allowed only for the token that began
+        on a confirmed transaction-free connection. Recovery is accepted only
+        after SQLite reports no active transaction and a read-only SELECT 1
+        succeeds. Otherwise the authorizer remains fail-closed for all users
+        of this LocalStore connection.
+        """
+        state = self._snapshot_connection_guard
+        connection = self.store.connection
+        with state["lock"]:
+            owns_snapshot = (
+                state["active_snapshot"] == token
+                and state["snapshot_savepoint"] == savepoint
+                and bool(state["snapshot_attempted"])
+                and state["snapshot_owner_thread"] == threading.get_ident()
+            )
+        if not owns_snapshot:
+            return "没有确认本次读取拥有事务；未执行连接级回滚。"
+        try:
+            connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+            connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            if connection.in_transaction:
+                raise sqlite3.DatabaseError("只读快照释放后事务仍处于打开状态")
+            self._clear_read_snapshot_owner(token)
+            return "读取快照已回滚并释放；没有回滚外部事务。"
+        except Exception as savepoint_cleanup_error:
+            with state["lock"]:
+                state["poisoned"] = True
+                state["reason"] = (
+                    f"savepoint cleanup failed: {type(savepoint_cleanup_error).__name__}: "
+                    f"{savepoint_cleanup_error}"
+                )
+                state["recovery_active"] = True
+                state["recovery_thread"] = threading.get_ident()
+            try:
+                # Re-registering the already-installed state-aware authorizer
+                # flushes statements prepared before contamination; cached
+                # SQL cannot bypass the fail-closed gate. Keep the prior
+                # callback installed throughout this transition.
+                authorizer = state["authorizer"]
+                connection.set_authorizer(authorizer)
+                if connection.in_transaction:
+                    if not owns_snapshot:
+                        raise sqlite3.DatabaseError("不能确认事务所有权；拒绝连接级回滚")
+                    connection.rollback()
+                if connection.in_transaction:
+                    raise sqlite3.DatabaseError("兜底回滚后事务仍处于打开状态")
+                row = connection.execute("SELECT 1").fetchone()
+                if row is None or tuple(row) != (1,) or connection.in_transaction:
+                    raise sqlite3.DatabaseError("兜底回滚后的连接健康探针未通过")
+                with state["lock"]:
+                    state["poisoned"] = False
+                    state["reason"] = ""
+                self._clear_read_snapshot_owner(token)
+                return (
+                    "SAVEPOINT 清理失败；仅回滚了本次拥有的事务，且 SELECT 1 已确认连接恢复。"
+                )
+            except Exception as recovery_error:
+                with state["lock"]:
+                    state["poisoned"] = True
+                    state["reason"] = (
+                        f"{state['reason']}; recovery failed: "
+                        f"{type(recovery_error).__name__}: {recovery_error}"
+                    )
+                self._clear_read_snapshot_owner(token)
+                return "共享数据库连接未能通过恢复核验；连接保持持续 fail-closed。"
+            finally:
+                with state["lock"]:
+                    state["recovery_active"] = False
+                    state["recovery_thread"] = None
 
     def cards(self) -> list[dict[str, Any]]:
         self._assert_owner()
@@ -310,6 +479,17 @@ class ScenarioInsightLabAdapter:
     def refresh(self) -> dict[str, Any]:
         self._assert_owner()
         self._check_scope()
+        unavailable = self._snapshot_connection_unavailable()
+        if not unavailable and self.store.connection.in_transaction:
+            unavailable = (
+                "共享数据库连接已有调用方事务；本次刷新已停止，没有读取或回滚该事务。"
+            )
+        if unavailable:
+            self._last_snapshot = self._empty_snapshot(unavailable)
+            self.task_history_status = unavailable
+            self._standalone_permission_audit_status = unavailable
+            self.coordination_status = unavailable
+            return self.snapshot()
         started = time.perf_counter()
         try:
             evaluation = self.advice.evaluate_and_revalidate("manual_refresh", manual_view=True)
@@ -612,12 +792,23 @@ class ScenarioInsightLabAdapter:
         """Read a bounded, redacted view of V1 task and audit facts without writes."""
         self._assert_owner()
         self._check_scope()
+        unavailable = self._snapshot_connection_unavailable()
+        if unavailable:
+            self._task_history = ()
+            self._task_history_details = {}
+            self._selected_task = {}
+            self._task_history_approval_summary = {}
+            self._standalone_permission_audits = ()
+            self._standalone_permission_audit_cursor = None
+            self._standalone_permission_audit_has_more = False
+            self.task_history_status = unavailable
+            self._standalone_permission_audit_status = unavailable
+            return False
         connection = self.store.connection
         savepoint = "task_history_read_snapshot"
-        savepoint_started = False
+        snapshot_token: str | None = None
         try:
-            connection.execute(f"SAVEPOINT {savepoint}")
-            savepoint_started = True
+            snapshot_token = self._begin_read_snapshot(connection, savepoint)
             before = int(self.store.connection.total_changes)
             rows = self.store.list_tasks(limit=MAX_TASK_HISTORY)
             entries: list[dict[str, Any]] = []
@@ -722,16 +913,18 @@ class ScenarioInsightLabAdapter:
                 }
             if int(self.store.connection.total_changes) != before:
                 raise sqlite3.DatabaseError("read-only history query changed SQLite data")
-            connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-            savepoint_started = False
+            self._finish_read_snapshot(connection, snapshot_token, savepoint)
+            snapshot_token = None
         except Exception as read_error:
-            rollback_ok = True
-            if savepoint_started:
-                try:
-                    connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
-                    connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-                except Exception:
-                    rollback_ok = False
+            cleanup_status = (
+                self._cleanup_owned_read_snapshot(snapshot_token, savepoint)
+                if snapshot_token else ""
+            )
+            unavailable = self._snapshot_connection_unavailable()
+            ownership_status = (
+                "共享连接已有调用方事务；快照未启动，也没有回滚该外部事务。"
+                if "已有调用方事务" in str(read_error) else ""
+            )
             self._task_history = ()
             self._task_history_details = {}
             self._selected_task = {}
@@ -742,12 +935,14 @@ class ScenarioInsightLabAdapter:
             self._standalone_permission_audit_status = (
                 "独立权限审计读取失败或结构未知"
                 f"（{type(read_error).__name__}）；没有显示为空记录。"
-                + (" 读取快照回滚状态未知。" if not rollback_ok else "")
+                + (f" {unavailable}" if unavailable else f" {cleanup_status}" if cleanup_status
+                   else f" {ownership_status}" if ownership_status else "")
             )
             self.task_history_status = (
                 "任务历史读取失败或结构未知"
                 f"（{type(read_error).__name__}）；没有将未知显示为空记录。"
-                + (" 读取快照回滚状态未知。" if not rollback_ok else "")
+                + (f" {unavailable}" if unavailable else f" {cleanup_status}" if cleanup_status
+                   else f" {ownership_status}" if ownership_status else "")
             )
             return False
         previous_key = str(self._selected_task.get("selectionKey", ""))
@@ -788,16 +983,21 @@ class ScenarioInsightLabAdapter:
         """Read the next bounded page of task-independent permission facts."""
         self._assert_owner()
         self._check_scope()
+        unavailable = self._snapshot_connection_unavailable()
+        if unavailable:
+            self._standalone_permission_audit_status = (
+                f"{unavailable} 当前列表是上次成功读取的记录；没有读取新一页。"
+            )
+            return False
         if not self._standalone_permission_audit_has_more:
             return False
         connection = self.store.connection
         savepoint = "standalone_permission_audit_read_page"
         previous_cursor = self._standalone_permission_audit_cursor
-        savepoint_started = False
+        snapshot_token: str | None = None
         try:
             before = int(connection.total_changes)
-            connection.execute(f"SAVEPOINT {savepoint}")
-            savepoint_started = True
+            snapshot_token = self._begin_read_snapshot(connection, savepoint)
             registered_skill_ids = {
                 str(item[0]) for item in connection.execute("SELECT skill_id FROM skills").fetchall()
             }
@@ -806,20 +1006,23 @@ class ScenarioInsightLabAdapter:
             )
             if int(connection.total_changes) != before:
                 raise sqlite3.DatabaseError("permission audit read page changed SQLite data")
-            connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-            savepoint_started = False
+            self._finish_read_snapshot(connection, snapshot_token, savepoint)
+            snapshot_token = None
         except Exception as read_error:
-            rollback_ok = True
-            if savepoint_started:
-                try:
-                    connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
-                    connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-                except Exception:
-                    rollback_ok = False
+            cleanup_status = (
+                self._cleanup_owned_read_snapshot(snapshot_token, savepoint)
+                if snapshot_token else ""
+            )
+            unavailable = self._snapshot_connection_unavailable()
+            ownership_status = (
+                "共享连接已有调用方事务；快照未启动，也没有回滚该外部事务。"
+                if "已有调用方事务" in str(read_error) else ""
+            )
             self._standalone_permission_audit_status = (
                 "更早的独立权限记录本次读取失败"
                 f"（{type(read_error).__name__}）；当前显示仍是上次成功读取的记录，结果不完整。"
-                + (" 读取快照回滚状态未知。" if not rollback_ok else "")
+                + (f" {unavailable}" if unavailable else f" {cleanup_status}" if cleanup_status
+                   else f" {ownership_status}" if ownership_status else "")
             )
             return False
         existing = {row["recordKey"] for row in self._standalone_permission_audits}
@@ -880,11 +1083,20 @@ class ScenarioInsightLabAdapter:
         """Read V1's real priority queue, limits and device alerts without exposing raw IDs."""
         self._assert_owner()
         self._check_scope()
+        unavailable = self._snapshot_connection_unavailable()
+        if unavailable:
+            self._coordination_rows = ()
+            self._coordination_alerts = ()
+            self._coordination_job_ids = {}
+            self._coordination_alert_ids = {}
+            self.coordination_status = unavailable
+            return False
         connection = self.store.connection
         savepoint = "coordination_read_snapshot"
-        connection.execute(f"SAVEPOINT {savepoint}")
-        before = int(connection.total_changes)
+        snapshot_token: str | None = None
         try:
+            snapshot_token = self._begin_read_snapshot(connection, savepoint)
+            before = int(connection.total_changes)
             service = CoordinationService(self.store, sample_interval_seconds=self.sample_interval_seconds)
             settings = connection.execute(
                 "SELECT enabled, max_active, max_background, queue_capacity FROM coordination_settings WHERE singleton_id = 1"
@@ -958,7 +1170,8 @@ class ScenarioInsightLabAdapter:
                 })
             if int(connection.total_changes) != before:
                 raise sqlite3.DatabaseError("coordination read changed SQLite data")
-            connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            self._finish_read_snapshot(connection, snapshot_token, savepoint)
+            snapshot_token = None
             self._coordination_job_ids = job_ids
             self._coordination_alert_ids = alert_ids
             self._coordination_rows = tuple(job_rows)
@@ -972,17 +1185,25 @@ class ScenarioInsightLabAdapter:
                 f"协调器{'已启用' if bool(settings['enabled']) else '已停用'}；没有领取或执行任务。"
             )
             return True
-        except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, RuntimeError):
-            try:
-                connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
-                connection.execute(f"RELEASE SAVEPOINT {savepoint}")
-            except sqlite3.Error:
-                pass
+        except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, RuntimeError) as read_error:
+            cleanup_status = (
+                self._cleanup_owned_read_snapshot(snapshot_token, savepoint)
+                if snapshot_token else ""
+            )
+            unavailable = self._snapshot_connection_unavailable()
+            ownership_status = (
+                "共享连接已有调用方事务；快照未启动，也没有回滚该外部事务。"
+                if "已有调用方事务" in str(read_error) else ""
+            )
             self._coordination_rows = ()
             self._coordination_alerts = ()
             self._coordination_job_ids = {}
             self._coordination_alert_ids = {}
-            self.coordination_status = "V1 协调状态读取失败或结构未知；没有显示为空队列。"
+            self.coordination_status = (
+                "V1 协调状态读取失败或结构未知；没有显示为空队列。"
+                + (f" {unavailable}" if unavailable else f" {cleanup_status}" if cleanup_status
+                   else f" {ownership_status}" if ownership_status else "")
+            )
             return False
 
     def acknowledge_coordination_alert(self, selection_key: str) -> bool:
