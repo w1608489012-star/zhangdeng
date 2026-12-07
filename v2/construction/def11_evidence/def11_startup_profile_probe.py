@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[3]
 BASE_COMMIT = "47734cd5ca8cd8ec450af5ed5d402712563eaab7"
+CANDIDATE_COMMIT = "ff1a08c13ad13d33563a3ec2c11375074c077a72"
 REL = "v2/app/main.py"
 NAMES = {"_DEVELOPMENT_MODE_FIELDS", "apply_startup_profile", "resolve_session_mode", "parse_window_size"}
 
@@ -85,8 +86,7 @@ def main():
     if mode == "baseline":
         candidates = [("baseline", get_source(BASE_COMMIT), BASE_COMMIT)]
     elif mode == "candidate":
-        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, check=True, capture_output=True, text=True).stdout.strip()
-        candidates = [("candidate", Path(REPO, REL).read_text(encoding="utf-8"), head)]
+        candidates = [("candidate", get_source(CANDIDATE_COMMIT), CANDIDATE_COMMIT)]
     else:
         candidates = [
             ("baseline", get_source(BASE_COMMIT), BASE_COMMIT),
@@ -134,4 +134,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
