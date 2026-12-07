@@ -1,0 +1,116 @@
+{
+  "kind": "Qt Widgets offscreen UI state probe with a fake migration service; no files accessed",
+  "qt": "6.8.3",
+  "pyside": "6.8.3",
+  "platform": "offscreen",
+  "font_file": "C:\\Windows\\Fonts\\msyh.ttc",
+  "font_families": [
+    "Microsoft YaHei",
+    "Microsoft YaHei UI"
+  ],
+  "selected_font": "Microsoft YaHei",
+  "dialog_size": [
+    720,
+    610
+  ],
+  "content_scroll_maximum_at_610px_window_height": 219,
+  "fixed_action_bar_visible_after_scrolling": true,
+  "control_geometry": {
+    "migrationPreviewButton": {
+      "visible": true,
+      "enabled": false,
+      "x": 342,
+      "y": 552,
+      "width": 102,
+      "height": 36,
+      "inside_scrollable_content": false,
+      "within_dialog": true
+    },
+    "migrationCancelPreviewButton": {
+      "visible": true,
+      "enabled": true,
+      "x": 458,
+      "y": 552,
+      "width": 78,
+      "height": 36,
+      "inside_scrollable_content": false,
+      "within_dialog": true
+    },
+    "migrationConfirmButton": {
+      "visible": true,
+      "enabled": false,
+      "x": 550,
+      "y": 552,
+      "width": 78,
+      "height": 36,
+      "inside_scrollable_content": false,
+      "within_dialog": true
+    },
+    "migrationCloseButton": {
+      "visible": true,
+      "enabled": true,
+      "x": 642,
+      "y": 552,
+      "width": 54,
+      "height": 36,
+      "inside_scrollable_content": false,
+      "within_dialog": true
+    },
+    "migrationExplicitConsent": {
+      "visible": true,
+      "enabled": true,
+      "x": 22,
+      "y": 448,
+      "width": 614,
+      "height": 26,
+      "inside_scrollable_content": true,
+      "within_scroll_content": true,
+      "fully_reachable_by_scroll": true
+    },
+    "migrationConfirmationInput": {
+      "visible": true,
+      "enabled": true,
+      "x": 22,
+      "y": 546,
+      "width": 614,
+      "height": 38,
+      "inside_scrollable_content": true,
+      "within_scroll_content": true,
+      "fully_reachable_by_scroll": true
+    },
+    "migrationPreviewAssets": {
+      "visible": true,
+      "enabled": true,
+      "x": 22,
+      "y": 165,
+      "width": 614,
+      "height": 192,
+      "inside_scrollable_content": true,
+      "within_scroll_content": true,
+      "fully_reachable_by_scroll": true
+    },
+    "migrationStatus": {
+      "visible": true,
+      "enabled": true,
+      "x": 24,
+      "y": 513,
+      "width": 672,
+      "height": 25,
+      "inside_scrollable_content": false,
+      "within_dialog": true
+    }
+  },
+  "source_choice_did_not_read": true,
+  "confirm_disabled_without_explicit_consent_and_phrase": true,
+  "wrong_phrase_remains_disabled": true,
+  "exact_phrase_and_consent_enable_confirm": true,
+  "cancel_discarded_synthetic_preview": true,
+  "negative_final_confirmation_prevented_call": true,
+  "positive_final_confirmation_reached_fake_only": [
+    [
+      "SYNTHETIC-TOKEN-002",
+      true
+    ]
+  ],
+  "no_real_profile_or_file_access": true
+}

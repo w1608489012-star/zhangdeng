@@ -1,0 +1,80 @@
+{
+  "kind": "actual FilesPage QML with synthetic bridges and Qt mouse/key events; no file service or database",
+  "qt": "6.8.3",
+  "pyside": "6.8.3",
+  "platform": "offscreen",
+  "font_file": "C:\\Windows\\Fonts\\msyh.ttc",
+  "font_families": [
+    "Microsoft YaHei",
+    "Microsoft YaHei UI"
+  ],
+  "selected_font": "Microsoft YaHei",
+  "page_loaded": true,
+  "all_date_filters_inside_responsive_page": true,
+  "mouse_date_selection_updates_real_page_bridge": true,
+  "valid_date_reaches_search_action_once": true,
+  "invalid_time_disables_search_without_search_call": true,
+  "restored_valid_time_allows_search": true,
+  "views": [
+    {
+      "logical_viewport": [
+        900,
+        650
+      ],
+      "date_geometry": {
+        "after": {
+          "x": 44.0,
+          "y": 599.0,
+          "width": 395.0,
+          "height": 40.0,
+          "visible": true,
+          "within_page": true
+        },
+        "before": {
+          "x": 451.0,
+          "y": 599.0,
+          "width": 395.0,
+          "height": 40.0,
+          "visible": true,
+          "within_page": true
+        }
+      },
+      "valid_filter_enables_search": true,
+      "valid_search_call_count": 1,
+      "invalid_search_call_count": 1
+    },
+    {
+      "logical_viewport": [
+        1366,
+        768
+      ],
+      "date_geometry": {
+        "after": {
+          "x": 44.0,
+          "y": 359.0,
+          "width": 648.0,
+          "height": 40.0,
+          "visible": true,
+          "within_page": true
+        },
+        "before": {
+          "x": 704.0,
+          "y": 359.0,
+          "width": 608.0,
+          "height": 40.0,
+          "visible": true,
+          "within_page": true
+        }
+      },
+      "valid_filter_enables_search": true,
+      "valid_search_call_count": 1,
+      "invalid_search_call_count": 1
+    }
+  ],
+  "safety": {
+    "synthetic_bridge_only": true,
+    "filesystem_access": false,
+    "database_writes": false,
+    "formal_tests_run": false
+  }
+}

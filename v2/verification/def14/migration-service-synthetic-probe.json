@@ -1,0 +1,35 @@
+{
+  "kind": "existing ProfileMigrationService with disposable synthetic V1 database; no user profile",
+  "python": "3.12.4",
+  "qt": "6.8.3",
+  "temporary_profile_used": true,
+  "source_name": "super-brain.sqlite3",
+  "preview_names": [
+    "super-brain.sqlite3"
+  ],
+  "cancel": {
+    "service_cancel_returned": true,
+    "source_unchanged": true,
+    "destination_absent": true
+  },
+  "confirmed_synthetic_migration": {
+    "service_success": true,
+    "state": "migrated",
+    "artifact_count": 1,
+    "destination_database_exists": true,
+    "destination_quick_check": [
+      "ok"
+    ],
+    "migration_ledger_rows": 1,
+    "permission_audit_rows": 1,
+    "permission_grant_rows": 0,
+    "directory_grant_rows": 0,
+    "source_unchanged": true
+  },
+  "safety": {
+    "real_user_data_accessed": false,
+    "real_localappdata_used": false,
+    "real_workflow_or_target_executed": false,
+    "filesystem_changes_confined_to_auto_cleaned_temporary_directory": true
+  }
+}

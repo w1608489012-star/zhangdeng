@@ -1,0 +1,36 @@
+{
+  "package_path": "D:\\codex\\zhangdeng-def14-package-output05\\ZhangdengV2-Setup.zip",
+  "package_bytes": 200755874,
+  "sha256": "20701e3f5531ed069ab1204b1c70e145c974a26199109fabcde10b3575e4e8fa",
+  "entry_count": 4106,
+  "crc_test_bad_entry": null,
+  "required_entries": {
+    "ZhangdengV2.exe": [
+      "payload/app/ZhangdengV2.exe"
+    ],
+    "MigrationWizard.exe": [
+      "payload/migration/MigrationWizard.exe"
+    ],
+    "Install-V2.ps1": [
+      "Install-V2.ps1"
+    ],
+    "Uninstall-V2.ps1": [
+      "Uninstall-V2.ps1"
+    ],
+    "README.md": [
+      "README.md"
+    ]
+  },
+  "required_entries_present": true,
+  "payload_src_entry_count": 74,
+  "payload_src_pyc_or_pycache_count": 0,
+  "package_payload_executables": {
+    "ZhangdengV2.exe": [
+      "payload/app/ZhangdengV2.exe"
+    ],
+    "MigrationWizard.exe": [
+      "payload/migration/MigrationWizard.exe"
+    ]
+  },
+  "scope_note": "Archive integrity and contents only; package not installed, launched, or signed."
+}

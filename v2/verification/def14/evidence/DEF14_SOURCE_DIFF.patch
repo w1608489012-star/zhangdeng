@@ -1,0 +1,1414 @@
+diff --git a/packaging/windows/v2/Install-V2.ps1 b/packaging/windows/v2/Install-V2.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fe433d9e5a27814885e54efcf8a12ffb38cb378
+--- /dev/null
++++ b/packaging/windows/v2/Install-V2.ps1
+@@ -0,0 +1,76 @@
++$ErrorActionPreference = "Stop"
++$packageRoot = Split-Path -Parent $PSCommandPath
++$expectedInstall = Join-Path $env:LOCALAPPDATA "Programs/ZhangdengV2"
++$installFull = [IO.Path]::GetFullPath($expectedInstall)
++$installLeaf = Split-Path -Leaf $installFull
++$payloadApp = Join-Path $packageRoot "payload/app"
++$payloadMigration = Join-Path $packageRoot "payload/migration"
++$payloadSource = Join-Path $packageRoot "payload/src"
++$appExe = Join-Path $payloadApp "ZhangdengV2.exe"
++$migrationExe = Join-Path $payloadMigration "MigrationWizard.exe"
++
++if ($env:OS -ne "Windows_NT") { throw "This setup package is for Windows only." }
++if ($installLeaf -ne "ZhangdengV2" -or $installFull -eq [IO.Path]::GetPathRoot($installFull)) {
++    throw "The per-user installation location is invalid; no files were copied."
++}
++if ((-not (Test-Path -LiteralPath $appExe -PathType Leaf)) -or (-not (Test-Path -LiteralPath $migrationExe -PathType Leaf))) {
++    throw "Package payload is incomplete; no install was started."
++}
++if (-not (Test-Path -LiteralPath (Join-Path $payloadSource "super_brain/storage.py") -PathType Leaf)) {
++    throw "Inherited local engine payload is incomplete; no install was started."
++}
++if (Test-Path -LiteralPath $installFull) {
++    throw "Install destination already exists; refusing to overwrite or merge: $installFull"
++}
++$startMenuFull = [IO.Path]::GetFullPath((Join-Path $env:APPDATA "Microsoft/Windows/Start Menu/Programs/掌灯 V2"))
++$desktopFull = [IO.Path]::GetFullPath([Environment]::GetFolderPath("Desktop"))
++$shortcutPaths = @(
++    (Join-Path $startMenuFull "掌灯 V2.lnk"),
++    (Join-Path $startMenuFull "迁移旧版资料.lnk"),
++    (Join-Path $desktopFull "掌灯 V2.lnk")
++)
++if ($shortcutPaths | Where-Object { Test-Path -LiteralPath $_ }) {
++    throw "A shortcut with the same name already exists; refusing to overwrite it."
++}
++
++New-Item -ItemType Directory -Path $installFull | Out-Null
++try {
++    Copy-Item -LiteralPath $payloadApp -Destination (Join-Path $installFull "app") -Recurse
++    Copy-Item -LiteralPath $payloadMigration -Destination (Join-Path $installFull "migration") -Recurse
++    Copy-Item -LiteralPath $payloadSource -Destination (Join-Path $installFull "src") -Recurse
++    Copy-Item -LiteralPath (Join-Path $packageRoot "Uninstall-V2.ps1") -Destination (Join-Path $installFull "Uninstall-V2.ps1")
++    New-Item -ItemType Directory -Path $startMenuFull -Force | Out-Null
++    New-Item -ItemType Directory -Path $desktopFull -Force | Out-Null
++
++    $shell = New-Object -ComObject WScript.Shell
++    try {
++        $links = @(
++            @{ path = $shortcutPaths[0]; target = (Join-Path $installFull "app/ZhangdengV2.exe"); description = "掌灯 V2" },
++            @{ path = $shortcutPaths[1]; target = (Join-Path $installFull "migration/MigrationWizard.exe"); description = "掌灯 V2 旧版资料迁移向导" },
++            @{ path = $shortcutPaths[2]; target = (Join-Path $installFull "app/ZhangdengV2.exe"); description = "掌灯 V2" }
++        )
++        foreach ($link in $links) {
++            $shortcut = $shell.CreateShortcut($link.path)
++            try {
++                $shortcut.TargetPath = $link.target
++                $shortcut.WorkingDirectory = Split-Path -Parent $link.target
++                $shortcut.Description = $link.description
++                $shortcut.IconLocation = "$($link.target),0"
++                $shortcut.Save()
++            }
++            finally {
++                if ($shortcut) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shortcut) }
++            }
++        }
++    }
++    finally {
++        if ($shell) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell) }
++    }
++}
++catch {
++    Write-Error "Installation stopped. No profile data was changed. Review the newly created user-space folder before retrying: $installFull"
++    throw
++}
++
++Write-Host "Installed for the current Windows user: $installFull"
++Write-Host "Created Start Menu and Desktop shortcuts. Existing V2 profile data was not read or changed."
+diff --git a/packaging/windows/v2/README.md b/packaging/windows/v2/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8eb47c76e57b49d8c24a5a53ce3e28e8c184690e
+--- /dev/null
++++ b/packaging/windows/v2/README.md
+@@ -0,0 +1,23 @@
++# 掌灯 V2 Windows 用户级安装包（DEF-14 候选）
++
++该目录提供不需要管理员权限的 Windows 用户级安装包构建与安装脚本。安装位置固定为当前用户的 `%LOCALAPPDATA%\Programs\ZhangdengV2`，并在该目录内保留 V2 运行时需要的兼容 `src` 代码树；创建开始菜单和桌面快捷方式。卸载只移除该程序目录及目标仍指向掌灯程序的快捷方式，保留 `%LOCALAPPDATA%\ZhangdengV2\profile` 用户资料。安装与卸载脚本不接受任意目标路径，降低误覆盖或误删其他目录的风险。
++
++## 构建
++
++在 Windows 标准用户 PowerShell 中，准备一个已经安装项目锁定版本的隔离 Python 环境，然后明确指定其 `python.exe`：
++
++```powershell
++.\packaging\windows\v2\build_v2_package.ps1 -BuildPython 'D:\path\to\venv\Scripts\python.exe'
++```
++
++构建脚本要求 PyInstaller 6.22.3 与 PySide6 6.8.3 已在该环境中，复用 V2 QML、V1 模块和 Qt Quick 资源。脚本不安装依赖、不联网、不启动应用、不迁移资料、不签名或安装程序。输出路径已存在时拒绝覆盖。
++
++构建成功后会生成 `ZhangdengV2-Setup.zip`。解压后运行 `Install-V2.ps1`。首次启动掌灯与迁移向导均为独立入口；迁移向导必须由用户选择来源、阅读只读预览、勾选同意、输入一次性短语并通过最后确认。它不会自动发现旧版资料。
++
++## 安全与限制
++
++- 安装器只复制应用文件和创建当前用户快捷方式；不创建服务、开机项或计划任务。
++- 安装不会访问或创建产品资料库。
++- 卸载要求输入完整确认短语，仅删除专用 `ZhangdengV2` 安装目录和本产品快捷方式，不触碰 V2 用户资料。
++- 该候选未签名。安装包构建结果及 SHA-256 以随包 `SHA256SUMS.txt` 和 DEF-14 报告为准；仍需在隔离 Windows 用户档案中做安装、启动、迁移预览/取消、卸载保留资料及 Defender/SmartScreen 实机复验。
++- 已生成安装包仅证明构建完成，不代表已经安装、启动或通过 Windows 原生验收。
+diff --git a/packaging/windows/v2/Uninstall-V2.ps1 b/packaging/windows/v2/Uninstall-V2.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..46e36a1e136e033a72dde215aa1363efc84ee0f4
+--- /dev/null
++++ b/packaging/windows/v2/Uninstall-V2.ps1
+@@ -0,0 +1,66 @@
++$ErrorActionPreference = "Stop"
++$expectedInstall = Join-Path $env:LOCALAPPDATA "Programs/ZhangdengV2"
++$installFull = [IO.Path]::GetFullPath($expectedInstall)
++if (((Split-Path -Leaf $installFull) -ne "ZhangdengV2") -or ($installFull -eq [IO.Path]::GetPathRoot($installFull))) {
++    throw "Refusing to remove anything except a dedicated ZhangdengV2 installation directory."
++}
++if (-not (Test-Path -LiteralPath $installFull -PathType Container)) {
++    throw "Installation directory was not found: $installFull"
++}
++foreach ($required in @(
++    (Join-Path $installFull "app/ZhangdengV2.exe"),
++    (Join-Path $installFull "migration/MigrationWizard.exe"),
++    (Join-Path $installFull "src/super_brain/storage.py"),
++    (Join-Path $installFull "Uninstall-V2.ps1")
++)) {
++    if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
++        throw "Expected product install marker is missing; refusing removal: $required"
++    }
++}
++Write-Host "Only application files and shortcuts will be removed. V2 profile data under LOCALAPPDATA\ZhangdengV2\profile is kept."
++$confirmation = Read-Host "Type REMOVE V2 APPLICATION FILES to continue"
++if ($confirmation -cne "REMOVE V2 APPLICATION FILES") {
++    Write-Host "Cancelled; no files were removed."
++    exit 0
++}
++
++$startMenuFull = [IO.Path]::GetFullPath((Join-Path $env:APPDATA "Microsoft/Windows/Start Menu/Programs/掌灯 V2"))
++$desktopFull = [IO.Path]::GetFullPath([Environment]::GetFolderPath("Desktop"))
++$expectedTargets = @{
++    (Join-Path $startMenuFull "掌灯 V2.lnk") = [IO.Path]::GetFullPath((Join-Path $installFull "app/ZhangdengV2.exe"))
++    (Join-Path $startMenuFull "迁移旧版资料.lnk") = [IO.Path]::GetFullPath((Join-Path $installFull "migration/MigrationWizard.exe"))
++    (Join-Path $desktopFull "掌灯 V2.lnk") = [IO.Path]::GetFullPath((Join-Path $installFull "app/ZhangdengV2.exe"))
++}
++$shell = New-Object -ComObject WScript.Shell
++try {
++    foreach ($shortcutPath in $expectedTargets.Keys) {
++        if (-not (Test-Path -LiteralPath $shortcutPath -PathType Leaf)) { continue }
++        $shortcut = $shell.CreateShortcut($shortcutPath)
++        try {
++            $target = [IO.Path]::GetFullPath([string]$shortcut.TargetPath)
++            if ($target -ieq $expectedTargets[$shortcutPath]) {
++                Remove-Item -LiteralPath $shortcutPath
++            }
++        }
++        finally {
++            if ($shortcut) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shortcut) }
++        }
++    }
++}
++finally {
++    if ($shell) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell) }
++}
++if ((Test-Path -LiteralPath $startMenuFull -PathType Container) -and -not (Get-ChildItem -LiteralPath $startMenuFull -Force | Select-Object -First 1)) {
++    Remove-Item -LiteralPath $startMenuFull
++}
++if ([IO.Path]::GetFullPath($installFull).TrimEnd('\') -ine [IO.Path]::GetFullPath($expectedInstall).TrimEnd('\')) {
++    throw "Install path does not match the per-user product location; refusing recursive removal."
++}
++$reparseEntry = Get-ChildItem -LiteralPath $installFull -Force -Recurse | Where-Object {
++    ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0
++} | Select-Object -First 1
++if ($reparseEntry -or ((Get-Item -LiteralPath $installFull).Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
++    throw "The install tree contains a reparse point; refusing recursive removal."
++}
++Remove-Item -LiteralPath $installFull -Recurse -Force
++Write-Host "Application files removed. V2 profile data was preserved."
+diff --git a/packaging/windows/v2/build_v2_package.ps1 b/packaging/windows/v2/build_v2_package.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c8c0197368da59781752334b2775fdac838133a
+--- /dev/null
++++ b/packaging/windows/v2/build_v2_package.ps1
+@@ -0,0 +1,120 @@
++[CmdletBinding()]
++param(
++    [Parameter(Mandatory = $true)]
++    [string]$BuildPython,
++    [string]$OutputRoot = (Join-Path $PSScriptRoot "../../../out/def14-v2-package")
++)
++
++$ErrorActionPreference = "Stop"
++$repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "../../..")).Path
++$pythonPath = (Resolve-Path -LiteralPath $BuildPython -ErrorAction Stop).Path
++$outputFull = [IO.Path]::GetFullPath($OutputRoot)
++$requiredPyInstaller = "6.22.3"
++$requiredPySide = "6.8.3"
++
++if ($env:OS -ne "Windows_NT") { throw "V2 Windows package must be built on Windows." }
++$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
++$principal = [Security.Principal.WindowsPrincipal]::new($identity)
++if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
++    throw "Use a standard-user build shell; this package does not need administrator access."
++}
++if (-not (Test-Path -LiteralPath $pythonPath -PathType Leaf)) { throw "Build Python was not found." }
++if (Test-Path -LiteralPath $outputFull) {
++    throw "Output already exists; refusing to overwrite: $outputFull"
++}
++
++$versionsJson = & $pythonPath -c "import json, PyInstaller, PySide6; from PySide6.QtCore import QLibraryInfo; print(json.dumps({'python':'%d.%d.%d' % __import__('sys').version_info[:3], 'pyinstaller':PyInstaller.__version__, 'pyside':PySide6.__version__, 'qml':QLibraryInfo.path(QLibraryInfo.LibraryPath.QmlImportsPath)}))"
++if ($LASTEXITCODE -ne 0) { throw "Cannot inspect the requested isolated build environment." }
++$versions = $versionsJson | ConvertFrom-Json
++if ($versions.pyinstaller -ne $requiredPyInstaller) {
++    throw "Requires preinstalled PyInstaller $requiredPyInstaller; found $($versions.pyinstaller). No dependencies were installed."
++}
++if ($versions.pyside -ne $requiredPySide) {
++    throw "Requires PySide6 $requiredPySide to match this candidate; found $($versions.pyside)."
++}
++$qmlImports = [string]$versions.qml
++if (-not (Test-Path -LiteralPath $qmlImports -PathType Container)) {
++    throw "Qt QML import directory is missing; build stopped fail-closed."
++}
++
++$appRoot = Join-Path $repoRoot "v2/app"
++$sourceRoot = Join-Path $repoRoot "src"
++$qmlRoot = Join-Path $appRoot "qml"
++$appEntrypoint = Join-Path $appRoot "main.py"
++$migrationEntrypoint = Join-Path $repoRoot "v2/tools/migrate_profile_gui.py"
++$icon = Join-Path $sourceRoot "super_brain/assets/zhangdeng/ico/zhangdeng_windows_adaptive_dark.ico"
++$manifest = Join-Path $PSScriptRoot "../superbrain.manifest"
++foreach ($required in @($appEntrypoint, $migrationEntrypoint, $icon, $manifest, $qmlRoot, $sourceRoot)) {
++    if (-not (Test-Path -LiteralPath $required)) { throw "Required package input is missing: $required" }
++}
++
++New-Item -ItemType Directory -Path $outputFull | Out-Null
++$workRoot = Join-Path $outputFull "work"
++$specRoot = Join-Path $outputFull "spec"
++$appDist = Join-Path $outputFull "dist-app"
++$migrationDist = Join-Path $outputFull "dist-migration"
++$stage = Join-Path $outputFull "package"
++foreach ($folder in @(
++    $workRoot, $specRoot, $appDist, $migrationDist, $stage,
++    (Join-Path $workRoot "migration"), (Join-Path $specRoot "migration")
++)) {
++    New-Item -ItemType Directory -Path $folder | Out-Null
++}
++
++$sharedArgs = @(
++    "--noconfirm", "--windowed", "--onedir",
++    "--workpath", $workRoot,
++    "--specpath", $specRoot,
++    "--paths", $appRoot,
++    "--paths", $sourceRoot,
++    "--collect-submodules", "domain",
++    "--collect-submodules", "super_brain",
++    "--add-data", "$qmlRoot;qml",
++    "--icon", $icon,
++    "--manifest", $manifest
++)
++
++& $pythonPath -m PyInstaller @sharedArgs --name ZhangdengV2 --distpath $appDist $appEntrypoint
++if ($LASTEXITCODE -ne 0) { throw "V2 GUI build failed; outputs retained at $outputFull" }
++
++$migrationArgs = @(
++    "--noconfirm", "--windowed", "--onedir",
++    "--workpath", (Join-Path $workRoot "migration"),
++    "--specpath", (Join-Path $specRoot "migration"),
++    "--distpath", $migrationDist,
++    "--paths", $appRoot,
++    "--paths", $sourceRoot,
++    "--collect-submodules", "domain",
++    "--collect-submodules", "super_brain",
++    "--add-data", "$sourceRoot;src",
++    "--icon", $icon,
++    "--manifest", $manifest,
++    "--name", "MigrationWizard",
++    $migrationEntrypoint
++)
++& $pythonPath -m PyInstaller @migrationArgs
++if ($LASTEXITCODE -ne 0) { throw "Migration GUI build failed; outputs retained at $outputFull" }
++
++$payload = Join-Path $stage "payload"
++New-Item -ItemType Directory -Path (Join-Path $payload "app") | Out-Null
++New-Item -ItemType Directory -Path (Join-Path $payload "migration") | Out-Null
++Copy-Item -Path (Join-Path $appDist "ZhangdengV2\*") -Destination (Join-Path $payload "app") -Recurse
++Copy-Item -Path (Join-Path $migrationDist "MigrationWizard\*") -Destination (Join-Path $payload "migration") -Recurse
++# V2 resolves the inherited V1 source root relative to its frozen module paths.
++# Install it at the product root (alongside app/ and migration/), not under app/.
++# Do not ship stale interpreter caches from the checkout.
++$sourceStage = Join-Path $payload "src"
++$copyOutput = & robocopy.exe $sourceRoot $sourceStage /E /XD __pycache__ .pytest_cache .mypy_cache /XF *.pyc *.pyo /NFL /NDL /NJH /NJS /NC /NS
++$copyCode = $LASTEXITCODE
++if ($copyCode -ge 8) { throw "Could not stage inherited source files (robocopy exit $copyCode)." }
++Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Install-V2.ps1") -Destination $stage
++Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Uninstall-V2.ps1") -Destination $stage
++Copy-Item -LiteralPath (Join-Path $PSScriptRoot "README.md") -Destination $stage
++
++$archive = Join-Path $outputFull "ZhangdengV2-Setup.zip"
++Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $archive -CompressionLevel Optimal
++$digest = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
++Set-Content -LiteralPath (Join-Path $outputFull "SHA256SUMS.txt") -Encoding ascii -Value "$digest  ZhangdengV2-Setup.zip"
++Write-Host "Per-user setup archive created: $archive"
++Write-Host "SHA-256: $digest"
++Write-Warning "This script builds a package; it does not install it, run either application, sign binaries, or claim Windows UAT."
+diff --git a/v2/app/domain/workflow_center_lab.py b/v2/app/domain/workflow_center_lab.py
+index 3e9e4c6f9a871173c92495bb2d4c7e416525e76d..28997ea5876042fcbfac465d29038904bed77e45 100644
+--- a/v2/app/domain/workflow_center_lab.py
++++ b/v2/app/domain/workflow_center_lab.py
+@@ -173,30 +173,63 @@ class WorkflowCenterLabAdapter:
+             from super_brain.automation import WorkspaceService
+             if not items or len(items) > int(WorkspaceService.MAX_ITEMS):
+                 return None, "工作空间为空或超出 V1 目标数量限制。"
+-            app_adapter = self._workspace_execution_adapter.user_application_adapter
++            execution_adapter = self._workspace_execution_adapter
++            app_adapter = execution_adapter.user_application_adapter
+             targets = []
+             for item in items:
+-                if str(item.get("target_type")) != "application":
+-                    return None, "仅允许已登记应用构成的工作空间。"
+                 target_id = int(item["target_id"])
+-                app_adapter._assert_registered_target(
+-                    target_id=target_id, require_authorized=True, verify_content=True,
+-                )
+-                target_row = self.store.get_application_target(target_id)
+-                target = dict(target_row) if target_row is not None else None
+-                if (target is None or not bool(target["enabled"])
+-                        or str(target["executable_path"]) != str(app_adapter._record(target_id)["path"])
+-                        or str(target["canonical_path"]) != str(app_adapter._record(target_id)["canonical"])):
+-                    return None, "目标登记身份与工作空间事实不一致。"
+-                grant = self.tasks.permissions.check_application_launch("app.launch", target_id)
+-                if (str(grant.executable_path) != str(target["executable_path"])
+-                        or str(grant.canonical_path) != str(target["canonical_path"])):
+-                    return None, "应用启动权限与登记身份不一致。"
+-                targets.append({
+-                    "target_id": target_id,
+-                    "name": str(target.get("display_name", "已登记应用")),
+-                    "authorized": True,
+-                })
++                target_type = str(item.get("target_type", ""))
++                if target_type == "application":
++                    if app_adapter is None:
++                        return None, "本会话未接入受控的应用身份核验。"
++                    app_adapter._assert_registered_target(
++                        target_id=target_id, require_authorized=True, verify_content=True,
++                    )
++                    target_row = self.store.get_application_target(target_id)
++                    target = dict(target_row) if target_row is not None else None
++                    record = app_adapter._record(target_id)
++                    if (target is None or record is None or not bool(target["enabled"])
++                            or str(target["executable_path"]) != str(record["path"])
++                            or str(target["canonical_path"]) != str(record["canonical"])):
++                        return None, "应用登记身份与工作空间事实不一致。"
++                    grant = self.tasks.permissions.check_application_launch("app.launch", target_id)
++                    if (str(grant.executable_path) != str(target["executable_path"])
++                            or str(grant.canonical_path) != str(target["canonical_path"])):
++                        return None, "应用启动权限与登记身份不一致。"
++                    targets.append({
++                        "target_type": target_type,
++                        "target_id": target_id,
++                        "name": str(target.get("display_name", "已登记应用")),
++                        "authorized": True,
++                        "identity": dict(record["identity"]),
++                    })
++                    continue
++                if target_type == "directory":
++                    expected = execution_adapter._expected_target_facts(target_id, "directory")
++                    target_row = self.store.get_file_directory(target_id)
++                    target = dict(target_row) if target_row is not None else None
++                    if (expected is None or target is None or not bool(target.get("enabled"))
++                            or not execution_adapter._verify_directory_target_facts(
++                                self.store, target_id, expected,
++                            )):
++                        return None, "目录身份、登记状态或独立打开授权无法核验。"
++                    authorized_path, _ = self.tasks.permissions.check_file_directory(
++                        "filesystem.open_directory", target_id, "filesystem.open_directory",
++                    )
++                    if str(authorized_path) != str(expected["path"]):
++                        return None, "目录打开授权与已登记身份不一致。"
++                    display_path = str(target.get("display_path", expected["path"]))
++                    target_name = Path(display_path).name or "本机目录"
++                    targets.append({
++                        "target_type": target_type,
++                        "target_id": target_id,
++                        "name": target_name,
++                        "authorized": True,
++                        "identity": dict(expected["identity"]),
++                        "directory_key": str(expected["directory_key"]),
++                    })
++                    continue
++                return None, "工作空间包含不支持的目标类型；保持阻断。"
+             return {
+                 "workspace_id": str(workspace_id),
+                 "name": str(workspace.get("name", "未命名工作空间")),
+@@ -227,34 +260,28 @@ class WorkflowCenterLabAdapter:
+                     "仅确认工作空间配置引用；未核验目标身份、文件状态或执行权限。"
+                     if draft_only else ""
+                 )
+-                for item in items:
+-                    target_row = (self.store.get_application_target(int(item["target_id"]))
+-                              if str(item.get("target_type")) == "application" else None)
+-                    target = dict(target_row) if target_row is not None else None
+-                    if draft_only:
+-                        target_names.append(
+-                            str(target.get("display_name", "已登记应用")) if target is not None
+-                            else "已保存目标"
+-                        )
+-                        continue
+-                    if target is None or not bool(target["enabled"]):
+-                        available = False
+-                        reason = "含有未启用或非应用目标"
+-                        break
+-                    try:
+-                        grant = self.tasks.permissions.check_application_launch(
+-                            "app.launch", int(item["target_id"]),
++                if draft_only:
++                    for item in items:
++                        target_type = str(item.get("target_type", ""))
++                        target_id = int(item["target_id"])
++                        target_row = (
++                            self.store.get_application_target(target_id)
++                            if target_type == "application" else
++                            self.store.get_file_directory(target_id)
++                            if target_type == "directory" else None
+                         )
+-                        if (str(grant.executable_path) != str(target["executable_path"])
+-                                or str(grant.canonical_path) != str(target["canonical_path"])):
+-                            available = False
+-                            reason = "登记身份与启动权限不一致"
+-                            break
+-                    except Exception:
+-                        available = False
+-                        reason = "应用启动权限不可用"
+-                        break
+-                    target_names.append(str(target.get("display_name", "已登记应用")))
++                        target = dict(target_row) if target_row is not None else None
++                        if target_type == "application" and target is not None:
++                            target_names.append(str(target.get("display_name", "已登记应用")))
++                        elif target_type == "directory" and target is not None:
++                            target_names.append(Path(str(target.get("display_path", ""))).name or "本机目录")
++                        else:
++                            target_names.append("已保存目标")
++                else:
++                    snapshot, reason = self._workspace_target_records(workspace_id)
++                    available = snapshot is not None
++                    if snapshot is not None:
++                        target_names = [str(target["name"]) for target in snapshot["targets"]]
+                 if not draft_only and not row.get("enabled"):
+                     reason = "工作空间已停用"
+                 result.append({
+@@ -265,8 +292,8 @@ class WorkflowCenterLabAdapter:
+                     "version": int(row.get("version", 0)),
+                     "enabled": bool(row.get("enabled", False)),
+                     "available": available,
+-                    "reason": reason or ("目标与启动权限可用；加入草稿时将重新核验文件身份。" if available
+-                                          else "没有可用的已授权应用目标"),
++                    "reason": reason or ("目标与独立权限可用；加入草稿时将重新核验身份。" if available
++                                          else "没有可用的已授权目标"),
+                     "targets": target_names,
+                 })
+             return result
+@@ -2928,9 +2955,12 @@ class WorkflowCenterLabAdapter:
+             target_items = target.get("items")
+             if (fresh_workspace is None or not isinstance(target_items, list)
+                     or len(target_items) != len(fresh_workspace["targets"])
+-                    or any(int(target_item.get("target_id", -1)) != int(current_item["target_id"])
+-                           or str(target_item.get("display_name", "")) != str(current_item["name"])
+-                           for target_item, current_item in zip(target_items, fresh_workspace["targets"]))):
++                    or any(
++                        str(target_item.get("target_type", "")) != str(current_item["target_type"])
++                        or int(target_item.get("target_id", -1)) != int(current_item["target_id"])
++                        or str(target_item.get("display_name", "")) != str(current_item["name"])
++                        for target_item, current_item in zip(target_items, fresh_workspace["targets"])
++                    )):
+                 self._status = reason or "审批所绑定的应用身份、权限或文件状态已变化；没有批准。"
+                 return False
+         except Exception:
+diff --git a/v2/app/qml/components/ZDDateTimeFilterField.qml b/v2/app/qml/components/ZDDateTimeFilterField.qml
+new file mode 100644
+index 0000000000000000000000000000000000000000..07f7f307e70c66d18ec3a8e74d8fd66e40273970
+--- /dev/null
++++ b/v2/app/qml/components/ZDDateTimeFilterField.qml
+@@ -0,0 +1,296 @@
++pragma ComponentBehavior: Bound
++
++import QtQuick
++import QtQuick.Controls
++import QtQuick.Layouts
++import "../theme" as Theme
++
++Item {
++    id: root
++    objectName: "zdDateTimeFilterField"
++
++    property string inputObjectName: ""
++    property string value: ""
++    property string initialTime: "00:00:00"
++    property bool dateSelected: false
++    property date selectedDate: new Date()
++    property date visibleMonth: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
++    property string timeText: initialTime
++    property string validationMessage: ""
++    property string lastAcceptedValue: ""
++    readonly property bool inputValid: (!value && !dateSelected)
++        || (dateSelected && isLocalTimeValid())
++
++    signal valueAccepted(string value)
++
++    implicitWidth: row.implicitWidth
++    implicitHeight: row.implicitHeight + (validationMessage.length ? validationLabel.implicitHeight + 4 : 0)
++
++    function pad(value) {
++        return Number(value) < 10 ? "0" + Number(value) : String(value)
++    }
++
++    function dateText(value) {
++        return value.getFullYear() + "-" + pad(value.getMonth() + 1) + "-" + pad(value.getDate())
++    }
++
++    function monthText(value) {
++        return value.getFullYear() + "年" + pad(value.getMonth() + 1) + "月"
++    }
++
++    function sameDate(left, right) {
++        return left.getFullYear() === right.getFullYear()
++            && left.getMonth() === right.getMonth()
++            && left.getDate() === right.getDate()
++    }
++
++    function dateForCell(index) {
++        const first = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1)
++        const mondayOffset = (first.getDay() + 6) % 7
++        return new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1 - mondayOffset + index)
++    }
++
++    function parsedTime() {
++        const match = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(timeText)
++        if (!match)
++            return null
++        const hour = Number(match[1])
++        const minute = Number(match[2])
++        const second = match[3] === undefined ? 0 : Number(match[3])
++        if (hour > 23 || minute > 59 || second > 59)
++            return null
++        return { hour: hour, minute: minute, second: second }
++    }
++
++    function isLocalTimeValid() {
++        const time = parsedTime()
++        if (!time)
++            return false
++        const local = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(),
++            time.hour, time.minute, time.second, 0)
++        return local.getFullYear() === selectedDate.getFullYear()
++            && local.getMonth() === selectedDate.getMonth()
++            && local.getDate() === selectedDate.getDate()
++            && local.getHours() === time.hour && local.getMinutes() === time.minute
++            && local.getSeconds() === time.second
++    }
++
++    function syncFromValue() {
++        if (!value) {
++            dateSelected = false
++            selectedDate = new Date()
++            visibleMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
++            timeText = initialTime
++            validationMessage = ""
++            return
++        }
++        const parsed = new Date(value)
++        if (isNaN(parsed.getTime())) {
++            dateSelected = false
++            validationMessage = "当前日期无法识别，请重新选择。"
++            return
++        }
++        selectedDate = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate())
++        visibleMonth = new Date(parsed.getFullYear(), parsed.getMonth(), 1)
++        timeText = pad(parsed.getHours()) + ":" + pad(parsed.getMinutes()) + ":" + pad(parsed.getSeconds())
++        dateSelected = true
++        validationMessage = ""
++    }
++
++    function commitCurrent() {
++        if (!dateSelected)
++            return false
++        const time = parsedTime()
++        if (!time) {
++            validationMessage = "请输入 24 小时制时间，例如 09:30 或 09:30:00。"
++            return false
++        }
++        const local = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(),
++            time.hour, time.minute, time.second, 0)
++        if (local.getFullYear() !== selectedDate.getFullYear()
++                || local.getMonth() !== selectedDate.getMonth()
++                || local.getDate() !== selectedDate.getDate()
++                || local.getHours() !== time.hour || local.getMinutes() !== time.minute
++                || local.getSeconds() !== time.second) {
++            validationMessage = "这个本机时间无效，请调整日期或时间。"
++            return false
++        }
++        validationMessage = ""
++        const nextValue = local.toISOString()
++        if (nextValue === value || nextValue === lastAcceptedValue)
++            return true
++        lastAcceptedValue = nextValue
++        valueAccepted(nextValue)
++        return true
++    }
++
++    function clearValue() {
++        dateSelected = false
++        lastAcceptedValue = ""
++        validationMessage = ""
++        valueAccepted("")
++    }
++
++    function chooseDate(value) {
++        selectedDate = new Date(value.getFullYear(), value.getMonth(), value.getDate())
++        visibleMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
++        dateSelected = true
++        calendarPopup.close()
++        commitCurrent()
++    }
++
++    onValueChanged: {
++        lastAcceptedValue = value
++        syncFromValue()
++    }
++    Component.onCompleted: syncFromValue()
++
++    RowLayout {
++        id: row
++        anchors.left: parent.left
++        anchors.right: parent.right
++        spacing: 6
++
++        ZDButton {
++            objectName: root.inputObjectName + "CalendarButton"
++            text: root.dateSelected ? root.dateText(root.selectedDate) : "选择日期"
++            accessibleLabel: root.dateSelected
++                ? "选择日期，当前为 " + root.dateText(root.selectedDate)
++                : "选择修改时间日期"
++            tone: "secondary"
++            onClicked: {
++                root.visibleMonth = new Date(root.selectedDate.getFullYear(), root.selectedDate.getMonth(), 1)
++                calendarPopup.open()
++            }
++        }
++
++        ZDTextField {
++            objectName: root.inputObjectName
++            Layout.fillWidth: true
++            enabled: root.dateSelected
++            text: root.timeText
++            placeholderText: "时间 HH:mm:ss"
++            Accessible.name: "本机时间，24 小时制"
++            onTextEdited: root.timeText = text
++            onEditingFinished: root.commitCurrent()
++            Keys.onReturnPressed: function(event) {
++                root.commitCurrent()
++                event.accepted = true
++            }
++            Keys.onEnterPressed: function(event) {
++                root.commitCurrent()
++                event.accepted = true
++            }
++        }
++
++        ZDButton {
++            objectName: root.inputObjectName + "ClearButton"
++            text: "清除"
++            accessibleLabel: "清除修改时间筛选"
++            tone: "quiet"
++            enabled: root.dateSelected
++            onClicked: root.clearValue()
++        }
++    }
++
++    Label {
++        id: validationLabel
++        anchors.left: parent.left
++        anchors.right: parent.right
++        anchors.top: row.bottom
++        anchors.topMargin: 4
++        visible: root.validationMessage.length > 0
++        text: root.validationMessage
++        color: Theme.Palette.warningText
++        font.pixelSize: Theme.Metrics.metadataText
++        wrapMode: Text.Wrap
++    }
++
++    Popup {
++        id: calendarPopup
++        objectName: root.inputObjectName + "CalendarPopup"
++        x: 0
++        y: root.height
++        width: 304
++        padding: 12
++        modal: true
++        focus: true
++        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
++
++        background: Rectangle {
++            radius: Theme.Palette.panelRadius
++            color: Theme.Palette.surface
++            border.color: Theme.Palette.border
++            border.width: 1
++        }
++
++        contentItem: ColumnLayout {
++            spacing: 8
++
++            RowLayout {
++                Layout.fillWidth: true
++                ZDButton {
++                    objectName: root.inputObjectName + "PreviousMonth"
++                    text: "上月"
++                    accessibleLabel: "显示上一个月"
++                    tone: "quiet"
++                    onClicked: root.visibleMonth = new Date(root.visibleMonth.getFullYear(),
++                        root.visibleMonth.getMonth() - 1, 1)
++                }
++                Label {
++                    Layout.fillWidth: true
++                    text: root.monthText(root.visibleMonth)
++                    color: Theme.Palette.textPrimary
++                    font.weight: Font.DemiBold
++                    horizontalAlignment: Text.AlignHCenter
++                }
++                ZDButton {
++                    objectName: root.inputObjectName + "NextMonth"
++                    text: "下月"
++                    accessibleLabel: "显示下一个月"
++                    tone: "quiet"
++                    onClicked: root.visibleMonth = new Date(root.visibleMonth.getFullYear(),
++                        root.visibleMonth.getMonth() + 1, 1)
++                }
++            }
++
++            GridLayout {
++                Layout.fillWidth: true
++                columns: 7
++                columnSpacing: 2
++                rowSpacing: 2
++                Repeater {
++                    model: ["一", "二", "三", "四", "五", "六", "日"]
++                    delegate: Label {
++                        required property string modelData
++                        Layout.fillWidth: true
++                        text: modelData
++                        color: Theme.Palette.textMuted
++                        horizontalAlignment: Text.AlignHCenter
++                        Accessible.name: "星期" + modelData
++                    }
++                }
++                Repeater {
++                    model: 42
++                    delegate: ZDButton {
++                        required property int index
++                        property date cellDate: root.dateForCell(index)
++                        objectName: root.inputObjectName + "Day" + root.dateText(cellDate)
++                        Layout.preferredWidth: 36
++                        Layout.minimumWidth: 36
++                        implicitWidth: 36
++                        Layout.preferredHeight: 32
++                        leftPadding: 2
++                        rightPadding: 2
++                        text: String(cellDate.getDate())
++                        accessibleLabel: root.dateText(cellDate)
++                        highlighted: root.dateSelected && root.sameDate(cellDate, root.selectedDate)
++                        tone: highlighted ? "primary"
++                            : (cellDate.getMonth() === root.visibleMonth.getMonth() ? "secondary" : "quiet")
++                        onClicked: root.chooseDate(cellDate)
++                    }
++                }
++            }
++        }
++    }
++}
+diff --git a/v2/app/qml/components/qmldir b/v2/app/qml/components/qmldir
+index 2ea94b712a3178349ac1cf5f9be851c0846d7173..ae0a8128677b6902a6c93bde2f32b1e0aa8dd2c9 100644
+--- a/v2/app/qml/components/qmldir
++++ b/v2/app/qml/components/qmldir
+@@ -9,6 +9,7 @@ ZDButton 1.0 ZDButton.qml
+ ZDIcon 1.0 ZDIcon.qml
+ ZDLampMark 1.0 ZDLampMark.qml
+ ZDTextField 1.0 ZDTextField.qml
++ZDDateTimeFilterField 1.0 ZDDateTimeFilterField.qml
+ ZDComboBox 1.0 ZDComboBox.qml
+ ZDCheckBox 1.0 ZDCheckBox.qml
+ ZDSwitch 1.0 ZDSwitch.qml
+diff --git a/v2/app/qml/pages/AutomationPage.qml b/v2/app/qml/pages/AutomationPage.qml
+index 94ecb558c36081c9c59de9abcd3f6a6e1beac7a0..ea02d456ae6182219448d1f137687b40bf7d5658 100644
+--- a/v2/app/qml/pages/AutomationPage.qml
++++ b/v2/app/qml/pages/AutomationPage.qml
+@@ -70,8 +70,44 @@ Item {
+             return "一次性 · " + automationBridge.draftScheduleLocalDateTime + "（本机时间）"
+         if (automationBridge.draftScheduleKind === "daily")
+             return "每日 · " + automationBridge.draftScheduleLocalTime + "（本机时间）"
+-        return "每周 · " + automationBridge.draftScheduleWeekdays + " · "
+-            + automationBridge.draftScheduleLocalTime + "（本机时间；周一为 0）"
++        return "每周 · " + scheduleWeekdaySummary() + " · "
++            + automationBridge.draftScheduleLocalTime + "（本机时间）"
++    }
++    function selectedWeekdayNumbers() {
++        const raw = automationBridge ? automationBridge.draftScheduleWeekdays : ""
++        const parts = Array.isArray(raw) ? raw : String(raw || "").split(",")
++        const selected = []
++        for (let i = 0; i < parts.length; ++i) {
++            const token = String(parts[i]).trim()
++            if (!token.length)
++                continue
++            const value = Number(token)
++            if (Number.isInteger(value) && value >= 0 && value <= 6 && selected.indexOf(value) < 0)
++                selected.push(value)
++        }
++        return selected.sort(function(a, b) { return a - b })
++    }
++    function isWeekdaySelected(day) {
++        return selectedWeekdayNumbers().indexOf(Number(day)) >= 0
++    }
++    function scheduleWeekdaySummary() {
++        const labels = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
++        const selected = selectedWeekdayNumbers()
++        if (!selected.length)
++            return "未选择星期"
++        return selected.map(function(day) { return labels[day] }).join("、")
++    }
++    function setWeekdaySelected(day, checked) {
++        let selected = selectedWeekdayNumbers()
++        const target = Number(day)
++        if (checked && selected.indexOf(target) < 0)
++            selected.push(target)
++        if (!checked)
++            selected = selected.filter(function(value) { return value !== target })
++        if (!selected.length)
++            return false
++        selected.sort(function(a, b) { return a - b })
++        return automationBridge.setDraftScheduleWeekdays(selected.join(","))
+     }
+     function ruleMatches(item) {
+         var categories = { manual: "手动", once: "一次性", daily: "每日", weekly: "每周",
+@@ -627,15 +663,31 @@ Item {
+                             text: root.automationBridge.draftScheduleLocalTime
+                             onTextEdited: root.automationBridge.setDraftScheduleLocalTime(text)
+                         }
+-                        ZDTextField {
++                        Flow {
+                             objectName: "automationScheduleWeekdays"
++                            Layout.columnSpan: automationLabEditor.columns
+                             visible: root.automationBridge.scheduleMode
+                                 && root.automationBridge.draftTriggerType === "schedule"
+                                 && root.automationBridge.draftScheduleKind === "weekly"
+                             Layout.fillWidth: true
+-                            placeholderText: "星期序号，例如 0,2,4（周一为 0）"
+-                            text: root.automationBridge.draftScheduleWeekdays
+-                            onTextEdited: root.automationBridge.setDraftScheduleWeekdays(text)
++                            spacing: 6
++                            Repeater {
++                                model: [
++                                    { day: 0, label: "周一" }, { day: 1, label: "周二" },
++                                    { day: 2, label: "周三" }, { day: 3, label: "周四" },
++                                    { day: 4, label: "周五" }, { day: 5, label: "周六" },
++                                    { day: 6, label: "周日" }
++                                ]
++                                delegate: ZDCheckBox {
++                                    required property var modelData
++                                    objectName: "automationScheduleWeekday" + modelData.day
++                                    text: modelData.label
++                                    checked: root.isWeekdaySelected(modelData.day)
++                                    enabled: !root.automationBridge.unresolved
++                                        && (!checked || root.selectedWeekdayNumbers().length > 1)
++                                    onToggled: root.setWeekdaySelected(modelData.day, checked)
++                                }
++                            }
+                         }
+                         Label {
+                             visible: root.automationBridge.scheduleMode
+diff --git a/v2/app/qml/pages/FilesPage.qml b/v2/app/qml/pages/FilesPage.qml
+index f39810ae34981ad084431a604b5b01b9da9a4c45..ef2c40a5b5b7c46c133f94afb4497710d1a62cc0 100644
+--- a/v2/app/qml/pages/FilesPage.qml
++++ b/v2/app/qml/pages/FilesPage.qml
+@@ -11,7 +11,13 @@ Item {
+ 
+     function syncMetadataFilters() {
+         fileSearch.updateMetadataFilters(minimumSizeInput.text, maximumSizeInput.text,
+-            modifiedAfterInput.text, modifiedBeforeInput.text)
++            modifiedAfterInput.value, modifiedBeforeInput.value)
++    }
++
++    function searchFiles() {
++        if (!modifiedAfterInput.inputValid || !modifiedBeforeInput.inputValid)
++            return false
++        return fileSearch.search()
+     }
+ 
+     ScrollView {
+@@ -232,8 +238,8 @@ Item {
+                         placeholderText: "例如：报告"
+                         selectByMouse: true
+                         onTextEdited: fileSearch.updateKeyword(text)
+-                        Keys.onReturnPressed: fileSearch.search()
+-                        Keys.onEnterPressed: fileSearch.search()
++                        Keys.onReturnPressed: root.searchFiles()
++                        Keys.onEnterPressed: root.searchFiles()
+                     }
+                     ZDTextField {
+                         id: extensionInput
+@@ -244,8 +250,8 @@ Item {
+                         placeholderText: "例如：.txt,.md"
+                         selectByMouse: true
+                         onTextEdited: fileSearch.updateExtensionFilter(text)
+-                        Keys.onReturnPressed: fileSearch.search()
+-                        Keys.onEnterPressed: fileSearch.search()
++                        Keys.onReturnPressed: root.searchFiles()
++                        Keys.onEnterPressed: root.searchFiles()
+                     }
+                     Label { text: "最小大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                     Label { text: "最大大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+@@ -259,8 +265,8 @@ Item {
+                         selectByMouse: true
+                         inputMethodHints: Qt.ImhDigitsOnly
+                         onTextEdited: root.syncMetadataFilters()
+-                        Keys.onReturnPressed: fileSearch.search()
+-                        Keys.onEnterPressed: fileSearch.search()
++                        Keys.onReturnPressed: root.searchFiles()
++                        Keys.onEnterPressed: root.searchFiles()
+                     }
+                     ZDTextField {
+                         id: maximumSizeInput
+@@ -272,34 +278,36 @@ Item {
+                         selectByMouse: true
+                         inputMethodHints: Qt.ImhDigitsOnly
+                         onTextEdited: root.syncMetadataFilters()
+-                        Keys.onReturnPressed: fileSearch.search()
+-                        Keys.onEnterPressed: fileSearch.search()
++                        Keys.onReturnPressed: root.searchFiles()
++                        Keys.onEnterPressed: root.searchFiles()
+                     }
+-                    Label { text: "修改时间起点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+-                    Label { text: "修改时间终点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+-                    ZDTextField {
++                    Label { text: "修改时间起点（本机时间）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
++                    Label { text: "修改时间终点（本机时间）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
++                    ZDDateTimeFilterField {
+                         id: modifiedAfterInput
+-                        objectName: "fileSearchModifiedAfterInput"
++                        objectName: "fileSearchModifiedAfterControl"
++                        inputObjectName: "fileSearchModifiedAfterInput"
+                         Layout.fillWidth: true
+                         enabled: fileSearch.enabled && !fileSearch.busy
+-                        text: fileSearch.modifiedAfterFilter
+-                        placeholderText: "例如：2026-11-28T00:00:00Z"
+-                        selectByMouse: true
+-                        onTextEdited: root.syncMetadataFilters()
+-                        Keys.onReturnPressed: fileSearch.search()
+-                        Keys.onEnterPressed: fileSearch.search()
++                        value: fileSearch.modifiedAfterFilter
++                        initialTime: "00:00:00"
++                        onValueAccepted: function(value) {
++                            fileSearch.updateMetadataFilters(minimumSizeInput.text, maximumSizeInput.text,
++                                value, modifiedBeforeInput.value)
++                        }
+                     }
+-                    ZDTextField {
++                    ZDDateTimeFilterField {
+                         id: modifiedBeforeInput
+-                        objectName: "fileSearchModifiedBeforeInput"
++                        objectName: "fileSearchModifiedBeforeControl"
++                        inputObjectName: "fileSearchModifiedBeforeInput"
+                         Layout.fillWidth: true
+                         enabled: fileSearch.enabled && !fileSearch.busy
+-                        text: fileSearch.modifiedBeforeFilter
+-                        placeholderText: "例如：2026-11-28T23:59:59Z"
+-                        selectByMouse: true
+-                        onTextEdited: root.syncMetadataFilters()
+-                        Keys.onReturnPressed: fileSearch.search()
+-                        Keys.onEnterPressed: fileSearch.search()
++                        value: fileSearch.modifiedBeforeFilter
++                        initialTime: "23:59:59"
++                        onValueAccepted: function(value) {
++                            fileSearch.updateMetadataFilters(minimumSizeInput.text, maximumSizeInput.text,
++                                modifiedAfterInput.value, value)
++                        }
+                     }
+                 }
+ 
+@@ -814,9 +822,10 @@ Item {
+                 objectName: "fileSearchButton"
+                 text: fileSearch.busy ? "正在搜索…" : "搜索文件（只读）"
+                 highlighted: true
+-                enabled: fileSearch.canSearch
++                enabled: fileSearch.canSearch && modifiedAfterInput.inputValid
++                    && modifiedBeforeInput.inputValid
+                 Layout.fillWidth: true
+-                onClicked: fileSearch.search()
++                onClicked: root.searchFiles()
+             }
+             ZDButton {
+                 objectName: "fileSearchCancelButton"
+diff --git a/v2/tools/migrate_profile_gui.py b/v2/tools/migrate_profile_gui.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d16f204ba486ff1992ca9526cddacb42a5fe648f
+--- /dev/null
++++ b/v2/tools/migrate_profile_gui.py
+@@ -0,0 +1,404 @@
++"""Explicit desktop wizard for the existing offline V1-to-V2 migration.
++
++The wizard never discovers a source directory automatically. It reuses the
++same ProfileMigrationService and one-time confirmation contract as the CLI.
++"""
++from __future__ import annotations
++
++import os
++from pathlib import Path
++import sys
++
++from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal, Slot, Qt
++from PySide6.QtGui import QFont, QIcon
++from PySide6.QtWidgets import (
++    QApplication, QCheckBox, QDialog, QFileDialog, QGroupBox,
++    QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QPlainTextEdit,
++    QProgressBar, QScrollArea, QVBoxLayout, QWidget,
++)
++
++
++def _runtime_root() -> Path:
++    """Find the source checkout root or the app's bundled runtime root."""
++    candidates = [Path(sys.executable).resolve().parent]
++    if getattr(sys, "frozen", False):
++        extracted = getattr(sys, "_MEIPASS", None)
++        if extracted:
++            candidates.append(Path(extracted))
++    candidates.append(Path(__file__).resolve().parents[2])
++    for candidate in candidates:
++        if (candidate / "src").is_dir():
++            return candidate
++    raise RuntimeError("迁移组件缺少受支持的本机运行文件；没有访问或修改资料。")
++
++
++class _JobSignals(QObject):
++    finished = Signal(object)
++
++
++class _Job(QRunnable):
++    def __init__(self, operation):
++        super().__init__()
++        self.operation = operation
++        self.signals = _JobSignals()
++
++    @Slot()
++    def run(self):
++        try:
++            self.signals.finished.emit({"ok": True, "value": self.operation()})
++        except Exception as exc:  # The UI reports a safe, bounded failure.
++            self.signals.finished.emit({
++                "ok": False,
++                "message": str(exc) if exc.__class__.__name__ == "MigrationError"
++                    else "所选来源无法安全预览；没有修改资料。",
++                "error_type": type(exc).__name__,
++            })
++
++
++class MigrationDialog(QDialog):
++    def __init__(self, service, parent=None):
++        super().__init__(parent)
++        self.service = service
++        self.source_path = ""
++        self.preview = None
++        self.busy_operation = ""
++        self.job = None
++        self._pool = QThreadPool.globalInstance()
++
++        self.setWindowTitle("掌灯 · 旧版资料迁移")
++        self.setMinimumSize(620, 520)
++        self.resize(720, 610)
++        self.setStyleSheet("""
++            QDialog { background: #f4f7fb; color: #20324a; }
++            QLabel { color: #263a53; font-size: 13px; }
++            QLabel#migrationStatus { color: #34516f; padding: 4px 2px; }
++            QLabel#migrationPreviewSummary { color: #1d3552; font-weight: 600; }
++            QLabel#migrationConfirmationPhrase {
++                background: #edf4fc; border: 1px solid #ccdaea;
++                border-radius: 8px; padding: 9px 12px; color: #173f70;
++            }
++            QGroupBox {
++                background: #ffffff; border: 1px solid #d9e2ed;
++                border-radius: 10px; margin-top: 12px; padding: 12px;
++                font-size: 13px; font-weight: 600; color: #253c59;
++            }
++            QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 5px; }
++            QLineEdit, QPlainTextEdit {
++                background: #ffffff; border: 1px solid #c8d5e4;
++                border-radius: 7px; padding: 8px; color: #20324a;
++                min-height: 20px;
++                selection-background-color: #397ac0;
++            }
++            QLineEdit:focus, QPlainTextEdit:focus { border: 2px solid #397ac0; }
++            QLineEdit:disabled { background: #f0f3f7; color: #6f7d8e; }
++            QCheckBox { spacing: 8px; color: #263a53; min-height: 26px; }
++            QPushButton {
++                background: #ffffff; border: 1px solid #c8d5e4;
++                border-radius: 7px; min-height: 34px; padding: 0 14px;
++                color: #20324a; font-weight: 600;
++            }
++            QPushButton:hover { background: #edf4fc; border-color: #8daed1; }
++            QPushButton:pressed { background: #dce9f7; }
++            QPushButton:disabled { background: #edf0f4; color: #8793a1; border-color: #dfe4ea; }
++            QPushButton#migrationConfirmButton {
++                background: #2869ad; color: #ffffff; border-color: #2869ad;
++            }
++            QPushButton#migrationConfirmButton:hover { background: #205b99; }
++            QPushButton#migrationConfirmButton:disabled {
++                background: #dfe7f0; color: #738197; border-color: #dfe7f0;
++            }
++            QProgressBar {
++                border: 0; border-radius: 3px; background: #e5edf6;
++                min-height: 6px; max-height: 6px; text-align: center;
++            }
++            QProgressBar::chunk { border-radius: 3px; background: #397ac0; }
++        """)
++
++        layout = QVBoxLayout(self)
++        layout.setContentsMargins(24, 22, 24, 22)
++        layout.setSpacing(14)
++
++        title = QLabel("将旧版资料带入掌灯 V2")
++        title.setStyleSheet("font-size: 20px; font-weight: 650; color: #172b45;")
++        layout.addWidget(title)
++        intro = QLabel(
++            "迁移只读取你明确选择的本机资料，并在尚不存在的 V2 资料区创建副本。"
++            "不会修改旧版来源，也不会覆盖或合并已有的 V2 资料。"
++        )
++        intro.setWordWrap(True)
++        intro.setStyleSheet("font-size: 13px; color: #40536b;")
++        layout.addWidget(intro)
++
++        self.body_scroll = QScrollArea()
++        self.body_scroll.setObjectName("migrationWizardScrollArea")
++        self.body_scroll.setWidgetResizable(True)
++        self.body_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
++        self.body = QWidget()
++        body_layout = QVBoxLayout(self.body)
++        body_layout.setContentsMargins(0, 2, 0, 2)
++        body_layout.setSpacing(12)
++        self.body_scroll.setWidget(self.body)
++        layout.addWidget(self.body_scroll, 1)
++
++        source_group = QGroupBox("选择旧版资料位置")
++        source_layout = QVBoxLayout(source_group)
++        source_row = QHBoxLayout()
++        self.source_display = QLineEdit()
++        self.source_display.setObjectName("migrationSourceDirectory")
++        self.source_display.setReadOnly(True)
++        self.source_display.setPlaceholderText("尚未选择资料文件夹")
++        self.select_button = QPushButton("选择文件夹…")
++        self.select_button.setObjectName("migrationSelectSourceButton")
++        self.select_button.clicked.connect(self._select_source)
++        source_row.addWidget(self.source_display, 1)
++        source_row.addWidget(self.select_button)
++        source_layout.addLayout(source_row)
++        body_layout.addWidget(source_group)
++
++        preview_group = QGroupBox("核对迁移内容")
++        preview_layout = QVBoxLayout(preview_group)
++        self.summary = QLabel("选择文件夹后，先生成只读预览。")
++        self.summary.setObjectName("migrationPreviewSummary")
++        self.summary.setWordWrap(True)
++        preview_layout.addWidget(self.summary)
++        self.assets = QPlainTextEdit()
++        self.assets.setObjectName("migrationPreviewAssets")
++        self.assets.setReadOnly(True)
++        self.assets.setPlaceholderText("预览只列出将复制的文件名，不显示个人正文。")
++        self.assets.setMinimumHeight(125)
++        preview_layout.addWidget(self.assets)
++        self.notes = QLabel("")
++        self.notes.setWordWrap(True)
++        self.notes.setStyleSheet("color: #805d12;")
++        preview_layout.addWidget(self.notes)
++        body_layout.addWidget(preview_group)
++
++        confirm_group = QGroupBox("明确确认后才会开始")
++        confirm_layout = QVBoxLayout(confirm_group)
++        self.consent = QCheckBox(
++            "我确认已核对来源，并理解迁移会新建 V2 资料副本；不会修改旧版来源。"
++        )
++        self.consent.setObjectName("migrationExplicitConsent")
++        self.consent.setEnabled(False)
++        self.consent.toggled.connect(self._sync_enabled)
++        confirm_layout.addWidget(self.consent)
++        phrase_label = QLabel("本次一次性确认短语（需完整输入）：")
++        confirm_layout.addWidget(phrase_label)
++        self.phrase = QLabel("—")
++        self.phrase.setObjectName("migrationConfirmationPhrase")
++        self.phrase.setTextInteractionFlags(Qt.TextSelectableByMouse)
++        self.phrase.setStyleSheet(
++            "font-family: Consolas, monospace; font-size: 13px; color: #173f70;"
++        )
++        confirm_layout.addWidget(self.phrase)
++        self.phrase_input = QLineEdit()
++        self.phrase_input.setObjectName("migrationConfirmationInput")
++        self.phrase_input.setPlaceholderText("输入上方完整短语；其他输入均取消")
++        self.phrase_input.setEnabled(False)
++        self.phrase_input.textChanged.connect(self._sync_enabled)
++        confirm_layout.addWidget(self.phrase_input)
++        body_layout.addWidget(confirm_group)
++        body_layout.addStretch(1)
++
++        self.status = QLabel("尚未读取任何用户选择的来源。")
++        self.status.setObjectName("migrationStatus")
++        self.status.setWordWrap(True)
++        layout.addWidget(self.status)
++        self.progress = QProgressBar()
++        self.progress.setObjectName("migrationProgress")
++        self.progress.setRange(0, 0)
++        self.progress.hide()
++        layout.addWidget(self.progress)
++
++        buttons = QHBoxLayout()
++        buttons.addStretch(1)
++        self.preview_button = QPushButton("生成只读预览")
++        self.preview_button.setObjectName("migrationPreviewButton")
++        self.preview_button.clicked.connect(self._start_preview)
++        self.cancel_button = QPushButton("取消预览")
++        self.cancel_button.setObjectName("migrationCancelPreviewButton")
++        self.cancel_button.clicked.connect(self._cancel_preview)
++        self.confirm_button = QPushButton("开始迁移")
++        self.confirm_button.setObjectName("migrationConfirmButton")
++        self.confirm_button.setEnabled(False)
++        self.confirm_button.clicked.connect(self._confirm)
++        self.close_button = QPushButton("关闭")
++        self.close_button.setObjectName("migrationCloseButton")
++        self.close_button.clicked.connect(self.close)
++        buttons.addWidget(self.preview_button)
++        buttons.addWidget(self.cancel_button)
++        buttons.addWidget(self.confirm_button)
++        buttons.addWidget(self.close_button)
++        layout.addLayout(buttons)
++        self._sync_enabled()
++
++    def _set_busy(self, operation: str):
++        self.busy_operation = operation
++        busy = bool(operation)
++        self.progress.setVisible(busy)
++        for widget in (self.select_button, self.preview_button, self.cancel_button,
++                       self.confirm_button, self.close_button):
++            widget.setEnabled(not busy)
++        if not busy:
++            self._sync_enabled()
++
++    def _sync_enabled(self, *_args):
++        if self.busy_operation:
++            return
++        has_preview = self.preview is not None
++        self.preview_button.setEnabled(bool(self.source_path) and not has_preview)
++        self.cancel_button.setEnabled(has_preview)
++        self.consent.setEnabled(has_preview)
++        self.phrase_input.setEnabled(has_preview)
++        exact = has_preview and self.phrase_input.text() == f"迁移 {self.preview.token}"
++        self.confirm_button.setEnabled(bool(exact and self.consent.isChecked()))
++
++    def _select_source(self):
++        selected = QFileDialog.getExistingDirectory(
++            self, "选择旧版本机资料文件夹", self.source_path,
++            QFileDialog.ShowDirsOnly | QFileDialog.DontResolveSymlinks,
++        )
++        if not selected:
++            return
++        self._cancel_preview()
++        self.source_path = selected
++        self.source_display.setText(selected)
++        self.status.setText("来源已选择；尚未读取。点击“生成只读预览”继续。")
++        self._sync_enabled()
++
++    def _start_preview(self):
++        if not self.source_path or self.preview is not None or self.busy_operation:
++            return
++        self.status.setText("正在检查用户选择的来源和允许迁移的文件清单…")
++        self._set_busy("preview")
++        self.job = _Job(lambda: self.service.preview(Path(self.source_path)))
++        self.job.signals.finished.connect(self._finish_preview)
++        self._pool.start(self.job)
++
++    @Slot(object)
++    def _finish_preview(self, outcome):
++        self.job = None
++        self._set_busy("")
++        if not outcome.get("ok"):
++            self.status.setText(str(outcome.get("message", "来源无法安全预览。")))
++            return
++        self.preview = outcome["value"]
++        self.assets.setPlainText("\n".join(self.preview.artifact_names) or "没有可迁移的文件")
++        self.summary.setText(
++            f"V1 数据结构版本：{self.preview.schema_version}；"
++            f"待复制资产：{len(self.preview.artifact_names)} 项，"
++            f"合计 {self.preview.total_bytes:,} 字节。"
++        )
++        self.notes.setText("\n".join(self.preview.notes))
++        self.phrase.setText(f"迁移 {self.preview.token}")
++        self.status.setText("只读预览完成。尚未写入 V2 资料区，也没有修改来源。")
++        self.consent.setChecked(False)
++        self.phrase_input.clear()
++        self._sync_enabled()
++
++    def _cancel_preview(self):
++        if self.busy_operation:
++            return
++        if self.preview is not None:
++            self.service.cancel(self.preview.token)
++        self.preview = None
++        self.assets.clear()
++        self.summary.setText("选择文件夹后，先生成只读预览。")
++        self.notes.clear()
++        self.phrase.setText("—")
++        self.phrase_input.clear()
++        self.consent.setChecked(False)
++        self.status.setText("已取消预览；来源与 V2 资料区均未改变。")
++        self._sync_enabled()
++
++    def _confirm(self):
++        if (self.preview is None or not self.consent.isChecked()
++                or self.phrase_input.text() != f"迁移 {self.preview.token}"):
++            return
++        answer = QMessageBox.question(
++            self, "最后确认迁移",
++            "现在将在不存在的 V2 资料区创建经复核的副本。\n"
++            "旧版来源保持不变；已有 V2 资料不会覆盖或合并。\n\n是否继续？",
++            QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
++        )
++        if answer != QMessageBox.Yes:
++            return
++        token = self.preview.token
++        self.status.setText("正在创建并独立核验 V2 资料副本…请等待结果。")
++        self._set_busy("confirm")
++        self.job = _Job(lambda: self.service.confirm(token, user_confirmed=True))
++        self.job.signals.finished.connect(self._finish_confirm)
++        self._pool.start(self.job)
++
++    @Slot(object)
++    def _finish_confirm(self, outcome):
++        self.job = None
++        self._set_busy("")
++        if not outcome.get("ok"):
++            self.preview = None
++            self.status.setText(str(outcome.get("message", "迁移结果无法确认。")))
++            self._sync_enabled()
++            return
++        result = outcome["value"]
++        self.preview = None
++        self.phrase_input.clear()
++        self.consent.setChecked(False)
++        self.status.setText(str(result.get("message", "迁移结果需要核对。")))
++        if result.get("success"):
++            self.summary.setText("迁移结果：" + str(result.get("state", "unknown")))
++            self.assets.appendPlainText("\n迁移结果已由既有服务返回；不会自动重复迁移。")
++        else:
++            self.summary.setText("没有确认迁移成功；请按状态说明处理，不会自动重试。")
++        self._sync_enabled()
++
++    def closeEvent(self, event):
++        if self.busy_operation == "confirm":
++            QMessageBox.information(
++                self, "正在核验迁移结果", "迁移服务正在完成事务和回读核验，请等待状态返回后再关闭。",
++            )
++            event.ignore()
++            return
++        if self.busy_operation == "preview":
++            QMessageBox.information(
++                self, "正在检查来源", "只读预览正在检查所选来源，请等待结果返回后再关闭。",
++            )
++            event.ignore()
++            return
++        if self.preview is not None:
++            self.service.cancel(self.preview.token)
++            self.preview = None
++        event.accept()
++
++
++def main() -> int:
++    app = QApplication(sys.argv)
++    app.setApplicationName("掌灯资料迁移")
++    app.setOrganizationName("掌灯")
++    app.setFont(QFont("Microsoft YaHei UI", 9))
++    try:
++        repository_root = _runtime_root()
++        app_root = repository_root / "v2" / "app"
++        source_root = repository_root / "src"
++        for import_root in (app_root, source_root):
++            if import_root.is_dir() and str(import_root) not in sys.path:
++                sys.path.insert(0, str(import_root))
++        from domain.data_migration import ProfileMigrationService
++        local_app_data = os.environ.get("LOCALAPPDATA", "")
++        service = ProfileMigrationService(local_app_data, repository_root)
++    except Exception as exc:
++        QMessageBox.critical(
++            None, "无法启动迁移向导",
++            str(exc) if exc.__class__.__name__ == "MigrationError"
++                else "迁移组件无法安全启动；没有读取或修改资料。",
++        )
++        return 2
++    dialog = MigrationDialog(service)
++    icon_path = repository_root / "src" / "super_brain" / "assets" / "zhangdeng" / "ico" / "zhangdeng_windows_adaptive_dark.ico"
++    if icon_path.is_file():
++        dialog.setWindowIcon(QIcon(str(icon_path)))
++    dialog.show()
++    return app.exec()
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

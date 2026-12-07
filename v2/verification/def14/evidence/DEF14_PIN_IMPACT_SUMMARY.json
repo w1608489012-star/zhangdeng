@@ -1,0 +1,35 @@
+{
+  "baseline_commit": "6778dcd634cb0114dc94d28d0f7316cb44daa54f",
+  "candidate_product_commit": "6cffd037a26361293babe69db6530e4969c3015f",
+  "source_files_changed": 10,
+  "unique_approved_scopes_directly_referencing_changed_files": 10,
+  "unique_approved_nodes_in_those_scopes": 163,
+  "direct_pin_references": 12,
+  "preexisting_stale_references": 12,
+  "newly_stale_references_created_by_def14": 0,
+  "candidate_stale_references": 12,
+  "scope_ids_and_nodes": {
+    "function_closure02": 17,
+    "function_closure03": 20,
+    "product_realuse12": 11,
+    "product_realuse13": 23,
+    "gui_closure04": 21,
+    "function_closure01": 12,
+    "function_closure04": 18,
+    "function_closure05": 15,
+    "product_realuse11": 17,
+    "product_realuse06": 9
+  },
+  "changed_files_without_existing_scope_pin": [
+    "v2/app/qml/components/qmldir",
+    "v2/app/qml/components/ZDDateTimeFilterField.qml",
+    "v2/tools/migrate_profile_gui.py",
+    "packaging/windows/v2/Install-V2.ps1",
+    "packaging/windows/v2/README.md",
+    "packaging/windows/v2/Uninstall-V2.ps1",
+    "packaging/windows/v2/build_v2_package.ps1"
+  ],
+  "test_scopes_modified": false,
+  "approved_nodes_modified": false,
+  "formal_tests_run": false
+}

@@ -1,0 +1,154 @@
+{
+  "environment": {
+    "qt": "6.8.3",
+    "pyside": "6.8.3",
+    "platform": "offscreen",
+    "font_file": "C:\\Windows\\Fonts\\msyh.ttc",
+    "registered_font_families": [
+      "Microsoft YaHei",
+      "Microsoft YaHei UI"
+    ],
+    "selected_font": "Microsoft YaHei",
+    "evidence_kind": "offscreen Qt runtime event probe; not Windows desktop UAT"
+  },
+  "date_filter": {
+    "component_loaded": true,
+    "legacy_input_object_name_preserved": true,
+    "calendar_popup_opened_by_qt_mouse_event": true,
+    "selected_date_emitted": true,
+    "date_value": "2026-12-06T16:00:00.000Z",
+    "time_value_event_count": 1,
+    "time_value": "2026-12-07T05:45:00.000Z",
+    "invalid_time_rejected_without_signal": true,
+    "clear_button_emitted_empty_filter": true,
+    "time_input_after_qt_key_events": "99:99",
+    "time_input_focus_before_keys": true,
+    "geometry": {
+      "x": 98.0,
+      "y": 2.0,
+      "width": 294.0,
+      "height": 36.0,
+      "visible": true,
+      "enabled": false
+    },
+    "responsive_widths": [
+      {
+        "window_width": 390,
+        "root_width": 390.0,
+        "controls": [
+          {
+            "name": "fileSearchModifiedAfterInputCalendarButton",
+            "x": 0.0,
+            "width": 92.0,
+            "right": 92.0
+          },
+          {
+            "name": "fileSearchModifiedAfterInput",
+            "x": 98.0,
+            "width": 214.0,
+            "right": 312.0
+          },
+          {
+            "name": "fileSearchModifiedAfterInputClearButton",
+            "x": 318.0,
+            "width": 72.0,
+            "right": 390.0
+          }
+        ],
+        "within_width": true
+      },
+      {
+        "window_width": 420,
+        "root_width": 420.0,
+        "controls": [
+          {
+            "name": "fileSearchModifiedAfterInputCalendarButton",
+            "x": 0.0,
+            "width": 92.0,
+            "right": 92.0
+          },
+          {
+            "name": "fileSearchModifiedAfterInput",
+            "x": 98.0,
+            "width": 244.0,
+            "right": 342.0
+          },
+          {
+            "name": "fileSearchModifiedAfterInputClearButton",
+            "x": 348.0,
+            "width": 72.0,
+            "right": 420.0
+          }
+        ],
+        "within_width": true
+      },
+      {
+        "window_width": 470,
+        "root_width": 470.0,
+        "controls": [
+          {
+            "name": "fileSearchModifiedAfterInputCalendarButton",
+            "x": 0.0,
+            "width": 92.0,
+            "right": 92.0
+          },
+          {
+            "name": "fileSearchModifiedAfterInput",
+            "x": 98.0,
+            "width": 294.0,
+            "right": 392.0
+          },
+          {
+            "name": "fileSearchModifiedAfterInputClearButton",
+            "x": 398.0,
+            "width": 72.0,
+            "right": 470.0
+          }
+        ],
+        "within_width": true
+      },
+      {
+        "window_width": 900,
+        "root_width": 900.0,
+        "controls": [
+          {
+            "name": "fileSearchModifiedAfterInputCalendarButton",
+            "x": 0.0,
+            "width": 92.0,
+            "right": 92.0
+          },
+          {
+            "name": "fileSearchModifiedAfterInput",
+            "x": 98.0,
+            "width": 724.0,
+            "right": 822.0
+          },
+          {
+            "name": "fileSearchModifiedAfterInputClearButton",
+            "x": 828.0,
+            "width": 72.0,
+            "right": 900.0
+          }
+        ],
+        "within_width": true
+      }
+    ]
+  },
+  "weekly_picker": {
+    "page_loaded": true,
+    "initial_checked_days": [
+      0,
+      2,
+      4
+    ],
+    "checked_days_after_mouse_toggle": [
+      0,
+      2,
+      3,
+      4
+    ],
+    "bridge_contract_value": "0,2,3,4",
+    "all_seven_controls_present": true,
+    "single_selected_day_cannot_be_unchecked": true
+  }
+}

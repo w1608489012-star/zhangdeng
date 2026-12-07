@@ -1,0 +1,30 @@
+{
+  "kind": "isolated synthetic service probe; no formal tests executed",
+  "workspace_id": "3723a3cb-44df-4a18-8cd5-c00abd01bc81",
+  "directory_id": 1,
+  "synthetic_root_only": true,
+  "granted": {
+    "snapshot_available": true,
+    "target_type": "directory",
+    "identity_fields": [
+      "device",
+      "inode"
+    ],
+    "available_listing": true
+  },
+  "revoked": {
+    "registry_revoke_returned": true,
+    "snapshot_blocked": true,
+    "status_reason": "目录身份、登记状态或独立打开授权无法核验。",
+    "available_listing": false
+  },
+  "regranted": {
+    "snapshot_available": true,
+    "status_reason": ""
+  },
+  "no_task_or_run_created_by_read_paths": true,
+  "no_database_writes_in_each_read_path": true,
+  "no_execution_pending": true,
+  "no_current_run": true,
+  "message": "The probe validates workspace listing/identity only; no task was prepared, approved, or executed."
+}
