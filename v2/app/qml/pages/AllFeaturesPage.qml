@@ -34,74 +34,18 @@ Item {
         }).filter(function(group) { return group.items.length > 0 })
     }
 
-    function capabilityEnabled(name) {
-        if (name === "")
-            return true
-        if (name === "commands")
-            return typeof commandNav !== "undefined" && commandNav !== null && commandNav.enabled
-        if (name === "favorites")
-            return typeof favoritesStore !== "undefined" && favoritesStore !== null
-        if (name === "clipboard")
-            return typeof clipboardReader !== "undefined" && clipboardReader !== null
-                && clipboardReader.enabled
-        if (name === "associations")
-            return typeof workspaceAssociations !== "undefined" && workspaceAssociations !== null
-                && workspaceAssociations.enabled
-        if (name === "automation")
-            return typeof automationRules !== "undefined" && automationRules !== null
-                && automationRules.enabled
-        if (name === "workflow")
-            return typeof workflowCenter !== "undefined" && workflowCenter !== null
-                && workflowCenter.enabled
-        if (name === "coordination")
-            return typeof scenarioInsight !== "undefined" && scenarioInsight !== null
-                && scenarioInsight.enabled
-        if (name === "preferences")
-            return typeof preferences !== "undefined" && preferences !== null
-        if (name === "workspace")
-            return (typeof shell !== "undefined" && shell.sessionMode === "demo")
-                || (typeof workspaceCore !== "undefined" && workspaceCore.enabled)
-        if (name === "plan")
-            return typeof planPreview !== "undefined" && planPreview.enabled
-        if (name === "file-search")
-            return typeof fileSearch !== "undefined" && fileSearch.enabled
-        if (name === "file-rename-preview")
-            return typeof fileRenamePreview !== "undefined" && fileRenamePreview.enabled
-        if (name === "file-history")
-            return typeof fileTaskHistory !== "undefined" && fileTaskHistory.enabled
-        if (name === "device")
-            return typeof shell !== "undefined" && shell.deviceEnabled
-        if (name === "device-report")
-            return typeof deviceCore04 !== "undefined" && deviceCore04.enabled
-        if (name === "apps")
-            return (typeof appCatalog !== "undefined" && appCatalog !== null && appCatalog.enabled)
-                || (typeof workspaceUserApplication !== "undefined" && workspaceUserApplication !== null
-                    && workspaceUserApplication.enabled)
-                || (typeof applicationDirectLaunch !== "undefined" && applicationDirectLaunch !== null
-                    && applicationDirectLaunch.enabled)
-                || (typeof appLaunchPreview !== "undefined" && appLaunchPreview !== null
-                    && appLaunchPreview.enabled)
-        if (name === "windows")
-            return typeof windowSwitchLab !== "undefined" && windowSwitchLab.enabled
-        if (name === "knowledge")
-            return typeof personalKnowledge !== "undefined" && personalKnowledge.enabled
-        if (name === "skills")
-            return typeof personalSkills !== "undefined" && personalSkills.enabled
-        if (name === "skills-catalog")
-            return typeof skillCatalog !== "undefined" && skillCatalog !== null
-        return false
-    }
-
     function capabilityLabel(name) {
         if (name === "workspace") return "工作空间会话"
         if (name === "plan") return "启动前计划服务"
         if (name === "file-search") return "只读文件搜索"
-        if (name === "file-rename-preview") return "合成文件预览"
+        if (name === "file-rename-preview") return "文件预览服务"
         if (name === "file-history") return "文件任务历史"
-        if (name === "device" || name === "device-report") return "设备服务"
+        if (name === "device" || name === "device-history" || name === "device-report") return "设备服务"
         if (name === "apps") return "应用服务"
+        if (name === "app-registration") return "应用登记服务"
         if (name === "windows") return "窗口服务"
         if (name === "knowledge") return "私人资料服务"
+        if (name === "knowledge-index") return "私人资料索引服务"
         if (name === "skills") return "个人技能服务"
         if (name === "clipboard") return "剪贴板服务"
         if (name === "favorites") return "收藏服务"
@@ -109,24 +53,419 @@ Item {
         if (name === "workflow") return "工作流服务"
         if (name === "coordination") return "协调服务"
         if (name === "preferences") return "偏好服务"
+        if (name === "shortcuts") return "快捷键偏好服务"
+        if (name === "task-history") return "任务与权限记录服务"
         if (name === "associations") return "工作空间关联服务"
         if (name === "commands") return "快捷命令服务"
         return "当前会话"
     }
 
-    function statusFor(feature) {
+    function bridgeBooleanFact(bridge, propertyName) {
+        if (bridge === undefined || bridge === null)
+            return null
+        try {
+            const value = bridge[propertyName]
+            return typeof value === "boolean" ? value : null
+        } catch (error) {
+            return null
+        }
+    }
+
+    function bridgeConnectionState(bridge, propertyName) {
+        if (bridge === undefined || bridge === null)
+            return "disconnected"
+        const enabled = root.bridgeBooleanFact(bridge, propertyName)
+        if (enabled === null)
+            return "unknown"
+        return enabled ? "ready" : "disconnected"
+    }
+
+    function unresolvedFlag(bridge, propertyName) {
+        const value = root.bridgeBooleanFact(bridge, propertyName)
+        return value !== false
+    }
+
+    function bridgeString(bridge, propertyName, fallback) {
+        if (bridge === undefined || bridge === null)
+            return fallback
+        try {
+            const value = bridge[propertyName]
+            return value === undefined || value === null ? fallback : String(value)
+        } catch (error) {
+            return fallback
+        }
+    }
+
+    function bridgeValue(bridge, propertyName, fallback) {
+        if (bridge === undefined || bridge === null)
+            return fallback
+        try {
+            const value = bridge[propertyName]
+            return value === undefined || value === null ? fallback : value
+        } catch (error) {
+            return fallback
+        }
+    }
+
+    // This reports the connected service fact for the specific stable entry.
+    // Object presence alone is never treated as an available capability.
+    function serviceStateFor(feature) {
+        const name = String(feature.capability || "")
+        if (name === "session") {
+            const bridge = typeof shell === "undefined" ? null : shell
+            if (!bridge)
+                return "disconnected"
+            const mode = bridgeString(bridge, "sessionMode", "__unknown__")
+            if (!mode || mode === "__unknown__") return "unknown"
+            if (mode === "demo") return "demo"
+            const validModes = ["product", "isolated_workspace", "isolated_planlab",
+                "isolated_workspace_execution_lab", "isolated_workspace_user_app_lab",
+                "isolated_persistent_app_workspace", "isolated_filelab", "isolated_devicelab",
+                "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab",
+                "isolated_knowledgelab", "isolated_skilllab", "isolated_automationlab",
+                "isolated_automation_manual_run_lab", "isolated_automation_once_schedule_lab",
+                "isolated_workflowlab", "isolated_workflow_manual_run_lab"]
+            return validModes.indexOf(mode) >= 0 ? "ready" : "unknown"
+        }
+        if (name === "commands") {
+            const bridge = typeof commandNav === "undefined" ? null : commandNav
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            const notice = bridgeString(bridge, "catalogNotice", "__unknown__")
+            return notice === "__unknown__" || notice ? "unknown" : "ready"
+        }
+        if (name === "workspace") {
+            const shellBridge = typeof shell === "undefined" ? null : shell
+            if (!shellBridge) return "disconnected"
+            const mode = bridgeString(shellBridge, "sessionMode", "__unknown__")
+            if (!mode || mode === "__unknown__") return "unknown"
+            if (mode === "demo")
+                return "demo"
+            if (mode && mode !== "product"
+                    && ["isolated_workspace", "isolated_planlab", "isolated_workspace_execution_lab",
+                        "isolated_workspace_user_app_lab", "isolated_persistent_app_workspace",
+                        "isolated_filelab", "isolated_devicelab", "isolated_applab",
+                        "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab",
+                        "isolated_skilllab", "isolated_automationlab", "isolated_automation_manual_run_lab",
+                        "isolated_automation_once_schedule_lab", "isolated_workflowlab",
+                        "isolated_workflow_manual_run_lab"].indexOf(mode) < 0)
+                return "unknown"
+            const bridge = typeof workspaceCore === "undefined" ? null : workspaceCore
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            if (unresolvedFlag(bridge, "managementUnresolved")
+                    || unresolvedFlag(bridge, "stale")) return "unknown"
+            return "ready"
+        }
+        if (name === "clipboard") {
+            const connection = bridgeConnectionState(
+                typeof clipboardReader === "undefined" ? null : clipboardReader, "enabled")
+            return connection
+        }
+        if (name === "favorites") {
+            if (typeof favoritesStore === "undefined" || favoritesStore === null)
+                return "disconnected"
+            const code = bridgeString(favoritesStore, "statusCode", "unknown")
+            if (code === "missing" || code === "loaded") return "ready"
+            if (code === "path_unavailable") return "partial"
+            if (["corrupt", "invalid_fields", "unsupported_version", "too_large",
+                    "unreadable", "unsafe_existing_data", "save_failed"].indexOf(code) >= 0)
+                return "failed"
+            return "unknown"
+        }
+        if (name === "plan") {
+            const bridge = typeof planPreview === "undefined" ? null : planPreview
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            const lifecycle = bridgeString(bridge, "lifecycle", "unknown")
+            if (lifecycle === "failed") return "failed"
+            if (["unknown", "execution_unknown", "blocked", "stale"].indexOf(lifecycle) >= 0)
+                return "unknown"
+            if (lifecycle === "awaiting_authorization") return "authorization"
+            if (lifecycle === "partial_cancelled") return "partial"
+            return ["idle", "ready", "cancelled"].indexOf(lifecycle) >= 0 ? "ready" : "unknown"
+        }
+        if (name === "file-rename-preview") {
+            const bridge = typeof fileRenamePreview === "undefined" ? null : fileRenamePreview
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            const lifecycle = bridgeString(bridge, "lifecycle", "unknown")
+            if (lifecycle === "failed") return "failed"
+            if (["unknown", "conflict", "blocked"].indexOf(lifecycle) >= 0) return "unknown"
+            if (["awaiting_authorization", "permission_denied"].indexOf(lifecycle) >= 0)
+                return "authorization"
+            return ["idle", "ready", "cancelled"].indexOf(lifecycle) >= 0 ? "ready" : "unknown"
+        }
+        if (name === "file-history") {
+            const bridge = typeof fileTaskHistory === "undefined" ? null : fileTaskHistory
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            const status = bridgeString(bridge, "status", "__unknown__")
+            if (status === "__unknown__") return "unknown"
+            if (status === "历史查看已关闭。") return "disconnected"
+            if (status.indexOf("文件搜索正在进行") === 0) return "partial"
+            if (["刷新可读取已登记目录", "刷新可读取本次临时会话",
+                    "显示已登记目录最近", "已登记目录还没有可显示",
+                    "显示本次临时会话最近", "本次临时会话还没有可显示",
+                    "已重新读取所选任务", "已清除历史详情"].some(function(prefix) {
+                        return status.indexOf(prefix) === 0
+                    }))
+                return "ready"
+            return "unknown"
+        }
+        if (name === "file-search") {
+            const bridge = typeof fileSearch === "undefined" ? null : fileSearch
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            const lifecycle = bridgeString(bridge, "lifecycle", "unknown")
+            if (lifecycle === "failed") return "failed"
+            if (lifecycle === "unknown" || lifecycle === "unresolved") return "unknown"
+            const authorized = bridgeBooleanFact(bridge, "selectedSearchAuthorized")
+            if (authorized === false) return "authorization"
+            if (authorized === null) return "unknown"
+            if (["pending", "running", "cancelling"].indexOf(lifecycle) >= 0) return "partial"
+            return ["idle", "permission_denied", "completed", "cancelled"].indexOf(lifecycle) >= 0
+                ? (lifecycle === "permission_denied" ? "authorization" : "ready") : "unknown"
+        }
+        if (name === "device") {
+            const connection = bridgeConnectionState(typeof shell === "undefined" ? null : shell,
+                                                     "deviceEnabled")
+            if (connection !== "ready") return connection
+            const state = bridgeString(shell, "deviceState", "unknown")
+            if (state === "failed") return "failed"
+            if (state === "closed") return "disconnected"
+            if (state === "paused") return "partial"
+            return ["idle", "waiting", "monitoring"].indexOf(state) >= 0
+                ? "ready" : "unknown"
+        }
+        if (name === "device-history") {
+            const connection = bridgeConnectionState(typeof shell === "undefined" ? null : shell,
+                                                     "deviceHistoryEnabled")
+            if (connection !== "ready") return connection
+            const loading = bridgeBooleanFact(shell, "deviceHistoryLoading")
+            const fresh = bridgeBooleanFact(shell, "deviceHistoryDataFresh")
+            if (loading === null || fresh === null) return "unknown"
+            if (loading || !fresh)
+                return "unknown"
+            return "ready"
+        }
+        if (name === "device-report") {
+            const bridge = typeof deviceCore04 === "undefined" ? null : deviceCore04
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            const state = bridgeString(bridge, "state", "unknown")
+            if (state === "failed") return "failed"
+            if (["unknown", "blocked"].indexOf(state) >= 0) return "unknown"
+            return ["idle", "running", "cancelling", "cancelled", "completed"].indexOf(state) >= 0
+                ? "ready" : "unknown"
+        }
+        if (name === "windows")
+            return bridgeConnectionState(typeof windowSwitchLab === "undefined" ? null : windowSwitchLab,
+                                         "enabled")
+        if (name === "apps") {
+            const serviceStates = [
+                bridgeConnectionState(typeof appCatalog === "undefined" ? null : appCatalog, "enabled"),
+                bridgeConnectionState(typeof workspaceUserApplication === "undefined" ? null : workspaceUserApplication, "enabled"),
+                bridgeConnectionState(typeof applicationDirectLaunch === "undefined" ? null : applicationDirectLaunch, "enabled"),
+                bridgeConnectionState(typeof appLaunchPreview === "undefined" ? null : appLaunchPreview, "enabled"),
+                bridgeConnectionState(typeof appExecution === "undefined" ? null : appExecution, "enabled")
+            ]
+            if (serviceStates.indexOf("unknown") >= 0) return "unknown"
+            const count = serviceStates.filter(function(value) { return value === "ready" }).length
+            const appBridge = typeof workspaceUserApplication === "undefined" ? null : workspaceUserApplication
+            const directBridge = typeof applicationDirectLaunch === "undefined" ? null : applicationDirectLaunch
+            const appUnresolved = bridgeBooleanFact(appBridge, "unresolved")
+            const directUnresolved = bridgeBooleanFact(directBridge, "unresolved")
+            if ((appBridge && appUnresolved === null) || (directBridge && directUnresolved === null))
+                return "unknown"
+            const unresolved = appUnresolved === true || directUnresolved === true
+            const directState = bridgeString(
+                directBridge,
+                "state", "unknown")
+            if (directState === "failed") return "failed"
+            if (directState === "unknown") return "unknown"
+            if (unresolved) return "unknown"
+            return count === 0 ? "disconnected" : (count < 5 ? "partial" : "ready")
+        }
+        if (name === "app-registration") {
+            const bridge = typeof workspaceUserApplication === "undefined"
+                ? null : workspaceUserApplication
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            return unresolvedFlag(bridge, "unresolved") ? "unknown" : "ready"
+        }
+        if (name === "skills-catalog")
+            return bridgeConnectionState(typeof skillCatalog === "undefined" ? null : skillCatalog,
+                                         "connected")
+        if (name === "task-history") {
+            const bridge = typeof scenarioInsight === "undefined" ? null : scenarioInsight
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            const error = bridgeString(bridge, "lastError", "__unknown__")
+            return error === "__unknown__" || error ? "unknown" : "ready"
+        }
+        if (name === "knowledge") {
+            if (typeof personalKnowledge === "undefined" || personalKnowledge === null)
+                return "disconnected"
+            const state = bridgeString(personalKnowledge, "state", "unknown")
+            if (state === "error") return "failed"
+            const unresolved = bridgeBooleanFact(personalKnowledge, "unresolved")
+            if (["unknown", "blocked", "stale", "conflict"].indexOf(state) >= 0
+                    || unresolved !== false)
+                return "unknown"
+            const connection = bridgeConnectionState(personalKnowledge, "enabled")
+            if (connection !== "ready") return connection
+            if (["searching", "draft", "preview", "inactive"].indexOf(state) >= 0)
+                return "partial"
+            return ["ready", "empty", "no_results", "not_initialized"].indexOf(state) >= 0
+                ? "ready" : "unknown"
+        }
+        if (name === "knowledge-index") {
+            if (typeof personalKnowledge === "undefined" || personalKnowledge === null)
+                return "disconnected"
+            const actualIndexState = bridgeValue(personalKnowledge, "indexStatus", null)
+            if (!actualIndexState || typeof actualIndexState !== "object") return "unknown"
+            const state = String(actualIndexState.state || "unknown")
+            const unresolved = bridgeBooleanFact(personalKnowledge, "unresolved")
+            if (["unknown", "blocked", "stale", "unresolved"].indexOf(state) >= 0
+                    || unresolved !== false)
+                return "unknown"
+            if (state === "error") return "failed"
+            const connection = bridgeConnectionState(personalKnowledge, "enabled")
+            if (connection !== "ready") return connection
+            if (state === "not_authorized" || state === "first_layer_only")
+                return "authorization"
+            const bodyAuthorized = bridgeBooleanFact(actualIndexState, "bodyAuthorized")
+            if (state === "disabled")
+                return bodyAuthorized === true ? "partial" : (bodyAuthorized === false ? "authorization" : "unknown")
+            if (bodyAuthorized !== true) return "unknown"
+            const indexEnabled = bridgeBooleanFact(personalKnowledge, "indexEnabled")
+            if (indexEnabled === false) return "partial"
+            if (indexEnabled === null) return "unknown"
+            return ["ready", "empty", "no_results", "completed"].indexOf(state) >= 0
+                ? "ready" : "unknown"
+        }
+        if (name === "skills") {
+            if (typeof personalSkills === "undefined" || personalSkills === null)
+                return "disconnected"
+            const state = bridgeString(personalSkills, "state", "unknown")
+            if (state === "error" || state === "failed") return "failed"
+            const unresolved = bridgeBooleanFact(personalSkills, "unresolved")
+            if (["unknown", "conflict", "blocked"].indexOf(state) >= 0
+                    || unresolved !== false)
+                return "unknown"
+            const connection = bridgeConnectionState(personalSkills, "enabled")
+            if (connection !== "ready") return connection
+            return ["ready", "success", "disabled", "awaiting_confirmation", "starting", "running",
+                    "completed", "cancelled"].indexOf(state) >= 0 ? "ready" : "unknown"
+        }
+        if (name === "automation") {
+            const bridge = typeof automationRules === "undefined" ? null : automationRules
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            return unresolvedFlag(bridge, "unresolved") ? "unknown" : "ready"
+        }
+        if (name === "workflow") {
+            const bridge = typeof workflowCenter === "undefined" ? null : workflowCenter
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            return unresolvedFlag(bridge, "unresolved")
+                    || unresolvedFlag(bridge, "executionUnresolved") ? "unknown" : "ready"
+        }
+        if (name === "coordination") {
+            const bridge = typeof scenarioInsight === "undefined" ? null : scenarioInsight
+            const connection = bridgeConnectionState(bridge, "enabled")
+            if (connection !== "ready") return connection
+            const error = bridgeString(bridge, "lastError", "__unknown__")
+            return error === "__unknown__" || error ? "unknown" : "ready"
+        }
+        if (name === "preferences") {
+            if (typeof preferences === "undefined" || preferences === null)
+                return "disconnected"
+            const code = bridgeString(preferences, "statusCode", "unknown")
+            if (["loaded", "saved", "missing"].indexOf(code) >= 0) return "ready"
+            if (["save_failed", "unreadable", "corrupt", "unsupported_version", "invalid_fields", "too_large"].indexOf(code) >= 0)
+                return "failed"
+            if (code === "path_unavailable") return "partial"
+            return "unknown"
+        }
+        if (name === "shortcuts") {
+            if (typeof preferences === "undefined" || preferences === null)
+                return "disconnected"
+            const code = bridgeString(preferences, "shortcutStatusCode", "unknown")
+            if (["loaded", "saved", "missing"].indexOf(code) >= 0) return "ready"
+            if (["save_failed", "unreadable", "corrupt", "unsupported_version", "invalid_fields", "too_large"].indexOf(code) >= 0)
+                return "failed"
+            if (code === "path_unavailable") return "partial"
+            return "unknown"
+        }
+        return "unknown"
+    }
+
+    function featureState(feature) {
         if (!feature.route && !feature.settingsCategory)
-            return "尚未接入"
-        if (feature.capability && !capabilityEnabled(feature.capability))
-            return "当前会话未连接"
-        return feature.partial ? "页面已接入 · 操作按服务状态核验" : "当前会话可用"
+            return "not_wired"
+        if (feature.availability === "not_wired")
+            return "not_wired"
+        if (feature.availability === "review_pending")
+            return "locked"
+
+        const serviceState = root.serviceStateFor(feature)
+        if (serviceState === "failed" || serviceState === "unknown"
+                || serviceState === "disconnected" || serviceState === "demo"
+                || serviceState === "authorization")
+            return serviceState
+        if (feature.availability === "unverified")
+            return "unverified"
+        if (serviceState === "partial" || feature.availability === "conditional")
+            return "partial"
+        return "available"
+    }
+
+    function statusFor(feature) {
+        const state = root.featureState(feature)
+        if (state === "not_wired") return "尚未接入"
+        if (state === "locked") return "安全复核中 · 保持锁定"
+        if (state === "unverified") return "待原生核验"
+        if (state === "disconnected") return "当前会话未连接"
+        if (state === "demo") return "演示模式"
+        if (state === "authorization") return "需先授权"
+        if (state === "failed") return "服务失败"
+        if (state === "unknown") return "状态待核验"
+        if (state === "partial") return "部分可用 · 按对象与权限核验"
+        return "当前可用"
     }
 
     function detailFor(feature) {
-        if (feature.capability && !capabilityEnabled(feature.capability))
-            return feature.detail + " 当前未连接" + capabilityLabel(feature.capability)
-                + "；打开页面不会把缺失数据显示为成功或空结果。"
+        const state = root.featureState(feature)
+        if (state === "not_wired")
+            return feature.detail + " 该子功能尚未接入业务服务；页面入口仅用于定位相关区域。"
+        if (state === "locked")
+            return feature.detail + "安全复核未完成；保持锁定，不提供执行入口。"
+        if (state === "unverified")
+            return feature.detail + " 服务已装配，但尚未完成所需的 Windows 原生验收。"
+        if (state === "disconnected")
+            return feature.detail + " 当前会话未连接" + capabilityLabel(feature.capability)
+                + "；缺失数据不会显示为成功或空结果。"
+        if (state === "demo")
+            return feature.detail + " 当前为演示会话，不代表真实业务服务已连接。"
+        if (state === "authorization")
+            return feature.detail + " 当前授权条件未满足；页面不会自动扩大访问范围。"
+        if (state === "failed")
+            return feature.detail + " 当前服务报告失败；没有将失败状态当作无记录或成功。"
+        if (state === "unknown")
+            return feature.detail + " 当前服务状态无法核验；未推定为成功或空结果。"
+        if (state === "partial")
+            return feature.detail + " 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。"
         return feature.detail
+    }
+
+    function statusDotState(feature) {
+        const state = root.featureState(feature)
+        if (state === "available") return "available"
+        if (state === "failed") return "failed"
+        if (state === "unknown") return "unknown"
+        return "warning"
     }
 
     function activateFeature(feature) {
@@ -335,14 +674,15 @@ Item {
                                             Layout.minimumWidth: 104
                                             spacing: 5
                                             StatusDot {
-                                                state: feature.route && root.capabilityEnabled(feature.capability)
-                                                    ? "available" : "warning"
+                                                state: root.statusDotState(feature)
                                             }
                                             Label {
                                                 objectName: "featureStatus_" + feature.id
                                                 text: root.statusFor(feature)
-                                                color: feature.route && root.capabilityEnabled(feature.capability)
-                                                    ? Theme.Palette.infoText : Theme.Palette.warningStatus
+                                                color: root.statusDotState(feature) === "available"
+                                                    ? Theme.Palette.infoText
+                                                    : root.statusDotState(feature) === "failed"
+                                                        ? Theme.Palette.danger : Theme.Palette.warningStatus
                                                 font.pixelSize: Theme.Metrics.metadataText
                                                 font.weight: Font.DemiBold
                                                 wrapMode: Text.Wrap

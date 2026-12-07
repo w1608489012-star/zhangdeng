@@ -51,6 +51,10 @@ GROUP_PATTERN = re.compile(
     re.MULTILINE,
 )
 ITEM_PATTERN = re.compile(r"\{([^{}]*)\}", re.DOTALL)
+ALLOWED_AVAILABILITY = frozenset({
+    "full", "conditional", "authorization", "review_pending", "unverified", "not_wired",
+})
+ALLOWED_COMMAND_PURPOSES = frozenset({"navigation", "detail"})
 
 
 @lru_cache(maxsize=1)
@@ -92,7 +96,8 @@ def _parse_feature_catalog() -> tuple[dict[str, object], ...]:
                     or not isinstance(section, str) or len(section) > 48
                     or not isinstance(settings_category, str) or len(settings_category) > 48
                     or not isinstance(detail, str) or len(detail) > 800
-                    or not isinstance(item.get("partial"), bool)):
+                    or item.get("availability") not in ALLOWED_AVAILABILITY
+                    or item.get("commandPurpose") not in ALLOWED_COMMAND_PURPOSES):
                 raise RuntimeError("稳定功能目录包含重复或不受审核的入口")
             allowed_sections = ALLOWED_SECTIONS.get(route, frozenset())
             if section and section not in allowed_sections:
@@ -118,9 +123,11 @@ class StableUiFeatureCommandProvider:
     def commands(self):
         for item in _parse_feature_catalog():
             identifier = str(item["id"])
-            partial = bool(item["partial"])
             detail = str(item["detail"])
-            purpose = detail if partial else "打开对应的掌灯页面；本次只导航，不发起业务操作。"
+            purpose = (
+                detail if item["commandPurpose"] == "detail"
+                else "打开对应的掌灯页面；本次只导航，不发起业务操作。"
+            )
             yield QuickCommand(
                 command_id=f"ui.feature.{identifier}",
                 name=str(item["label"]),

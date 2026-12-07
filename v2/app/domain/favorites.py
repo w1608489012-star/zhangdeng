@@ -248,6 +248,11 @@ class FavoritesBridge(QObject):
     def diskStatus(self) -> str:
         return self._status_label(self._status_code)
 
+    @Property(str, notify=changed)
+    def statusCode(self) -> str:
+        """Expose the structured load/save state without parsing display text."""
+        return self._status_code
+
     @Property("QVariantList", notify=changed)
     def entries(self) -> list[dict[str, object]]:
         return [self._present(item) for item in self._entries]
