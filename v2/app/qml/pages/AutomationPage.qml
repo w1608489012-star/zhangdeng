@@ -56,6 +56,10 @@ Item {
     function selectSection(value) {
         if (["rules", "editor", "activity", "runs", "plan"].indexOf(value) < 0)
             return false
+        // The old plan tab is a route into the existing, read-only run records.
+        // It does not create a plan, authorize a request, or start a workspace.
+        if (value === "plan")
+            value = "runs"
         selectedSection = value
         return true
     }
