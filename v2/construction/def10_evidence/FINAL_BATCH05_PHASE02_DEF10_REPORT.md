@@ -86,4 +86,3 @@ DEF-10 的限定页面接线已实施并完成隔离定向验证。结果为 **I
 ## 交付文件
 
 本地 Git 提交保留本报告、源合同摘录、运行探针、原始输出、Pin影响明细、源码补丁及 SHA-256 清单。Git Bundle、交付 ZIP 与 GIT_RECEIPT.txt 保存在 D:\codex\handoff；交付包记录其精确身份。
-
