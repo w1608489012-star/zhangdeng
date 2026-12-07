@@ -9,7 +9,7 @@ import re
 import stat
 import sqlite3
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
 from threading import Event
@@ -40,6 +40,23 @@ class FileSafetyError(ValueError):
 
 class FileHandleReleaseError(FileSafetyError):
     """A verified file operation could not confirm release of an owned handle."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        handle_value: int | None = None,
+        handle_kind: str = "unknown",
+        resource_state: str = "unknown",
+        close_error: str | None = None,
+        outstanding: tuple[dict[str, object], ...] = (),
+    ) -> None:
+        super().__init__(message)
+        self.handle_value = handle_value
+        self.handle_kind = handle_kind
+        self.resource_state = resource_state
+        self.close_error = close_error
+        self.outstanding = outstanding
 
 
 @dataclass(frozen=True)
@@ -96,6 +113,10 @@ class FileSearchHit:
     extension: str
     size: int
     modified_at_utc: datetime
+    identity: FileIdentity | None = field(default=None, compare=False, repr=False)
+    relative_parts: tuple[str, ...] = field(default=(), compare=False, repr=False)
+    parent_identity_chain: tuple[DirectoryIdentity, ...] = field(default=(), compare=False, repr=False)
+    attributes: int | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -163,6 +184,7 @@ class SecureDirectoryEntry:
     size: int
     modified_ns: int
     identity: DirectoryIdentity
+    parent_identity_chain: tuple[DirectoryIdentity, ...] = ()
 
     @property
     def is_directory(self) -> bool:
@@ -184,6 +206,14 @@ class SecureDirectorySnapshot:
     truncation_reason: str | None
     errors: tuple[str, ...]
     obj_dont_reparse_fallbacks: int
+
+
+@dataclass
+class _OwnedHandleRecord:
+    value: int
+    kind: str
+    state: str = "owned"
+    close_error: str | None = None
 
 
 class _UNICODE_STRING(ctypes.Structure):
@@ -301,6 +331,8 @@ class _WindowsSafeDirectoryRoot:
         self.path = Path(root_path)
         self.expected_identity = expected_identity
         self.handles: list[int] = []
+        self._owned_handles: list[_OwnedHandleRecord] = []
+        self._active_handles: dict[int, _OwnedHandleRecord] = {}
         self.root_handle: int | None = None
         self.obj_dont_reparse_fallbacks = 0
         self._kernel32 = None
@@ -339,11 +371,13 @@ class _WindowsSafeDirectoryRoot:
             if handle == invalid or not handle:
                 raise ctypes.WinError(ctypes.get_last_error())
             self.handles.append(int(handle))
+            self._track_handle(int(handle), "volume-root")
             self._verify_volume_root_handle(int(handle), volume_root)
             self._check_directory_handle(int(handle), expected=None)
             current = int(handle)
             for component in windows_path.parts[1:]:
                 current = self._open_component(current, component, directory=True)
+                self._active_handles[current].kind = "root-path-component"
                 self.handles.append(current)
             actual = self.identity(current)
             if actual != self.expected_identity:
@@ -351,32 +385,108 @@ class _WindowsSafeDirectoryRoot:
             self.root_handle = current
             return self
         except BaseException as exc:
-            close_error = None
-            if self._close_handle is not None:
-                for opened in reversed(self.handles):
-                    if not self._close_handle(opened):
-                        close_error = ctypes.WinError(ctypes.get_last_error())
+            try:
+                self._release_owned_handles()
+            except FileHandleReleaseError as release_error:
+                self.handles.clear()
+                raise release_error from exc
             self.handles.clear()
-            if close_error is not None:
-                raise FileHandleReleaseError(
-                    f"目录句柄初始化失败，且至少一个句柄释放失败：{close_error}"
-                ) from exc
             raise
 
     def __exit__(self, exc_type, exc, tb) -> bool:
-        close_error: OSError | None = None
-        for handle in reversed(self.handles):
-            if not self._close_handle(handle):
-                close_error = ctypes.WinError(ctypes.get_last_error())
+        release_error: FileHandleReleaseError | None = None
+        try:
+            self._release_owned_handles()
+        except FileHandleReleaseError as error:
+            release_error = error
         self.handles.clear()
         self.root_handle = None
-        if close_error is not None:
+        if release_error is not None:
             if exc is not None and hasattr(exc, "add_note"):
-                exc.add_note(f"安全目录句柄释放失败：{close_error}")
-            raise FileHandleReleaseError(
-                f"安全目录句柄释放失败：{close_error}"
-            ) from exc or close_error
+                exc.add_note(f"安全目录句柄释放失败：{release_error}")
+            if exc is not None:
+                raise release_error from exc
+            raise release_error
         return False
+
+    def _track_handle(self, value: int, kind: str) -> _OwnedHandleRecord:
+        record = _OwnedHandleRecord(int(value), kind)
+        self._owned_handles.append(record)
+        self._active_handles[int(value)] = record
+        return record
+
+    @staticmethod
+    def _record_dict(record: _OwnedHandleRecord) -> dict[str, object]:
+        return {
+            "handle_value": record.value,
+            "kind": record.kind,
+            "state": record.state,
+            "close_error": record.close_error,
+        }
+
+    def _close_record_once(self, record: _OwnedHandleRecord) -> None:
+        if record.state != "owned":
+            raise FileHandleReleaseError(
+                f"拒绝重复关闭状态为 {record.state} 的 {record.kind} 句柄",
+                handle_value=record.value,
+                handle_kind=record.kind,
+                resource_state=record.state,
+                close_error=record.close_error,
+                outstanding=(self._record_dict(record),),
+            )
+        try:
+            closed = bool(self._close_handle(ctypes.c_void_p(record.value)))
+        except BaseException as exc:
+            record.state = "unknown"
+            record.close_error = f"{type(exc).__name__}: {exc}"
+            self._active_handles.pop(record.value, None)
+            raise FileHandleReleaseError(
+                f"{record.kind} 句柄关闭结果未知：{record.close_error}",
+                handle_value=record.value,
+                handle_kind=record.kind,
+                resource_state="unknown",
+                close_error=record.close_error,
+                outstanding=(self._record_dict(record),),
+            ) from exc
+        if not closed:
+            close_error = ctypes.WinError(ctypes.get_last_error())
+            record.state = "unknown"
+            record.close_error = f"{type(close_error).__name__}: {close_error}"
+            self._active_handles.pop(record.value, None)
+            raise FileHandleReleaseError(
+                f"{record.kind} 句柄关闭结果未知：{record.close_error}",
+                handle_value=record.value,
+                handle_kind=record.kind,
+                resource_state="unknown",
+                close_error=record.close_error,
+                outstanding=(self._record_dict(record),),
+            ) from close_error
+        record.state = "released"
+        self._active_handles.pop(record.value, None)
+
+    def _release_owned_handles(self) -> None:
+        failures: list[dict[str, object]] = []
+        for record in reversed(self._owned_handles):
+            if record.state != "owned":
+                continue
+            try:
+                self._close_record_once(record)
+            except FileHandleReleaseError:
+                failures.append(self._record_dict(record))
+        outstanding = tuple(
+            self._record_dict(record)
+            for record in self._owned_handles
+            if record.state == "unknown"
+        )
+        if failures or outstanding:
+            details = outstanding or tuple(failures)
+            raise FileHandleReleaseError(
+                "一个或多个安全文件句柄未能确认释放；拒绝发布操作结果",
+                handle_kind="multiple" if len(details) != 1 else str(details[0]["kind"]),
+                resource_state="unknown",
+                close_error="; ".join(str(item.get("close_error")) for item in details),
+                outstanding=details,
+            )
 
     @staticmethod
     def _valid_component(value: str) -> bool:
@@ -438,6 +548,7 @@ class _WindowsSafeDirectoryRoot:
 
     def _native_open(
         self, parent: int, name: str, directory: bool, no_reparse_flag: bool,
+        *, read_file_data: bool = False, share_mode: int | None = None,
     ) -> tuple[int | None, int]:
         encoded = name.encode("utf-16-le", "surrogatepass")
         if len(encoded) > 0xFFFC:
@@ -460,28 +571,43 @@ class _WindowsSafeDirectoryRoot:
         desired_access = self._FILE_READ_ATTRIBUTES | self._SYNCHRONIZE
         if directory:
             desired_access |= self._FILE_LIST_DIRECTORY
+        elif read_file_data:
+            desired_access |= 0x0001  # FILE_READ_DATA; never write/create/delete.
         status = int(self._nt_create_file(
             ctypes.byref(result),
             desired_access,
             ctypes.byref(object_attributes), ctypes.byref(io_status), None, 0,
-            self._FILE_SHARE_READ | self._FILE_SHARE_WRITE,
+            self._FILE_SHARE_READ | self._FILE_SHARE_WRITE if share_mode is None else share_mode,
             self._FILE_OPEN, options, None, 0,
         ))
         return (int(result.value) if status >= 0 and result.value else None, status)
 
-    def _open_component(self, parent: int, name: str, *, directory: bool) -> int:
+    def _open_component(
+        self, parent: int, name: str, *, directory: bool,
+        read_file_data: bool = False, share_mode: int | None = None,
+    ) -> int:
         if not self._valid_component(name):
             raise FileSafetyError("仅允许逐个打开合法路径组件")
-        handle, status = self._native_open(parent, name, directory, True)
+        handle, status = self._native_open(
+            parent, name, directory, True,
+            read_file_data=read_file_data, share_mode=share_mode,
+        )
         if handle is None and (status & 0xFFFFFFFF) == self._STATUS_INVALID_PARAMETER:
             # Use the compatibility path only when the otherwise identical
             # relative open succeeds without OBJ_DONT_REPARSE.
-            handle, fallback_status = self._native_open(parent, name, directory, False)
+            handle, fallback_status = self._native_open(
+                parent, name, directory, False,
+                read_file_data=read_file_data, share_mode=share_mode,
+            )
             if handle is None:
                 self._raise_ntstatus(fallback_status, "打开目录组件")
             self.obj_dont_reparse_fallbacks += 1
         elif handle is None:
             self._raise_ntstatus(status, "打开目录组件")
+        self._track_handle(
+            handle,
+            "directory" if directory else ("file-read" if read_file_data else "file-metadata"),
+        )
         try:
             if directory:
                 self._check_directory_handle(handle, expected=None)
@@ -491,12 +617,10 @@ class _WindowsSafeDirectoryRoot:
         except BaseException as error:
             try:
                 self.close_handle(handle)
-            except OSError as close_error:
+            except FileHandleReleaseError as close_error:
                 if hasattr(error, "add_note"):
                     error.add_note(f"打开组件校验失败后的句柄释放异常：{close_error}")
-                raise FileHandleReleaseError(
-                    f"打开组件校验失败，且句柄释放失败：{close_error}"
-                ) from error
+                raise close_error from error
             raise
 
     def _raise_ntstatus(self, status: int, operation: str) -> None:
@@ -532,6 +656,7 @@ class _WindowsSafeDirectoryRoot:
 
     def open_child_directory(self, parent: int, name: str, expected: DirectoryIdentity) -> int:
         handle = self._open_component(parent, name, directory=True)
+        self._active_handles[handle].kind = "recursive-directory"
         try:
             if self.identity(handle) != expected:
                 raise FileSafetyError("子目录在枚举与相对打开之间发生身份变化")
@@ -539,12 +664,10 @@ class _WindowsSafeDirectoryRoot:
         except BaseException as error:
             try:
                 self.close_handle(handle)
-            except OSError as close_error:
+            except FileHandleReleaseError as close_error:
                 if hasattr(error, "add_note"):
                     error.add_note(f"子目录身份不匹配后的句柄释放异常：{close_error}")
-                raise FileHandleReleaseError(
-                    f"子目录身份不匹配，且句柄释放失败：{close_error}"
-                ) from error
+                raise close_error from error
             raise
 
     def open_direct_file(self, name: str, expected: FileIdentity | None = None) -> FileIdentity:
@@ -569,13 +692,98 @@ class _WindowsSafeDirectoryRoot:
             error = exc
             raise
         finally:
-            if not self._close_handle(handle):
-                close_error = ctypes.WinError(ctypes.get_last_error())
+            record = self._active_handles.get(handle)
+            if record is None:
+                raise FileHandleReleaseError(
+                    "文件身份句柄所有权记录缺失；拒绝假定其已释放",
+                    handle_value=handle,
+                    handle_kind="file-metadata",
+                    resource_state="unknown",
+                ) from error
+            try:
+                self._close_record_once(record)
+            except FileHandleReleaseError as close_error:
                 if error is not None and hasattr(error, "add_note"):
                     error.add_note(f"文件身份句柄释放失败：{close_error}")
-                raise FileHandleReleaseError(
-                    f"文件身份句柄释放失败：{close_error}"
-                ) from error or close_error
+                if error is not None:
+                    raise close_error from error
+                raise close_error
+
+    def read_relative_file(
+        self,
+        relative_parts: tuple[str, ...],
+        parent_identity_chain: tuple[DirectoryIdentity, ...],
+        expected: FileIdentity,
+        *,
+        max_bytes: int,
+    ) -> bytes:
+        """Read one file through the verified root-relative handle chain."""
+        if self.root_handle is None or not relative_parts:
+            raise FileSafetyError("缺少已验证的授权目录或相对文件身份")
+        if len(parent_identity_chain) != len(relative_parts):
+            raise FileSafetyError("缺少完整的逐级父目录身份链；已拒绝正文读取")
+        if parent_identity_chain[0] != self.expected_identity:
+            raise FileSafetyError("搜索结果的根目录身份与当前授权不一致")
+        current = self.root_handle
+        for index, component in enumerate(relative_parts[:-1], start=1):
+            if not self._valid_component(component):
+                raise FileSafetyError("相对路径包含非法目录组件")
+            current = self.open_child_directory(
+                current, component, parent_identity_chain[index],
+            )
+        final_name = relative_parts[-1]
+        if not self._valid_component(final_name):
+            raise FileSafetyError("相对路径包含非法文件组件")
+        handle = self._open_component(
+            current, final_name, directory=False, read_file_data=True,
+            share_mode=self._FILE_SHARE_READ,
+        )
+        attributes = self._attributes(handle)
+        standard = self._query(handle, self._FILE_INFO_STANDARD, _FILE_STANDARD_INFO())
+        basic = self._query(handle, self._FILE_INFO_BASIC, _FILE_BASIC_INFO())
+        opened_identity = self.identity(handle)
+        actual = FileIdentity(
+            opened_identity.device, opened_identity.inode,
+            int(standard.EndOfFile), _win_filetime_to_unix_ns(basic.LastWriteTime),
+        )
+        if (attributes.FileAttributes & _REPARSE_POINT or standard.Directory
+                or standard.DeletePending or standard.NumberOfLinks != 1
+                or actual != expected):
+            raise FileSafetyError("文件身份、类型或授权路径已变化；正文未读取")
+        if int(standard.EndOfFile) > max_bytes:
+            raise FileSafetyError("文本文件超过索引大小限制；正文未读取")
+
+        read_file = self._kernel32.ReadFile
+        read_file.argtypes = (
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong,
+            ctypes.POINTER(ctypes.c_ulong), ctypes.c_void_p,
+        )
+        read_file.restype = ctypes.c_int
+        output = bytearray()
+        while len(output) <= max_bytes:
+            chunk = ctypes.create_string_buffer(min(64 * 1024, max_bytes + 1 - len(output)))
+            received = ctypes.c_ulong(0)
+            if not read_file(
+                ctypes.c_void_p(handle), ctypes.cast(chunk, ctypes.c_void_p),
+                ctypes.sizeof(chunk), ctypes.byref(received), None,
+            ):
+                raise ctypes.WinError(ctypes.get_last_error())
+            if received.value == 0:
+                break
+            output.extend(ctypes.string_at(ctypes.addressof(chunk), received.value))
+            if len(output) > max_bytes:
+                raise FileSafetyError("文本文件超过索引大小限制")
+
+        after_standard = self._query(handle, self._FILE_INFO_STANDARD, _FILE_STANDARD_INFO())
+        after_basic = self._query(handle, self._FILE_INFO_BASIC, _FILE_BASIC_INFO())
+        after_identity = self.identity(handle)
+        after = FileIdentity(
+            after_identity.device, after_identity.inode,
+            int(after_standard.EndOfFile), _win_filetime_to_unix_ns(after_basic.LastWriteTime),
+        )
+        if after != expected or len(output) != expected.size:
+            raise FileSafetyError("文件在同一只读句柄读取期间发生变化")
+        return bytes(output)
 
     def _basic_state(self, handle: int) -> tuple[int, int, int, int]:
         identity = self.identity(handle)
@@ -635,8 +843,22 @@ class _WindowsSafeDirectoryRoot:
         return tuple(rows)
 
     def close_handle(self, handle: int) -> None:
-        if not self._close_handle(handle):
-            raise ctypes.WinError(ctypes.get_last_error())
+        record = self._active_handles.get(int(handle))
+        if record is None:
+            previous = next(
+                (item for item in reversed(self._owned_handles) if item.value == int(handle)),
+                None,
+            )
+            prior_state = previous.state if previous is not None else "unknown"
+            raise FileHandleReleaseError(
+                f"句柄没有活动所有权记录（最近状态：{prior_state}）；没有再次调用 CloseHandle",
+                handle_value=int(handle),
+                handle_kind=previous.kind if previous is not None else "unknown",
+                resource_state=prior_state,
+                close_error=previous.close_error if previous is not None else None,
+                outstanding=(self._record_dict(previous),) if previous is not None else (),
+            )
+        self._close_record_once(record)
 
 
 def _is_cloud_sync_directory_lexical(root: Path, relative_parts: tuple[str, ...]) -> bool:
@@ -691,14 +913,20 @@ def secure_directory_snapshot(
     with _WindowsSafeDirectoryRoot(root, expected_identity) as access:
         assert access.root_handle is not None
         root_state = access._basic_state(access.root_handle)
+        root_identity = access.identity(access.root_handle)
 
-        def walk(handle: int, relative: tuple[str, ...], depth: int) -> None:
+        def walk(
+            handle: int, relative: tuple[str, ...], depth: int,
+            parent_identity_chain: tuple[DirectoryIdentity, ...],
+        ) -> None:
             nonlocal scanned, skipped_links, cancelled, truncated, truncation_reason, stop
             if stop:
                 return
             before = access._basic_state(handle)
             try:
                 rows = access.enumerate_handle(handle)
+            except FileHandleReleaseError:
+                raise
             except (OSError, FileSafetyError) as exc:
                 if not relative:
                     raise
@@ -716,7 +944,7 @@ def secure_directory_snapshot(
                 parts = relative + (row.name,)
                 entry = SecureDirectoryEntry(
                     parts, row.name, row.attributes, row.reparse_tag, row.size,
-                    row.modified_ns, row.identity,
+                    row.modified_ns, row.identity, parent_identity_chain,
                 )
                 entries.append(entry)
                 if entry.is_reparse_point:
@@ -730,21 +958,22 @@ def secure_directory_snapshot(
                 child_handle: int | None = None
                 try:
                     child_handle = access.open_child_directory(handle, row.name, row.identity)
-                    walk(child_handle, parts, depth + 1)
+                    walk(
+                        child_handle, parts, depth + 1,
+                        parent_identity_chain + (row.identity,),
+                    )
+                except FileHandleReleaseError:
+                    raise
                 except (OSError, FileSafetyError) as exc:
                     errors.append(f"{child_path}: {exc}")
                 finally:
                     if child_handle is not None:
-                        try:
-                            access.close_handle(child_handle)
-                        except OSError as exc:
-                            errors.append(f"{child_path}: directory handle release failed: {exc}")
-                            stop = True
+                        access.close_handle(child_handle)
             after = access._basic_state(handle)
             if after != before:
                 errors.append(f"{root.joinpath(*relative)}: directory metadata changed during enumeration")
 
-        walk(access.root_handle, (), 0)
+        walk(access.root_handle, (), 0, (root_identity,))
         final_state = access._basic_state(access.root_handle)
         if final_state != root_state:
             errors.append("authorized root directory changed during enumeration")
@@ -767,6 +996,41 @@ def secure_direct_file_identity(
         raise FileSafetyError("仅允许当前授权目录中的单一文件名")
     with _WindowsSafeDirectoryRoot(root_path, expected_root_identity) as access:
         return access.open_direct_file(name, expected_file_identity)
+
+
+def secure_directory_identity(
+    root_path: str | Path,
+    expected_identity: DirectoryIdentity,
+) -> DirectoryIdentity:
+    """Confirm a registered Windows directory identity without path-following stat calls."""
+    if os.name != "nt":
+        actual = directory_identity(root_path)
+        if actual != expected_identity:
+            raise FileSafetyError("目录身份与登记值不一致")
+        return actual
+    with _WindowsSafeDirectoryRoot(root_path, expected_identity) as access:
+        if access.root_handle is None:
+            raise FileSafetyError("授权目录句柄未建立")
+        return access.identity(access.root_handle)
+
+
+def secure_read_file_by_identity(
+    root_path: str | Path,
+    expected_root_identity: DirectoryIdentity,
+    relative_parts: tuple[str, ...],
+    parent_identity_chain: tuple[DirectoryIdentity, ...],
+    expected_file_identity: FileIdentity,
+    *,
+    max_bytes: int,
+) -> bytes:
+    """Read a bounded file from an authorized root using one verified handle chain."""
+    if max_bytes < 0:
+        raise ValueError("文件读取上限不能为负数")
+    with _WindowsSafeDirectoryRoot(root_path, expected_root_identity) as access:
+        return access.read_relative_file(
+            tuple(relative_parts), tuple(parent_identity_chain),
+            expected_file_identity, max_bytes=max_bytes,
+        )
 
 
 def _is_reparse_stat(result: os.stat_result) -> bool:
@@ -1197,6 +1461,10 @@ def search_directory(
         cancelled = snapshot.cancelled
         truncated = snapshot.truncated
         truncation_reason = snapshot.truncation_reason
+    except FileHandleReleaseError:
+        # An uncertain handle state invalidates the entire result. Never publish
+        # a partial listing after a failed close.
+        raise
     except (OSError, ValueError, FileSafetyError) as exc:
         errors.append(f"{root}: secure directory enumeration failed: {exc}")
         snapshot = SecureDirectorySnapshot(
@@ -1240,6 +1508,13 @@ def search_directory(
                 continue
             matches.append(FileSearchHit(
                 str(entry_path), name, extension, int(entry.size), modified,
+                FileIdentity(
+                    entry.identity.device, entry.identity.inode,
+                    int(entry.size), int(entry.modified_ns),
+                ),
+                entry.relative_parts,
+                entry.parent_identity_chain,
+                int(entry.attributes),
             ))
             if len(matches) >= max_results:
                 truncated = True
