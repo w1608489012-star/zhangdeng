@@ -135,6 +135,23 @@ Item {
             .replace(/V1/gi, "本地服务")
     }
 
+    function refreshHomeHistory() {
+        const currentShell = typeof shell === "undefined" ? null : shell
+        const currentWorkspace = typeof workspaceCore === "undefined" ? null : workspaceCore
+        const currentHistory = typeof workspaceHistory === "undefined" ? null : workspaceHistory
+        if (!currentShell || currentShell.sessionMode === "demo"
+                || !currentWorkspace || currentWorkspace.enabled !== true
+                || !currentHistory || currentHistory.enabled !== true)
+            return false
+        const workspaceId = String(currentWorkspace.selectedId || "")
+        if (!workspaceId || typeof currentHistory.refreshForWorkspace !== "function")
+            return false
+        currentHistory.refreshForWorkspace(workspaceId)
+        return true
+    }
+
+    Component.onCompleted: Qt.callLater(function() { root.refreshHomeHistory() })
+
     ScrollView {
         id: scroll
         anchors.fill: parent
@@ -424,7 +441,7 @@ Item {
                                     Label { text: "状态与本地洞察"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Metrics.metadataText; elide: Text.ElideRight }
                                 }
                             }
-                            onClicked: root.navigate("all")
+                            onClicked: root.navigate("device")
                         }
                         Item { Layout.row: 2; Layout.column: 2; Layout.preferredWidth: 172; Layout.preferredHeight: 64 }
                     }
@@ -482,30 +499,6 @@ Item {
                         objectName: "homeOpenDevice"
                         text: "查看设备与档案"
                         onClicked: root.navigate("device")
-                    }
-                }
-                SectionCard {
-                    Layout.fillWidth: true
-                    title: "运行概览"
-                    subtitle: "只展示当前已读取的工作空间运行记录。"
-                    Label {
-                        objectName: "homeRunSummary"
-                        text: shell.sessionMode === "demo"
-                            ? "演示示例：" + shell.homeRunStatus
-                            : root.taskSummaryText
-                        color: Theme.Palette.dataText
-                        font.pixelSize: 13
-                        wrapMode: Text.Wrap
-                        Layout.fillWidth: true
-                    }
-                    Label {
-                        text: workspaceHistoryState.enabled
-                            ? "当前工作空间已读取 " + workspaceHistoryState.runs.length + " 条运行记录。"
-                            : "其他模块的任务记录请在其对应页面查看。"
-                        color: Theme.Palette.metricMuted
-                        font.pixelSize: 11
-                        wrapMode: Text.Wrap
-                        Layout.fillWidth: true
                     }
                 }
             }
@@ -566,9 +559,25 @@ Item {
                 Layout.leftMargin: root.dashboardWideLayout ? 0 : Theme.Metrics.pageInset(root.width)
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 Layout.bottomMargin: 24
-                title: "近期任务摘要"
+                title: "近期任务摘要与运行概览"
                 subtitle: shell.sessionMode === "demo" ? "演示文字，不是实际任务记录。"
                     : "仅概括当前工作空间中已读取的记录；未核验状态会明确提示。"
+                Label {
+                    objectName: "homeRunSummary"
+                    Layout.fillWidth: true
+                    text: shell.sessionMode === "demo"
+                        ? "演示示例：" + shell.homeRunStatus
+                        : !workspaceHistoryState.enabled
+                            ? "任务历史服务未接入当前会话。"
+                        : !workspaceCoreState.selectedId.length
+                            ? "尚未选择工作空间。"
+                        : workspaceHistoryState.workspaceId !== workspaceCoreState.selectedId
+                            ? "当前工作空间历史尚未读取。"
+                            : "当前工作空间已读取 " + workspaceHistoryState.runs.length + " 条运行记录。"
+                    color: Theme.Palette.dataText
+                    font.pixelSize: 13
+                    wrapMode: Text.Wrap
+                }
                 Label {
                     objectName: "homeTaskSummary"
                     Layout.fillWidth: true

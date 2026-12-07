@@ -163,6 +163,51 @@ Item {
         return "尚未接入当前会话"
     }
 
+    function favoriteStatus() {
+        const currentFavorites = typeof favoritesStore !== "undefined" ? favoritesStore : null
+        if (!currentFavorites)
+            return "收藏服务未连接到当前会话。"
+        const status = String(currentFavorites.diskStatus || "")
+        return status || "收藏状态待核验；没有执行操作。"
+    }
+
+    function favoriteStatusColor() {
+        const currentFavorites = typeof favoritesStore !== "undefined" ? favoritesStore : null
+        if (!currentFavorites)
+            return Theme.Palette.textSubtle
+        const code = String(currentFavorites.statusCode || "unknown")
+        if (code === "loaded")
+            return Theme.Palette.infoText
+        if (code === "missing")
+            return Theme.Palette.textSubtle
+        return Theme.Palette.warningStatus
+    }
+
+    function diagnosticsStatus() {
+        const bridge = typeof deviceCore04 !== "undefined" ? deviceCore04 : null
+        if (!bridge)
+            return "设备页自检与健康报告服务状态待核验。"
+        if (bridge.enabled !== true)
+            return "设备页自检与健康报告当前未接入本会话。"
+        const state = String(bridge.state || "unknown")
+        if (state === "failed")
+            return "最近一次设备自检或健康报告失败。"
+        if (state === "unknown")
+            return "设备自检状态待核验。"
+        if (state === "running" || state === "cancelling")
+            return "设备自检或健康报告正在处理。"
+        return "设备页自检与健康报告服务已接入。"
+    }
+
+    function diagnosticsStatusColor() {
+        const bridge = typeof deviceCore04 !== "undefined" ? deviceCore04 : null
+        if (!bridge || bridge.enabled !== true)
+            return Theme.Palette.textSubtle
+        return String(bridge.state || "unknown") === "failed"
+            || String(bridge.state || "unknown") === "unknown"
+            ? Theme.Palette.warningStatus : Theme.Palette.infoText
+    }
+
     function deviceStatus() {
         const connected = typeof deviceCore04 !== "undefined" && deviceCore04
             && deviceCore04.enabled
@@ -558,9 +603,9 @@ Item {
                         }
                         SettingsRow {
                             title: "常用入口"
-                            description: "入口显示与排序保持现状；本页没有虚设可操作开关。"
-                            statusText: "尚未接入"
-                            statusColor: Theme.Palette.textSubtle
+                            description: "在首页或收藏页管理；收藏只用于定位，不会改变权限。"
+                            statusText: root.favoriteStatus()
+                            statusColor: root.favoriteStatusColor()
                         }
                         SettingsRow {
                             title: "恢复默认界面设置"
@@ -823,7 +868,7 @@ Item {
                         }
                         SettingsRow {
                             title: "历史与审计"
-                            description: "只有实验模式下已接入的历史页面可以查看对应临时记录。"
+                            description: "查看当前会话已接入的任务历史；查询为只读，不会创建任务。"
                             statusText: root.historyStatus()
                             statusColor: (typeof workspaceHistory !== "undefined" && workspaceHistory && workspaceHistory.enabled)
                                 || (typeof fileTaskHistory !== "undefined" && fileTaskHistory && fileTaskHistory.enabled)
@@ -909,9 +954,9 @@ Item {
                         }
                         SettingsRow {
                             title: "诊断与日志"
-                            description: "本设置中心没有日志导出或清理入口。"
-                            statusText: "尚未接入"
-                            statusColor: Theme.Palette.textSubtle
+                            description: "本页不提供日志导出或清理；本地自检与健康报告从设备页发起。"
+                            statusText: root.diagnosticsStatus()
+                            statusColor: root.diagnosticsStatusColor()
                         }
                         SettingsRow {
                             objectName: "settingsMigrationStatus"

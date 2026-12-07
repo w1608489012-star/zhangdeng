@@ -294,9 +294,19 @@ Item {
             if (connection !== "ready") return connection
             return unresolvedFlag(bridge, "unresolved") ? "unknown" : "ready"
         }
-        if (name === "skills-catalog")
-            return bridgeConnectionState(typeof skillCatalog === "undefined" ? null : skillCatalog,
-                                         "connected")
+        if (name === "skills-catalog") {
+            const bridge = typeof skillCatalog === "undefined" ? null : skillCatalog
+            const connection = bridgeConnectionState(bridge, "connected")
+            if (connection !== "ready")
+                return connection
+            const shellBridge = typeof shell === "undefined" ? null : shell
+            if (!shellBridge)
+                return "unknown"
+            const mode = bridgeString(shellBridge, "sessionMode", "__unknown__")
+            if (!mode || mode === "unknown" || mode === "__unknown__")
+                return "unknown"
+            return mode === "demo" ? "demo" : "ready"
+        }
         if (name === "task-history") {
             const bridge = typeof scenarioInsight === "undefined" ? null : scenarioInsight
             const connection = bridgeConnectionState(bridge, "enabled")
