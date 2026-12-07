@@ -38,6 +38,10 @@ class FileSafetyError(ValueError):
     """A path or file state is outside the explicitly supported safety envelope."""
 
 
+class FileHandleReleaseError(FileSafetyError):
+    """A verified file operation could not confirm release of an owned handle."""
+
+
 @dataclass(frozen=True)
 class FileIdentity:
     device: int
@@ -146,6 +150,623 @@ class OrganizationSuggestion:
     suggested_path: str
     status: str
     detail: str
+
+
+@dataclass(frozen=True)
+class SecureDirectoryEntry:
+    """Metadata returned by a handle-bound Windows directory enumeration."""
+
+    relative_parts: tuple[str, ...]
+    name: str
+    attributes: int
+    reparse_tag: int
+    size: int
+    modified_ns: int
+    identity: DirectoryIdentity
+
+    @property
+    def is_directory(self) -> bool:
+        return bool(self.attributes & 0x10)
+
+    @property
+    def is_reparse_point(self) -> bool:
+        return bool(self.attributes & _REPARSE_POINT)
+
+
+@dataclass(frozen=True)
+class SecureDirectorySnapshot:
+    root_state: tuple[int, int, int, int]
+    entries: tuple[SecureDirectoryEntry, ...]
+    scanned_entries: int
+    skipped_links: int
+    cancelled: bool
+    truncated: bool
+    truncation_reason: str | None
+    errors: tuple[str, ...]
+    obj_dont_reparse_fallbacks: int
+
+
+class _UNICODE_STRING(ctypes.Structure):
+    _fields_ = [
+        ("Length", ctypes.c_ushort),
+        ("MaximumLength", ctypes.c_ushort),
+        ("Buffer", ctypes.c_wchar_p),
+    ]
+
+
+class _OBJECT_ATTRIBUTES(ctypes.Structure):
+    _fields_ = [
+        ("Length", ctypes.c_ulong),
+        ("RootDirectory", ctypes.c_void_p),
+        ("ObjectName", ctypes.POINTER(_UNICODE_STRING)),
+        ("Attributes", ctypes.c_ulong),
+        ("SecurityDescriptor", ctypes.c_void_p),
+        ("SecurityQualityOfService", ctypes.c_void_p),
+    ]
+
+
+class _IO_STATUS_BLOCK(ctypes.Structure):
+    _fields_ = [("Status", ctypes.c_void_p), ("Information", ctypes.c_size_t)]
+
+
+class _FILE_ID_INFO(ctypes.Structure):
+    _fields_ = [("VolumeSerialNumber", ctypes.c_ulonglong), ("FileId", ctypes.c_ubyte * 16)]
+
+
+class _FILE_ATTRIBUTE_TAG_INFO(ctypes.Structure):
+    _fields_ = [("FileAttributes", ctypes.c_ulong), ("ReparseTag", ctypes.c_ulong)]
+
+
+class _FILE_BASIC_INFO(ctypes.Structure):
+    _fields_ = [
+        ("CreationTime", ctypes.c_longlong),
+        ("LastAccessTime", ctypes.c_longlong),
+        ("LastWriteTime", ctypes.c_longlong),
+        ("ChangeTime", ctypes.c_longlong),
+        ("FileAttributes", ctypes.c_ulong),
+    ]
+
+
+class _FILE_STANDARD_INFO(ctypes.Structure):
+    _fields_ = [
+        ("AllocationSize", ctypes.c_longlong),
+        ("EndOfFile", ctypes.c_longlong),
+        ("NumberOfLinks", ctypes.c_ulong),
+        ("DeletePending", ctypes.c_ubyte),
+        ("Directory", ctypes.c_ubyte),
+    ]
+
+
+class _FILE_ID_EXTD_DIR_INFO(ctypes.Structure):
+    _fields_ = [
+        ("NextEntryOffset", ctypes.c_ulong),
+        ("FileIndex", ctypes.c_ulong),
+        ("CreationTime", ctypes.c_longlong),
+        ("LastAccessTime", ctypes.c_longlong),
+        ("LastWriteTime", ctypes.c_longlong),
+        ("ChangeTime", ctypes.c_longlong),
+        ("EndOfFile", ctypes.c_longlong),
+        ("AllocationSize", ctypes.c_longlong),
+        ("FileAttributes", ctypes.c_ulong),
+        ("FileNameLength", ctypes.c_ulong),
+        ("EaSize", ctypes.c_ulong),
+        ("ReparsePointTag", ctypes.c_ulong),
+        ("FileId", ctypes.c_ubyte * 16),
+        ("FileName", ctypes.c_wchar * 1),
+    ]
+
+
+_FILE_NAME_OFFSET = _FILE_ID_EXTD_DIR_INFO.FileName.offset
+_FILETIME_EPOCH = 116444736000000000
+
+
+def _win_filetime_to_unix_ns(value: int) -> int:
+    return (int(value) - _FILETIME_EPOCH) * 100
+
+
+def _ntstatus_name(status: int) -> str:
+    return f"NTSTATUS 0x{status & 0xFFFFFFFF:08X}"
+
+
+class _WindowsSafeDirectoryRoot:
+    """Own a short-lived, no-reparse handle chain to one registered directory."""
+
+    _OBJ_CASE_INSENSITIVE = 0x40
+    _OBJ_DONT_REPARSE = 0x1000
+    _FILE_OPEN = 1
+    _FILE_DIRECTORY_FILE = 0x1
+    _FILE_NON_DIRECTORY_FILE = 0x40
+    _FILE_SYNCHRONOUS_IO_NONALERT = 0x20
+    _FILE_OPEN_REPARSE_POINT = 0x00200000
+    _FILE_LIST_DIRECTORY = 0x1
+    _FILE_READ_ATTRIBUTES = 0x80
+    _SYNCHRONIZE = 0x00100000
+    _FILE_SHARE_READ = 0x1
+    _FILE_SHARE_WRITE = 0x2
+    _FILE_SHARE_DELETE = 0x4
+    _FILE_FLAG_BACKUP_SEMANTICS = 0x02000000
+    _FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000
+    _FILE_INFO_BASIC = 0
+    _FILE_INFO_STANDARD = 1
+    _FILE_INFO_ATTRIBUTE_TAG = 9
+    _FILE_INFO_ID = 18
+    _FILE_INFO_ID_EXTD_DIRECTORY = 19
+    _FILE_INFO_ID_EXTD_DIRECTORY_RESTART = 20
+    _STATUS_INVALID_PARAMETER = 0xC000000D
+    _ERROR_NO_MORE_FILES = {18, 38}
+
+    def __init__(self, root_path: str | Path, expected_identity: DirectoryIdentity) -> None:
+        if not isinstance(expected_identity, DirectoryIdentity):
+            raise FileSafetyError("缺少可信的已登记目录身份；已拒绝目录访问")
+        self.path = Path(root_path)
+        self.expected_identity = expected_identity
+        self.handles: list[int] = []
+        self.root_handle: int | None = None
+        self.obj_dont_reparse_fallbacks = 0
+        self._kernel32 = None
+        self._get_info = None
+        self._nt_create_file = None
+        self._rtl_status_to_dos = None
+        self._close_handle = None
+
+    def __enter__(self) -> "_WindowsSafeDirectoryRoot":
+        if os.name != "nt":
+            raise FileSafetyError("此文件系统尚无经验证的句柄安全枚举实现；已拒绝访问")
+        try:
+            _reject_network_path(str(self.path))
+            windows_path = PureWindowsPath(str(self.path))
+            if (not windows_path.is_absolute() or not windows_path.drive
+                    or windows_path.drive.startswith("\\\\")
+                    or windows_path.drive.startswith("\\\\?\\")
+                    or ".." in windows_path.parts):
+                raise FileSafetyError("仅支持绝对本地卷路径且禁止路径跳转")
+            if any(not self._valid_component(part) for part in windows_path.parts[1:]):
+                raise FileSafetyError("目录路径包含不支持的路径组件")
+            self._load_apis()
+            volume_root = windows_path.drive + "\\"
+            drive_type = int(self._kernel32.GetDriveTypeW(volume_root))
+            if drive_type not in {2, 3}:  # DRIVE_REMOVABLE / DRIVE_FIXED
+                raise FileSafetyError("仅支持可验证的本地固定或可移动卷；已拒绝目录访问")
+            handle = self._kernel32.CreateFileW(
+                volume_root,
+                self._FILE_LIST_DIRECTORY | self._FILE_READ_ATTRIBUTES | self._SYNCHRONIZE,
+                self._FILE_SHARE_READ | self._FILE_SHARE_WRITE | self._FILE_SHARE_DELETE,
+                None, 3,
+                self._FILE_FLAG_BACKUP_SEMANTICS | self._FILE_FLAG_OPEN_REPARSE_POINT,
+                None,
+            )
+            invalid = ctypes.c_void_p(-1).value
+            if handle == invalid or not handle:
+                raise ctypes.WinError(ctypes.get_last_error())
+            self.handles.append(int(handle))
+            self._verify_volume_root_handle(int(handle), volume_root)
+            self._check_directory_handle(int(handle), expected=None)
+            current = int(handle)
+            for component in windows_path.parts[1:]:
+                current = self._open_component(current, component, directory=True)
+                self.handles.append(current)
+            actual = self.identity(current)
+            if actual != self.expected_identity:
+                raise FileSafetyError("安全打开的目录身份与获准登记身份不一致")
+            self.root_handle = current
+            return self
+        except BaseException as exc:
+            close_error = None
+            if self._close_handle is not None:
+                for opened in reversed(self.handles):
+                    if not self._close_handle(opened):
+                        close_error = ctypes.WinError(ctypes.get_last_error())
+            self.handles.clear()
+            if close_error is not None:
+                raise FileHandleReleaseError(
+                    f"目录句柄初始化失败，且至少一个句柄释放失败：{close_error}"
+                ) from exc
+            raise
+
+    def __exit__(self, exc_type, exc, tb) -> bool:
+        close_error: OSError | None = None
+        for handle in reversed(self.handles):
+            if not self._close_handle(handle):
+                close_error = ctypes.WinError(ctypes.get_last_error())
+        self.handles.clear()
+        self.root_handle = None
+        if close_error is not None:
+            if exc is not None and hasattr(exc, "add_note"):
+                exc.add_note(f"安全目录句柄释放失败：{close_error}")
+            raise FileHandleReleaseError(
+                f"安全目录句柄释放失败：{close_error}"
+            ) from exc or close_error
+        return False
+
+    @staticmethod
+    def _valid_component(value: str) -> bool:
+        return bool(value) and value not in {".", ".."} and not any(
+            char in value for char in ("\\", "/", ":", "\0")
+        )
+
+    def _load_apis(self) -> None:
+        if self._kernel32 is not None:
+            return
+        self._kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        self._kernel32.GetDriveTypeW.argtypes = (ctypes.c_wchar_p,)
+        self._kernel32.GetDriveTypeW.restype = ctypes.c_uint
+        self._kernel32.GetVolumeNameForVolumeMountPointW.argtypes = (
+            ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_ulong,
+        )
+        self._kernel32.GetVolumeNameForVolumeMountPointW.restype = ctypes.c_int
+        self._kernel32.GetFinalPathNameByHandleW.argtypes = (
+            ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong,
+        )
+        self._kernel32.GetFinalPathNameByHandleW.restype = ctypes.c_ulong
+        self._close_handle = self._kernel32.CloseHandle
+        self._close_handle.argtypes = (ctypes.c_void_p,)
+        self._close_handle.restype = ctypes.c_int
+        self._get_info = self._kernel32.GetFileInformationByHandleEx
+        self._get_info.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong)
+        self._get_info.restype = ctypes.c_int
+        ntdll = ctypes.WinDLL("ntdll")
+        self._nt_create_file = ntdll.NtCreateFile
+        self._nt_create_file.argtypes = (
+            ctypes.POINTER(ctypes.c_void_p), ctypes.c_ulong,
+            ctypes.POINTER(_OBJECT_ATTRIBUTES), ctypes.POINTER(_IO_STATUS_BLOCK),
+            ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong,
+            ctypes.c_ulong, ctypes.c_void_p, ctypes.c_ulong,
+        )
+        self._nt_create_file.restype = ctypes.c_long
+        self._rtl_status_to_dos = ntdll.RtlNtStatusToDosError
+        self._rtl_status_to_dos.argtypes = (ctypes.c_long,)
+        self._rtl_status_to_dos.restype = ctypes.c_ulong
+
+    def _verify_volume_root_handle(self, handle: int, volume_root: str) -> None:
+        volume_name = ctypes.create_unicode_buffer(32768)
+        if not self._kernel32.GetVolumeNameForVolumeMountPointW(
+            volume_root, volume_name, len(volume_name),
+        ):
+            raise ctypes.WinError(ctypes.get_last_error())
+        final_name = ctypes.create_unicode_buffer(32768)
+        length = int(self._kernel32.GetFinalPathNameByHandleW(
+            ctypes.c_void_p(handle), final_name, len(final_name), 0x1,
+        ))
+        if not length:
+            raise ctypes.WinError(ctypes.get_last_error())
+        if length >= len(final_name):
+            raise FileSafetyError("卷根句柄最终路径超出验证缓冲区；已拒绝目录访问")
+        expected_root = volume_name.value.rstrip("\\").casefold()
+        actual_root = final_name.value.rstrip("\\").casefold()
+        if not expected_root or actual_root != expected_root:
+            raise FileSafetyError("起始句柄不是已验证的本地卷根；已拒绝目录访问")
+
+    def _native_open(
+        self, parent: int, name: str, directory: bool, no_reparse_flag: bool,
+    ) -> tuple[int | None, int]:
+        encoded = name.encode("utf-16-le", "surrogatepass")
+        if len(encoded) > 0xFFFC:
+            raise FileSafetyError("路径组件过长")
+        buffer = ctypes.create_unicode_buffer(name)
+        unicode_name = _UNICODE_STRING(
+            len(encoded), len(encoded), ctypes.cast(buffer, ctypes.c_wchar_p),
+        )
+        attributes = self._OBJ_CASE_INSENSITIVE | (
+            self._OBJ_DONT_REPARSE if no_reparse_flag else 0
+        )
+        object_attributes = _OBJECT_ATTRIBUTES(
+            ctypes.sizeof(_OBJECT_ATTRIBUTES), ctypes.c_void_p(parent),
+            ctypes.pointer(unicode_name), attributes, None, None,
+        )
+        io_status = _IO_STATUS_BLOCK()
+        result = ctypes.c_void_p()
+        options = self._FILE_DIRECTORY_FILE if directory else self._FILE_NON_DIRECTORY_FILE
+        options |= self._FILE_SYNCHRONOUS_IO_NONALERT | self._FILE_OPEN_REPARSE_POINT
+        desired_access = self._FILE_READ_ATTRIBUTES | self._SYNCHRONIZE
+        if directory:
+            desired_access |= self._FILE_LIST_DIRECTORY
+        status = int(self._nt_create_file(
+            ctypes.byref(result),
+            desired_access,
+            ctypes.byref(object_attributes), ctypes.byref(io_status), None, 0,
+            self._FILE_SHARE_READ | self._FILE_SHARE_WRITE,
+            self._FILE_OPEN, options, None, 0,
+        ))
+        return (int(result.value) if status >= 0 and result.value else None, status)
+
+    def _open_component(self, parent: int, name: str, *, directory: bool) -> int:
+        if not self._valid_component(name):
+            raise FileSafetyError("仅允许逐个打开合法路径组件")
+        handle, status = self._native_open(parent, name, directory, True)
+        if handle is None and (status & 0xFFFFFFFF) == self._STATUS_INVALID_PARAMETER:
+            # Use the compatibility path only when the otherwise identical
+            # relative open succeeds without OBJ_DONT_REPARSE.
+            handle, fallback_status = self._native_open(parent, name, directory, False)
+            if handle is None:
+                self._raise_ntstatus(fallback_status, "打开目录组件")
+            self.obj_dont_reparse_fallbacks += 1
+        elif handle is None:
+            self._raise_ntstatus(status, "打开目录组件")
+        try:
+            if directory:
+                self._check_directory_handle(handle, expected=None)
+            else:
+                self._check_non_directory_handle(handle)
+            return handle
+        except BaseException as error:
+            try:
+                self.close_handle(handle)
+            except OSError as close_error:
+                if hasattr(error, "add_note"):
+                    error.add_note(f"打开组件校验失败后的句柄释放异常：{close_error}")
+                raise FileHandleReleaseError(
+                    f"打开组件校验失败，且句柄释放失败：{close_error}"
+                ) from error
+            raise
+
+    def _raise_ntstatus(self, status: int, operation: str) -> None:
+        dos_error = int(self._rtl_status_to_dos(status))
+        detail = ctypes.FormatError(dos_error).strip() if dos_error else "未知系统错误"
+        raise FileSafetyError(f"{operation}失败（{_ntstatus_name(status)}）：{detail}")
+
+    def _query(self, handle: int, information_class: int, result: ctypes.Structure) -> ctypes.Structure:
+        if not self._get_info(handle, information_class, ctypes.byref(result), ctypes.sizeof(result)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return result
+
+    def identity(self, handle: int) -> DirectoryIdentity:
+        info = self._query(handle, self._FILE_INFO_ID, _FILE_ID_INFO())
+        return DirectoryIdentity(
+            int(info.VolumeSerialNumber), int.from_bytes(bytes(info.FileId), "little", signed=False),
+        )
+
+    def _attributes(self, handle: int) -> _FILE_ATTRIBUTE_TAG_INFO:
+        return self._query(handle, self._FILE_INFO_ATTRIBUTE_TAG, _FILE_ATTRIBUTE_TAG_INFO())
+
+    def _check_directory_handle(self, handle: int, expected: DirectoryIdentity | None) -> None:
+        info = self._attributes(handle)
+        if not info.FileAttributes & 0x10 or info.FileAttributes & _REPARSE_POINT:
+            raise FileSafetyError("句柄对象不是普通目录或属于重解析点")
+        if expected is not None and self.identity(handle) != expected:
+            raise FileSafetyError("目录项与相对打开后的句柄身份不一致")
+
+    def _check_non_directory_handle(self, handle: int) -> None:
+        info = self._attributes(handle)
+        if info.FileAttributes & (0x10 | _REPARSE_POINT):
+            raise FileSafetyError("文件项是目录或重解析点")
+
+    def open_child_directory(self, parent: int, name: str, expected: DirectoryIdentity) -> int:
+        handle = self._open_component(parent, name, directory=True)
+        try:
+            if self.identity(handle) != expected:
+                raise FileSafetyError("子目录在枚举与相对打开之间发生身份变化")
+            return handle
+        except BaseException as error:
+            try:
+                self.close_handle(handle)
+            except OSError as close_error:
+                if hasattr(error, "add_note"):
+                    error.add_note(f"子目录身份不匹配后的句柄释放异常：{close_error}")
+                raise FileHandleReleaseError(
+                    f"子目录身份不匹配，且句柄释放失败：{close_error}"
+                ) from error
+            raise
+
+    def open_direct_file(self, name: str, expected: FileIdentity | None = None) -> FileIdentity:
+        if self.root_handle is None:
+            raise FileSafetyError("授权目录句柄未打开")
+        handle = self._open_component(self.root_handle, name, directory=False)
+        error: BaseException | None = None
+        try:
+            identity = self.identity(handle)
+            standard = self._query(handle, self._FILE_INFO_STANDARD, _FILE_STANDARD_INFO())
+            basic = self._query(handle, self._FILE_INFO_BASIC, _FILE_BASIC_INFO())
+            if standard.DeletePending or standard.NumberOfLinks != 1:
+                raise FileSafetyError("文件正在删除或具有多个硬链接名称")
+            actual = FileIdentity(
+                identity.device, identity.inode, int(standard.EndOfFile),
+                _win_filetime_to_unix_ns(basic.LastWriteTime),
+            )
+            if expected is not None and actual != expected:
+                raise FileSafetyError("文件在选择后或预览期间发生身份或元数据变化")
+            return actual
+        except BaseException as exc:
+            error = exc
+            raise
+        finally:
+            if not self._close_handle(handle):
+                close_error = ctypes.WinError(ctypes.get_last_error())
+                if error is not None and hasattr(error, "add_note"):
+                    error.add_note(f"文件身份句柄释放失败：{close_error}")
+                raise FileHandleReleaseError(
+                    f"文件身份句柄释放失败：{close_error}"
+                ) from error or close_error
+
+    def _basic_state(self, handle: int) -> tuple[int, int, int, int]:
+        identity = self.identity(handle)
+        basic = self._query(handle, self._FILE_INFO_BASIC, _FILE_BASIC_INFO())
+        return (
+            identity.device, identity.inode,
+            _win_filetime_to_unix_ns(basic.LastWriteTime),
+            _win_filetime_to_unix_ns(basic.ChangeTime),
+        )
+
+    def _read_directory_batch(self, handle: int, restart: bool) -> tuple[tuple[SecureDirectoryEntry, ...], bool]:
+        buffer = ctypes.create_string_buffer(64 * 1024)
+        info_class = self._FILE_INFO_ID_EXTD_DIRECTORY_RESTART if restart else self._FILE_INFO_ID_EXTD_DIRECTORY
+        if not self._get_info(handle, info_class, ctypes.byref(buffer), ctypes.sizeof(buffer)):
+            error = ctypes.get_last_error()
+            if error in self._ERROR_NO_MORE_FILES:
+                return (), True
+            raise ctypes.WinError(error)
+        entries: list[SecureDirectoryEntry] = []
+        offset = 0
+        size = ctypes.sizeof(buffer)
+        while True:
+            if offset + _FILE_NAME_OFFSET > size:
+                raise FileSafetyError("目录枚举缓冲区结构越界")
+            info = _FILE_ID_EXTD_DIR_INFO.from_buffer_copy(buffer, offset)
+            name_length = int(info.FileNameLength)
+            next_offset = int(info.NextEntryOffset)
+            end = offset + _FILE_NAME_OFFSET + name_length
+            if name_length % 2 or end > size:
+                raise FileSafetyError("目录项名称长度无效")
+            raw_name = ctypes.string_at(ctypes.addressof(buffer) + offset + _FILE_NAME_OFFSET, name_length)
+            name = raw_name.decode("utf-16-le", "surrogatepass")
+            if name not in {".", ".."}:
+                entry_id = DirectoryIdentity(
+                    self.expected_identity.device,
+                    int.from_bytes(bytes(info.FileId), "little", signed=False),
+                )
+                entries.append(SecureDirectoryEntry(
+                    (), name, int(info.FileAttributes), int(info.ReparsePointTag),
+                    max(0, int(info.EndOfFile)), _win_filetime_to_unix_ns(info.LastWriteTime), entry_id,
+                ))
+            if next_offset == 0:
+                break
+            minimum = _FILE_NAME_OFFSET + name_length
+            if next_offset < minimum or next_offset % 8 or offset + next_offset > size:
+                raise FileSafetyError("目录枚举 NextEntryOffset 无效")
+            offset += next_offset
+        return tuple(entries), False
+
+    def enumerate_handle(self, handle: int) -> tuple[SecureDirectoryEntry, ...]:
+        rows: list[SecureDirectoryEntry] = []
+        batch, done = self._read_directory_batch(handle, True)
+        rows.extend(batch)
+        while not done:
+            batch, done = self._read_directory_batch(handle, False)
+            rows.extend(batch)
+        return tuple(rows)
+
+    def close_handle(self, handle: int) -> None:
+        if not self._close_handle(handle):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+
+def _is_cloud_sync_directory_lexical(root: Path, relative_parts: tuple[str, ...]) -> bool:
+    names = {part.casefold() for part in (*root.parts, *relative_parts)}
+    if names & {"onedrive", "dropbox", "googledrive", "google drive", "iclouddrive", "icloud drive", "my drive"}:
+        return True
+    if any(name.startswith("onedrive - ") for name in names):
+        return True
+    candidate = os.path.normcase(os.path.abspath(os.fspath(root.joinpath(*relative_parts))))
+    for raw_root in (
+        os.environ.get("OneDrive"), os.environ.get("OneDriveCommercial"),
+        os.environ.get("OneDriveConsumer"), os.environ.get("Dropbox"),
+        os.environ.get("GoogleDrive"), os.environ.get("iCloudDrive"),
+    ):
+        if not raw_root:
+            continue
+        try:
+            normalized = os.path.normcase(os.path.abspath(raw_root))
+            if os.path.commonpath((normalized, candidate)) == normalized:
+                return True
+        except (OSError, ValueError):
+            continue
+    return False
+
+
+def secure_directory_snapshot(
+    root_path: str | Path,
+    expected_identity: DirectoryIdentity,
+    *,
+    max_depth: int = 0,
+    max_entries: int = 100_000,
+    cancel_event: Event | None = None,
+    skip_cloud_sync: bool = False,
+) -> SecureDirectorySnapshot:
+    """Enumerate directory metadata through identity-checked, held Windows handles.
+
+    No file data is opened. Active ancestor handles omit FILE_SHARE_DELETE so
+    directories cannot be moved out of the authorized tree during enumeration.
+    Sharing conflicts fail closed instead of retrying with weaker sharing.
+    """
+    if max_depth < 0 or max_entries < 1:
+        raise ValueError("invalid secure enumeration bounds")
+    if os.name != "nt":
+        raise FileSafetyError("当前平台没有经验证的句柄安全枚举实现")
+    entries: list[SecureDirectoryEntry] = []
+    errors: list[str] = []
+    scanned = skipped_links = 0
+    cancelled = truncated = False
+    truncation_reason: str | None = None
+    stop = False
+    root = Path(root_path)
+    with _WindowsSafeDirectoryRoot(root, expected_identity) as access:
+        assert access.root_handle is not None
+        root_state = access._basic_state(access.root_handle)
+
+        def walk(handle: int, relative: tuple[str, ...], depth: int) -> None:
+            nonlocal scanned, skipped_links, cancelled, truncated, truncation_reason, stop
+            if stop:
+                return
+            before = access._basic_state(handle)
+            try:
+                rows = access.enumerate_handle(handle)
+            except (OSError, FileSafetyError) as exc:
+                if not relative:
+                    raise
+                errors.append(f"{root.joinpath(*relative)}: {exc}")
+                return
+            for row in rows:
+                if cancel_event is not None and cancel_event.is_set():
+                    cancelled = stop = True
+                    return
+                scanned += 1
+                if scanned > max_entries:
+                    truncated = stop = True
+                    truncation_reason = "entry_limit"
+                    return
+                parts = relative + (row.name,)
+                entry = SecureDirectoryEntry(
+                    parts, row.name, row.attributes, row.reparse_tag, row.size,
+                    row.modified_ns, row.identity,
+                )
+                entries.append(entry)
+                if entry.is_reparse_point:
+                    skipped_links += 1
+                    continue
+                if not entry.is_directory or depth >= max_depth:
+                    continue
+                child_path = root.joinpath(*parts)
+                if skip_cloud_sync and _is_cloud_sync_directory_lexical(root, parts):
+                    continue
+                child_handle: int | None = None
+                try:
+                    child_handle = access.open_child_directory(handle, row.name, row.identity)
+                    walk(child_handle, parts, depth + 1)
+                except (OSError, FileSafetyError) as exc:
+                    errors.append(f"{child_path}: {exc}")
+                finally:
+                    if child_handle is not None:
+                        try:
+                            access.close_handle(child_handle)
+                        except OSError as exc:
+                            errors.append(f"{child_path}: directory handle release failed: {exc}")
+                            stop = True
+            after = access._basic_state(handle)
+            if after != before:
+                errors.append(f"{root.joinpath(*relative)}: directory metadata changed during enumeration")
+
+        walk(access.root_handle, (), 0)
+        final_state = access._basic_state(access.root_handle)
+        if final_state != root_state:
+            errors.append("authorized root directory changed during enumeration")
+        fallback_count = access.obj_dont_reparse_fallbacks
+    return SecureDirectorySnapshot(
+        root_state, tuple(entries), scanned, skipped_links, cancelled, truncated,
+        truncation_reason, tuple(errors), fallback_count,
+    )
+
+
+def secure_direct_file_identity(
+    root_path: str | Path,
+    expected_root_identity: DirectoryIdentity,
+    name: str,
+    *,
+    expected_file_identity: FileIdentity | None = None,
+) -> FileIdentity:
+    """Open one direct child relative to the authorized directory handle, metadata only."""
+    if not _WindowsSafeDirectoryRoot._valid_component(name):
+        raise FileSafetyError("仅允许当前授权目录中的单一文件名")
+    with _WindowsSafeDirectoryRoot(root_path, expected_root_identity) as access:
+        return access.open_direct_file(name, expected_file_identity)
 
 
 def _is_reparse_stat(result: os.stat_result) -> bool:
@@ -541,6 +1162,7 @@ def search_directory(
     root_path: str | Path,
     options: FileSearchOptions,
     *,
+    expected_identity: DirectoryIdentity | None = None,
     cancel_event: Event | None = None,
     max_depth: int = MAX_SEARCH_DEPTH,
     max_entries: int = MAX_SEARCH_ENTRIES,
@@ -551,86 +1173,78 @@ def search_directory(
     return_all: bool = False,
 ) -> FileSearchReport:
     _validate_search_options(options)
-    root, _ = validate_authorized_directory(str(root_path))
+    root = Path(root_path)
     extensions = _normalize_extensions(options.extensions)
     keyword = options.keyword.casefold()
-    stack: list[tuple[Path, int]] = [(root, 0)]
     matches: list[FileSearchHit] = []
     errors: list[str] = []
     scanned = skipped_links = 0
     cancelled = truncated = False
     truncation_reason: str | None = None
+    snapshot_ready = False
     after = options.modified_after_utc.timestamp() if options.modified_after_utc else None
     before = options.modified_before_utc.timestamp() if options.modified_before_utc else None
-    while stack:
-        if cancel_event is not None and cancel_event.is_set():
-            cancelled = True
-            break
-        directory, depth = stack.pop()
-        try:
-            _assert_no_reparse_components(directory)
-            with os.scandir(directory) as entries:
-                for entry in entries:
-                    if cancel_event is not None and cancel_event.is_set():
-                        cancelled = True
-                        break
-                    scanned += 1
-                    if scanned > max_entries:
-                        truncated = True
-                        truncation_reason = "entry_limit"
-                        stack.clear()
-                        break
-                    try:
-                        entry_info = entry.stat(follow_symlinks=False)
-                        if _is_reparse_stat(entry_info):
-                            skipped_links += 1
-                            continue
-                        if skip_cloud_placeholders and _is_cloud_placeholder_stat(entry_info):
-                            skipped_links += 1
-                            continue
-                        if stat.S_ISDIR(entry_info.st_mode):
-                            child = Path(entry.path)
-                            if skip_cloud_sync and _is_cloud_sync_directory(child):
-                                skipped_links += 1
-                                continue
-                            if depth < max_depth:
-                                if validate_file_in_directory(root, child):
-                                    stack.append((child, depth + 1))
-                            elif mark_depth_limited:
-                                truncated = True
-                                truncation_reason = truncation_reason or "depth_limit"
-                            continue
-                        if not stat.S_ISREG(entry_info.st_mode):
-                            continue
-                        name = entry.name
-                        extension = Path(name).suffix.casefold()
-                        if keyword and keyword not in name.casefold():
-                            continue
-                        if extensions and extension not in extensions:
-                            continue
-                        if options.minimum_size is not None and entry_info.st_size < options.minimum_size:
-                            continue
-                        if options.maximum_size is not None and entry_info.st_size > options.maximum_size:
-                            continue
-                        modified = datetime.fromtimestamp(entry_info.st_mtime, timezone.utc)
-                        if after is not None and entry_info.st_mtime < after:
-                            continue
-                        if before is not None and entry_info.st_mtime > before:
-                            continue
-                        matches.append(FileSearchHit(
-                            str(Path(entry.path)), name, extension, int(entry_info.st_size), modified,
-                        ))
-                        if len(matches) >= max_results:
-                            truncated = True
-                            truncation_reason = "result_limit"
-                            stack.clear()
-                            break
-                    except (OSError, ValueError, FileSafetyError) as exc:
-                        errors.append(f"{entry.path}: {exc}")
-                if cancelled or truncated:
-                    break
-        except (OSError, FileSafetyError) as exc:
-            errors.append(f"{directory}: {exc}")
+    try:
+        snapshot = secure_directory_snapshot(
+            root, expected_identity,
+            max_depth=max_depth, max_entries=max_entries,
+            cancel_event=cancel_event, skip_cloud_sync=skip_cloud_sync,
+        )
+        snapshot_ready = True
+        scanned = snapshot.scanned_entries
+        skipped_links = snapshot.skipped_links
+        errors.extend(snapshot.errors)
+        cancelled = snapshot.cancelled
+        truncated = snapshot.truncated
+        truncation_reason = snapshot.truncation_reason
+    except (OSError, ValueError, FileSafetyError) as exc:
+        errors.append(f"{root}: secure directory enumeration failed: {exc}")
+        snapshot = SecureDirectorySnapshot(
+            (0, 0, 0, 0), (), 0, 0, False, False, None, (), 0,
+        )
+
+    if snapshot_ready and not cancelled:
+        for entry in snapshot.entries:
+            entry_path = root.joinpath(*entry.relative_parts)
+            depth = len(entry.relative_parts) - 1
+            if entry.is_reparse_point:
+                continue
+            if skip_cloud_placeholders and entry.attributes & (0x1000 | 0x40000 | 0x400000):
+                skipped_links += 1
+                continue
+            if entry.is_directory:
+                if skip_cloud_sync and _is_cloud_sync_directory_lexical(root, entry.relative_parts):
+                    skipped_links += 1
+                    continue
+                if depth >= max_depth and mark_depth_limited:
+                    truncated = True
+                    truncation_reason = truncation_reason or "depth_limit"
+                continue
+            if entry.attributes & 0x10:
+                continue
+            name = entry.name
+            extension = Path(name).suffix.casefold()
+            if keyword and keyword not in name.casefold():
+                continue
+            if extensions and extension not in extensions:
+                continue
+            if options.minimum_size is not None and entry.size < options.minimum_size:
+                continue
+            if options.maximum_size is not None and entry.size > options.maximum_size:
+                continue
+            modified_seconds = entry.modified_ns / 1_000_000_000
+            modified = datetime.fromtimestamp(modified_seconds, timezone.utc)
+            if after is not None and modified_seconds < after:
+                continue
+            if before is not None and modified_seconds > before:
+                continue
+            matches.append(FileSearchHit(
+                str(entry_path), name, extension, int(entry.size), modified,
+            ))
+            if len(matches) >= max_results:
+                truncated = True
+                truncation_reason = "result_limit"
+                break
     key = {
         "name": lambda hit: (hit.name.casefold(), hit.path.casefold()),
         "path": lambda hit: hit.path.casefold(),
