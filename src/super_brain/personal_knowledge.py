@@ -25,13 +25,16 @@ from .file_operations import (
     DirectoryIdentity,
     FileSearchOptions,
     FileIdentity,
+    FileHandleReleaseError,
     FileSafetyError,
     _assert_no_reparse_components,
     _is_cloud_sync_directory,
+    _is_cloud_sync_directory_lexical,
     _is_cloud_placeholder_stat,
     _is_reparse_stat,
-    _stat_for_windows_handle,
     file_identity,
+    secure_directory_identity,
+    secure_read_file_by_identity,
     search_directory,
     validate_authorized_directory,
     validate_file_in_directory,
@@ -528,9 +531,29 @@ class PersonalKnowledgeService:
         try:
             with self._authorization_session() as session:
                 with self._authorized_scope(directory_id, session=session) as (root, recursive, main_guard):
-                    if _is_cloud_sync_directory(root):
+                    if ((_is_cloud_sync_directory_lexical(root, ()) if os.name == "nt"
+                         else _is_cloud_sync_directory(root))):
                         raise PersonalKnowledgeError("unsupported_directory", "不支持对云同步目录建立本地正文索引。")
-                    _, identity = validate_authorized_directory(str(root))
+                    if os.name == "nt":
+                        directory = main_guard.execute(
+                            "SELECT directory_identity_json FROM file_directories WHERE id=?",
+                            (directory_id,),
+                        ).fetchone()
+                        if directory is None:
+                            raise PersonalKnowledgeError("directory_unknown", "授权目录身份不可用。")
+                        try:
+                            identity = DirectoryIdentity.from_mapping(
+                                json.loads(str(directory["directory_identity_json"])),
+                            )
+                            secure_directory_identity(root, identity)
+                        except FileHandleReleaseError:
+                            raise
+                        except (TypeError, ValueError, OSError, FileSafetyError, json.JSONDecodeError):
+                            raise PersonalKnowledgeError(
+                                "directory_unknown", "授权目录身份无法通过安全句柄核验。",
+                            ) from None
+                    else:
+                        _, identity = validate_authorized_directory(str(root))
                     # Bind private body consent to the current authorization
                     # history. Any later directory permission mutation will
                     # invalidate this consent, including a narrow-then-expand
@@ -698,7 +721,13 @@ class PersonalKnowledgeService:
             raise PersonalKnowledgeError("index_not_authorized", "该目录尚未单独同意读取正文；搜索没有返回内容。")
         try:
             stored_identity = DirectoryIdentity.from_mapping(json.loads(str(row["directory_identity_json"])))
-            current_root, current_identity = validate_authorized_directory(str(root))
+            if os.name == "nt":
+                current_root = Path(root)
+                current_identity = secure_directory_identity(current_root, stored_identity)
+            else:
+                current_root, current_identity = validate_authorized_directory(str(root))
+        except FileHandleReleaseError:
+            raise
         except (TypeError, ValueError, OSError, FileSafetyError, json.JSONDecodeError):
             raise PersonalKnowledgeError("directory_unknown", "目录身份无法验证；正文搜索已停止。") from None
         if (str(row["canonical_path"]) != str(current_root)
@@ -908,7 +937,8 @@ class PersonalKnowledgeService:
                     "scope_consent_required",
                     "文件授权现已包含子目录，但正文同意只覆盖本层；请重新明确同意后再建立索引。",
                 )
-            if _is_cloud_sync_directory(root):
+            if ((_is_cloud_sync_directory_lexical(root, ()) if os.name == "nt"
+                 else _is_cloud_sync_directory(root))):
                 raise PersonalKnowledgeError("unsupported_directory", "不支持对云同步目录建立本地正文索引。")
             report = search_directory(
                 directory_id, root, FileSearchOptions(sort_by="path"),
@@ -956,8 +986,21 @@ class PersonalKnowledgeService:
                 if cancel_event.is_set():
                     add_issue("用户取消了索引；未标记为完整。")
                     break
-                candidate = Path(hit.path)
-                if _is_cloud_sync_directory(candidate):
+                if os.name == "nt":
+                    parts = tuple(hit.relative_parts)
+                    if (not parts or any(
+                        not part or part in {".", ".."} or "/" in part or "\\" in part
+                        for part in parts
+                    )):
+                        raise PersonalKnowledgeError(
+                            "source_changed", "安全搜索没有提供有效的相对文件身份；正文未读取。",
+                        )
+                    candidate = root.joinpath(*parts)
+                else:
+                    parts = tuple(hit.relative_parts)
+                    candidate = Path(hit.path)
+                if ((_is_cloud_sync_directory_lexical(root, parts) if os.name == "nt"
+                     else _is_cloud_sync_directory(candidate))):
                     skipped += 1
                     add_issue("部分云同步目录文件未读取；索引范围不完整。")
                     continue
@@ -965,13 +1008,23 @@ class PersonalKnowledgeService:
                     skipped += 1
                     continue
                 try:
-                    validate_file_in_directory(root, candidate)
-                    info = candidate.lstat()
-                    if _is_cloud_placeholder_stat(info):
+                    if os.name == "nt":
+                        if hit.attributes is None or hit.identity is None:
+                            raise PersonalKnowledgeError(
+                                "source_changed", "安全搜索缺少文件身份或属性；正文未读取。",
+                            )
+                        info_size = int(hit.size)
+                        is_placeholder = bool(int(hit.attributes) & (0x1000 | 0x40000 | 0x400000))
+                    else:
+                        validate_file_in_directory(root, candidate)
+                        info = candidate.lstat()
+                        info_size = int(info.st_size)
+                        is_placeholder = _is_cloud_placeholder_stat(info)
+                    if is_placeholder:
                         skipped += 1
                         add_issue("部分云端占位文件未读取；索引范围不完整。")
                         continue
-                    if int(info.st_size) > MAX_TEXT_FILE_BYTES:
+                    if info_size > MAX_TEXT_FILE_BYTES:
                         skipped += 1
                         add_issue(
                             f"发现超过单文件 {_size_label(MAX_TEXT_FILE_BYTES)} 上限的文本；"
@@ -997,8 +1050,21 @@ class PersonalKnowledgeService:
                             ).fetchone()
                             if str(consent["state"]) != "building":
                                 raise PersonalKnowledgeError("index_not_authorized", "正文索引授权已撤销。")
-                            expected_identity = file_identity(candidate)
-                            raw = _read_file_no_reparse(current_root, candidate, expected_identity)
+                            if os.name == "nt":
+                                if hit.identity is None:
+                                    raise PersonalKnowledgeError(
+                                        "source_changed", "安全搜索缺少文件身份；正文未读取。",
+                                    )
+                                expected_identity = hit.identity
+                                raw = _read_file_no_reparse(
+                                    current_root, candidate, expected_identity,
+                                    expected_root_identity=expected_root_identity,
+                                    relative_parts=parts,
+                                    parent_identity_chain=hit.parent_identity_chain,
+                                )
+                            else:
+                                expected_identity = file_identity(candidate)
+                                raw = _read_file_no_reparse(current_root, candidate, expected_identity)
                             if b"\x00" in raw:
                                 skipped += 1
                                 add_issue("部分文件包含二进制数据，未纳入索引。")
@@ -1035,6 +1101,8 @@ class PersonalKnowledgeService:
                             total_bytes += size
                             count += 1
                 except PersonalKnowledgeError:
+                    raise
+                except FileHandleReleaseError:
                     raise
                 except PermissionDenied:
                     raise
@@ -1085,6 +1153,10 @@ class PersonalKnowledgeService:
             reason = "文件授权正在变更；索引没有标记为完成。"
             self._mark_incomplete_best_effort(connection, directory_id, count, total_bytes, reason)
             return IndexBuildResult(directory_id, state, None, count, total_bytes, skipped, reason)
+        except FileHandleReleaseError:
+            reason = "安全文件句柄释放结果未知；索引保持未完成，需重新核查资源状态。"
+            self._mark_incomplete_best_effort(connection, directory_id, count, total_bytes, reason)
+            raise
         except PersonalKnowledgeError as exc:
             if exc.category in {"index_not_authorized", "directory_changed", "directory_unknown"}:
                 self._revoke_stale_index(directory_id)
@@ -1289,6 +1361,8 @@ class PersonalKnowledgeService:
             raise PersonalKnowledgeError("authorization_busy", "文件授权正在变更；没有打开文件位置。") from None
         except PersonalKnowledgeError:
             raise
+        except FileHandleReleaseError:
+            raise
         except (sqlite3.Error, OSError, ValueError, FileSafetyError, json.JSONDecodeError):
             raise PersonalKnowledgeError("source_changed", "源文件或索引状态无法验证；没有打开文件位置。") from None
         finally:
@@ -1359,13 +1433,37 @@ class PersonalKnowledgeService:
             connection.close()
 
 
-def _read_file_no_reparse(root: Path, path: Path, expected: FileIdentity) -> bytes:
-    """Read at most 1 MiB through a no-follow handle and verify before/after identity."""
+def _read_file_no_reparse(
+    root: Path,
+    path: Path,
+    expected: FileIdentity,
+    *,
+    expected_root_identity: DirectoryIdentity | None = None,
+    relative_parts: tuple[str, ...] = (),
+    parent_identity_chain: tuple[DirectoryIdentity, ...] = (),
+) -> bytes:
+    """Read bounded text; Windows requires a handle-bound search identity chain."""
+    if os.name == "nt":
+        if (expected_root_identity is None or not relative_parts
+                or not parent_identity_chain):
+            raise PersonalKnowledgeError(
+                "source_changed", "缺少安全搜索提供的目录身份链；正文未读取。",
+            )
+        try:
+            return secure_read_file_by_identity(
+                root, expected_root_identity, relative_parts,
+                parent_identity_chain, expected, max_bytes=MAX_TEXT_FILE_BYTES,
+            )
+        except FileHandleReleaseError:
+            raise
+        except FileSafetyError as exc:
+            raise PersonalKnowledgeError(
+                "source_changed", f"源文件身份或安全状态无法验证；正文未读取：{exc}",
+            ) from exc
+
     validate_file_in_directory(root, path)
     _assert_no_reparse_components(root)
     _assert_no_reparse_components(path)
-    if os.name == "nt":
-        return _read_windows_handle(root, path, expected)
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
     descriptor = os.open(path, flags)
     try:
@@ -1385,94 +1483,3 @@ def _read_file_no_reparse(root: Path, path: Path, expected: FileIdentity) -> byt
         return data
     finally:
         os.close(descriptor)
-
-
-def _read_windows_handle(root: Path, path: Path, expected: FileIdentity) -> bytes:
-    """Use CreateFileW with OPEN_REPARSE_POINT; confirm final path and file identity."""
-    import ctypes
-    import msvcrt
-    from ctypes import wintypes
-
-    class BY_HANDLE_FILE_INFORMATION(ctypes.Structure):
-        _fields_ = [
-            ("dwFileAttributes", wintypes.DWORD),
-            ("ftCreationTimeLow", wintypes.DWORD), ("ftCreationTimeHigh", wintypes.DWORD),
-            ("ftLastAccessTimeLow", wintypes.DWORD), ("ftLastAccessTimeHigh", wintypes.DWORD),
-            ("ftLastWriteTimeLow", wintypes.DWORD), ("ftLastWriteTimeHigh", wintypes.DWORD),
-            ("dwVolumeSerialNumber", wintypes.DWORD),
-            ("nFileSizeHigh", wintypes.DWORD), ("nFileSizeLow", wintypes.DWORD),
-            ("nNumberOfLinks", wintypes.DWORD), ("nFileIndexHigh", wintypes.DWORD),
-            ("nFileIndexLow", wintypes.DWORD),
-        ]
-
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    create_file = kernel32.CreateFileW
-    create_file.argtypes = (
-        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
-        wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
-    )
-    create_file.restype = wintypes.HANDLE
-    get_info = kernel32.GetFileInformationByHandle
-    get_info.argtypes = (wintypes.HANDLE, ctypes.POINTER(BY_HANDLE_FILE_INFORMATION))
-    get_info.restype = wintypes.BOOL
-    final_path = kernel32.GetFinalPathNameByHandleW
-    final_path.argtypes = (wintypes.HANDLE, wintypes.LPWSTR, wintypes.DWORD, wintypes.DWORD)
-    final_path.restype = wintypes.DWORD
-    close_handle = kernel32.CloseHandle
-    close_handle.argtypes = (wintypes.HANDLE,)
-    close_handle.restype = wintypes.BOOL
-    invalid = ctypes.c_void_p(-1).value
-    handle = create_file(
-        # Permit concurrent readers only; deny write/delete sharing while the
-        # bounded snapshot is being read through this verified handle.
-        str(path), 0x80000000, 0x1, None, 3,
-        0x00200000 | 0x08000000, None,  # OPEN_REPARSE_POINT | SEQUENTIAL_SCAN
-    )
-    if handle == invalid:
-        raise PersonalKnowledgeError("file_open", "文件无法通过安全只读句柄打开。")
-    descriptor = -1
-    try:
-        info = BY_HANDLE_FILE_INFORMATION()
-        if not get_info(handle, ctypes.byref(info)):
-            raise PersonalKnowledgeError("file_open", "无法确认 Windows 文件身份。")
-        if info.dwFileAttributes & 0x400 or info.dwFileAttributes & 0x10:
-            raise PersonalKnowledgeError("reparse_or_directory", "链接、重解析点和目录均不建立正文索引。")
-        handle_stat = _stat_for_windows_handle(handle)
-        identity = FileIdentity(
-            int(handle_stat.st_dev), int(handle_stat.st_ino),
-            int(handle_stat.st_size), int(handle_stat.st_mtime_ns),
-        )
-        if (not stat.S_ISREG(handle_stat.st_mode)
-                or identity != expected or info.nNumberOfLinks != 1):
-            raise PersonalKnowledgeError("file_changed", "Windows 文件身份已变化或存在额外硬链接。")
-        buffer = ctypes.create_unicode_buffer(32768)
-        length = int(final_path(handle, buffer, len(buffer), 0))
-        if length <= 0 or length >= len(buffer):
-            raise PersonalKnowledgeError("file_path_unknown", "无法核对文件实际路径。")
-        actual = buffer.value
-        if actual.startswith("\\\\?\\UNC\\"):
-            raise PersonalKnowledgeError("network_path", "不支持网络共享路径。")
-        if actual.startswith("\\\\?\\"):
-            actual = actual[4:]
-        actual_path = Path(actual)
-        try:
-            validate_file_in_directory(root, actual_path)
-        except (FileSafetyError, OSError, ValueError):
-            raise PersonalKnowledgeError("path_escape", "文件实际路径超出授权目录。") from None
-        descriptor = msvcrt.open_osfhandle(int(handle), os.O_RDONLY | getattr(os, "O_BINARY", 0))
-        handle = None
-        with os.fdopen(descriptor, "rb", closefd=False) as stream:
-            data = stream.read(MAX_TEXT_FILE_BYTES + 1)
-        after = os.fstat(descriptor)
-        if (int(after.st_dev), int(after.st_ino), int(after.st_size), int(after.st_mtime_ns)) != (
-            expected.device, expected.inode, expected.size, expected.modified_ns,
-        ):
-            raise PersonalKnowledgeError("file_changed", "文件在读取期间发生变化。")
-        if len(data) > MAX_TEXT_FILE_BYTES:
-            raise PersonalKnowledgeError("file_too_large", "文本文件超过索引大小限制。")
-        return data
-    finally:
-        if descriptor >= 0:
-            os.close(descriptor)
-        elif handle not in (None, invalid):
-            close_handle(handle)
