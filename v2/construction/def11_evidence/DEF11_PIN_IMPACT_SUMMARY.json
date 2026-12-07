@@ -1,0 +1,17 @@
+{
+  "changed_file": "v2/app/main.py",
+  "baseline_commit": "47734cd5ca8cd8ec450af5ed5d402712563eaab7",
+  "baseline_sha256": "249906deb2ca40c2c64b7f5c3c1585c1e24e1482c3b1a8ff9324b9fe067e073d",
+  "candidate_commit": "ff1a08c13ad13d33563a3ec2c11375074c077a72",
+  "candidate_sha256": "4bbf10db40bf4973f939fad6582d668371754e59e5f2b1ccf21e4edca8043701",
+  "existing_pin_sha256_values": [
+    "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289"
+  ],
+  "approved_scope_count": 23,
+  "approved_node_reference_sum": 316,
+  "unique_approved_node_ids": 316,
+  "pin_sync_performed": false,
+  "test_scopes_changed": false,
+  "runner_changed": false,
+  "approved_nodes_changed": false
+}
