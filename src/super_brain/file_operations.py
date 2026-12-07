@@ -19,6 +19,9 @@ from .authorization_lock import AuthorizationLockTimeout
 from .storage import LocalStore
 
 
+_HANDLE_RELEASE_UNCERTAIN = Event()
+
+
 MAX_SEARCH_DEPTH = 16
 MAX_SEARCH_ENTRIES = 10_000
 MAX_SEARCH_RESULTS = 2_000
@@ -243,6 +246,16 @@ class _FILE_ID_INFO(ctypes.Structure):
     _fields_ = [("VolumeSerialNumber", ctypes.c_ulonglong), ("FileId", ctypes.c_ubyte * 16)]
 
 
+class _FILE_ID_DESCRIPTOR(ctypes.Structure):
+    """Win32 FILE_ID_DESCRIPTOR used to reopen only a previously verified object."""
+
+    _fields_ = [
+        ("dwSize", ctypes.c_ulong),
+        ("Type", ctypes.c_int),
+        ("Identifier", ctypes.c_ubyte * 16),
+    ]
+
+
 class _FILE_ATTRIBUTE_TAG_INFO(ctypes.Structure):
     _fields_ = [("FileAttributes", ctypes.c_ulong), ("ReparseTag", ctypes.c_ulong)]
 
@@ -310,6 +323,7 @@ class _WindowsSafeDirectoryRoot:
     _FILE_OPEN_REPARSE_POINT = 0x00200000
     _FILE_LIST_DIRECTORY = 0x1
     _FILE_READ_ATTRIBUTES = 0x80
+    _FILE_READ_DATA = 0x1
     _SYNCHRONIZE = 0x00100000
     _FILE_SHARE_READ = 0x1
     _FILE_SHARE_WRITE = 0x2
@@ -322,6 +336,7 @@ class _WindowsSafeDirectoryRoot:
     _FILE_INFO_ID = 18
     _FILE_INFO_ID_EXTD_DIRECTORY = 19
     _FILE_INFO_ID_EXTD_DIRECTORY_RESTART = 20
+    _EXTENDED_FILE_ID_TYPE = 2
     _STATUS_INVALID_PARAMETER = 0xC000000D
     _ERROR_NO_MORE_FILES = {18, 38}
 
@@ -334,6 +349,7 @@ class _WindowsSafeDirectoryRoot:
         self._owned_handles: list[_OwnedHandleRecord] = []
         self._active_handles: dict[int, _OwnedHandleRecord] = {}
         self.root_handle: int | None = None
+        self.volume_root_handle: int | None = None
         self.obj_dont_reparse_fallbacks = 0
         self._kernel32 = None
         self._get_info = None
@@ -341,7 +357,18 @@ class _WindowsSafeDirectoryRoot:
         self._rtl_status_to_dos = None
         self._close_handle = None
 
+    @staticmethod
+    def _raise_if_process_handle_state_unknown() -> None:
+        if _HANDLE_RELEASE_UNCERTAIN.is_set():
+            raise FileHandleReleaseError(
+                "本进程已有安全文件句柄释放状态未知；已停止新的安全文件访问。"
+                "请保存工作、退出应用并重新启动后再试。",
+                resource_state="unknown",
+                close_error="进程级 fail-closed 状态；不会重复关闭未知句柄",
+            )
+
     def __enter__(self) -> "_WindowsSafeDirectoryRoot":
+        self._raise_if_process_handle_state_unknown()
         if os.name != "nt":
             raise FileSafetyError("此文件系统尚无经验证的句柄安全枚举实现；已拒绝访问")
         try:
@@ -372,6 +399,7 @@ class _WindowsSafeDirectoryRoot:
                 raise ctypes.WinError(ctypes.get_last_error())
             self.handles.append(int(handle))
             self._track_handle(int(handle), "volume-root")
+            self.volume_root_handle = int(handle)
             self._verify_volume_root_handle(int(handle), volume_root)
             self._check_directory_handle(int(handle), expected=None)
             current = int(handle)
@@ -401,6 +429,12 @@ class _WindowsSafeDirectoryRoot:
             release_error = error
         self.handles.clear()
         self.root_handle = None
+        if release_error is None and _HANDLE_RELEASE_UNCERTAIN.is_set():
+            release_error = FileHandleReleaseError(
+                "本进程安全文件访问已停止；其他操作的句柄释放状态未知。",
+                resource_state="unknown",
+                close_error="进程级 fail-closed 状态；拒绝发布本次操作结果",
+            )
         if release_error is not None:
             if exc is not None and hasattr(exc, "add_note"):
                 exc.add_note(f"安全目录句柄释放失败：{release_error}")
@@ -437,6 +471,7 @@ class _WindowsSafeDirectoryRoot:
         try:
             closed = bool(self._close_handle(ctypes.c_void_p(record.value)))
         except BaseException as exc:
+            _HANDLE_RELEASE_UNCERTAIN.set()
             record.state = "unknown"
             record.close_error = f"{type(exc).__name__}: {exc}"
             self._active_handles.pop(record.value, None)
@@ -449,6 +484,7 @@ class _WindowsSafeDirectoryRoot:
                 outstanding=(self._record_dict(record),),
             ) from exc
         if not closed:
+            _HANDLE_RELEASE_UNCERTAIN.set()
             close_error = ctypes.WinError(ctypes.get_last_error())
             record.state = "unknown"
             record.close_error = f"{type(close_error).__name__}: {close_error}"
@@ -514,6 +550,18 @@ class _WindowsSafeDirectoryRoot:
         self._get_info = self._kernel32.GetFileInformationByHandleEx
         self._get_info.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong)
         self._get_info.restype = ctypes.c_int
+        try:
+            self._open_file_by_id = self._kernel32.OpenFileById
+        except AttributeError:
+            # Directory metadata search must not depend on this body-read-only
+            # API being present. The body path below fails closed when absent.
+            self._open_file_by_id = None
+        if self._open_file_by_id is not None:
+            self._open_file_by_id.argtypes = (
+                ctypes.c_void_p, ctypes.POINTER(_FILE_ID_DESCRIPTOR), ctypes.c_ulong,
+                ctypes.c_ulong, ctypes.c_void_p, ctypes.c_ulong,
+            )
+            self._open_file_by_id.restype = ctypes.c_void_p
         ntdll = ctypes.WinDLL("ntdll")
         self._nt_create_file = ntdll.NtCreateFile
         self._nt_create_file.argtypes = (
@@ -586,6 +634,7 @@ class _WindowsSafeDirectoryRoot:
         self, parent: int, name: str, *, directory: bool,
         read_file_data: bool = False, share_mode: int | None = None,
     ) -> int:
+        self._raise_if_process_handle_state_unknown()
         if not self._valid_component(name):
             raise FileSafetyError("仅允许逐个打开合法路径组件")
         handle, status = self._native_open(
@@ -653,6 +702,57 @@ class _WindowsSafeDirectoryRoot:
         info = self._attributes(handle)
         if info.FileAttributes & (0x10 | _REPARSE_POINT):
             raise FileSafetyError("文件项是目录或重解析点")
+
+    def _open_verified_file_data_by_id(self, expected: DirectoryIdentity) -> int:
+        """Obtain FILE_READ_DATA only by a full identity verified on a held handle.
+
+        The parent chain and metadata-only file handle stay open throughout the
+        read. The metadata handle is opened without write/delete sharing, so a
+        replacement cannot take its name while OpenFileById resolves the 128-bit
+        identity. Unsupported filesystems and API failures fail closed; there is
+        no string-path fallback.
+        """
+        self._raise_if_process_handle_state_unknown()
+        if self.volume_root_handle is None:
+            raise FileSafetyError("缺少已验证的本地卷句柄；拒绝取得正文读取权限")
+        if self._open_file_by_id is None:
+            raise FileSafetyError("系统不支持按完整文件身份打开；拒绝取得正文读取权限")
+        if self.identity(self.volume_root_handle).device != expected.device:
+            raise FileSafetyError("文件身份不属于已验证的本地卷；拒绝取得正文读取权限")
+        identifier = int(expected.inode)
+        if identifier < 0 or identifier >= 1 << 128:
+            raise FileSafetyError("文件身份超出完整128位范围；拒绝取得正文读取权限")
+        descriptor = _FILE_ID_DESCRIPTOR()
+        descriptor.dwSize = ctypes.sizeof(_FILE_ID_DESCRIPTOR)
+        descriptor.Type = self._EXTENDED_FILE_ID_TYPE
+        for index, value in enumerate(identifier.to_bytes(16, "little", signed=False)):
+            descriptor.Identifier[index] = value
+        handle = self._open_file_by_id(
+            ctypes.c_void_p(self.volume_root_handle), ctypes.byref(descriptor),
+            self._FILE_READ_DATA | self._FILE_READ_ATTRIBUTES | self._SYNCHRONIZE,
+            self._FILE_SHARE_READ, None, self._FILE_FLAG_OPEN_REPARSE_POINT,
+        )
+        invalid = ctypes.c_void_p(-1).value
+        if handle is None or int(handle) == invalid:
+            error = ctypes.WinError(ctypes.get_last_error())
+            raise FileSafetyError(
+                f"无法按已核验的完整文件身份取得正文读取权限；已拒绝读取：{error}"
+            ) from error
+        value = int(handle)
+        self._track_handle(value, "file-read")
+        try:
+            self._check_non_directory_handle(value)
+            if self.identity(value) != expected:
+                raise FileSafetyError("按文件身份打开后的句柄不匹配；正文未读取")
+            return value
+        except BaseException as error:
+            try:
+                self.close_handle(value)
+            except FileHandleReleaseError as close_error:
+                if hasattr(error, "add_note"):
+                    error.add_note(f"文件身份打开失败后的句柄释放异常：{close_error}")
+                raise close_error from error
+            raise
 
     def open_child_directory(self, parent: int, name: str, expected: DirectoryIdentity) -> int:
         handle = self._open_component(parent, name, directory=True)
@@ -734,10 +834,38 @@ class _WindowsSafeDirectoryRoot:
         final_name = relative_parts[-1]
         if not self._valid_component(final_name):
             raise FileSafetyError("相对路径包含非法文件组件")
-        handle = self._open_component(
-            current, final_name, directory=False, read_file_data=True,
+        # Validate the leaf using a metadata-only handle first. It is held with
+        # no write/delete sharing so the name cannot be replaced while the
+        # exact verified 128-bit identity is reopened for data access.
+        metadata_handle = self._open_component(
+            current, final_name, directory=False, read_file_data=False,
             share_mode=self._FILE_SHARE_READ,
         )
+        metadata_attributes = self._attributes(metadata_handle)
+        metadata_standard = self._query(
+            metadata_handle, self._FILE_INFO_STANDARD, _FILE_STANDARD_INFO(),
+        )
+        metadata_basic = self._query(
+            metadata_handle, self._FILE_INFO_BASIC, _FILE_BASIC_INFO(),
+        )
+        metadata_identity = self.identity(metadata_handle)
+        verified = FileIdentity(
+            metadata_identity.device, metadata_identity.inode,
+            int(metadata_standard.EndOfFile),
+            _win_filetime_to_unix_ns(metadata_basic.LastWriteTime),
+        )
+        if (metadata_attributes.FileAttributes & _REPARSE_POINT
+                or metadata_standard.Directory or metadata_standard.DeletePending
+                or metadata_standard.NumberOfLinks != 1 or verified != expected):
+            raise FileSafetyError("文件身份、类型或授权路径已变化；正文读取权限未取得")
+        if int(metadata_standard.EndOfFile) > max_bytes:
+            raise FileSafetyError("文本文件超过索引大小限制；正文读取权限未取得")
+
+        # ReOpenFile is intentionally avoided because its documented source
+        # handle is CreateFile-created; this handle came from root-relative
+        # NtCreateFile. OpenFileById uses only the verified full identity and
+        # failure never falls back to a path string.
+        handle = self._open_verified_file_data_by_id(metadata_identity)
         attributes = self._attributes(handle)
         standard = self._query(handle, self._FILE_INFO_STANDARD, _FILE_STANDARD_INFO())
         basic = self._query(handle, self._FILE_INFO_BASIC, _FILE_BASIC_INFO())
@@ -748,8 +876,8 @@ class _WindowsSafeDirectoryRoot:
         )
         if (attributes.FileAttributes & _REPARSE_POINT or standard.Directory
                 or standard.DeletePending or standard.NumberOfLinks != 1
-                or actual != expected):
-            raise FileSafetyError("文件身份、类型或授权路径已变化；正文未读取")
+                or opened_identity != metadata_identity or actual != verified):
+            raise FileSafetyError("正文句柄与已核验元数据对象不一致；正文未读取")
         if int(standard.EndOfFile) > max_bytes:
             raise FileSafetyError("文本文件超过索引大小限制；正文未读取")
 
@@ -761,6 +889,7 @@ class _WindowsSafeDirectoryRoot:
         read_file.restype = ctypes.c_int
         output = bytearray()
         while len(output) <= max_bytes:
+            self._raise_if_process_handle_state_unknown()
             chunk = ctypes.create_string_buffer(min(64 * 1024, max_bytes + 1 - len(output)))
             received = ctypes.c_ulong(0)
             if not read_file(
@@ -773,6 +902,7 @@ class _WindowsSafeDirectoryRoot:
             output.extend(ctypes.string_at(ctypes.addressof(chunk), received.value))
             if len(output) > max_bytes:
                 raise FileSafetyError("文本文件超过索引大小限制")
+        self._raise_if_process_handle_state_unknown()
 
         after_standard = self._query(handle, self._FILE_INFO_STANDARD, _FILE_STANDARD_INFO())
         after_basic = self._query(handle, self._FILE_INFO_BASIC, _FILE_BASIC_INFO())
@@ -795,6 +925,7 @@ class _WindowsSafeDirectoryRoot:
         )
 
     def _read_directory_batch(self, handle: int, restart: bool) -> tuple[tuple[SecureDirectoryEntry, ...], bool]:
+        self._raise_if_process_handle_state_unknown()
         buffer = ctypes.create_string_buffer(64 * 1024)
         info_class = self._FILE_INFO_ID_EXTD_DIRECTORY_RESTART if restart else self._FILE_INFO_ID_EXTD_DIRECTORY
         if not self._get_info(handle, info_class, ctypes.byref(buffer), ctypes.sizeof(buffer)):
