@@ -8,7 +8,6 @@ task, plan, token, or persistent preview record.
 from __future__ import annotations
 
 import os
-import stat
 import threading
 import time
 import unicodedata
@@ -18,12 +17,13 @@ from typing import Any
 
 from super_brain.file_operations import (
     DirectoryIdentity,
+    FileHandleReleaseError,
     FileSafetyError,
     RenameRule,
     _target_name,
     directory_identity,
-    file_identity,
-    validate_file_in_directory,
+    secure_direct_file_identity,
+    secure_directory_snapshot,
     validate_windows_component,
 )
 from super_brain.permissions import PermissionDenied
@@ -37,7 +37,6 @@ _MAX_DIRECTORY_ENTRIES = 100_000
 _PREVIEW_TTL_SECONDS = 5 * 60
 _ALLOWED_RULES = {"prefix", "suffix", "replace"}
 _CONTROL_CATEGORIES = {"Cc", "Cf", "Cs", "Co", "Cn"}
-_REPARSE_POINT = 0x400
 
 
 class ReadOnlyAuthorizedRenamePreviewAdapter:
@@ -305,12 +304,22 @@ class ReadOnlyAuthorizedRenamePreviewAdapter:
                     item["precheck_status"] = "仅支持当前目录中的文件；此项未纳入预览。"
                     candidates.append(item)
                     continue
-                safe_source = validate_file_in_directory(root, record.source_path)
-                if (directory_identity(root) != root_identity
-                        or directory_identity(record.source_path.parent) != record.parent_identity
-                        or record.parent_identity != root_identity
-                        or file_identity(safe_source) != record.identity):
+                if record.parent_identity != root_identity:
                     item["precheck_status"] = "文件或目录状态已变化，请重新搜索。"
+                    item["status_code"] = "stale"
+                    candidates.append(item)
+                    continue
+                try:
+                    secure_direct_file_identity(
+                        root, root_identity, record.source_path.name,
+                        expected_file_identity=record.identity,
+                    )
+                except FileHandleReleaseError:
+                    self._set_status("unavailable", "文件句柄释放状态无法核验；没有生成名称预览。")
+                    return False
+                except FileSafetyError:
+                    item["precheck_status"] = "文件或目录状态已变化，请重新搜索。"
+                    item["status_code"] = "stale"
                     candidates.append(item)
                     continue
                 target_name = _target_name(record.source_path.name, index, self._rule)
@@ -373,12 +382,20 @@ class ReadOnlyAuthorizedRenamePreviewAdapter:
                     or self.search.selected_directory_registry_key != directory_key
                     or self.search.selected_source_records() != records):
                 raise PermissionDenied("directory or search snapshot changed")
-            if any(file_identity(record.source_path) != record.identity
-                   or directory_identity(record.source_path.parent) != record.parent_identity
-                   for record in records):
+            if any(
+                record.parent_identity != root_identity
+                or secure_direct_file_identity(
+                    root, root_identity, record.source_path.name,
+                    expected_file_identity=record.identity,
+                ) != record.identity
+                for record in records
+            ):
                 raise PermissionDenied("selected file identity changed")
         except PermissionDenied:
             self._set_status("stale", "预览期间目录、授权或文件状态发生变化；请重新搜索。")
+            return False
+        except FileHandleReleaseError:
+            self._set_status("unavailable", "目录句柄释放状态无法核验；名称预览未保留。")
             return False
         except (OSError, ValueError, TypeError, RuntimeError, FileSafetyError):
             self._set_status("unavailable", "预览期间无法复核目录状态；结果未保留。")
@@ -445,14 +462,22 @@ class ReadOnlyAuthorizedRenamePreviewAdapter:
             self._set_status("stale", "搜索结果或选择已变化；旧名称预览已清除。")
             return
         try:
-            self._validate_scope(
+            current_root, current_identity = self._validate_scope(
                 int(self._preview_directory_id), str(self._preview_directory_key),
                 self._preview_authorization_marker,
             )
-            if any(file_identity(record.source_path) != record.identity
-                   or directory_identity(record.source_path.parent) != record.parent_identity
-                   for record in self._preview_file_records):
+            if any(
+                record.parent_identity != current_identity
+                or secure_direct_file_identity(
+                    current_root, current_identity, record.source_path.name,
+                    expected_file_identity=record.identity,
+                ) != record.identity
+                for record in self._preview_file_records
+            ):
                 raise PermissionDenied("selected file identity changed")
+        except FileHandleReleaseError:
+            self._clear_preview()
+            self._set_status("unavailable", "文件句柄释放状态无法核验；旧名称预览已清除。")
         except (PermissionDenied, OSError, ValueError, TypeError, RuntimeError, FileSafetyError):
             self._clear_preview()
             self._set_status("stale", "授权或文件状态已变化；旧名称预览已清除。")
@@ -554,40 +579,17 @@ class ReadOnlyAuthorizedRenamePreviewAdapter:
     def _read_directory_names(
         self, root: Path, expected_identity: DirectoryIdentity,
     ) -> tuple[tuple[int, int, int, int], set[str]]:
-        self._assert_no_reparse_chain(root)
-        before = root.lstat()
-        identity = directory_identity(root)
-        if identity != expected_identity or not stat.S_ISDIR(before.st_mode):
-            raise PermissionDenied("directory changed")
-        names: set[str] = set()
-        with os.scandir(root) as entries:
-            for entry in entries:
-                names.add(entry.name.casefold())
-                if len(names) > _MAX_DIRECTORY_ENTRIES:
-                    raise FileSafetyError("目录条目数量超过预览完整核验上限")
-        after = root.lstat()
-        after_identity = directory_identity(root)
-        state = (
-            int(after.st_dev), int(after.st_ino), int(getattr(after, "st_mtime_ns", 0)),
-            int(getattr(after, "st_ctime_ns", 0)),
+        snapshot = secure_directory_snapshot(
+            root, expected_identity, max_depth=0, max_entries=_MAX_DIRECTORY_ENTRIES,
         )
-        if (after_identity != expected_identity
-                or int(before.st_mtime_ns) != int(after.st_mtime_ns)
-                or int(before.st_ctime_ns) != int(after.st_ctime_ns)):
+        if snapshot.truncated:
+            raise FileSafetyError("目录条目数量超过预览完整核验上限")
+        if snapshot.cancelled or snapshot.errors:
+            if any("handle release failed" in error.casefold() for error in snapshot.errors):
+                raise FileHandleReleaseError("目录枚举句柄释放状态无法核验")
             raise PermissionDenied("directory contents changed while reading")
-        return state, names
-
-    @staticmethod
-    def _assert_no_reparse_chain(path: Path) -> None:
-        current = Path(path.anchor)
-        components = [current]
-        for part in path.parts[1:]:
-            current = current / part
-            components.append(current)
-        for component in components:
-            details = component.lstat()
-            if stat.S_ISLNK(details.st_mode) or int(getattr(details, "st_file_attributes", 0)) & _REPARSE_POINT:
-                raise FileSafetyError("link or reparse point")
+        names = {entry.name.casefold() for entry in snapshot.entries}
+        return snapshot.root_state, names
 
     @staticmethod
     def _path_length_units(path: Path) -> int:

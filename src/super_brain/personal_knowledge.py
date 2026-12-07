@@ -635,7 +635,7 @@ class PersonalKnowledgeService:
                 session[0].close()
 
     @contextmanager
-    def _authorized_scope(self, directory_id: int, *, session=None):
+    def _authorized_scope(self, directory_id: int, *, session=None, include_identity: bool = False):
         """Hold the existing cross-process auth mutex and a short DB write gate.
 
         The permission check runs against the same transaction that prevents a
@@ -663,7 +663,22 @@ class PersonalKnowledgeService:
                 root, recursive = permissions.check_file_directory_in_transaction(
                     guard, "file.search", directory_id, "filesystem.search",
                 )
-                yield root, recursive, guard
+                if include_identity:
+                    directory = guard.execute(
+                        "SELECT directory_identity_json FROM file_directories WHERE id = ?",
+                        (directory_id,),
+                    ).fetchone()
+                    try:
+                        if directory is None:
+                            raise ValueError("directory record missing")
+                        expected_identity = DirectoryIdentity.from_mapping(
+                            json.loads(str(directory["directory_identity_json"])),
+                        )
+                    except (TypeError, ValueError, KeyError, json.JSONDecodeError) as exc:
+                        raise PermissionDenied("authorized directory identity is unavailable") from exc
+                    yield root, recursive, guard, expected_identity
+                else:
+                    yield root, recursive, guard
                 guard.commit()
         except BaseException:
             if guard is not None and guard.in_transaction:
@@ -869,7 +884,9 @@ class PersonalKnowledgeService:
                 auth_store, SkillRegistry(auth_store), ApplicationRegistry(auth_store),
             )
             session = (auth_store, auth_permissions)
-            with self._authorized_scope(directory_id, session=session) as (root, recursive, main_guard):
+            with self._authorized_scope(
+                directory_id, session=session, include_identity=True,
+            ) as (root, recursive, main_guard, expected_root_identity):
                 with _transaction(connection):
                     consent = self._consent_row(connection, directory_id, root)
                     if str(consent["state"]) not in {"never", "complete", "incomplete", "building"}:
@@ -895,6 +912,7 @@ class PersonalKnowledgeService:
                 raise PersonalKnowledgeError("unsupported_directory", "不支持对云同步目录建立本地正文索引。")
             report = search_directory(
                 directory_id, root, FileSearchOptions(sort_by="path"),
+                expected_identity=expected_root_identity,
                 cancel_event=cancel_event,
                 max_depth=MAX_INDEX_DEPTH if recursive else 0,
                 max_entries=MAX_INDEX_ENTRIES,

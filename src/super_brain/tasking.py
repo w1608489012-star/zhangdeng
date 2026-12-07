@@ -201,6 +201,7 @@ class TaskService:
         permit = self.permissions.claim_file_search(authorization)
         return search_directory(
             permit.directory_id, permit.canonical_path, request.options,
+            expected_identity=permit.expected_identity,
             cancel_event=cancel_event,
             # The execution permit carries the current grant state. The value
             # captured when the request was queued may have become stale.
