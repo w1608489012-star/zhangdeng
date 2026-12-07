@@ -56,7 +56,6 @@ _DEVELOPMENT_MODE_FIELDS = (
 def apply_startup_profile(options, parser=None) -> bool:
     """Select a real persistent profile by default; demos and labs stay explicit."""
     requested_development = any(bool(getattr(options, name, False)) for name in _DEVELOPMENT_MODE_FIELDS)
-    requested_development = requested_development or getattr(options, "dev_window_size", None) is not None
     if options.demo_shell and requested_development:
         if parser is not None:
             parser.error("--demo-shell cannot be combined with a development or lab option")
