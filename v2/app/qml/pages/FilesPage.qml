@@ -11,7 +11,13 @@ Item {
 
     function syncMetadataFilters() {
         fileSearch.updateMetadataFilters(minimumSizeInput.text, maximumSizeInput.text,
-            modifiedAfterInput.text, modifiedBeforeInput.text)
+            modifiedAfterInput.value, modifiedBeforeInput.value)
+    }
+
+    function searchFiles() {
+        if (!modifiedAfterInput.inputValid || !modifiedBeforeInput.inputValid)
+            return false
+        return fileSearch.search()
     }
 
     ScrollView {
@@ -232,8 +238,8 @@ Item {
                         placeholderText: "例如：报告"
                         selectByMouse: true
                         onTextEdited: fileSearch.updateKeyword(text)
-                        Keys.onReturnPressed: fileSearch.search()
-                        Keys.onEnterPressed: fileSearch.search()
+                        Keys.onReturnPressed: root.searchFiles()
+                        Keys.onEnterPressed: root.searchFiles()
                     }
                     ZDTextField {
                         id: extensionInput
@@ -244,8 +250,8 @@ Item {
                         placeholderText: "例如：.txt,.md"
                         selectByMouse: true
                         onTextEdited: fileSearch.updateExtensionFilter(text)
-                        Keys.onReturnPressed: fileSearch.search()
-                        Keys.onEnterPressed: fileSearch.search()
+                        Keys.onReturnPressed: root.searchFiles()
+                        Keys.onEnterPressed: root.searchFiles()
                     }
                     Label { text: "最小大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
                     Label { text: "最大大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
@@ -259,8 +265,8 @@ Item {
                         selectByMouse: true
                         inputMethodHints: Qt.ImhDigitsOnly
                         onTextEdited: root.syncMetadataFilters()
-                        Keys.onReturnPressed: fileSearch.search()
-                        Keys.onEnterPressed: fileSearch.search()
+                        Keys.onReturnPressed: root.searchFiles()
+                        Keys.onEnterPressed: root.searchFiles()
                     }
                     ZDTextField {
                         id: maximumSizeInput
@@ -272,34 +278,36 @@ Item {
                         selectByMouse: true
                         inputMethodHints: Qt.ImhDigitsOnly
                         onTextEdited: root.syncMetadataFilters()
-                        Keys.onReturnPressed: fileSearch.search()
-                        Keys.onEnterPressed: fileSearch.search()
+                        Keys.onReturnPressed: root.searchFiles()
+                        Keys.onEnterPressed: root.searchFiles()
                     }
-                    Label { text: "修改时间起点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    Label { text: "修改时间终点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    ZDTextField {
+                    Label { text: "修改时间起点（本机时间）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "修改时间终点（本机时间）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    ZDDateTimeFilterField {
                         id: modifiedAfterInput
-                        objectName: "fileSearchModifiedAfterInput"
+                        objectName: "fileSearchModifiedAfterControl"
+                        inputObjectName: "fileSearchModifiedAfterInput"
                         Layout.fillWidth: true
                         enabled: fileSearch.enabled && !fileSearch.busy
-                        text: fileSearch.modifiedAfterFilter
-                        placeholderText: "例如：2026-11-28T00:00:00Z"
-                        selectByMouse: true
-                        onTextEdited: root.syncMetadataFilters()
-                        Keys.onReturnPressed: fileSearch.search()
-                        Keys.onEnterPressed: fileSearch.search()
+                        value: fileSearch.modifiedAfterFilter
+                        initialTime: "00:00:00"
+                        onValueAccepted: function(value) {
+                            fileSearch.updateMetadataFilters(minimumSizeInput.text, maximumSizeInput.text,
+                                value, modifiedBeforeInput.value)
+                        }
                     }
-                    ZDTextField {
+                    ZDDateTimeFilterField {
                         id: modifiedBeforeInput
-                        objectName: "fileSearchModifiedBeforeInput"
+                        objectName: "fileSearchModifiedBeforeControl"
+                        inputObjectName: "fileSearchModifiedBeforeInput"
                         Layout.fillWidth: true
                         enabled: fileSearch.enabled && !fileSearch.busy
-                        text: fileSearch.modifiedBeforeFilter
-                        placeholderText: "例如：2026-11-28T23:59:59Z"
-                        selectByMouse: true
-                        onTextEdited: root.syncMetadataFilters()
-                        Keys.onReturnPressed: fileSearch.search()
-                        Keys.onEnterPressed: fileSearch.search()
+                        value: fileSearch.modifiedBeforeFilter
+                        initialTime: "23:59:59"
+                        onValueAccepted: function(value) {
+                            fileSearch.updateMetadataFilters(minimumSizeInput.text, maximumSizeInput.text,
+                                modifiedAfterInput.value, value)
+                        }
                     }
                 }
 
@@ -814,9 +822,10 @@ Item {
                 objectName: "fileSearchButton"
                 text: fileSearch.busy ? "正在搜索…" : "搜索文件（只读）"
                 highlighted: true
-                enabled: fileSearch.canSearch
+                enabled: fileSearch.canSearch && modifiedAfterInput.inputValid
+                    && modifiedBeforeInput.inputValid
                 Layout.fillWidth: true
-                onClicked: fileSearch.search()
+                onClicked: root.searchFiles()
             }
             ZDButton {
                 objectName: "fileSearchCancelButton"

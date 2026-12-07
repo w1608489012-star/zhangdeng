@@ -70,8 +70,44 @@ Item {
             return "一次性 · " + automationBridge.draftScheduleLocalDateTime + "（本机时间）"
         if (automationBridge.draftScheduleKind === "daily")
             return "每日 · " + automationBridge.draftScheduleLocalTime + "（本机时间）"
-        return "每周 · " + automationBridge.draftScheduleWeekdays + " · "
-            + automationBridge.draftScheduleLocalTime + "（本机时间；周一为 0）"
+        return "每周 · " + scheduleWeekdaySummary() + " · "
+            + automationBridge.draftScheduleLocalTime + "（本机时间）"
+    }
+    function selectedWeekdayNumbers() {
+        const raw = automationBridge ? automationBridge.draftScheduleWeekdays : ""
+        const parts = Array.isArray(raw) ? raw : String(raw || "").split(",")
+        const selected = []
+        for (let i = 0; i < parts.length; ++i) {
+            const token = String(parts[i]).trim()
+            if (!token.length)
+                continue
+            const value = Number(token)
+            if (Number.isInteger(value) && value >= 0 && value <= 6 && selected.indexOf(value) < 0)
+                selected.push(value)
+        }
+        return selected.sort(function(a, b) { return a - b })
+    }
+    function isWeekdaySelected(day) {
+        return selectedWeekdayNumbers().indexOf(Number(day)) >= 0
+    }
+    function scheduleWeekdaySummary() {
+        const labels = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+        const selected = selectedWeekdayNumbers()
+        if (!selected.length)
+            return "未选择星期"
+        return selected.map(function(day) { return labels[day] }).join("、")
+    }
+    function setWeekdaySelected(day, checked) {
+        let selected = selectedWeekdayNumbers()
+        const target = Number(day)
+        if (checked && selected.indexOf(target) < 0)
+            selected.push(target)
+        if (!checked)
+            selected = selected.filter(function(value) { return value !== target })
+        if (!selected.length)
+            return false
+        selected.sort(function(a, b) { return a - b })
+        return automationBridge.setDraftScheduleWeekdays(selected.join(","))
     }
     function ruleMatches(item) {
         var categories = { manual: "手动", once: "一次性", daily: "每日", weekly: "每周",
@@ -627,15 +663,31 @@ Item {
                             text: root.automationBridge.draftScheduleLocalTime
                             onTextEdited: root.automationBridge.setDraftScheduleLocalTime(text)
                         }
-                        ZDTextField {
+                        Flow {
                             objectName: "automationScheduleWeekdays"
+                            Layout.columnSpan: automationLabEditor.columns
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftTriggerType === "schedule"
                                 && root.automationBridge.draftScheduleKind === "weekly"
                             Layout.fillWidth: true
-                            placeholderText: "星期序号，例如 0,2,4（周一为 0）"
-                            text: root.automationBridge.draftScheduleWeekdays
-                            onTextEdited: root.automationBridge.setDraftScheduleWeekdays(text)
+                            spacing: 6
+                            Repeater {
+                                model: [
+                                    { day: 0, label: "周一" }, { day: 1, label: "周二" },
+                                    { day: 2, label: "周三" }, { day: 3, label: "周四" },
+                                    { day: 4, label: "周五" }, { day: 5, label: "周六" },
+                                    { day: 6, label: "周日" }
+                                ]
+                                delegate: ZDCheckBox {
+                                    required property var modelData
+                                    objectName: "automationScheduleWeekday" + modelData.day
+                                    text: modelData.label
+                                    checked: root.isWeekdaySelected(modelData.day)
+                                    enabled: !root.automationBridge.unresolved
+                                        && (!checked || root.selectedWeekdayNumbers().length > 1)
+                                    onToggled: root.setWeekdaySelected(modelData.day, checked)
+                                }
+                            }
                         }
                         Label {
                             visible: root.automationBridge.scheduleMode

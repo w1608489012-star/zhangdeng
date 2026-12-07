@@ -173,30 +173,63 @@ class WorkflowCenterLabAdapter:
             from super_brain.automation import WorkspaceService
             if not items or len(items) > int(WorkspaceService.MAX_ITEMS):
                 return None, "工作空间为空或超出 V1 目标数量限制。"
-            app_adapter = self._workspace_execution_adapter.user_application_adapter
+            execution_adapter = self._workspace_execution_adapter
+            app_adapter = execution_adapter.user_application_adapter
             targets = []
             for item in items:
-                if str(item.get("target_type")) != "application":
-                    return None, "仅允许已登记应用构成的工作空间。"
                 target_id = int(item["target_id"])
-                app_adapter._assert_registered_target(
-                    target_id=target_id, require_authorized=True, verify_content=True,
-                )
-                target_row = self.store.get_application_target(target_id)
-                target = dict(target_row) if target_row is not None else None
-                if (target is None or not bool(target["enabled"])
-                        or str(target["executable_path"]) != str(app_adapter._record(target_id)["path"])
-                        or str(target["canonical_path"]) != str(app_adapter._record(target_id)["canonical"])):
-                    return None, "目标登记身份与工作空间事实不一致。"
-                grant = self.tasks.permissions.check_application_launch("app.launch", target_id)
-                if (str(grant.executable_path) != str(target["executable_path"])
-                        or str(grant.canonical_path) != str(target["canonical_path"])):
-                    return None, "应用启动权限与登记身份不一致。"
-                targets.append({
-                    "target_id": target_id,
-                    "name": str(target.get("display_name", "已登记应用")),
-                    "authorized": True,
-                })
+                target_type = str(item.get("target_type", ""))
+                if target_type == "application":
+                    if app_adapter is None:
+                        return None, "本会话未接入受控的应用身份核验。"
+                    app_adapter._assert_registered_target(
+                        target_id=target_id, require_authorized=True, verify_content=True,
+                    )
+                    target_row = self.store.get_application_target(target_id)
+                    target = dict(target_row) if target_row is not None else None
+                    record = app_adapter._record(target_id)
+                    if (target is None or record is None or not bool(target["enabled"])
+                            or str(target["executable_path"]) != str(record["path"])
+                            or str(target["canonical_path"]) != str(record["canonical"])):
+                        return None, "应用登记身份与工作空间事实不一致。"
+                    grant = self.tasks.permissions.check_application_launch("app.launch", target_id)
+                    if (str(grant.executable_path) != str(target["executable_path"])
+                            or str(grant.canonical_path) != str(target["canonical_path"])):
+                        return None, "应用启动权限与登记身份不一致。"
+                    targets.append({
+                        "target_type": target_type,
+                        "target_id": target_id,
+                        "name": str(target.get("display_name", "已登记应用")),
+                        "authorized": True,
+                        "identity": dict(record["identity"]),
+                    })
+                    continue
+                if target_type == "directory":
+                    expected = execution_adapter._expected_target_facts(target_id, "directory")
+                    target_row = self.store.get_file_directory(target_id)
+                    target = dict(target_row) if target_row is not None else None
+                    if (expected is None or target is None or not bool(target.get("enabled"))
+                            or not execution_adapter._verify_directory_target_facts(
+                                self.store, target_id, expected,
+                            )):
+                        return None, "目录身份、登记状态或独立打开授权无法核验。"
+                    authorized_path, _ = self.tasks.permissions.check_file_directory(
+                        "filesystem.open_directory", target_id, "filesystem.open_directory",
+                    )
+                    if str(authorized_path) != str(expected["path"]):
+                        return None, "目录打开授权与已登记身份不一致。"
+                    display_path = str(target.get("display_path", expected["path"]))
+                    target_name = Path(display_path).name or "本机目录"
+                    targets.append({
+                        "target_type": target_type,
+                        "target_id": target_id,
+                        "name": target_name,
+                        "authorized": True,
+                        "identity": dict(expected["identity"]),
+                        "directory_key": str(expected["directory_key"]),
+                    })
+                    continue
+                return None, "工作空间包含不支持的目标类型；保持阻断。"
             return {
                 "workspace_id": str(workspace_id),
                 "name": str(workspace.get("name", "未命名工作空间")),
@@ -227,34 +260,28 @@ class WorkflowCenterLabAdapter:
                     "仅确认工作空间配置引用；未核验目标身份、文件状态或执行权限。"
                     if draft_only else ""
                 )
-                for item in items:
-                    target_row = (self.store.get_application_target(int(item["target_id"]))
-                              if str(item.get("target_type")) == "application" else None)
-                    target = dict(target_row) if target_row is not None else None
-                    if draft_only:
-                        target_names.append(
-                            str(target.get("display_name", "已登记应用")) if target is not None
-                            else "已保存目标"
+                if draft_only:
+                    for item in items:
+                        target_type = str(item.get("target_type", ""))
+                        target_id = int(item["target_id"])
+                        target_row = (
+                            self.store.get_application_target(target_id)
+                            if target_type == "application" else
+                            self.store.get_file_directory(target_id)
+                            if target_type == "directory" else None
                         )
-                        continue
-                    if target is None or not bool(target["enabled"]):
-                        available = False
-                        reason = "含有未启用或非应用目标"
-                        break
-                    try:
-                        grant = self.tasks.permissions.check_application_launch(
-                            "app.launch", int(item["target_id"]),
-                        )
-                        if (str(grant.executable_path) != str(target["executable_path"])
-                                or str(grant.canonical_path) != str(target["canonical_path"])):
-                            available = False
-                            reason = "登记身份与启动权限不一致"
-                            break
-                    except Exception:
-                        available = False
-                        reason = "应用启动权限不可用"
-                        break
-                    target_names.append(str(target.get("display_name", "已登记应用")))
+                        target = dict(target_row) if target_row is not None else None
+                        if target_type == "application" and target is not None:
+                            target_names.append(str(target.get("display_name", "已登记应用")))
+                        elif target_type == "directory" and target is not None:
+                            target_names.append(Path(str(target.get("display_path", ""))).name or "本机目录")
+                        else:
+                            target_names.append("已保存目标")
+                else:
+                    snapshot, reason = self._workspace_target_records(workspace_id)
+                    available = snapshot is not None
+                    if snapshot is not None:
+                        target_names = [str(target["name"]) for target in snapshot["targets"]]
                 if not draft_only and not row.get("enabled"):
                     reason = "工作空间已停用"
                 result.append({
@@ -265,8 +292,8 @@ class WorkflowCenterLabAdapter:
                     "version": int(row.get("version", 0)),
                     "enabled": bool(row.get("enabled", False)),
                     "available": available,
-                    "reason": reason or ("目标与启动权限可用；加入草稿时将重新核验文件身份。" if available
-                                          else "没有可用的已授权应用目标"),
+                    "reason": reason or ("目标与独立权限可用；加入草稿时将重新核验身份。" if available
+                                          else "没有可用的已授权目标"),
                     "targets": target_names,
                 })
             return result
@@ -2928,9 +2955,12 @@ class WorkflowCenterLabAdapter:
             target_items = target.get("items")
             if (fresh_workspace is None or not isinstance(target_items, list)
                     or len(target_items) != len(fresh_workspace["targets"])
-                    or any(int(target_item.get("target_id", -1)) != int(current_item["target_id"])
-                           or str(target_item.get("display_name", "")) != str(current_item["name"])
-                           for target_item, current_item in zip(target_items, fresh_workspace["targets"]))):
+                    or any(
+                        str(target_item.get("target_type", "")) != str(current_item["target_type"])
+                        or int(target_item.get("target_id", -1)) != int(current_item["target_id"])
+                        or str(target_item.get("display_name", "")) != str(current_item["name"])
+                        for target_item, current_item in zip(target_items, fresh_workspace["targets"])
+                    )):
                 self._status = reason or "审批所绑定的应用身份、权限或文件状态已变化；没有批准。"
                 return False
         except Exception:

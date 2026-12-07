@@ -9,6 +9,7 @@ ZDButton 1.0 ZDButton.qml
 ZDIcon 1.0 ZDIcon.qml
 ZDLampMark 1.0 ZDLampMark.qml
 ZDTextField 1.0 ZDTextField.qml
+ZDDateTimeFilterField 1.0 ZDDateTimeFilterField.qml
 ZDComboBox 1.0 ZDComboBox.qml
 ZDCheckBox 1.0 ZDCheckBox.qml
 ZDSwitch 1.0 ZDSwitch.qml
