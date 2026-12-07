@@ -1,0 +1,46 @@
+{
+  "probe": "AllFeaturesPage skills-apps-tasks-skills / #22 synthetic QML status",
+  "cases": [
+    {
+      "mode": "demo",
+      "skillCatalog_connected": true,
+      "feature_state": "demo",
+      "status_text": "演示模式",
+      "runtime_warnings": []
+    },
+    {
+      "mode": "demo",
+      "skillCatalog_connected": false,
+      "feature_state": "disconnected",
+      "status_text": "当前会话未连接",
+      "runtime_warnings": []
+    },
+    {
+      "mode": "product",
+      "skillCatalog_connected": true,
+      "feature_state": "partial",
+      "status_text": "部分可用 · 按对象与权限核验",
+      "runtime_warnings": []
+    },
+    {
+      "mode": "product",
+      "skillCatalog_connected": false,
+      "feature_state": "disconnected",
+      "status_text": "当前会话未连接",
+      "runtime_warnings": []
+    },
+    {
+      "mode": "unknown",
+      "skillCatalog_connected": true,
+      "feature_state": "unknown",
+      "status_text": "状态待核验",
+      "runtime_warnings": []
+    }
+  ],
+  "load_errors": [],
+  "environment": {
+    "PySide6": "6.8.3",
+    "QT_QPA_PLATFORM": "offscreen"
+  },
+  "scope": "isolated synthetic bridges only; not formal service assembly or Windows visible UAT"
+}

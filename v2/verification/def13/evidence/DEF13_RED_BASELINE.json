@@ -1,0 +1,26 @@
+{
+  "baseline_commit": "3513ca33d6d90553ab151317a101dbf4a56f1697",
+  "red_observations": {
+    "pocket_tools_route": "all",
+    "run_summary_uses_task_summary": true,
+    "recent_summary_uses_same_task_summary": true,
+    "same_summary_bound_twice": true,
+    "home_initial_history_refresh_hook": false,
+    "settings_status_rows": {
+      "常用入口": {
+        "contains_not_connected_status": true,
+        "excerpt": "title: \"常用入口\" description: \"入口显示与排序保持现状；本页没有虚设可操作开关。\" statusText: \"尚未接入\" statusColor: Theme.Palette.textSubtle }"
+      },
+      "历史与审计": {
+        "contains_not_connected_status": false,
+        "excerpt": "title: \"历史与审计\" description: \"只有实验模式下已接入的历史页面可以查看对应临时记录。\" statusText: root.historyStatus() statusColor: (typeof workspaceHistory !== \"undefined\" && workspaceHistory && workspaceHistory.enabled) || (typeof fileTaskHistory !== \"undefined\" && fileTaskHistory && fileTaskHistory.enabled) ? Theme.Palette.infoText : Theme.Palette.textSubtle } } ColumnLayout { visible: root.selectedCategory === \"system\" La"
+      },
+      "诊断与日志": {
+        "contains_not_connected_status": true,
+        "excerpt": "title: \"诊断与日志\" description: \"本设置中心没有日志导出或清理入口。\" statusText: \"尚未接入\" statusColor: Theme.Palette.textSubtle }"
+      }
+    },
+    "skill_catalog_connected_checked": true,
+    "skill_catalog_demo_session_guard": false
+  }
+}

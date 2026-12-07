@@ -1,0 +1,15 @@
+home probe started
+case-start product
+context-set product
+before-source product D:\codex\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\qml\pages\HomePage.qml
+source-loaded product root=True errors=0
+shown product
+before-click product point=502.0,427.0
+after-click product routes=['device']
+case-start demo
+context-set demo
+before-source demo D:\codex\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\qml\pages\HomePage.qml
+source-loaded demo root=True errors=0
+shown demo
+before-click demo point=502.0,427.0
+after-click demo routes=['device']

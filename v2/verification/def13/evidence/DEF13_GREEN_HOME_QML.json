@@ -1,0 +1,65 @@
+{
+  "probe": "DEF13 HomePage isolated synthetic QML runtime and mouse route probe",
+  "phase": "GREEN candidate verification",
+  "cases": [
+    {
+      "source": "working candidate",
+      "mode": "product",
+      "loaded": true,
+      "load_errors": [],
+      "history_refresh_calls": [
+        "WS-SYNTH-01"
+      ],
+      "history_refresh_snapshots": [
+        {
+          "requested_workspace_id": "WS-SYNTH-01",
+          "before": {
+            "workspace_id": "",
+            "run_count": 0
+          },
+          "after": {
+            "workspace_id": "WS-SYNTH-01",
+            "run_count": 1
+          }
+        }
+      ],
+      "run_summary_text": "当前工作空间已读取 1 条运行记录。",
+      "task_summary_text": "最近一条记录：合成操作已完成",
+      "summary_texts_equal": false,
+      "same_card": true,
+      "run_summary_count": 1,
+      "pocket_visible": true,
+      "pocket_click_attempted": true,
+      "routes_after_pocket_click": [
+        "device"
+      ],
+      "click_result": true
+    },
+    {
+      "source": "working candidate",
+      "mode": "demo",
+      "loaded": true,
+      "load_errors": [],
+      "history_refresh_calls": [],
+      "history_refresh_snapshots": [],
+      "run_summary_text": "演示示例：有一条运行记录",
+      "task_summary_text": "演示示例：有一条近期记录（不是实际任务记录）。",
+      "summary_texts_equal": false,
+      "same_card": true,
+      "run_summary_count": 1,
+      "pocket_visible": true,
+      "pocket_click_attempted": true,
+      "routes_after_pocket_click": [
+        "device"
+      ],
+      "click_result": true
+    }
+  ],
+  "environment": {
+    "PySide6": "6.8.3",
+    "QT_QPA_PLATFORM": "offscreen",
+    "viewport": "1366x900 logical pixels",
+    "database": null
+  },
+  "scope": "synthetic bridges and read-only Qt UI; no formal tests or real business services"
+}

@@ -1,0 +1,8 @@
+DEF09–DEF12 归档检查摘要（只读验证）
+
+DEF09：21 个 SHA-256 条目全部匹配。
+DEF10：根清单9项、evidence清单7项全部匹配。
+DEF11：根清单13项、evidence清单10项全部匹配。
+DEF12：交付 SHA 清单2项匹配；ZIP 内22项归档清单通过；Bundle 完整历史验证通过；归档 HEAD 042308a8579de430b6023a7ac81e4097a1b60548 的 App Tree 为 157acd6843d8dece59155af965553501fcb5cb81，与本轮继承产品 App Tree 一致。
+
+清单均为既有归档原件，未回写或重建。

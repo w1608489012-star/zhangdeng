@@ -1,0 +1,51 @@
+{
+  "probe": "DEF13 HomePage isolated synthetic QML runtime and mouse route probe",
+  "phase": "RED baseline reproduction",
+  "cases": [
+    {
+      "source": "baseline 3513ca33",
+      "mode": "product",
+      "loaded": true,
+      "load_errors": [],
+      "history_refresh_calls": [],
+      "history_refresh_snapshots": [],
+      "run_summary_text": "暂无已读取记录；当前工作空间的历史尚未读取。",
+      "task_summary_text": "暂无已读取记录；当前工作空间的历史尚未读取。",
+      "summary_texts_equal": true,
+      "same_card": false,
+      "run_summary_count": 1,
+      "pocket_visible": true,
+      "pocket_click_attempted": true,
+      "routes_after_pocket_click": [
+        "all"
+      ],
+      "click_result": true
+    },
+    {
+      "source": "baseline 3513ca33",
+      "mode": "demo",
+      "loaded": true,
+      "load_errors": [],
+      "history_refresh_calls": [],
+      "history_refresh_snapshots": [],
+      "run_summary_text": "演示示例：有一条运行记录",
+      "task_summary_text": "演示示例：有一条近期记录（不是实际任务记录）。",
+      "summary_texts_equal": false,
+      "same_card": false,
+      "run_summary_count": 1,
+      "pocket_visible": true,
+      "pocket_click_attempted": true,
+      "routes_after_pocket_click": [
+        "all"
+      ],
+      "click_result": true
+    }
+  ],
+  "environment": {
+    "PySide6": "6.8.3",
+    "QT_QPA_PLATFORM": "offscreen",
+    "viewport": "1366x900 logical pixels",
+    "database": null
+  },
+  "scope": "synthetic bridges and read-only Qt UI; no formal tests or real business services"
+}

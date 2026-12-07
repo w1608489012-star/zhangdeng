@@ -1,0 +1,213 @@
+diff --git a/v2/app/qml/pages/AllFeaturesPage.qml b/v2/app/qml/pages/AllFeaturesPage.qml
+index 827cdf4..256f44f 100644
+--- a/v2/app/qml/pages/AllFeaturesPage.qml
++++ b/v2/app/qml/pages/AllFeaturesPage.qml
+@@ -294,9 +294,19 @@ Item {
+             if (connection !== "ready") return connection
+             return unresolvedFlag(bridge, "unresolved") ? "unknown" : "ready"
+         }
+-        if (name === "skills-catalog")
+-            return bridgeConnectionState(typeof skillCatalog === "undefined" ? null : skillCatalog,
+-                                         "connected")
++        if (name === "skills-catalog") {
++            const bridge = typeof skillCatalog === "undefined" ? null : skillCatalog
++            const connection = bridgeConnectionState(bridge, "connected")
++            if (connection !== "ready")
++                return connection
++            const shellBridge = typeof shell === "undefined" ? null : shell
++            if (!shellBridge)
++                return "unknown"
++            const mode = bridgeString(shellBridge, "sessionMode", "__unknown__")
++            if (!mode || mode === "unknown" || mode === "__unknown__")
++                return "unknown"
++            return mode === "demo" ? "demo" : "ready"
++        }
+         if (name === "task-history") {
+             const bridge = typeof scenarioInsight === "undefined" ? null : scenarioInsight
+             const connection = bridgeConnectionState(bridge, "enabled")
+diff --git a/v2/app/qml/pages/HomePage.qml b/v2/app/qml/pages/HomePage.qml
+index c6d8002..f7c6200 100644
+--- a/v2/app/qml/pages/HomePage.qml
++++ b/v2/app/qml/pages/HomePage.qml
+@@ -135,6 +135,23 @@ Item {
+             .replace(/V1/gi, "本地服务")
+     }
+ 
++    function refreshHomeHistory() {
++        const currentShell = typeof shell === "undefined" ? null : shell
++        const currentWorkspace = typeof workspaceCore === "undefined" ? null : workspaceCore
++        const currentHistory = typeof workspaceHistory === "undefined" ? null : workspaceHistory
++        if (!currentShell || currentShell.sessionMode === "demo"
++                || !currentWorkspace || currentWorkspace.enabled !== true
++                || !currentHistory || currentHistory.enabled !== true)
++            return false
++        const workspaceId = String(currentWorkspace.selectedId || "")
++        if (!workspaceId || typeof currentHistory.refreshForWorkspace !== "function")
++            return false
++        currentHistory.refreshForWorkspace(workspaceId)
++        return true
++    }
++
++    Component.onCompleted: Qt.callLater(function() { root.refreshHomeHistory() })
++
+     ScrollView {
+         id: scroll
+         anchors.fill: parent
+@@ -424,7 +441,7 @@ Item {
+                                     Label { text: "状态与本地洞察"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Metrics.metadataText; elide: Text.ElideRight }
+                                 }
+                             }
+-                            onClicked: root.navigate("all")
++                            onClicked: root.navigate("device")
+                         }
+                         Item { Layout.row: 2; Layout.column: 2; Layout.preferredWidth: 172; Layout.preferredHeight: 64 }
+                     }
+@@ -484,30 +501,6 @@ Item {
+                         onClicked: root.navigate("device")
+                     }
+                 }
+-                SectionCard {
+-                    Layout.fillWidth: true
+-                    title: "运行概览"
+-                    subtitle: "只展示当前已读取的工作空间运行记录。"
+-                    Label {
+-                        objectName: "homeRunSummary"
+-                        text: shell.sessionMode === "demo"
+-                            ? "演示示例：" + shell.homeRunStatus
+-                            : root.taskSummaryText
+-                        color: Theme.Palette.dataText
+-                        font.pixelSize: 13
+-                        wrapMode: Text.Wrap
+-                        Layout.fillWidth: true
+-                    }
+-                    Label {
+-                        text: workspaceHistoryState.enabled
+-                            ? "当前工作空间已读取 " + workspaceHistoryState.runs.length + " 条运行记录。"
+-                            : "其他模块的任务记录请在其对应页面查看。"
+-                        color: Theme.Palette.metricMuted
+-                        font.pixelSize: 11
+-                        wrapMode: Text.Wrap
+-                        Layout.fillWidth: true
+-                    }
+-                }
+             }
+ 
+             SectionCard {
+@@ -566,9 +559,25 @@ Item {
+                 Layout.leftMargin: root.dashboardWideLayout ? 0 : Theme.Metrics.pageInset(root.width)
+                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                 Layout.bottomMargin: 24
+-                title: "近期任务摘要"
++                title: "近期任务摘要与运行概览"
+                 subtitle: shell.sessionMode === "demo" ? "演示文字，不是实际任务记录。"
+                     : "仅概括当前工作空间中已读取的记录；未核验状态会明确提示。"
++                Label {
++                    objectName: "homeRunSummary"
++                    Layout.fillWidth: true
++                    text: shell.sessionMode === "demo"
++                        ? "演示示例：" + shell.homeRunStatus
++                        : !workspaceHistoryState.enabled
++                            ? "任务历史服务未接入当前会话。"
++                        : !workspaceCoreState.selectedId.length
++                            ? "尚未选择工作空间。"
++                        : workspaceHistoryState.workspaceId !== workspaceCoreState.selectedId
++                            ? "当前工作空间历史尚未读取。"
++                            : "当前工作空间已读取 " + workspaceHistoryState.runs.length + " 条运行记录。"
++                    color: Theme.Palette.dataText
++                    font.pixelSize: 13
++                    wrapMode: Text.Wrap
++                }
+                 Label {
+                     objectName: "homeTaskSummary"
+                     Layout.fillWidth: true
+diff --git a/v2/app/qml/pages/SettingsPage.qml b/v2/app/qml/pages/SettingsPage.qml
+index b5d21a7..f3185aa 100644
+--- a/v2/app/qml/pages/SettingsPage.qml
++++ b/v2/app/qml/pages/SettingsPage.qml
+@@ -163,6 +163,51 @@ Item {
+         return "尚未接入当前会话"
+     }
+ 
++    function favoriteStatus() {
++        const currentFavorites = typeof favoritesStore !== "undefined" ? favoritesStore : null
++        if (!currentFavorites)
++            return "收藏服务未连接到当前会话。"
++        const status = String(currentFavorites.diskStatus || "")
++        return status || "收藏状态待核验；没有执行操作。"
++    }
++
++    function favoriteStatusColor() {
++        const currentFavorites = typeof favoritesStore !== "undefined" ? favoritesStore : null
++        if (!currentFavorites)
++            return Theme.Palette.textSubtle
++        const code = String(currentFavorites.statusCode || "unknown")
++        if (code === "loaded")
++            return Theme.Palette.infoText
++        if (code === "missing")
++            return Theme.Palette.textSubtle
++        return Theme.Palette.warningStatus
++    }
++
++    function diagnosticsStatus() {
++        const bridge = typeof deviceCore04 !== "undefined" ? deviceCore04 : null
++        if (!bridge)
++            return "设备页自检与健康报告服务状态待核验。"
++        if (bridge.enabled !== true)
++            return "设备页自检与健康报告当前未接入本会话。"
++        const state = String(bridge.state || "unknown")
++        if (state === "failed")
++            return "最近一次设备自检或健康报告失败。"
++        if (state === "unknown")
++            return "设备自检状态待核验。"
++        if (state === "running" || state === "cancelling")
++            return "设备自检或健康报告正在处理。"
++        return "设备页自检与健康报告服务已接入。"
++    }
++
++    function diagnosticsStatusColor() {
++        const bridge = typeof deviceCore04 !== "undefined" ? deviceCore04 : null
++        if (!bridge || bridge.enabled !== true)
++            return Theme.Palette.textSubtle
++        return String(bridge.state || "unknown") === "failed"
++            || String(bridge.state || "unknown") === "unknown"
++            ? Theme.Palette.warningStatus : Theme.Palette.infoText
++    }
++
+     function deviceStatus() {
+         const connected = typeof deviceCore04 !== "undefined" && deviceCore04
+             && deviceCore04.enabled
+@@ -558,9 +603,9 @@ Item {
+                         }
+                         SettingsRow {
+                             title: "常用入口"
+-                            description: "入口显示与排序保持现状；本页没有虚设可操作开关。"
+-                            statusText: "尚未接入"
+-                            statusColor: Theme.Palette.textSubtle
++                            description: "在首页或收藏页管理；收藏只用于定位，不会改变权限。"
++                            statusText: root.favoriteStatus()
++                            statusColor: root.favoriteStatusColor()
+                         }
+                         SettingsRow {
+                             title: "恢复默认界面设置"
+@@ -823,7 +868,7 @@ Item {
+                         }
+                         SettingsRow {
+                             title: "历史与审计"
+-                            description: "只有实验模式下已接入的历史页面可以查看对应临时记录。"
++                            description: "查看当前会话已接入的任务历史；查询为只读，不会创建任务。"
+                             statusText: root.historyStatus()
+                             statusColor: (typeof workspaceHistory !== "undefined" && workspaceHistory && workspaceHistory.enabled)
+                                 || (typeof fileTaskHistory !== "undefined" && fileTaskHistory && fileTaskHistory.enabled)
+@@ -909,9 +954,9 @@ Item {
+                         }
+                         SettingsRow {
+                             title: "诊断与日志"
+-                            description: "本设置中心没有日志导出或清理入口。"
+-                            statusText: "尚未接入"
+-                            statusColor: Theme.Palette.textSubtle
++                            description: "本页不提供日志导出或清理；本地自检与健康报告从设备页发起。"
++                            statusText: root.diagnosticsStatus()
++                            statusColor: root.diagnosticsStatusColor()
+                         }
+                         SettingsRow {
+                             objectName: "settingsMigrationStatus"

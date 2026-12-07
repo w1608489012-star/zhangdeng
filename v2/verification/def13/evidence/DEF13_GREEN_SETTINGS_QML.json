@@ -1,0 +1,60 @@
+{
+  "probe": "DEF13 SettingsPage bridge-derived service status synthetic QML probe",
+  "cases": [
+    {
+      "loaded": true,
+      "load_errors": [],
+      "favorite_status": "常用入口已从 V2 收藏文件读取。",
+      "favorite_status_color": "#145f88",
+      "history_status": "工作空间任务历史已接入当前会话 · 只读",
+      "diagnostics_status": "设备页自检与健康报告当前未接入本会话。",
+      "diagnostics_status_color": "#536a7a",
+      "input_facts": {
+        "favorite_status_code": "loaded",
+        "workspace_history_enabled": true,
+        "file_history_enabled": false,
+        "diagnostics_enabled": false,
+        "diagnostics_state": "idle"
+      }
+    },
+    {
+      "loaded": true,
+      "load_errors": [],
+      "favorite_status": "本机 V2 收藏文件尚不存在；添加后会保存。",
+      "favorite_status_color": "#536a7a",
+      "history_status": "文件任务历史已接入当前会话 · 只读",
+      "diagnostics_status": "设备页自检与健康报告服务已接入。",
+      "diagnostics_status_color": "#145f88",
+      "input_facts": {
+        "favorite_status_code": "missing",
+        "workspace_history_enabled": false,
+        "file_history_enabled": true,
+        "diagnostics_enabled": true,
+        "diagnostics_state": "idle"
+      }
+    },
+    {
+      "loaded": true,
+      "load_errors": [],
+      "favorite_status": "收藏文件损坏；已保留原文件并阻止覆盖。",
+      "favorite_status_color": "#745000",
+      "history_status": "尚未接入当前会话",
+      "diagnostics_status": "最近一次设备自检或健康报告失败。",
+      "diagnostics_status_color": "#745000",
+      "input_facts": {
+        "favorite_status_code": "corrupt",
+        "workspace_history_enabled": false,
+        "file_history_enabled": false,
+        "diagnostics_enabled": true,
+        "diagnostics_state": "failed"
+      }
+    }
+  ],
+  "environment": {
+    "PySide6": "6.8.3",
+    "QT_QPA_PLATFORM": "offscreen",
+    "viewport": "900x650 logical pixels",
+    "database": null
+  },
+  "scope": "synthetic bridge properties only; no persistence writes or real diagnostics"
+}

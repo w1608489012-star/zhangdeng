@@ -1,0 +1,136 @@
+{
+  "baseline_commit": "3513ca33d6d90553ab151317a101dbf4a56f1697",
+  "candidate_commit_at_probe": "ec49dc3f3a214e765ec7ad4e696781e9422eb332",
+  "targets": {
+    "v2/app/qml/pages/HomePage.qml": {
+      "baseline_sha256": "8b4fee3a0edec90db9aa628989f90571bb6e728667b4bb89e95e32c3c6a5ece5",
+      "candidate_sha256": "b24d3daf90449361b1fd7420bace61e2256288676681aac7c6416c28ed9ca204"
+    },
+    "v2/app/qml/pages/SettingsPage.qml": {
+      "baseline_sha256": "47f9098715ff1f7fb80f8d6fcfde4439462d1a85ba943dc368337cf21d2f7e5e",
+      "candidate_sha256": "2f6a715046c03bf970a599cf117a90887d3ca2f393dc965ab0ebc009a5684550"
+    },
+    "v2/app/qml/pages/AllFeaturesPage.qml": {
+      "baseline_sha256": "77b066f7848b774a06b38741a14ecc4136858bd480458068806b7e3543b2d5d7",
+      "candidate_sha256": "8e759d10435a128400fa16f6e52d42187b3d16a36dca49cc1d91b246d18f4327"
+    }
+  },
+  "approved_scope_count": 4,
+  "approved_node_sum_for_affected_scopes": 54,
+  "unique_changed_source_file_count": 3,
+  "pin_reference_count": 7,
+  "pin_references_stale_at_baseline": 7,
+  "newly_stale_pin_references": 0,
+  "pin_references_matching_candidate": 0,
+  "pin_references_stale": 7,
+  "affected_scopes": {
+    "gui_closure04": {
+      "expected_node_count": 21,
+      "references": [
+        {
+          "path": "v2/app/qml/pages/HomePage.qml",
+          "pinned_sha256": "c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba",
+          "candidate_sha256": "b24d3daf90449361b1fd7420bace61e2256288676681aac7c6416c28ed9ca204",
+          "matches_baseline": false,
+          "matches_candidate": false
+        },
+        {
+          "path": "v2/app/qml/pages/SettingsPage.qml",
+          "pinned_sha256": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c",
+          "candidate_sha256": "2f6a715046c03bf970a599cf117a90887d3ca2f393dc965ab0ebc009a5684550",
+          "matches_baseline": false,
+          "matches_candidate": false
+        },
+        {
+          "path": "v2/app/qml/pages/AllFeaturesPage.qml",
+          "pinned_sha256": "81143896257659955e974bc0da9daa3e03f9e13f8b1db459f8d592eacc6b5550",
+          "candidate_sha256": "8e759d10435a128400fa16f6e52d42187b3d16a36dca49cc1d91b246d18f4327",
+          "matches_baseline": false,
+          "matches_candidate": false
+        }
+      ]
+    },
+    "product_realuse10": {
+      "expected_node_count": 13,
+      "references": [
+        {
+          "path": "v2/app/qml/pages/HomePage.qml",
+          "pinned_sha256": "c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba",
+          "candidate_sha256": "b24d3daf90449361b1fd7420bace61e2256288676681aac7c6416c28ed9ca204",
+          "matches_baseline": false,
+          "matches_candidate": false
+        },
+        {
+          "path": "v2/app/qml/pages/SettingsPage.qml",
+          "pinned_sha256": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c",
+          "candidate_sha256": "2f6a715046c03bf970a599cf117a90887d3ca2f393dc965ab0ebc009a5684550",
+          "matches_baseline": false,
+          "matches_candidate": false
+        }
+      ]
+    },
+    "product_realuse14": {
+      "expected_node_count": 9,
+      "references": [
+        {
+          "path": "v2/app/qml/pages/HomePage.qml",
+          "pinned_sha256": "c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba",
+          "candidate_sha256": "b24d3daf90449361b1fd7420bace61e2256288676681aac7c6416c28ed9ca204",
+          "matches_baseline": false,
+          "matches_candidate": false
+        }
+      ]
+    },
+    "final_batch01": {
+      "expected_node_count": 11,
+      "references": [
+        {
+          "path": "v2/app/qml/pages/SettingsPage.qml",
+          "pinned_sha256": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c",
+          "candidate_sha256": "2f6a715046c03bf970a599cf117a90887d3ca2f393dc965ab0ebc009a5684550",
+          "matches_baseline": false,
+          "matches_candidate": false
+        }
+      ]
+    }
+  },
+  "formal_test_contract_anchors": {
+    "v2/app/tests/test_gui_closure01.py": [
+      {
+        "path": "v2/app/qml/pages/AllFeaturesPage.qml",
+        "kind": "test_reviewed_qml_sources_match_the_tested_ui_blobs expected hash",
+        "expected_sha256": "81143896257659955e974bc0da9daa3e03f9e13f8b1db459f8d592eacc6b5550",
+        "matches_baseline": false,
+        "matches_candidate": false
+      },
+      {
+        "path": "v2/app/qml/pages/HomePage.qml",
+        "kind": "test_reviewed_qml_sources_match_the_tested_ui_blobs expected hash",
+        "expected_sha256": "c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba",
+        "matches_baseline": false,
+        "matches_candidate": false
+      }
+    ],
+    "v2/app/tests/test_gui_closure04.py": [
+      {
+        "path": "HomePage.qml",
+        "kind": "old pocket route assertion",
+        "value": "all",
+        "line": 1670
+      },
+      {
+        "path": "HomePage.qml",
+        "kind": "old pocket route assertion",
+        "value": "all",
+        "line": 1747
+      }
+    ]
+  },
+  "governance": {
+    "formal_tests_run": false,
+    "test_scopes_modified": false,
+    "pins_synchronized": false,
+    "approved_nodes_modified": false,
+    "static_only_run": false
+  }
+}
