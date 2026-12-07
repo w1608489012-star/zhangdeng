@@ -1,0 +1,183 @@
+DEF-09 offscreen QML state probe
+utc=2026-12-07T07:45:56.354185+00:00
+python=3.12.4
+pyside6=6.8.3
+qt=6.8.3
+mode=offscreen isolated synthetic QObject bridges; no formal app DB or real user data
+catalog=43 stable feature IDs per profile
+
+=== profile=nominal exit=0 ===
+PROBE STATUS nominal/home 当前可用
+PROBE STATUS nominal/file-rename-preview 安全复核中 · 保持锁定
+PROBE STATUS nominal/files 需先授权
+PROBE STATUS nominal/workspace-clipboard 部分可用 · 按对象与权限核验
+PROBE STATUS nominal/automation-rules 状态待核验
+PROBE STATUS nominal/workspace-favorites 服务失败
+PROBE STATUS nominal/settings-shortcut-editor 服务失败
+PROBE STATUS nominal/skills-apps-tasks-apps 当前可用
+PROBE STATUS nominal/workflow-approval-preview 尚未接入
+PROBE STATUS nominal/running-windows 待原生核验
+PROBE MATRIX home available | 当前可用 | 查看当前会话状态与继续工作入口。
+PROBE MATRIX navigation available | 当前可用 | 按稳定功能编号查看归属和当前接入状态。
+PROBE MATRIX quick-commands available | 当前可用 | 按名称和类别定位功能及已登记对象；搜索与定位不执行任务。
+PROBE MATRIX quick-control unknown | 状态待核验 | 控制应用内协调建议和免打扰偏好，不暂停底层业务任务。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX workspace-clipboard partial | 部分可用 · 按对象与权限核验 | 保存工作空间及收藏、转换预设和快捷入口关联；关联不会复制权限。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX workspace-clipboard-text available | 当前可用 | 由用户主动读取文本；预览、复制和清空按快照及确认合同处理，不监听或保存正文。
+PROBE MATRIX workspace-favorite-add failed | 服务失败 | 收藏功能入口或已登记对象；收藏不复制权限，也不会启动目标。 当前服务报告失败；没有将失败状态当作无记录或成功。
+PROBE MATRIX workspace-favorites failed | 服务失败 | 读取持久收藏、顺序及对象可用状态；失效对象需重新核验或清理。 当前服务报告失败；没有将失败状态当作无记录或成功。
+PROBE MATRIX workspace-launch-preview partial | 部分可用 · 按对象与权限核验 | 只在显式计划实验中生成隔离预览；不会启动目标。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX file-rename-preview locked | 安全复核中 · 保持锁定 | 路径竞态安全仍在复核；实际重命名执行保持锁定。安全复核未完成；保持锁定，不提供执行入口。
+PROBE MATRIX file-task-details unknown | 状态待核验 | 只读展示真实文件任务；读取失败和无记录分别呈现。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX files authorization | 需先授权 | 支持只读文件名与元数据搜索；持久化会话逐项核验用户选择的目录与授权。不会读取正文或执行重命名。 当前授权条件未满足；页面不会自动扩大访问范围。
+PROBE MATRIX device-profile partial | 部分可用 · 按对象与权限核验 | 设备档案与监测状态来自设备服务，并显示采集来源和时间；采样由用户在设备页面启停。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX device-trends partial | 部分可用 · 按对象与权限核验 | 历史趋势来自本地已记录的采样；缺测与空档单独显示。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX diagnostics partial | 部分可用 · 按对象与权限核验 | 执行有界的本地只读检查并由用户选择报告保存位置；不修复系统或上传。报告类型和状态以设备服务的实际结果为准。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX health-question-confirmation partial | 部分可用 · 按对象与权限核验 | 确认问题不等于诊断或修复设备。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX health-records available | 当前可用 | 人工观察与候选事件分开记录。
+PROBE MATRIX running-windows unverified | 待原生核验 | 只在明确授权的窗口服务下枚举并核验已登记应用窗口；标题不单独作为身份依据。 服务已装配，但尚未完成所需的 Windows 原生验收。
+PROBE MATRIX running-windows-workspaces unverified | 待原生核验 | 将窗口状态与空间目标身份匹配；查看状态不启动、关闭或切换窗口。 服务已装配，但尚未完成所需的 Windows 原生验收。
+PROBE MATRIX skills-apps-tasks partial | 部分可用 · 按对象与权限核验 | 显示应用登记、技能资格和真实任务事实；执行须通过各自授权入口。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX skills-apps-tasks-apps available | 当前可用 | 登记与启动许可分离；本次启动仍须身份复核和明确确认。
+PROBE MATRIX skills-apps-tasks-skills partial | 部分可用 · 按对象与权限核验 | 显示技能来源、启停和执行资格；没有安全运行合同的技能保持不可调用。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX skills-apps-tasks-tasks unknown | 状态待核验 | 查看本地任务与授权事实；未知状态不提供自动重试。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX personal-knowledge available | 当前可用 | 本地保存闪记并按目录授权管理资料；私人库保持独立数据边界。
+PROBE MATRIX personal-knowledge-index authorization | 需先授权 | 目录访问和正文索引分别授权；撤权后按服务结果清理缓存并失效旧结果。 当前授权条件未满足；页面不会自动扩大访问范围。
+PROBE MATRIX personal-skill-editor partial | 部分可用 · 按对象与权限核验 | 编辑受控工作空间或工作流模板；启用不代表已获得执行授权。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX personal-skill-invocation-preview partial | 部分可用 · 按对象与权限核验 | 预览绑定对象及版本；依赖目标仍走独立业务授权和确认。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX personal-skills partial | 部分可用 · 按对象与权限核验 | 从真实模板服务读取持久技能卡；工作流模板默认停用且未授权。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX automation-rule-editor unknown | 状态待核验 | 规则默认停用；触发器、动作、总开关和规则授权分开核验。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX automation-rules unknown | 状态待核验 | 从自动化服务读取规则；读取失败与空列表分别呈现。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX automation-rules-activity unknown | 状态待核验 | 活动记录来自本地服务事实；通知为应用内活动，不是 Windows 系统通知。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX automation-rules-runs unknown | 状态待核验 | 等待、执行、失败、跳过、取消和 UNKNOWN 按真实记录分开展示。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX automation-workspace-plan not_wired | 尚未接入 | 计划不会替代工作空间目标授权或人工审批；生成请求不代表已执行。 该子功能尚未接入业务服务；页面入口仅用于定位相关区域。
+PROBE MATRIX workflow partial | 部分可用 · 按对象与权限核验 | 保存、启用、审批与运行由版本和授权分别约束；未知状态须只读核验。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX workflow-approval-preview not_wired | 尚未接入 | 审批绑定具体工作流版本和步骤；拒绝、等待、取消不代表完成。 该子功能尚未接入业务服务；页面入口仅用于定位相关区域。
+PROBE MATRIX workflow-editor partial | 部分可用 · 按对象与权限核验 | 使用 V1 支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX coordination unknown | 状态待核验 | 聚合来源订阅范围内的协调事项；没有服务数据时不会声称没有待办。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX insights unknown | 状态待核验 | 摘要追溯至本地事实；来源缺失、过期或未知时明确标示。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX proactive-coordination unknown | 状态待核验 | 事件回调按订阅与节流合同处理；忽略提醒不等于解决事项。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX scenario-editor unknown | 状态待核验 | 多条件情境草稿受离页与关闭守卫保护；建议只导航，不授予执行权限。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX scenarios unknown | 状态待核验 | 匹配依据来自新鲜本地证据；未知条件不推定为正常。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX settings available | 当前可用 | 主题、密度及应用内快捷键由 V2 偏好服务保存；不修改系统热键或 V1 设置。
+PROBE MATRIX settings-shortcut-editor failed | 服务失败 | 快捷键保存后作用于掌灯应用；冲突校验不注册系统全局热键。 当前服务报告失败；没有将失败状态当作无记录或成功。
+PROBE STATUS runtime-change-failed/files 服务失败
+PROBE STATUS runtime-change-authorized/files 当前可用
+PROBE STATUS runtime-change-revoked/files 需先授权
+PROBE STATUS runtime-change-unknown/files 状态待核验
+PROBE STATUS runtime-change-permission-denied/files 需先授权
+PROBE STATUS runtime-change-stale/workspace-clipboard 状态待核验
+PROBE STATUS runtime-change-management-unresolved/workspace-clipboard 状态待核验
+PROBE STATUS runtime-change-unresolved/skills-apps-tasks-apps 状态待核验
+PROBE STATUS runtime-change-catalog-error/quick-commands 状态待核验
+PROBE STATUS runtime-change-catalog-restored/quick-commands 当前可用
+PROBE STATUS runtime-change-app-launch-failed/skills-apps-tasks 服务失败
+PROBE STATUS runtime-change-app-launch-restored/skills-apps-tasks 部分可用 · 按对象与权限核验
+PROBE STATUS runtime-change-favorites-path/workspace-favorites 部分可用 · 按对象与权限核验
+PROBE STATUS runtime-change-favorites-loaded/workspace-favorites 当前可用
+PROBE STATUS runtime-change-index-body-consent/personal-knowledge-index 需先授权
+PROBE STATUS runtime-change-index-authorized/personal-knowledge-index 部分可用 · 按对象与权限核验
+PROBE STATUS runtime-change-unknown-session-mode/navigation 状态待核验
+PROBE STATUS runtime-change-session-restored/navigation 当前可用
+PROBE RESULT nominal PASS; cases=28; features=43
+
+=== profile=service_failures exit=0 ===
+PROBE STATUS service_failures/files 服务失败
+PROBE STATUS service_failures/diagnostics 服务失败
+PROBE STATUS service_failures/settings 服务失败
+PROBE STATUS service_failures/running-windows 状态待核验
+PROBE MATRIX home available | 当前可用 | 查看当前会话状态与继续工作入口。
+PROBE MATRIX navigation available | 当前可用 | 按稳定功能编号查看归属和当前接入状态。
+PROBE MATRIX quick-commands available | 当前可用 | 按名称和类别定位功能及已登记对象；搜索与定位不执行任务。
+PROBE MATRIX quick-control unknown | 状态待核验 | 控制应用内协调建议和免打扰偏好，不暂停底层业务任务。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX workspace-clipboard partial | 部分可用 · 按对象与权限核验 | 保存工作空间及收藏、转换预设和快捷入口关联；关联不会复制权限。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX workspace-clipboard-text available | 当前可用 | 由用户主动读取文本；预览、复制和清空按快照及确认合同处理，不监听或保存正文。
+PROBE MATRIX workspace-favorite-add available | 当前可用 | 收藏功能入口或已登记对象；收藏不复制权限，也不会启动目标。
+PROBE MATRIX workspace-favorites available | 当前可用 | 读取持久收藏、顺序及对象可用状态；失效对象需重新核验或清理。
+PROBE MATRIX workspace-launch-preview partial | 部分可用 · 按对象与权限核验 | 只在显式计划实验中生成隔离预览；不会启动目标。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX file-rename-preview locked | 安全复核中 · 保持锁定 | 路径竞态安全仍在复核；实际重命名执行保持锁定。安全复核未完成；保持锁定，不提供执行入口。
+PROBE MATRIX file-task-details unknown | 状态待核验 | 只读展示真实文件任务；读取失败和无记录分别呈现。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX files failed | 服务失败 | 支持只读文件名与元数据搜索；持久化会话逐项核验用户选择的目录与授权。不会读取正文或执行重命名。 当前服务报告失败；没有将失败状态当作无记录或成功。
+PROBE MATRIX device-profile failed | 服务失败 | 设备档案与监测状态来自设备服务，并显示采集来源和时间；采样由用户在设备页面启停。 当前服务报告失败；没有将失败状态当作无记录或成功。
+PROBE MATRIX device-trends partial | 部分可用 · 按对象与权限核验 | 历史趋势来自本地已记录的采样；缺测与空档单独显示。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX diagnostics failed | 服务失败 | 执行有界的本地只读检查并由用户选择报告保存位置；不修复系统或上传。报告类型和状态以设备服务的实际结果为准。 当前服务报告失败；没有将失败状态当作无记录或成功。
+PROBE MATRIX health-question-confirmation partial | 部分可用 · 按对象与权限核验 | 确认问题不等于诊断或修复设备。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX health-records available | 当前可用 | 人工观察与候选事件分开记录。
+PROBE MATRIX running-windows unknown | 状态待核验 | 只在明确授权的窗口服务下枚举并核验已登记应用窗口；标题不单独作为身份依据。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX running-windows-workspaces unknown | 状态待核验 | 将窗口状态与空间目标身份匹配；查看状态不启动、关闭或切换窗口。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX skills-apps-tasks partial | 部分可用 · 按对象与权限核验 | 显示应用登记、技能资格和真实任务事实；执行须通过各自授权入口。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX skills-apps-tasks-apps available | 当前可用 | 登记与启动许可分离；本次启动仍须身份复核和明确确认。
+PROBE MATRIX skills-apps-tasks-skills partial | 部分可用 · 按对象与权限核验 | 显示技能来源、启停和执行资格；没有安全运行合同的技能保持不可调用。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX skills-apps-tasks-tasks unknown | 状态待核验 | 查看本地任务与授权事实；未知状态不提供自动重试。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX personal-knowledge available | 当前可用 | 本地保存闪记并按目录授权管理资料；私人库保持独立数据边界。
+PROBE MATRIX personal-knowledge-index authorization | 需先授权 | 目录访问和正文索引分别授权；撤权后按服务结果清理缓存并失效旧结果。 当前授权条件未满足；页面不会自动扩大访问范围。
+PROBE MATRIX personal-skill-editor partial | 部分可用 · 按对象与权限核验 | 编辑受控工作空间或工作流模板；启用不代表已获得执行授权。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX personal-skill-invocation-preview partial | 部分可用 · 按对象与权限核验 | 预览绑定对象及版本；依赖目标仍走独立业务授权和确认。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX personal-skills partial | 部分可用 · 按对象与权限核验 | 从真实模板服务读取持久技能卡；工作流模板默认停用且未授权。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX automation-rule-editor partial | 部分可用 · 按对象与权限核验 | 规则默认停用；触发器、动作、总开关和规则授权分开核验。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX automation-rules partial | 部分可用 · 按对象与权限核验 | 从自动化服务读取规则；读取失败与空列表分别呈现。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX automation-rules-activity available | 当前可用 | 活动记录来自本地服务事实；通知为应用内活动，不是 Windows 系统通知。
+PROBE MATRIX automation-rules-runs available | 当前可用 | 等待、执行、失败、跳过、取消和 UNKNOWN 按真实记录分开展示。
+PROBE MATRIX automation-workspace-plan not_wired | 尚未接入 | 计划不会替代工作空间目标授权或人工审批；生成请求不代表已执行。 该子功能尚未接入业务服务；页面入口仅用于定位相关区域。
+PROBE MATRIX workflow partial | 部分可用 · 按对象与权限核验 | 保存、启用、审批与运行由版本和授权分别约束；未知状态须只读核验。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX workflow-approval-preview not_wired | 尚未接入 | 审批绑定具体工作流版本和步骤；拒绝、等待、取消不代表完成。 该子功能尚未接入业务服务；页面入口仅用于定位相关区域。
+PROBE MATRIX workflow-editor partial | 部分可用 · 按对象与权限核验 | 使用 V1 支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX coordination unknown | 状态待核验 | 聚合来源订阅范围内的协调事项；没有服务数据时不会声称没有待办。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX insights unknown | 状态待核验 | 摘要追溯至本地事实；来源缺失、过期或未知时明确标示。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX proactive-coordination unknown | 状态待核验 | 事件回调按订阅与节流合同处理；忽略提醒不等于解决事项。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX scenario-editor unknown | 状态待核验 | 多条件情境草稿受离页与关闭守卫保护；建议只导航，不授予执行权限。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX scenarios unknown | 状态待核验 | 匹配依据来自新鲜本地证据；未知条件不推定为正常。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX settings failed | 服务失败 | 主题、密度及应用内快捷键由 V2 偏好服务保存；不修改系统热键或 V1 设置。 当前服务报告失败；没有将失败状态当作无记录或成功。
+PROBE MATRIX settings-shortcut-editor available | 当前可用 | 快捷键保存后作用于掌灯应用；冲突校验不注册系统全局热键。
+PROBE RESULT service_failures PASS; cases=4; features=43
+
+=== profile=mixed_connectivity exit=0 ===
+PROBE STATUS mixed_connectivity/home 演示模式
+PROBE STATUS mixed_connectivity/quick-commands 当前会话未连接
+PROBE STATUS mixed_connectivity/workspace-clipboard 演示模式
+PROBE STATUS mixed_connectivity/personal-knowledge 当前会话未连接
+PROBE STATUS mixed_connectivity/files 当前会话未连接
+PROBE STATUS mixed_connectivity/skills-apps-tasks-apps 当前会话未连接
+PROBE MATRIX home demo | 演示模式 | 查看当前会话状态与继续工作入口。 当前为演示会话，不代表真实业务服务已连接。
+PROBE MATRIX navigation demo | 演示模式 | 按稳定功能编号查看归属和当前接入状态。 当前为演示会话，不代表真实业务服务已连接。
+PROBE MATRIX quick-commands disconnected | 当前会话未连接 | 按名称和类别定位功能及已登记对象；搜索与定位不执行任务。 当前会话未连接快捷命令服务；缺失数据不会显示为成功或空结果。
+PROBE MATRIX quick-control partial | 部分可用 · 按对象与权限核验 | 控制应用内协调建议和免打扰偏好，不暂停底层业务任务。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX workspace-clipboard demo | 演示模式 | 保存工作空间及收藏、转换预设和快捷入口关联；关联不会复制权限。 当前为演示会话，不代表真实业务服务已连接。
+PROBE MATRIX workspace-clipboard-text disconnected | 当前会话未连接 | 由用户主动读取文本；预览、复制和清空按快照及确认合同处理，不监听或保存正文。 当前会话未连接剪贴板服务；缺失数据不会显示为成功或空结果。
+PROBE MATRIX workspace-favorite-add available | 当前可用 | 收藏功能入口或已登记对象；收藏不复制权限，也不会启动目标。
+PROBE MATRIX workspace-favorites available | 当前可用 | 读取持久收藏、顺序及对象可用状态；失效对象需重新核验或清理。
+PROBE MATRIX workspace-launch-preview partial | 部分可用 · 按对象与权限核验 | 只在显式计划实验中生成隔离预览；不会启动目标。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX file-rename-preview locked | 安全复核中 · 保持锁定 | 路径竞态安全仍在复核；实际重命名执行保持锁定。安全复核未完成；保持锁定，不提供执行入口。
+PROBE MATRIX file-task-details unknown | 状态待核验 | 只读展示真实文件任务；读取失败和无记录分别呈现。 当前服务状态无法核验；未推定为成功或空结果。
+PROBE MATRIX files disconnected | 当前会话未连接 | 支持只读文件名与元数据搜索；持久化会话逐项核验用户选择的目录与授权。不会读取正文或执行重命名。 当前会话未连接只读文件搜索；缺失数据不会显示为成功或空结果。
+PROBE MATRIX device-profile disconnected | 当前会话未连接 | 设备档案与监测状态来自设备服务，并显示采集来源和时间；采样由用户在设备页面启停。 当前会话未连接设备服务；缺失数据不会显示为成功或空结果。
+PROBE MATRIX device-trends disconnected | 当前会话未连接 | 历史趋势来自本地已记录的采样；缺测与空档单独显示。 当前会话未连接设备服务；缺失数据不会显示为成功或空结果。
+PROBE MATRIX diagnostics partial | 部分可用 · 按对象与权限核验 | 执行有界的本地只读检查并由用户选择报告保存位置；不修复系统或上传。报告类型和状态以设备服务的实际结果为准。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX health-question-confirmation disconnected | 当前会话未连接 | 确认问题不等于诊断或修复设备。 当前会话未连接设备服务；缺失数据不会显示为成功或空结果。
+PROBE MATRIX health-records disconnected | 当前会话未连接 | 人工观察与候选事件分开记录。 当前会话未连接设备服务；缺失数据不会显示为成功或空结果。
+PROBE MATRIX running-windows unverified | 待原生核验 | 只在明确授权的窗口服务下枚举并核验已登记应用窗口；标题不单独作为身份依据。 服务已装配，但尚未完成所需的 Windows 原生验收。
+PROBE MATRIX running-windows-workspaces unverified | 待原生核验 | 将窗口状态与空间目标身份匹配；查看状态不启动、关闭或切换窗口。 服务已装配，但尚未完成所需的 Windows 原生验收。
+PROBE MATRIX skills-apps-tasks partial | 部分可用 · 按对象与权限核验 | 显示应用登记、技能资格和真实任务事实；执行须通过各自授权入口。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX skills-apps-tasks-apps disconnected | 当前会话未连接 | 登记与启动许可分离；本次启动仍须身份复核和明确确认。 当前会话未连接应用登记服务；缺失数据不会显示为成功或空结果。
+PROBE MATRIX skills-apps-tasks-skills partial | 部分可用 · 按对象与权限核验 | 显示技能来源、启停和执行资格；没有安全运行合同的技能保持不可调用。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX skills-apps-tasks-tasks available | 当前可用 | 查看本地任务与授权事实；未知状态不提供自动重试。
+PROBE MATRIX personal-knowledge disconnected | 当前会话未连接 | 本地保存闪记并按目录授权管理资料；私人库保持独立数据边界。 当前会话未连接私人资料服务；缺失数据不会显示为成功或空结果。
+PROBE MATRIX personal-knowledge-index disconnected | 当前会话未连接 | 目录访问和正文索引分别授权；撤权后按服务结果清理缓存并失效旧结果。 当前会话未连接私人资料索引服务；缺失数据不会显示为成功或空结果。
+PROBE MATRIX personal-skill-editor partial | 部分可用 · 按对象与权限核验 | 编辑受控工作空间或工作流模板；启用不代表已获得执行授权。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX personal-skill-invocation-preview partial | 部分可用 · 按对象与权限核验 | 预览绑定对象及版本；依赖目标仍走独立业务授权和确认。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX personal-skills partial | 部分可用 · 按对象与权限核验 | 从真实模板服务读取持久技能卡；工作流模板默认停用且未授权。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX automation-rule-editor partial | 部分可用 · 按对象与权限核验 | 规则默认停用；触发器、动作、总开关和规则授权分开核验。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX automation-rules partial | 部分可用 · 按对象与权限核验 | 从自动化服务读取规则；读取失败与空列表分别呈现。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX automation-rules-activity available | 当前可用 | 活动记录来自本地服务事实；通知为应用内活动，不是 Windows 系统通知。
+PROBE MATRIX automation-rules-runs available | 当前可用 | 等待、执行、失败、跳过、取消和 UNKNOWN 按真实记录分开展示。
+PROBE MATRIX automation-workspace-plan not_wired | 尚未接入 | 计划不会替代工作空间目标授权或人工审批；生成请求不代表已执行。 该子功能尚未接入业务服务；页面入口仅用于定位相关区域。
+PROBE MATRIX workflow partial | 部分可用 · 按对象与权限核验 | 保存、启用、审批与运行由版本和授权分别约束；未知状态须只读核验。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX workflow-approval-preview not_wired | 尚未接入 | 审批绑定具体工作流版本和步骤；拒绝、等待、取消不代表完成。 该子功能尚未接入业务服务；页面入口仅用于定位相关区域。
+PROBE MATRIX workflow-editor partial | 部分可用 · 按对象与权限核验 | 使用 V1 支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX coordination partial | 部分可用 · 按对象与权限核验 | 聚合来源订阅范围内的协调事项；没有服务数据时不会声称没有待办。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX insights partial | 部分可用 · 按对象与权限核验 | 摘要追溯至本地事实；来源缺失、过期或未知时明确标示。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX proactive-coordination partial | 部分可用 · 按对象与权限核验 | 事件回调按订阅与节流合同处理；忽略提醒不等于解决事项。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX scenario-editor partial | 部分可用 · 按对象与权限核验 | 多条件情境草稿受离页与关闭守卫保护；建议只导航，不授予执行权限。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX scenarios partial | 部分可用 · 按对象与权限核验 | 匹配依据来自新鲜本地证据；未知条件不推定为正常。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。
+PROBE MATRIX settings available | 当前可用 | 主题、密度及应用内快捷键由 V2 偏好服务保存；不修改系统热键或 V1 设置。
+PROBE MATRIX settings-shortcut-editor available | 当前可用 | 快捷键保存后作用于掌灯应用；冲突校验不注册系统全局热键。
+PROBE RESULT mixed_connectivity PASS; cases=6; features=43

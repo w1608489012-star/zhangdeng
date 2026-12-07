@@ -1,0 +1,44 @@
+﻿stable_id,nominal,service_failures,mixed_connectivity
+automation-rule-editor,unknown | 状态待核验,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验
+automation-rules,unknown | 状态待核验,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验
+automation-rules-activity,unknown | 状态待核验,available | 当前可用,available | 当前可用
+automation-rules-runs,unknown | 状态待核验,available | 当前可用,available | 当前可用
+automation-workspace-plan,not_wired | 尚未接入,not_wired | 尚未接入,not_wired | 尚未接入
+coordination,unknown | 状态待核验,unknown | 状态待核验,partial | 部分可用 · 按对象与权限核验
+device-profile,partial | 部分可用 · 按对象与权限核验,failed | 服务失败,disconnected | 当前会话未连接
+device-trends,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,disconnected | 当前会话未连接
+diagnostics,partial | 部分可用 · 按对象与权限核验,failed | 服务失败,partial | 部分可用 · 按对象与权限核验
+file-rename-preview,locked | 安全复核中 · 保持锁定,locked | 安全复核中 · 保持锁定,locked | 安全复核中 · 保持锁定
+file-task-details,unknown | 状态待核验,unknown | 状态待核验,unknown | 状态待核验
+files,authorization | 需先授权,failed | 服务失败,disconnected | 当前会话未连接
+health-question-confirmation,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,disconnected | 当前会话未连接
+health-records,available | 当前可用,available | 当前可用,disconnected | 当前会话未连接
+home,available | 当前可用,available | 当前可用,demo | 演示模式
+insights,unknown | 状态待核验,unknown | 状态待核验,partial | 部分可用 · 按对象与权限核验
+navigation,available | 当前可用,available | 当前可用,demo | 演示模式
+personal-knowledge,available | 当前可用,available | 当前可用,disconnected | 当前会话未连接
+personal-knowledge-index,authorization | 需先授权,authorization | 需先授权,disconnected | 当前会话未连接
+personal-skill-editor,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验
+personal-skill-invocation-preview,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验
+personal-skills,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验
+proactive-coordination,unknown | 状态待核验,unknown | 状态待核验,partial | 部分可用 · 按对象与权限核验
+quick-commands,available | 当前可用,available | 当前可用,disconnected | 当前会话未连接
+quick-control,unknown | 状态待核验,unknown | 状态待核验,partial | 部分可用 · 按对象与权限核验
+running-windows,unverified | 待原生核验,unknown | 状态待核验,unverified | 待原生核验
+running-windows-workspaces,unverified | 待原生核验,unknown | 状态待核验,unverified | 待原生核验
+scenario-editor,unknown | 状态待核验,unknown | 状态待核验,partial | 部分可用 · 按对象与权限核验
+scenarios,unknown | 状态待核验,unknown | 状态待核验,partial | 部分可用 · 按对象与权限核验
+settings,available | 当前可用,failed | 服务失败,available | 当前可用
+settings-shortcut-editor,failed | 服务失败,available | 当前可用,available | 当前可用
+skills-apps-tasks,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验
+skills-apps-tasks-apps,available | 当前可用,available | 当前可用,disconnected | 当前会话未连接
+skills-apps-tasks-skills,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验
+skills-apps-tasks-tasks,unknown | 状态待核验,unknown | 状态待核验,available | 当前可用
+workflow,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验
+workflow-approval-preview,not_wired | 尚未接入,not_wired | 尚未接入,not_wired | 尚未接入
+workflow-editor,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验
+workspace-clipboard,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,demo | 演示模式
+workspace-clipboard-text,available | 当前可用,available | 当前可用,disconnected | 当前会话未连接
+workspace-favorite-add,failed | 服务失败,available | 当前可用,available | 当前可用
+workspace-favorites,failed | 服务失败,available | 当前可用,available | 当前可用
+workspace-launch-preview,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验,partial | 部分可用 · 按对象与权限核验

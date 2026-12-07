@@ -1,0 +1,212 @@
+DEF-09 targeted static checks
+utc=2026-12-07T07:46:00.779897+00:00
+python=3.12.4 path=D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe
+pyside6=6.8.3 qt=6.8.3
+scope=syntax/lint only; no formal pytest, EE01 or static_only execution
+
+=== git diff --check exit=0 warnings=0 ===
+
+
+
+=== Python bytecode compile (not pytest) exit=0 warnings=0 ===
+
+
+
+=== qmllint AllFeaturesPage.qml exit=0 warnings=23 ===
+
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:547:38: Unqualified access [unqualified]
+                        highlighted: root.selectedGroupKey === modelData.key
+
+                                     ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:567:36: Unqualified access [unqualified]
+                        onClicked: root.selectedGroupKey = modelData.key
+
+                                   ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:578:55: Unqualified access [unqualified]
+                tone: typeof shell !== "undefined" && shell.sessionMode === "demo" ? "warning" : "info"
+
+                                                      ^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:579:55: Unqualified access [unqualified]
+                text: typeof shell !== "undefined" && shell.sessionMode === "demo"
+
+                                                      ^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:581:61: Unqualified access [unqualified]
+                detailText: (typeof shell !== "undefined" ? shell.modeNotice : "��ǰ�Ự״̬��δ���ӡ�")
+
+                                                            ^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:617:36: Unqualified access [unqualified]
+                            model: group.items
+
+                                   ^^^^^
+Info: group is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            model: groupCard.group.items
+
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:627:72: Unqualified access [unqualified]
+                                    objectName: "featureRowContent_" + feature.id
+
+                                                                       ^^^^^^^
+Info: feature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    objectName: "featureRowContent_" + rowHost.feature.id
+
+                                                                       ^^^^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:632:53: Unqualified access [unqualified]
+                                        objectName: feature.id === "personal-skills"
+
+                                                    ^^^^^^^
+Info: feature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        objectName: rowHost.feature.id === "personal-skills"
+
+                                                    ^^^^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:635:47: Unqualified access [unqualified]
+                                        text: feature.id === "workflow" ? "��ҳ��" : feature.label
+
+                                              ^^^^^^^
+Info: feature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        text: rowHost.feature.id === "workflow" ? "��ҳ��" : feature.label
+
+                                              ^^^^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:636:59: Unqualified access [unqualified]
+                                        selected: Boolean(feature.route && typeof shell !== "undefined"
+
+                                                          ^^^^^^^
+Info: feature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        selected: Boolean(rowHost.feature.route && typeof shell !== "undefined"
+
+                                                          ^^^^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:638:58: Unqualified access [unqualified]
+                                        accessibleLabel: feature.label + "��" + root.statusFor(feature)
+
+                                                         ^^^^^^^
+Info: feature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        accessibleLabel: rowHost.feature.label + "��" + root.statusFor(feature)
+
+                                                         ^^^^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:701:49: Unqualified access [unqualified]
+                                            if (feature.id === "personal-skills")
+
+                                                ^^^^^^^
+Info: feature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            if (rowHost.feature.id === "personal-skills")
+
+                                                ^^^^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:650:55: Unqualified access [unqualified]
+                                                text: feature.label
+
+                                                      ^^^^^^^
+Info: feature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                                text: rowHost.feature.label
+
+                                                      ^^^^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:659:55: Unqualified access [unqualified]
+                                                text: root.detailFor(feature)
+
+                                                      ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:666:66: Unqualified access [unqualified]
+                                                Accessible.name: root.detailFor(feature)
+
+                                                                 ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:667:63: Unqualified access [unqualified]
+                                                ToolTip.text: root.detailFor(feature)
+
+                                                              ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:677:56: Unqualified access [unqualified]
+                                                state: root.statusDotState(feature)
+
+                                                       ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:680:80: Unqualified access [unqualified]
+                                                objectName: "featureStatus_" + feature.id
+
+                                                                               ^^^^^^^
+Info: feature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                                objectName: "featureStatus_" + rowHost.feature.id
+
+                                                                               ^^^^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:681:55: Unqualified access [unqualified]
+                                                text: root.statusFor(feature)
+
+                                                      ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:682:56: Unqualified access [unqualified]
+                                                color: root.statusDotState(feature) === "available"
+
+                                                       ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:722:16: Unqualified access [unqualified]
+        title: selectedUnavailableFeature ? selectedUnavailableFeature.label : "����״̬"
+
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+Info: selectedUnavailableFeature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+        title: root.selectedUnavailableFeature ? selectedUnavailableFeature.label : "����״̬"
+
+               ^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:729:23: Unqualified access [unqualified]
+                text: selectedUnavailableFeature ? root.statusFor(selectedUnavailableFeature) : ""
+
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+Info: selectedUnavailableFeature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                text: root.selectedUnavailableFeature ? root.statusFor(selectedUnavailableFeature) : ""
+
+                      ^^^^^
+Warning: v2/app/qml/pages/AllFeaturesPage.qml:736:23: Unqualified access [unqualified]
+                text: selectedUnavailableFeature ? root.detailFor(selectedUnavailableFeature) : ""
+
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+Info: selectedUnavailableFeature is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                text: root.selectedUnavailableFeature ? root.detailFor(selectedUnavailableFeature) : ""
+
+                      ^^^^^
