@@ -1,0 +1,11 @@
+baseline_workflow_supported= True
+baseline_workflow_step_summary= 不可编辑步骤、不可编辑步骤、设备状态摘要
+baseline_favorite_option_kinds= ['route', 'workspace']
+baseline_route_association_result= False
+baseline_association_row_count= 0
+baseline_scenario_prepareClose_present= False
+baseline_main_scenario_lifecycle_check_present= False
+baseline_lifecycle_close_success= True
+baseline_bridge_closed_with_dirty_draft= True
+baseline_raw_json_binding_present= True
+baseline_condition_display= 条件：{"power_state":"plugged_in","targets_configured":true}

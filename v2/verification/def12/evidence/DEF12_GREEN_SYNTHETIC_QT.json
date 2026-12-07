@@ -1,0 +1,36 @@
+{
+  "qml_condition_summary": {
+    "empty": "未附加条件",
+    "invalid_known_value": "供电状态：未知，需核查",
+    "malformed_array": "条件信息无法核实",
+    "missing_value": "条件信息无法核实",
+    "multiple_conditions": "设备状态：严重候选状态；供电状态：未接电；任务队列拥挤：是；已配置目标：否",
+    "power_plugged": "供电状态：已接电",
+    "qml_runtime_errors": [],
+    "render_environment": "offscreen visible QQuickView; logical=900x650; PySide6=6.8.3; QT_QPA_PLATFORM=offscreen",
+    "unknown_key_hidden_from_raw_output": "未识别条件 1 项，需核查"
+  },
+  "scenario_close_guard": {
+    "closers_before_resolution": 0,
+    "dirty_prepare_close": false,
+    "draft_retained": true,
+    "explicit_resolution_then_close": true,
+    "main_check_precedes_automation_final_gate": true
+  },
+  "scope": "synthetic memory-only data; isolated CoordinationPage QML; not product-service assembly",
+  "workflow_summary": {
+    "step_summary": "核对工作空间、等待人工审批、设备状态摘要、未知步骤类型",
+    "supported": true
+  },
+  "workspace_favorite_association": {
+    "association_store_after_route": 0,
+    "route_result": false,
+    "supported_workspace_saved": true,
+    "visible_kinds": [
+      "workspace",
+      "skill",
+      "application",
+      "directory"
+    ]
+  }
+}

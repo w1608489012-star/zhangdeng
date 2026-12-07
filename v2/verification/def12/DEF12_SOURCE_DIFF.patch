@@ -1,0 +1,120 @@
+diff --git a/v2/app/domain/workflow_center_lab.py b/v2/app/domain/workflow_center_lab.py
+index 6a4126f..3e9e4c6 100644
+--- a/v2/app/domain/workflow_center_lab.py
++++ b/v2/app/domain/workflow_center_lab.py
+@@ -659,13 +659,14 @@ class WorkflowCenterLabAdapter:
+         has_workspace = bool(step_types & set(self.CROSS_MODULE_STEP_TYPES))
+         has_local = bool(step_types & set(self.ALLOWED_STEP_TYPES))
+         category = "combined" if has_workspace and has_local else ("workspace" if has_workspace else "local")
++        display_step_types = {**self.ALLOWED_STEP_TYPES, **self.CROSS_MODULE_STEP_TYPES}
+         return {
+             "workflow_id": str(row["workflow_id"]), "name": str(row.get("name", "")),
+             "description": str(row.get("description", "")),
+             "version": int(row.get("version", 0)), "enabled": bool(row.get("enabled", False)),
+             "authorized": row.get("authorized_version") is not None,
+             "deleted": row.get("deleted_at_utc") is not None,
+-            "step_summary": "、".join(self.ALLOWED_STEP_TYPES.get(step.get("type"), "不可编辑步骤")
++            "step_summary": "、".join(display_step_types.get(step.get("type"), "未知步骤类型")
+                                      for step in steps if isinstance(step, dict)),
+             "step_count": len(steps),
+             "category": category,
+diff --git a/v2/app/domain/workspace_associations.py b/v2/app/domain/workspace_associations.py
+index b4c389b..566d510 100644
+--- a/v2/app/domain/workspace_associations.py
++++ b/v2/app/domain/workspace_associations.py
+@@ -249,6 +249,8 @@ class WorkspaceAssociationBridge(QObject):
+             return []
+         result = []
+         for item in loaded.entries:
++            if item.get("kind") not in _FAVORITE_KINDS:
++                continue
+             available, _source, reason = self.favorites._resolve(item)
+             result.append({
+                 "kind": str(item["kind"]), "target_id": str(item["target_id"]),
+diff --git a/v2/app/main.py b/v2/app/main.py
+index 550c40d..dba0dea 100644
+--- a/v2/app/main.py
++++ b/v2/app/main.py
+@@ -872,6 +872,7 @@ def main() -> int:
+         ("personal-knowledge", personal_knowledge.prepareClose),
+         ("personal-skills", personal_skills.prepareClose),
+         ("workflow", workflow_center.prepareClose),
++        ("scenario-insight", scenario_insight.prepareClose),
+         # This is the last gate because an allowed result stops the timer.
+         ("automation", automation_rules.prepareClose),
+     ):
+diff --git a/v2/app/qml/pages/CoordinationPage.qml b/v2/app/qml/pages/CoordinationPage.qml
+index 33147c5..be16cf3 100644
+--- a/v2/app/qml/pages/CoordinationPage.qml
++++ b/v2/app/qml/pages/CoordinationPage.qml
+@@ -273,6 +273,45 @@ Item {
+         return labels[String(value || "")] || String(value || "状态未知")
+     }
+ 
++    function scenarioConditionSummary(conditions) {
++        if (conditions === null || typeof conditions !== "object" || Array.isArray(conditions))
++            return "条件信息无法核实"
++
++        const labels = {
++            power_state: "供电状态",
++            device_state: "设备状态",
++            queue_congested: "任务队列拥挤",
++            targets_configured: "已配置目标"
++        }
++        const keys = Object.keys(conditions).sort()
++        if (keys.length === 0)
++            return "未附加条件"
++
++        const summaries = []
++        let unknownCount = 0
++        for (let i = 0; i < keys.length; i++) {
++            const key = keys[i]
++            const value = conditions[key]
++            let valueLabel = ""
++            if (key === "power_state") {
++                valueLabel = value === "plugged_in" ? "已接电"
++                    : (value === "unplugged" ? "未接电" : "未知，需核查")
++            } else if (key === "device_state") {
++                valueLabel = value === "normal" ? "正常状态"
++                    : (value === "severe" ? "严重候选状态" : "未知，需核查")
++            } else if (key === "queue_congested" || key === "targets_configured") {
++                valueLabel = value === true ? "是" : (value === false ? "否" : "未知，需核查")
++            } else {
++                unknownCount += 1
++                continue
++            }
++            summaries.push(labels[key] + "：" + valueLabel)
++        }
++        if (unknownCount > 0)
++            summaries.push("未识别条件 " + unknownCount + " 项，需核查")
++        return summaries.join("；")
++    }
++
+     function beginNewScenario() {
+         suppressDraftTracking = true
+         scenarioId = ""
+@@ -1115,7 +1154,7 @@ Item {
+                             Layout.fillWidth: true
+                             title: modelData.name + " · v" + modelData.version
+                             subtitle: modelData.description + "\n规则状态：" + (modelData.enabled ? "启用" : "停用") + " · 主动建议：" + (modelData.proactiveEnabled ? "开启" : "关闭")
+-                            Label { Layout.fillWidth: true; text: "条件：" + JSON.stringify(modelData.conditions || {}); color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
++                            Label { Layout.fillWidth: true; text: root.scenarioConditionSummary(modelData.conditions); color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                             Repeater {
+                                 model: modelData.items || []
+                                 delegate: Label {
+diff --git a/v2/app/scenario_insight_bridge.py b/v2/app/scenario_insight_bridge.py
+index 71b4c46..fcf48c3 100644
+--- a/v2/app/scenario_insight_bridge.py
++++ b/v2/app/scenario_insight_bridge.py
+@@ -237,6 +237,11 @@ class ScenarioInsightBridge(QObject):
+         self._draft_dirty = bool(value)
+         self.changed.emit()
+ 
++    @Slot(result=bool)
++    def prepareClose(self) -> bool:
++        """Keep the session open while an unsaved scenario-card draft exists."""
++        return not self._draft_dirty
++
+     def _guarded_list(self, method: str) -> list[dict]:
+         if not self.enabled:
+             return []

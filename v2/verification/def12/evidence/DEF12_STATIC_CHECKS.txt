@@ -1,0 +1,12 @@
+python=3.12.4
+pyside6=6.8.3
+py_compile=PASS
+git_diff_check=PASS
+source_diff_bytes=6134
+formal_pytest=NOT_RUN
+EE01=NOT_RUN
+static_only=NOT_RUN
+real_main_service_assembly=NOT_RUN
+windows_visible_product_uat=NOT_RUN
+pin_sync=NOT_PERFORMED
+test_scopes_approved_nodes_runner_security_plugin_v1_schema=UNCHANGED

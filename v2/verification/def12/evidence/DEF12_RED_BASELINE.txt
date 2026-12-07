@@ -1,0 +1,10 @@
+workflow_supported= True
+workflow_step_summary= 不可编辑步骤、不可编辑步骤、设备状态摘要
+favorite_option_kinds= ['route', 'workspace']
+route_association_result= False
+association_row_count= 0
+scenario_prepareClose_present= False
+main_scenario_lifecycle_check_present= False
+scenario_dirty= True
+condition_qml_raw_json_line_present= True
+baseline_condition_display= 条件：{"power_state":"plugged_in","targets_configured":true}
