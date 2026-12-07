@@ -273,6 +273,45 @@ Item {
         return labels[String(value || "")] || String(value || "状态未知")
     }
 
+    function scenarioConditionSummary(conditions) {
+        if (conditions === null || typeof conditions !== "object" || Array.isArray(conditions))
+            return "条件信息无法核实"
+
+        const labels = {
+            power_state: "供电状态",
+            device_state: "设备状态",
+            queue_congested: "任务队列拥挤",
+            targets_configured: "已配置目标"
+        }
+        const keys = Object.keys(conditions).sort()
+        if (keys.length === 0)
+            return "未附加条件"
+
+        const summaries = []
+        let unknownCount = 0
+        for (let i = 0; i < keys.length; i++) {
+            const key = keys[i]
+            const value = conditions[key]
+            let valueLabel = ""
+            if (key === "power_state") {
+                valueLabel = value === "plugged_in" ? "已接电"
+                    : (value === "unplugged" ? "未接电" : "未知，需核查")
+            } else if (key === "device_state") {
+                valueLabel = value === "normal" ? "正常状态"
+                    : (value === "severe" ? "严重候选状态" : "未知，需核查")
+            } else if (key === "queue_congested" || key === "targets_configured") {
+                valueLabel = value === true ? "是" : (value === false ? "否" : "未知，需核查")
+            } else {
+                unknownCount += 1
+                continue
+            }
+            summaries.push(labels[key] + "：" + valueLabel)
+        }
+        if (unknownCount > 0)
+            summaries.push("未识别条件 " + unknownCount + " 项，需核查")
+        return summaries.join("；")
+    }
+
     function beginNewScenario() {
         suppressDraftTracking = true
         scenarioId = ""
@@ -1115,7 +1154,7 @@ Item {
                             Layout.fillWidth: true
                             title: modelData.name + " · v" + modelData.version
                             subtitle: modelData.description + "\n规则状态：" + (modelData.enabled ? "启用" : "停用") + " · 主动建议：" + (modelData.proactiveEnabled ? "开启" : "关闭")
-                            Label { Layout.fillWidth: true; text: "条件：" + JSON.stringify(modelData.conditions || {}); color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                            Label { Layout.fillWidth: true; text: root.scenarioConditionSummary(modelData.conditions); color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
                             Repeater {
                                 model: modelData.items || []
                                 delegate: Label {

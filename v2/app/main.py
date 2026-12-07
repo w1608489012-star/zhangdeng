@@ -872,6 +872,7 @@ def main() -> int:
         ("personal-knowledge", personal_knowledge.prepareClose),
         ("personal-skills", personal_skills.prepareClose),
         ("workflow", workflow_center.prepareClose),
+        ("scenario-insight", scenario_insight.prepareClose),
         # This is the last gate because an allowed result stops the timer.
         ("automation", automation_rules.prepareClose),
     ):

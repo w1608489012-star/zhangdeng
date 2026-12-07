@@ -659,13 +659,14 @@ class WorkflowCenterLabAdapter:
         has_workspace = bool(step_types & set(self.CROSS_MODULE_STEP_TYPES))
         has_local = bool(step_types & set(self.ALLOWED_STEP_TYPES))
         category = "combined" if has_workspace and has_local else ("workspace" if has_workspace else "local")
+        display_step_types = {**self.ALLOWED_STEP_TYPES, **self.CROSS_MODULE_STEP_TYPES}
         return {
             "workflow_id": str(row["workflow_id"]), "name": str(row.get("name", "")),
             "description": str(row.get("description", "")),
             "version": int(row.get("version", 0)), "enabled": bool(row.get("enabled", False)),
             "authorized": row.get("authorized_version") is not None,
             "deleted": row.get("deleted_at_utc") is not None,
-            "step_summary": "、".join(self.ALLOWED_STEP_TYPES.get(step.get("type"), "不可编辑步骤")
+            "step_summary": "、".join(display_step_types.get(step.get("type"), "未知步骤类型")
                                      for step in steps if isinstance(step, dict)),
             "step_count": len(steps),
             "category": category,

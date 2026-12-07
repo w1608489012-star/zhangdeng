@@ -237,6 +237,11 @@ class ScenarioInsightBridge(QObject):
         self._draft_dirty = bool(value)
         self.changed.emit()
 
+    @Slot(result=bool)
+    def prepareClose(self) -> bool:
+        """Keep the session open while an unsaved scenario-card draft exists."""
+        return not self._draft_dirty
+
     def _guarded_list(self, method: str) -> list[dict]:
         if not self.enabled:
             return []

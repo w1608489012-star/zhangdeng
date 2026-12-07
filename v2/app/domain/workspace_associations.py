@@ -249,6 +249,8 @@ class WorkspaceAssociationBridge(QObject):
             return []
         result = []
         for item in loaded.entries:
+            if item.get("kind") not in _FAVORITE_KINDS:
+                continue
             available, _source, reason = self.favorites._resolve(item)
             result.append({
                 "kind": str(item["kind"]), "target_id": str(item["target_id"]),
