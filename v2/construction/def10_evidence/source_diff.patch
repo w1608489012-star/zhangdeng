@@ -1,0 +1,31 @@
+diff --git a/v2/app/qml/pages/AutomationPage.qml b/v2/app/qml/pages/AutomationPage.qml
+index c44b135..94ecb55 100644
+--- a/v2/app/qml/pages/AutomationPage.qml
++++ b/v2/app/qml/pages/AutomationPage.qml
+@@ -56,6 +56,10 @@ Item {
+     function selectSection(value) {
+         if (["rules", "editor", "activity", "runs", "plan"].indexOf(value) < 0)
+             return false
++        // The old plan tab is a route into the existing, read-only run records.
++        // It does not create a plan, authorize a request, or start a workspace.
++        if (value === "plan")
++            value = "runs"
+         selectedSection = value
+         return true
+     }
+diff --git a/v2/app/qml/pages/FeatureCatalog.js b/v2/app/qml/pages/FeatureCatalog.js
+index 162999d..46a49e4 100644
+--- a/v2/app/qml/pages/FeatureCatalog.js
++++ b/v2/app/qml/pages/FeatureCatalog.js
+@@ -68,9 +68,9 @@ var groups = [
+             { id: "automation-rules", label: "自动化规则中心", kind: "页面", route: "automation", section: "rules", capability: "automation", availability: "conditional", commandPurpose: "detail", detail: "从自动化服务读取规则；读取失败与空列表分别呈现。" },
+             { id: "automation-rules-activity", label: "自动化活动记录", kind: "标签", route: "automation", section: "activity", capability: "automation", availability: "full", commandPurpose: "detail", detail: "活动记录来自本地服务事实；通知为应用内活动，不是 Windows 系统通知。" },
+             { id: "automation-rules-runs", label: "自动化运行记录", kind: "标签", route: "automation", section: "runs", capability: "automation", availability: "full", commandPurpose: "detail", detail: "等待、执行、失败、跳过、取消和 UNKNOWN 按真实记录分开展示。" },
+-            { id: "automation-workspace-plan", label: "规则触发的工作空间计划", kind: "对话框 / 预览", route: "automation", section: "plan", capability: "automation", availability: "not_wired", commandPurpose: "detail", detail: "计划不会替代工作空间目标授权或人工审批；生成请求不代表已执行。" },
++            { id: "automation-workspace-plan", label: "规则触发的工作空间计划", kind: "记录 / 详情", route: "automation", section: "runs", capability: "automation", availability: "conditional", commandPurpose: "detail", detail: "进入自动化运行记录查看工作空间确认请求的真实状态；查看不会授权或启动工作空间。拒绝和后续处理仍受原有关口约束。" },
+             { id: "workflow", label: "工作流中心", kind: "页面", route: "workflow-center", section: "workflows", capability: "workflow", availability: "conditional", commandPurpose: "detail", detail: "保存、启用、审批与运行由版本和授权分别约束；未知状态须只读核验。" },
+-            { id: "workflow-approval-preview", label: "工作流审批预览", kind: "对话框 / 预览", route: "workflow-center", section: "preview", capability: "workflow", availability: "not_wired", commandPurpose: "detail", detail: "审批绑定具体工作流版本和步骤；拒绝、等待、取消不代表完成。" },
++            { id: "workflow-approval-preview", label: "工作流审批预览", kind: "记录 / 详情", route: "workflow-center", section: "workflows", capability: "workflow", availability: "conditional", commandPurpose: "detail", detail: "进入工作流中心查看已核验的待审批状态；审批仍受现有版本、权限与确认关口约束，不会因打开此入口而批准或运行。" },
+             { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "workflow-center", section: "editor", capability: "workflow", availability: "conditional", commandPurpose: "detail", detail: "使用 V1 支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。" }
+         ]
+     },

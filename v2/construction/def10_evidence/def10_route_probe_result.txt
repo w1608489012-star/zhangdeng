@@ -1,0 +1,7 @@
+RED baseline: #33 was not_wired at automation/plan; #35 was not_wired at workflow-center/preview; legacy plan selection remained on the placeholder.
+GREEN automation QML: legacy plan selection lands on existing runs view; disconnected mode visibly stays unavailable; no plan generation, authorization, approval, or execution method is invoked.
+GREEN workflow QML: route lands on workflows view; disconnected fallback has no pending approval and no cross-module approval capability.
+GREEN status fallback: with services not assembled, #33/#35 resolve to disconnected rather than not_wired or success.
+GREEN guard audit: automation view uses actual runHistory; decline requires an awaiting-confirmation item and unresolved=false. Workflow approval remains gated by crossModuleEnabled, pendingApproval, unresolved=false, and runnerBusy=false.
+ENV: PySide6 6.8.3; Qt 6.8.3; QT_QPA_PLATFORM=offscreen; no main.py/database/user-profile service assembly.
+LIMIT: isolated offscreen QML route/status fallback probe only; no live service data, native Windows interaction, formal pytest, or EE01.
