@@ -1106,6 +1106,9 @@ class ProfileMigrationService:
             file_rows = int(connection.execute("SELECT COUNT(*) FROM indexed_text_files").fetchone()[0])
             chunk_rows = (int(connection.execute("SELECT COUNT(*) FROM indexed_text_chunks").fetchone()[0])
                           if "indexed_text_chunks" in tables else 0)
+            secure_delete_row = connection.execute("PRAGMA secure_delete=ON").fetchone()
+            if secure_delete_row is None or int(secure_delete_row[0]) != 1:
+                raise MigrationError("暂存私人资料库无法启用安全删除；目标未发布。")
             connection.execute("BEGIN IMMEDIATE")
             for table in cache_tables:
                 safe_table = table.replace('"', '""')
@@ -1136,6 +1139,7 @@ class ProfileMigrationService:
                     "orphan_cache_rows_removed": orphan_cache_rows,
                     "flash_notes_digest": notes_digest,
                     "schema_unchanged": True,
+                    "secure_delete_enabled": True,
                     "user_version": user_version}
         except MigrationError:
             if connection is not None and connection.in_transaction:
