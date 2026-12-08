@@ -4,14 +4,55 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import "../components"
 import "../theme" as Theme
+import "../components/LocalTime.js" as LocalTime
+import "../components/ProductText.js" as ProductText
 
 Item {
     id: root
     objectName: "filesPage"
+    property string minimumSizeInputText: ""
+    property string maximumSizeInputText: ""
+
+    Component.onCompleted: {
+        minimumSizeInputText = sizeFilterKilobytes(fileSearch.minimumSizeFilter)
+        maximumSizeInputText = sizeFilterKilobytes(fileSearch.maximumSizeFilter)
+    }
+
+    function sizeFilterKilobytes(value) {
+        const bytes = Number(value)
+        if (!isFinite(bytes) || bytes < 0)
+            return String(value || "")
+        let text = (bytes / 1000).toFixed(3)
+        text = text.replace(/0+$/, "").replace(/\.$/, "")
+        return text.length ? text : "0"
+    }
+
+    function sizeFilterBytes(value) {
+        const raw = String(value || "").trim()
+        if (raw.length === 0)
+            return ""
+        if (!/^\d+(?:\.\d{1,3})?$/.test(raw))
+            return raw
+        const kilobytes = Number(raw)
+        const bytes = Math.round(kilobytes * 1000)
+        return isFinite(bytes) && bytes <= Number.MAX_SAFE_INTEGER
+            ? String(bytes) : raw
+    }
 
     function syncMetadataFilters() {
-        fileSearch.updateMetadataFilters(minimumSizeInput.text, maximumSizeInput.text,
+        fileSearch.updateMetadataFilters(sizeFilterBytes(minimumSizeInput.text), sizeFilterBytes(maximumSizeInput.text),
             modifiedAfterInput.value, modifiedBeforeInput.value)
+    }
+
+    function formatFileSize(value) {
+        const size = Math.max(0, Number(value) || 0)
+        if (size === 0)
+            return "0 KB"
+        if (size < 1000)
+            return "不足 1 KB"
+        if (size < 1000000)
+            return "约 " + (size / 1000).toFixed(size < 10000 ? 1 : 0) + " KB"
+        return "约 " + (size / 1000000).toFixed(size < 10000000 ? 1 : 0) + " MB"
     }
 
     function searchFiles() {
@@ -78,7 +119,7 @@ Item {
                         id: modeLabel
                         anchors.centerIn: parent
                         text: fileSearch.persistentMode ? "本机目录 · 明确授权"
-                            : fileSearch.enabled ? "临时文件实验" : "功能演示"
+                            : fileSearch.enabled ? "临时测试模式" : "演示模式"
                         color: Theme.Palette.warningMuted
                         font.pixelSize: 10
                     }
@@ -89,9 +130,9 @@ Item {
                 Layout.fillWidth: true
                 Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
                 text: fileSearch.persistentMode
-                    ? "搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索任务与历史保存在此 V2 本地数据区。"
+                    ? "搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索记录保存在本机。"
                     : fileSearch.enabled
-                    ? "搜索只读取文件名和元数据。只有标明可预览的合成目录，才能显式生成重命名预览；预览和取消会写入本次临时数据库。不会确认执行、读取正文或修改文件。"
+                    ? "搜索只读取文件名和基本信息。只有标明可预览的示例目录，才能生成名称预览；预览和取消会写入本次临时数据。不会确认执行、读取正文或修改文件。"
                     : fileSearch.status
             }
 
@@ -105,7 +146,7 @@ Item {
                     ? "登记只记录所选目录；搜索及打开所在文件夹分别授权，并在操作时重新核验。"
                     : fileSearch.enabled
                     ? "授权状态会在搜索前及扫描时再次核对。"
-                    : "只有明确启用隔离实验后才会创建合成目录。"
+                    : "只有明确启用临时测试模式后才会创建示例目录。"
 
                 Label {
                     text: fileSearch.persistentMode ? "已登记的本机目录" : "合成目录"
@@ -146,7 +187,7 @@ Item {
                     }
                     ZDButton {
                         objectName: "fileSearchRefreshButton"
-                        text: "刷新授权"
+                        text: "刷新目录状态"
                         enabled: fileSearch.enabled && !fileSearch.busy
                         onClicked: fileSearch.refreshDirectories()
                     }
@@ -216,7 +257,7 @@ Item {
                     ZDButton {
                         objectName: "fileDirectoryUnknownVerifyButton"
                         visible: fileSearch.hasUnresolvedDirectoryOperation
-                        text: "只读核验登记与授权状态"
+                        text: "刷新核对登记与授权"
                         enabled: !fileSearch.busy
                         onClicked: fileSearch.verifyDirectoryOperation()
                     }
@@ -253,18 +294,18 @@ Item {
                         Keys.onReturnPressed: root.searchFiles()
                         Keys.onEnterPressed: root.searchFiles()
                     }
-                    Label { text: "最小大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    Label { text: "最大大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "最小大小（KB）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "最大大小（KB）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
                     ZDTextField {
                         id: minimumSizeInput
                         objectName: "fileSearchMinimumSizeInput"
                         Layout.fillWidth: true
                         enabled: fileSearch.enabled && !fileSearch.busy
-                        text: fileSearch.minimumSizeFilter
-                        placeholderText: "例如：1024"
+                        text: root.minimumSizeInputText
+                        placeholderText: "例如：1.5"
                         selectByMouse: true
-                        inputMethodHints: Qt.ImhDigitsOnly
-                        onTextEdited: root.syncMetadataFilters()
+                        inputMethodHints: Qt.ImhFormattedNumbersOnly
+                        onTextEdited: { root.minimumSizeInputText = text; root.syncMetadataFilters() }
                         Keys.onReturnPressed: root.searchFiles()
                         Keys.onEnterPressed: root.searchFiles()
                     }
@@ -273,11 +314,11 @@ Item {
                         objectName: "fileSearchMaximumSizeInput"
                         Layout.fillWidth: true
                         enabled: fileSearch.enabled && !fileSearch.busy
-                        text: fileSearch.maximumSizeFilter
-                        placeholderText: "例如：1048576"
+                        text: root.maximumSizeInputText
+                        placeholderText: "例如：1024"
                         selectByMouse: true
-                        inputMethodHints: Qt.ImhDigitsOnly
-                        onTextEdited: root.syncMetadataFilters()
+                        inputMethodHints: Qt.ImhFormattedNumbersOnly
+                        onTextEdited: { root.maximumSizeInputText = text; root.syncMetadataFilters() }
                         Keys.onReturnPressed: root.searchFiles()
                         Keys.onEnterPressed: root.searchFiles()
                     }
@@ -292,7 +333,7 @@ Item {
                         value: fileSearch.modifiedAfterFilter
                         initialTime: "00:00:00"
                         onValueAccepted: function(value) {
-                            fileSearch.updateMetadataFilters(minimumSizeInput.text, maximumSizeInput.text,
+                            fileSearch.updateMetadataFilters(root.sizeFilterBytes(minimumSizeInput.text), root.sizeFilterBytes(maximumSizeInput.text),
                                 value, modifiedBeforeInput.value)
                         }
                     }
@@ -305,7 +346,7 @@ Item {
                         value: fileSearch.modifiedBeforeFilter
                         initialTime: "23:59:59"
                         onValueAccepted: function(value) {
-                            fileSearch.updateMetadataFilters(minimumSizeInput.text, maximumSizeInput.text,
+                            fileSearch.updateMetadataFilters(root.sizeFilterBytes(minimumSizeInput.text), root.sizeFilterBytes(maximumSizeInput.text),
                                 modifiedAfterInput.value, value)
                         }
                     }
@@ -323,7 +364,7 @@ Item {
 
                 Label {
                     objectName: "fileSearchStatus"
-                    text: fileSearch.status
+                    text: ProductText.statusMessage(fileSearch.status)
                     color: fileSearch.lifecycle === "failed" || fileSearch.lifecycle === "permission_denied"
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
                     font.pixelSize: 11
@@ -348,7 +389,7 @@ Item {
 
                 Label {
                     visible: fileSearch.truncated
-                    text: "扫描触及 V1 资源上限；上方匹配数仅适用于当前受限扫描。"
+                    text: "已达到本次安全扫描上限；上方结果不代表尚未检查范围内的情况。"
                     color: Theme.Palette.warningText
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -424,7 +465,8 @@ Item {
                                     Layout.fillWidth: true
                                 }
                                 Label {
-                                    text: modelData.size_bytes + " 字节 · " + modelData.modified_at
+                                    text: root.formatFileSize(modelData.size_bytes) + " · 修改时间（本机） "
+                                        + LocalTime.fromIso(modelData.modified_at, true)
                                     color: Theme.Palette.textSubtle
                                     font.pixelSize: 10
                                     Layout.fillWidth: true
@@ -481,7 +523,7 @@ Item {
                 Label {
                     text: fileRenamePreview.readOnlyMode
                         ? "预览只在本次会话保留。搜索结果、目录授权或文件状态变化后，旧预览会清除；需要重新搜索再生成。"
-                        : "预览权限独立于搜索授权；每次生成前都会由 V1 复核目录和文件身份。"
+                        : "预览权限独立于搜索授权；每次生成前都会重新核对目录和文件身份。"
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -619,7 +661,7 @@ Item {
 
                 Label {
                     objectName: "fileRenamePreviewStatus"
-                    text: fileRenamePreview.status
+                    text: ProductText.statusMessage(fileRenamePreview.status)
                     color: fileRenamePreview.lifecycle === "unknown"
                         || fileRenamePreview.lifecycle === "permission_denied"
                         || fileRenamePreview.lifecycle === "conflict"
@@ -658,7 +700,7 @@ Item {
                                 Layout.fillWidth: true
                             }
                             Label {
-                                text: modelData.precheck_status
+                                text: ProductText.statusMessage(modelData.precheck_status)
                                 color: modelData.status_code === "ready"
                                     ? Theme.Palette.successText : Theme.Palette.warningText
                                 font.pixelSize: 10
@@ -697,7 +739,7 @@ Item {
 
                 Label {
                     objectName: "fileTaskHistoryStatus"
-                    text: fileTaskHistory.status
+                    text: ProductText.statusMessage(fileTaskHistory.status)
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -786,7 +828,7 @@ Item {
                     }
                     Label {
                         objectName: "fileTaskHistoryDetailNotice"
-                        text: String(fileTaskHistory.selectedDetail.history_notice || "")
+                        text: ProductText.statusMessage(String(fileTaskHistory.selectedDetail.history_notice || ""))
                         color: Theme.Palette.warningText
                         font.pixelSize: 10
                         wrapMode: Text.Wrap

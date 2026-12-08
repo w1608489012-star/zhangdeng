@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 import "../theme" as Theme
+import "../components/ProductText.js" as ProductText
 
 Item {
     id: root
@@ -67,8 +68,8 @@ Item {
         }
         displayedText = String(result.text || "")
         transformPreviewToken = String(result.preview_token || "")
-        statusText = "转换预览（" + Number(result.input_bytes || 0) + " → "
-            + Number(result.output_bytes || 0) + " 字节）；尚未写回剪贴板。"
+        statusText = "转换预览（" + ProductText.byteSize(result.input_bytes || 0) + " → "
+            + ProductText.byteSize(result.output_bytes || 0) + "）；尚未写回剪贴板。"
         return true
     }
 
@@ -110,8 +111,8 @@ Item {
             displayedText = String(result.text || "")
             snapshotToken = String(result.snapshot_token || "")
             transformPreviewToken = ""
-            statusText = "已按本次点击读取纯文本（" + Number(result.byte_count || 0)
-                + " 字节）；内容仅在当前页面内存显示。"
+            statusText = "已按本次点击读取纯文本（" + ProductText.byteSize(result.byte_count || 0)
+                + "）；内容仅在当前页面内存显示。"
             return true
         }
         displayedText = ""
@@ -210,14 +211,14 @@ Item {
                 Layout.fillWidth: true
                 Layout.columnSpan: root.width >= 960 ? 2 : 1
                 warning: true
-                text: "剪贴板不会自动读取或持续监听。只有点击“读取一次”才会将不超过 1,000,000 字节的纯文本放入本页内存。复制和清空要求使用未过期快照；清空需二次确认，内容变化时会拒绝覆盖。不会保存正文到掌灯数据或日志。请勿在验收时读取真实私人内容。"
+                text: "剪贴板不会自动读取或在后台监听。只有点击“读取一次”才会将不超过约 1 MB 的纯文本载入本页内存，不会保存到本地数据或日志。写回和清空前会核对当前内容；内容变化时拒绝覆盖，清空还需再次确认。"
             }
             SectionCard {
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "一次性读取"
                 subtitle: "读取只由下方按钮显式触发。清除本页显示不会修改系统剪贴板。"
-                Label { objectName: "clipboardReadStatus"; Layout.fillWidth: true; text: root.statusText; color: Theme.Palette.infoText; wrapMode: Text.Wrap }
+                Label { objectName: "clipboardReadStatus"; Layout.fillWidth: true; text: ProductText.statusMessage(root.statusText); color: Theme.Palette.infoText; wrapMode: Text.Wrap }
                 ZDTextArea {
                     objectName: "clipboardTextContent"
                     Layout.fillWidth: true
@@ -297,7 +298,7 @@ Item {
                 Label {
                     objectName: "clipboardTransformStatus"
                     Layout.fillWidth: true
-                    text: root.bridge && root.bridge.status ? String(root.bridge.status) : root.statusText
+                    text: ProductText.statusMessage(root.bridge && root.bridge.status ? String(root.bridge.status) : root.statusText)
                     color: Theme.Palette.infoText
                     wrapMode: Text.Wrap
                 }

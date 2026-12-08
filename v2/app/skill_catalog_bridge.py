@@ -17,7 +17,7 @@ class SkillCatalogBridge(QObject):
     _ROUTES = {
         "app.launch": ("apps", "目标应用每次仍需身份、授权和运行前确认。"),
         "file.search": ("files", "仅能搜索用户登记并授权的目录。"),
-        "file.rename": ("files", "FILE-CORE03 仍锁定；真实重命名不可用。"),
+        "file.rename": ("files", "批量重命名暂未开放，不会修改你的文件。"),
         "workspace.launch": ("workspace", "启动仍需工作空间级预览与本次明确确认。"),
         "filesystem.open_directory": ("files", "目录打开仍需来源身份和权限复核。"),
         "clipboard.transform_text": ("clipboard", "剪贴板只在用户逐次点击后读取。"),
@@ -32,7 +32,7 @@ class SkillCatalogBridge(QObject):
         self._registry = registry if registry is not None else getattr(tasks, "skills", None)
         self._shell = shell
         self._pending: dict[str, tuple[object, bool, bool]] = {}
-        self._status = "随应用提供的技能声明；启停不会授予操作权限。"
+        self._status = "随应用提供的技能说明；启用或停用不会授予操作权限。"
 
     def bind_invocation(self, *, tasks, shell) -> None:
         """Bind the existing V1 task/permission owner and guarded V2 shell route."""
@@ -61,8 +61,8 @@ class SkillCatalogBridge(QObject):
                 "skill_id": item.skill_id, "name": item.name,
                 "version": item.version, "purpose": item.purpose,
                 "permissions": list(item.permissions),
-                "source": "随应用审核的内置声明",
-                "enabled_status": "未知：当前 V2 页面未连接技能注册表",
+                "source": "随应用提供的内置说明",
+                "enabled_status": "状态待核对：当前未连接技能服务",
                 "execution_eligibility": "不可从本目录启动；执行资格未核验",
                 "enabled": False, "route": "", "route_status": "注册状态未接入",
             } for item in BUILTIN_SKILLS]
@@ -79,7 +79,7 @@ class SkillCatalogBridge(QObject):
                     "version": manifest.version,
                     "purpose": manifest.purpose,
                     "permissions": list(manifest.permissions),
-                    "source": "V1 审核内置技能注册表",
+                    "source": "掌灯内置技能目录",
                     "enabled_status": "已启用（仅注册状态）" if registered.enabled else "已停用",
                     "execution_eligibility": boundary,
                     "enabled": bool(registered.enabled),
@@ -88,7 +88,7 @@ class SkillCatalogBridge(QObject):
                     "invocation_available": bool(route and manifest.skill_id != "file.rename"),
                 })
             self._status = (
-                "状态来自 V1 SkillRegistry。启用只表示技能已登记可用；"
+                "状态来自当前技能服务。启用只表示技能已登记；"
                 "不会授予权限或自动执行。"
             )
             return rows
@@ -119,7 +119,7 @@ class SkillCatalogBridge(QObject):
         if skill_id == "file.rename":
             result = {
                 "ok": False, "state": "locked", "route": route,
-                "message": "FILE-CORE03 仍锁定；统一入口拒绝重命名调用。",
+                "message": "批量重命名暂未开放；没有修改文件。",
             }
             self._status = result["message"]
             self.changed.emit()
@@ -154,7 +154,7 @@ class SkillCatalogBridge(QObject):
             "route": route,
             "message": (
                 f"已打开“{manifest.name}”的现有功能入口。尚未授权或执行；"
-                f"选择具体目标后，业务服务须通过 V1 PermissionService 重新核验“{permission_text}”，"
+                f"选择具体目标后，内置权限服务会重新核对“{permission_text}”，"
                 "并在需要时再次确认。"
             ),
             "skill_id": skill_id,
@@ -210,12 +210,12 @@ class SkillCatalogBridge(QObject):
                         "at_utc": str(row["occurred_at_utc"]),
                     } for row in reversed(audits)],
                 })
-            self._status = "任务与权限记录来自 V1 SQLite；路径、正文和结果载荷已省略。"
+            self._status = "任务与权限记录来自本机保存的数据；路径、正文和结果内容已省略。"
             if len(task_rows) > 20:
                 history.append({"skill_id": manifest.skill_id, "truncated": True})
             return history
         except Exception:
-            self._status = "V1 任务或审计读取失败；没有将未知状态显示为空成功记录。"
+            self._status = "本机任务或权限记录读取失败；未知状态没有显示为空记录。"
             return []
 
     @Slot(str, bool, result="QVariant")

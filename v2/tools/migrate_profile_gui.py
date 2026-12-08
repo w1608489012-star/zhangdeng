@@ -6,6 +6,7 @@ same ProfileMigrationService and one-time confirmation contract as the CLI.
 from __future__ import annotations
 
 import os
+import logging
 from pathlib import Path
 import sys
 
@@ -16,6 +17,45 @@ from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QPlainTextEdit,
     QProgressBar, QScrollArea, QVBoxLayout, QWidget,
 )
+
+_LOG = logging.getLogger(__name__)
+
+
+_MIGRATION_STATE_LABELS = {
+    "migrated": "迁移已完成",
+    "migrated_with_marker": "迁移已完成；有一项收尾未完成，请勿重复迁移",
+    "migrated_with_warning": "新资料已保留；请刷新核对状态，不要重试迁移",
+    "failed": "迁移未完成；来源资料保持不变",
+    "expired": "预览已过期；没有开始迁移",
+    "cancelled": "已取消；来源与目标均未改变",
+    "unknown": "结果待核对；请勿重复操作",
+}
+
+
+def _format_user_size(size: int) -> str:
+    """Format a byte count in readable decimal units without changing the value."""
+    value = max(0, int(size))
+    if value == 0:
+        return "0 KB"
+    if value < 1_000:
+        return "不足 1 KB"
+    if value < 1_000_000:
+        return f"约 {value / 1_000:.1f} KB" if value < 10_000 else f"约 {value / 1_000:.0f} KB"
+    return f"约 {value / 1_000_000:.1f} MB" if value < 10_000_000 else f"约 {value / 1_000_000:.0f} MB"
+
+
+def _display_migration_note(note: str) -> str:
+    """Keep migration facts while removing implementation/version jargon."""
+    value = str(note or "")
+    value = value.replace(
+        "V1 采样间隔不在当前 V2 安全范围内；原始 config.ini 已备份，本次未应用该间隔。",
+        "旧版采样间隔超出当前允许范围；原设置已保存在备份中，本次未应用该设置。",
+    )
+    return value
+
+
+def _migration_result_label(state: object) -> str:
+    return _MIGRATION_STATE_LABELS.get(str(state or "unknown"), "结果待核对；请勿重复操作")
 
 
 def _runtime_root() -> Path:
@@ -47,10 +87,10 @@ class _Job(QRunnable):
         try:
             self.signals.finished.emit({"ok": True, "value": self.operation()})
         except Exception as exc:  # The UI reports a safe, bounded failure.
+            _LOG.exception("资料迁移操作失败 (%s)", type(exc).__name__)
             self.signals.finished.emit({
                 "ok": False,
-                "message": str(exc) if exc.__class__.__name__ == "MigrationError"
-                    else "所选来源无法安全预览；没有修改资料。",
+                "message": "无法安全完成这一步；请核对所选来源后重试。",
                 "error_type": type(exc).__name__,
             })
 
@@ -65,7 +105,7 @@ class MigrationDialog(QDialog):
         self.job = None
         self._pool = QThreadPool.globalInstance()
 
-        self.setWindowTitle("掌灯 · 旧版资料迁移")
+        self.setWindowTitle("掌灯 · 资料迁移")
         self.setMinimumSize(620, 520)
         self.resize(720, 610)
         self.setStyleSheet("""
@@ -118,12 +158,12 @@ class MigrationDialog(QDialog):
         layout.setContentsMargins(24, 22, 24, 22)
         layout.setSpacing(14)
 
-        title = QLabel("将旧版资料带入掌灯 V2")
+        title = QLabel("将旧版资料带入掌灯")
         title.setStyleSheet("font-size: 20px; font-weight: 650; color: #172b45;")
         layout.addWidget(title)
         intro = QLabel(
-            "迁移只读取你明确选择的本机资料，并在尚不存在的 V2 资料区创建副本。"
-            "不会修改旧版来源，也不会覆盖或合并已有的 V2 资料。"
+            "迁移只读取你明确选择的本机资料，并在尚不存在的掌灯资料区创建副本。"
+            "不会修改旧版来源，也不会覆盖或合并已有资料。"
         )
         intro.setWordWrap(True)
         intro.setStyleSheet("font-size: 13px; color: #40536b;")
@@ -176,12 +216,22 @@ class MigrationDialog(QDialog):
         confirm_group = QGroupBox("明确确认后才会开始")
         confirm_layout = QVBoxLayout(confirm_group)
         self.consent = QCheckBox(
-            "我确认已核对来源，并理解迁移会新建 V2 资料副本；不会修改旧版来源。"
+            "我已核对来源，并理解迁移后旧授权与自动化启用状态会停用，需在掌灯中重新确认。"
         )
         self.consent.setObjectName("migrationExplicitConsent")
         self.consent.setEnabled(False)
         self.consent.toggled.connect(self._sync_enabled)
         confirm_layout.addWidget(self.consent)
+        self.migrationSafetyNotice = QLabel(
+            "迁移不会修改来源资料。目录授权、应用及工作空间启动许可、自动化与工作流启用状态，"
+            "以及私人正文索引同意会在新资料中停用，需由你重新确认。历史任务不会自动恢复执行。"
+            "新资料区会保留一份未修改的完整备份，其中可能包含历史记录和私人资料；"
+            "备份不是正在使用的资料，也不会自动恢复。"
+        )
+        self.migrationSafetyNotice.setObjectName("migrationSafetyNotice")
+        self.migrationSafetyNotice.setWordWrap(True)
+        self.migrationSafetyNotice.setStyleSheet("color: #805d12;")
+        confirm_layout.addWidget(self.migrationSafetyNotice)
         phrase_label = QLabel("本次一次性确认短语（需完整输入）：")
         confirm_layout.addWidget(phrase_label)
         self.phrase = QLabel("—")
@@ -263,13 +313,13 @@ class MigrationDialog(QDialog):
         self._cancel_preview()
         self.source_path = selected
         self.source_display.setText(selected)
-        self.status.setText("来源已选择；尚未读取。点击“生成只读预览”继续。")
+        self.status.setText("已选择来源；尚未读取。点击“生成预览”继续。")
         self._sync_enabled()
 
     def _start_preview(self):
         if not self.source_path or self.preview is not None or self.busy_operation:
             return
-        self.status.setText("正在检查用户选择的来源和允许迁移的文件清单…")
+        self.status.setText("正在检查你选择的来源及可迁移文件…")
         self._set_busy("preview")
         self.job = _Job(lambda: self.service.preview(Path(self.source_path)))
         self.job.signals.finished.connect(self._finish_preview)
@@ -280,18 +330,16 @@ class MigrationDialog(QDialog):
         self.job = None
         self._set_busy("")
         if not outcome.get("ok"):
-            self.status.setText(str(outcome.get("message", "来源无法安全预览。")))
+            self.status.setText(str(outcome.get("message", "无法安全完成这一步；来源保持不变。")))
             return
         self.preview = outcome["value"]
         self.assets.setPlainText("\n".join(self.preview.artifact_names) or "没有可迁移的文件")
         self.summary.setText(
-            f"V1 数据结构版本：{self.preview.schema_version}；"
-            f"待复制资产：{len(self.preview.artifact_names)} 项，"
-            f"合计 {self.preview.total_bytes:,} 字节。"
+            f"已识别 {len(self.preview.artifact_names)} 项文件，合计{_format_user_size(self.preview.total_bytes)}。"
         )
-        self.notes.setText("\n".join(self.preview.notes))
+        self.notes.setText("\n".join(_display_migration_note(note) for note in self.preview.notes))
         self.phrase.setText(f"迁移 {self.preview.token}")
-        self.status.setText("只读预览完成。尚未写入 V2 资料区，也没有修改来源。")
+        self.status.setText("预览已完成。尚未写入新资料，也没有修改来源。")
         self.consent.setChecked(False)
         self.phrase_input.clear()
         self._sync_enabled()
@@ -308,7 +356,7 @@ class MigrationDialog(QDialog):
         self.phrase.setText("—")
         self.phrase_input.clear()
         self.consent.setChecked(False)
-        self.status.setText("已取消预览；来源与 V2 资料区均未改变。")
+        self.status.setText("已取消预览；来源与新资料均未改变。")
         self._sync_enabled()
 
     def _confirm(self):
@@ -317,14 +365,14 @@ class MigrationDialog(QDialog):
             return
         answer = QMessageBox.question(
             self, "最后确认迁移",
-            "现在将在不存在的 V2 资料区创建经复核的副本。\n"
-            "旧版来源保持不变；已有 V2 资料不会覆盖或合并。\n\n是否继续？",
+            "现在将在尚不存在的新资料位置创建经核对的副本。\n"
+            "旧版来源保持不变；已有新资料不会覆盖或合并。\n\n是否继续？",
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
         )
         if answer != QMessageBox.Yes:
             return
         token = self.preview.token
-        self.status.setText("正在创建并独立核验 V2 资料副本…请等待结果。")
+        self.status.setText("正在创建资料副本并核对完整性，请等待结果。")
         self._set_busy("confirm")
         self.job = _Job(lambda: self.service.confirm(token, user_confirmed=True))
         self.job.signals.finished.connect(self._finish_confirm)
@@ -336,25 +384,26 @@ class MigrationDialog(QDialog):
         self._set_busy("")
         if not outcome.get("ok"):
             self.preview = None
-            self.status.setText(str(outcome.get("message", "迁移结果无法确认。")))
+            self.status.setText("迁移未能完成或结果待核对。来源资料未修改；请勿重复操作。")
             self._sync_enabled()
             return
         result = outcome["value"]
         self.preview = None
         self.phrase_input.clear()
         self.consent.setChecked(False)
-        self.status.setText(str(result.get("message", "迁移结果需要核对。")))
+        state = str(result.get("state", "unknown"))
+        self.status.setText(_migration_result_label(state))
         if result.get("success"):
-            self.summary.setText("迁移结果：" + str(result.get("state", "unknown")))
-            self.assets.appendPlainText("\n迁移结果已由既有服务返回；不会自动重复迁移。")
+            self.summary.setText(_migration_result_label(state))
+            self.assets.appendPlainText("\n请勿重复迁移；原始来源保持不变。")
         else:
-            self.summary.setText("没有确认迁移成功；请按状态说明处理，不会自动重试。")
+            self.summary.setText(_migration_result_label(state))
         self._sync_enabled()
 
     def closeEvent(self, event):
         if self.busy_operation == "confirm":
             QMessageBox.information(
-                self, "正在核验迁移结果", "迁移服务正在完成事务和回读核验，请等待状态返回后再关闭。",
+                self, "正在核对迁移结果", "正在完成资料写入与完整性核对，请等待结果返回后再关闭。",
             )
             event.ignore()
             return
@@ -388,9 +437,9 @@ def main() -> int:
     except Exception as exc:
         QMessageBox.critical(
             None, "无法启动迁移向导",
-            str(exc) if exc.__class__.__name__ == "MigrationError"
-                else "迁移组件无法安全启动；没有读取或修改资料。",
+            "迁移向导无法安全启动；没有读取或修改资料。",
         )
+        _LOG.exception("资料迁移向导启动失败 (%s)", type(exc).__name__)
         return 2
     dialog = MigrationDialog(service)
     icon_path = repository_root / "src" / "super_brain" / "assets" / "zhangdeng" / "ico" / "zhangdeng_windows_adaptive_dark.ico"

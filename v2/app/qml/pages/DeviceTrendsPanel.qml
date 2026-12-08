@@ -2,7 +2,9 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/LocalTime.js" as LocalTime
 import "../theme" as Theme
+import "../components/ProductText.js" as ProductText
 
 Item {
     id: root
@@ -69,7 +71,7 @@ Item {
                 Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
                 warning: shell.deviceHistoryStatus.indexOf("失败") >= 0
                     || shell.deviceHistoryStatus.indexOf("尚无") >= 0
-                text: shell.deviceHistoryStatus
+                text: ProductText.statusMessage(shell.deviceHistoryStatus)
             }
 
             SectionCard {
@@ -104,7 +106,7 @@ Item {
                     ZDButton {
                         objectName: "deviceHistoryCleanupRecheckButton"
                         visible: root.cleanupUnknown
-                        text: "只读核验清理结果"
+                        text: "刷新核对清理结果"
                         enabled: root.cleanupServiceAvailable
                             && !shell.deviceMonitoring && !shell.deviceHistoryLoading
                         onClicked: {
@@ -115,7 +117,7 @@ Item {
                 }
                 Label {
                     objectName: "deviceHistoryCleanupStatus"
-                    text: root.cleanupStatus
+                    text: ProductText.statusMessage(root.cleanupStatus)
                     color: root.cleanupUnknown ? Theme.Palette.warningStatus : Theme.Palette.textMuted
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
@@ -131,11 +133,12 @@ Item {
                 subtitle: {
                     const s = shell.deviceTrendSummary
                     if (s.sample_count === undefined)
-                        return "尚未读取历史。刷新只读当前隔离会话，不会触发采样。"
+                        return "尚未读取历史。点击“刷新”读取本地记录，不会触发新采样。"
                     if (!s.sample_count)
                         return "暂无样本；没有伪造趋势或用 0 填补缺失。"
-                    return s.first_sample + " UTC 至 " + s.last_sample
-                        + " UTC · " + (s.history_sample_limited ? "最近最多 " : "")
+                    return "采样时间（本机） " + LocalTime.fromIso(s.first_sample, true) + " 至 "
+                        + LocalTime.fromIso(s.last_sample, true)
+                        + " · " + (s.history_sample_limited ? "最近最多 " : "")
                         + s.sample_count + " 条原始样本"
                 }
                 Label {
@@ -281,7 +284,7 @@ Item {
                     model: (shell.deviceTrendSummary.power_changes || []).slice(-10)
                     delegate: Label {
                         required property var modelData
-                        text: modelData.time + " UTC · " + modelData.from + " → " + modelData.to
+                        text: LocalTime.fromIso(modelData.time, true) + "（本机时间） · " + modelData.from + " → " + modelData.to
                         color: Theme.Palette.textMuted
                         font.pixelSize: 10
                         wrapMode: Text.Wrap
@@ -336,8 +339,8 @@ Item {
                                 Layout.fillWidth: true
                             }
                             Label {
-                                text: modelData.rule + " · " + modelData.started_at_utc + " UTC"
-                                    + (modelData.ended_at_utc ? " · " + modelData.status : " · 尚未结束")
+                                text: modelData.rule + " · " + LocalTime.fromIso(modelData.started_at_utc, true) + "（本机时间）"
+                                    + (modelData.ended_at_utc ? " · " + ProductText.statusMessage(modelData.status) : " · 尚未结束")
                                 color: Theme.Palette.textMuted
                                 font.pixelSize: 10
                                 wrapMode: Text.Wrap
@@ -367,7 +370,7 @@ Item {
                 title: "解释与数据边界"
                 subtitle: "候选异常不等于硬件故障结论；空档不代表持续采样。"
                 Label {
-                    text: shell.deviceTrendSummary.formatted_text || "刷新历史后显示 V1 趋势分析说明。"
+                    text: shell.deviceTrendSummary.formatted_text || "刷新历史后显示趋势分析说明。"
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap

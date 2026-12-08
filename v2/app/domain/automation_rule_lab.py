@@ -575,10 +575,10 @@ class AutomationRuleLabAdapter:
         try:
             weekdays = [int(part.strip()) for part in str(value).split(",") if part.strip()]
         except (TypeError, ValueError):
-            self._status = "每周日期请使用 0 至 6 的逗号分隔数字；周一为 0。"
+            self._status = "每周重复设置无效；请检查周一至周日的选择。"
             return False
         if not weekdays or any(day < 0 or day > 6 for day in weekdays):
-            self._status = "每周日期必须是 0 至 6 的非空列表；周一为 0。"
+            self._status = "每周重复设置无效；请至少选择一天（周一至周日）。"
             return False
         self._draft_schedule_weekdays = sorted(set(weekdays))
         self._update_dirty()

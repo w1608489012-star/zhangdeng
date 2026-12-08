@@ -3,11 +3,13 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import "../components"
+import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
     id: root
     objectName: "workspaceCorePage"
+    readonly property bool productSession: typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
     property string historyWorkspaceId: ""
     property string executionConfirmToken: ""
     property string workspaceDetailTab: "overview"
@@ -91,17 +93,15 @@ Item {
     }
 
     function safeStatus(value) {
-        return String(value || "")
+        return ProductText.statusMessage(String(value || "")
             .replace(/task\/run/gi, "任务与计划")
             .replace(/task 与 run/gi, "任务与计划")
-            .replace(/SQLite/gi, "临时数据库")
-            .replace(/V1/gi, "本地服务")
             .replace(/CORE03/gi, "计划预览")
-            .replace(/本地服务 预检 ready/gi, "检查通过")
-            .replace(/本地服务 预检 blocked/gi, "检查未通过")
+            .replace(/预检 ready/gi, "检查通过")
+            .replace(/预检 blocked/gi, "检查未通过")
             .replace(/UNKNOWN \/ 需核查/gi, "状态未知，需核查")
             .replace(/preflight_blocked/gi, "预检受限")
-            .replace(/not_attempted/gi, "未尝试")
+            .replace(/not_attempted/gi, "未尝试"))
     }
 
     function workspaceStatusText() {
@@ -109,7 +109,7 @@ Item {
         if (workspaceCore.selectedId.length > 0
                 && /^已选择工作空间(?: 本地服务)?[。.]?$/.test(status))
             return "已选择工作空间 v" + workspaceCore.version
-                + " · 保存前校验稳定 ID 与版本。"
+                + " · 保存前会核对最新记录，避免覆盖更新。"
         return status
     }
 
@@ -124,28 +124,34 @@ Item {
     function planStatusText() {
         switch (planPreview.lifecycle) {
         case "awaiting_authorization":
-            return "预检已生成，等待授权；本批没有授权或执行。"
+            return root.productSession
+                ? "启动预览已生成，尚未授权或执行。"
+                : "启动预览已生成；本次实验尚未授权或执行。"
         case "stale":
             return "计划可能已过期；请先取消并重新核对，草稿仍保留。"
         case "unknown":
             return "计划或取消状态未知，需核查；不会自动重试。"
         case "cancelled":
-            return "取消已核验，关联记录与审计一致；本实验没有执行。"
+            return root.productSession
+                ? "启动预览已取消；没有授权或启动应用。"
+                : "启动预览已取消；没有授权或启动测试目标。"
         case "partial_cancelled":
-            return "生成中断；已核验现有记录取消，本实验没有执行。"
+            return root.productSession
+                ? "启动预览已取消；没有授权或启动应用。"
+                : "测试启动预览已取消；没有授权或启动目标。"
         case "failed":
             return "未生成可核实的计划；请查看当前状态后再决定。"
         case "execution_running":
-            return workspaceCore.userApplicationLabEnabled
-                ? "V1 正在处理已确认的所选应用；不要重复提交。"
-                : "V1 正在处理已确认的固定测试目标；不要重复提交。"
-        case "execution_completed": return "启动结果已由 V1 任务、运行、事件与审计回读核验。"
+            return "正在处理已确认的启动请求；请勿重复提交。"
+        case "execution_completed": return "启动进程已创建；应用是否完全加载仍需由你确认。"
         case "execution_partial_success": return "执行存在部分结果；历史保留，不会自动重试。"
-        case "execution_failed": return "V1 已记录失败；不会显示为启动成功。"
-        case "execution_cancelled": return "V1 已记录取消；本次没有显示为成功。"
-        case "execution_unknown": return "启动结果未知；保持阻断并等待只读核验，不会自动重试。"
+        case "execution_failed": return "启动请求未成功；不会显示为已启动。"
+        case "execution_cancelled": return "启动请求已取消；不代表此前的影响已撤销。"
+        case "execution_unknown": return "启动结果待核对；当前操作保持阻止，不会自动重试。"
         default:
-            return "尚未生成计划。点击后会在临时数据库写入预检记录；不会授权或执行。"
+            return root.productSession
+                ? "尚未生成启动预览。生成预览不会授权或启动应用。"
+                : "尚未生成启动预览。生成预览不会授权或启动固定测试目标。"
         }
     }
 
@@ -269,9 +275,11 @@ Item {
                 detailText: workspaceCore.persistentWorkspaceMode
                     ? workspaceCore.persistenceStatus
                     : root.executionLab.enabled && workspaceCore.userApplicationLabEnabled
-                    ? "本次使用全新临时 SQLite 和你明确选择的单个本机 .exe。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动该目标。正常关闭前必须核验进程状态；掌灯只检查所选文件，不扫描其他目录，也不访问正式数据。"
+                    ? (root.productSession
+                        ? "使用本地工作空间和已登记应用。保存、启动请求及记录写入本地数据；只有逐项授权并明确确认后才会请求启动你选择的应用。关闭前会核对进程状态；掌灯只检查所选文件，不扫描其他目录。"
+                        : "本次使用临时数据和你明确选择的单个本机应用文件。保存、预览及记录仅用于当前实验；只有明确确认后才会请求启动该目标。正常关闭前需核对进程状态，不扫描其他目录，也不访问正式资料。")
                     : root.executionLab.enabled
-                    ? "本次使用全新临时 SQLite 和固定测试目标。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动唯一固定目标。目标短时运行后自然退出。正常关闭前必须核验进程已退出；不会启动其他应用、打开文件夹或访问正式数据。"
+                    ? "本次使用临时数据和固定测试目标。保存、预览及记录仅用于当前实验；只有明确确认后才会请求启动固定目标。目标短时运行后自然退出；不会启动其他应用、打开文件夹或访问正式资料。"
                     : shell.sessionMode === "isolated_planlab"
                     ? "本次会话使用临时测试数据。保存配置会写入临时空间数据；显式生成或取消计划会写入任务、计划和审计记录。正常退出后清理，崩溃时不保证清理，也不能作为持久审计。目标保持只读，不会授权、启动程序或打开个人文件。"
                     : "本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。"
@@ -371,13 +379,13 @@ Item {
                         visible: workspaceCore.managementUnresolved
                         Layout.fillWidth: true
                         warning: true
-                        text: "工作空间管理结果未知；暂停新建、复制、启停和删除。请先执行只读核验。"
+                        text: "工作空间管理结果待核对；暂停新建、复制、启停和删除。请先刷新核对状态。"
                     }
 
                     ZDButton {
                         objectName: "recheckWorkspaceManagement"
                         visible: workspaceCore.managementUnresolved
-                        text: "只读核验管理结果"
+                        text: "刷新核对管理状态"
                         onClicked: workspaceCore.recheckWorkspaceManagement()
                     }
 
@@ -475,7 +483,7 @@ Item {
                         Layout.alignment: Qt.AlignLeft
                         title: "编辑当前空间"
                         subtitle: workspaceCore.selectedId.length > 0
-                            ? "已保存版本 v" + workspaceCore.version + "；保存前会原子校验稳定 ID 与版本。"
+                            ? "已保存版本 v" + workspaceCore.version + "；保存前会核对最新记录，避免覆盖更新。"
                             : "请先从左侧选择工作空间。"
 
                         RowLayout {
@@ -704,7 +712,7 @@ Item {
                             Layout.fillWidth: true
                             warning: root.associationBridge.status.indexOf("失败") >= 0
                                 || root.associationBridge.status.indexOf("未知") >= 0
-                            text: root.associationBridge.status
+                            text: root.safeStatus(root.associationBridge.status)
                         }
 
                         Repeater {
@@ -842,7 +850,7 @@ Item {
                         subtitle: "状态只在你点击刷新时读取；不会自动启动、关闭或切换应用。"
                         RowLayout {
                             Layout.fillWidth: true
-                            Label { Layout.fillWidth: true; text: root.windowLab.status; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; font.pixelSize: 10 }
+                            Label { Layout.fillWidth: true; text: root.safeStatus(root.windowLab.status); color: Theme.Palette.textMuted; wrapMode: Text.Wrap; font.pixelSize: 10 }
                             ZDButton {
                                 objectName: "refreshWorkspaceRuntimeWindows"
                                 text: "刷新运行状态"
@@ -888,8 +896,12 @@ Item {
                             Layout.fillWidth: true
                             warning: true
                             text: planPreview.enabled
-                                ? "生成预览会在临时数据库写入任务、计划、逐项检查和权限审计；这不是只读查询。此处不会授权或执行。"
-                                : "计划预览仅在独立实验模式提供；当前不会生成计划、授权或执行。"
+                                ? (root.productSession
+                                    ? "生成预览会在本机保存任务、计划、逐项检查和权限记录；这不是只读查询。此处不会授权或执行。"
+                                    : "生成预览会在本次临时数据中写入任务、计划、逐项检查和权限记录；这不是只读查询。此处不会授权或执行。")
+                                : (root.productSession
+                                    ? "当前启动前计划服务未启用；不会生成计划、授权或执行。"
+                                    : "计划预览仅在明确启用的临时测试模式提供；当前不会生成计划、授权或执行。")
                         }
 
                         StatusNotice {
@@ -1026,7 +1038,9 @@ Item {
                             objectName: "userSelectedApplicationRiskNotice"
                             Layout.fillWidth: true
                             warning: true
-                            text: "此隔离实验允许在明确确认后按工作空间顺序真实启动所选应用。每个目标需单独登记与授权，之后还需对完整计划再次确认。仅读取所选 .exe 的身份与内容指纹。"
+                    text: root.productSession
+                        ? "每个目标需单独登记与授权，随后还要核对完整启动预览并逐项确认。掌灯只检查你选中的应用文件，不扫描其他目录。"
+                        : "临时测试模式允许在明确确认后按工作空间顺序启动所选应用。每个目标需单独登记与授权，之后还需对完整预览再次确认。只检查所选应用文件。"
                         }
 
                         Label {
@@ -1043,7 +1057,7 @@ Item {
                             objectName: "userSelectedApplicationStatus"
                             Layout.fillWidth: true
                             warning: root.userApplicationBridge.unresolved
-                            text: root.userApplicationBridge.status
+                            text: root.safeStatus(root.userApplicationBridge.status)
                         }
 
                         Repeater {
@@ -1123,7 +1137,7 @@ Item {
                             }
                             ZDButton {
                                 objectName: "recheckUserApplication"
-                                text: "只读核验登记结果"
+                                text: "刷新核对登记状态"
                                 visible: root.userApplicationBridge.unresolved
                                 onClicked: root.userApplicationBridge.recheck()
                             }
@@ -1155,7 +1169,7 @@ Item {
                             warning: true
                             text: workspaceCore.userApplicationLabEnabled
                                 ? "本模式会按工作空间保存顺序调用本地启动服务，可能真实启动多个明确选择的本机 .exe。每个目标需单独授权，并对完整列表再次确认；单项失败或结果未知不会自动重试或终止其他应用。进程创建不代表应用已完全加载。"
-                                : "本实验会真实创建一个固定、无害的本地测试进程。必须先保存配置、生成 V1 预检，再逐次明确授权。目标只运行约 10 秒后自然退出；不启动第三方应用、不执行命令、不打开文件夹。"
+                                : "本次实验会启动固定的本机测试程序。必须先保存配置、生成启动预览，再逐次明确授权。目标运行后会自行退出；不启动其他应用、不执行命令或打开文件夹。"
                         }
 
                         StatusNotice {
@@ -1164,14 +1178,14 @@ Item {
                             warning: root.executionLab.state === "unknown"
                                 || root.executionLab.state === "failed"
                                 || root.executionLab.state === "stale"
-                            text: root.executionLab.status
+                            text: root.safeStatus(root.executionLab.status)
                         }
 
                         Label {
                             objectName: "workspaceExecutionResult"
                             visible: root.executionLab.resultSummary.length > 0
                             Layout.fillWidth: true
-                            text: root.executionLab.resultSummary
+                            text: root.safeStatus(root.executionLab.resultSummary)
                             color: root.executionLab.state === "completed"
                                 ? Theme.Palette.successText : Theme.Palette.textBody
                             font.pixelSize: 11
@@ -1240,7 +1254,7 @@ Item {
                             ZDButton {
                                 objectName: "recheckWorkspaceExecution"
                                 visible: root.executionLab.canRecheck
-                                text: "只读核验结果"
+                                text: "刷新核对结果"
                                 onClicked: root.executionLab.recheck()
                             }
                             ZDButton {
@@ -1252,12 +1266,12 @@ Item {
                             Label {
                                 objectName: "workspaceExecutionNoRepeatNotice"
                                 text: root.executionLab.cancellationRequested
-                                    ? "V1 已记录取消后续目标请求；正在核验当前项目与剩余项目。"
+                                    ? "已请求停止后续目标；正在核对当前项目与剩余项目。"
                                     : root.executionLab.state === "running"
                                     || root.executionLab.state === "starting"
                                     ? "正在执行；重复启动已锁定。"
                                     : root.executionLab.state === "unknown"
-                                      ? "UNKNOWN 已锁定；不会重试。"
+                                      ? "结果待核对；当前操作保持阻止，不会重试。"
                                       : "生成预览会写入任务和审计；未确认前不会启动。"
                                 color: Theme.Palette.warningStatus
                                 font.pixelSize: 10
@@ -1306,7 +1320,7 @@ Item {
                             visible: workspaceHistory.enabled
                                 || workspaceHistory.status !== "当前模式尚未接入任务历史；没有读取记录。"
                             Layout.fillWidth: true
-                            text: workspaceHistory.status
+                            text: root.safeStatus(workspaceHistory.status)
                             color: workspaceHistory.status.indexOf("需核查") >= 0
                                 || workspaceHistory.status.indexOf("失败") >= 0
                                 ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
@@ -1366,7 +1380,7 @@ Item {
                             objectName: "emptyWorkspaceHistory"
                             visible: workspaceHistory.enabled && workspaceHistory.runs.length === 0
                             Layout.fillWidth: true
-                            text: workspaceHistory.status.indexOf("没有任务记录") >= 0
+                            text: root.safeStatus(workspaceHistory.status).indexOf("没有任务记录") >= 0
                                 ? "当前工作空间还没有任务记录。"
                                 : "没有可显示的历史记录。"
                             color: Theme.Palette.textMuted
@@ -1654,7 +1668,7 @@ Item {
         width: Math.min(root.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: "将删除“" + workspaceCore.savedName + "”的配置。应用登记、目录权限及既有历史不会由此删除；若 V1 数据关系要求保留关联记录，删除会被拒绝。"
+            text: "将删除“" + workspaceCore.savedName + "”的配置。应用登记、目录权限及既有历史不会因此删除；若现有记录仍有关联，删除会被拒绝。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1723,7 +1737,9 @@ Item {
         width: Math.min(root.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: "只登记当前选择的单个 .exe，不扫描其他目录。V1 登记接口会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。"
+            text: root.productSession
+                ? "只登记当前选中的单个应用文件，不扫描其他目录。登记不会授予启动权限，也不会启动程序；之后仍需单独授权。"
+                : "只登记当前选中的单个测试应用文件，不扫描其他目录。此步骤不会启动程序；后续操作仍需单独确认。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1753,7 +1769,9 @@ Item {
         width: Math.min(root.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: "确认后，本隔离会话的 V1 权限服务将允许此单个登记目标进入工作空间预检。此项授权不启动程序；启动仍需生成计划并再次明确确认。"
+            text: root.productSession
+                ? "确认后，掌灯可将此已登记应用纳入启动预览。授权不会启动程序；启动前仍需再次核对并明确确认。"
+                : "确认后，此测试应用可进入当前实验的启动预览。授权不会启动程序；启动前仍需再次明确确认。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1813,7 +1831,9 @@ Item {
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
             objectName: "cancelWorkspaceExecutionRemainingNotice"
-            text: "此操作请求 V1 停止后续尚未开始的目标。已经提交的启动操作不会被撤销，也不会关闭已经打开的应用。页面将等待 SQLite 逐项回读后显示已完成、未执行或需核查的结果。"
+            text: root.productSession
+                ? "此操作会请求停止尚未开始的后续目标。已经启动的应用不会被关闭或撤销；页面将核对当前及剩余目标的结果。"
+                : "此操作会请求停止尚未开始的后续测试目标。已经启动的程序不会被关闭；页面将核对当前及剩余目标的结果。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1845,8 +1865,10 @@ Item {
         contentItem: Label {
             objectName: "workspaceExecutionConfirmationText"
             text: workspaceCore.userApplicationLabEnabled
-                ? "即将授权本次 V1 工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，不扫描其他目录。"
-                : "即将授权 V1 启动已保存工作空间中的唯一固定测试目标。目标是本批随源码提供的无害程序，只等待约 10 秒后自然退出；本次会真实创建操作系统进程，并在临时 SQLite 中记录任务、计划、事件和权限审计。不会启动第三方应用、执行脚本、打开目录或接入正式数据。"
+                ? (root.productSession
+                    ? "即将按顺序请求启动你选择并登记的应用。掌灯会核对保存版本、文件身份和逐项目标权限，并使用本次单次许可。结果只说明启动请求和首次观察，不保证应用已完全加载；记录保存在本地数据中。启动后的应用可能按自身行为访问数据；掌灯仅检查你选择的应用文件。"
+                    : "即将按顺序请求启动你选择并登记的测试应用。掌灯会核对保存版本、文件身份和逐项目标权限；结果只说明启动请求和首次观察，不保证应用已完全加载。")
+                : "即将请求启动本次临时测试中的固定示例目标。目标会自行退出；本次启动与记录仅用于测试，不会启动其他应用、执行脚本或打开目录。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }

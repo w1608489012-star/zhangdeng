@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ProductText.js" as ProductText
+import "../components/LocalTime.js" as LocalTime
 import "../theme" as Theme
 
 Item {
@@ -21,6 +23,8 @@ Item {
     property string actionStatus: ""
     property var conditionDrafts: [{ key: "", value: null }]
     property var pendingScenarioPreview: null
+    readonly property bool productSession:
+        typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
     property var conditionOptions: [
         { label: "不附加此条件", key: "" },
         { label: "供电状态", key: "power_state" },
@@ -53,7 +57,7 @@ Item {
     function insightRecommendations() { return hasScenarioInsight() ? scenarioInsight.recommendations : [] }
     function insightInsights() { return (hasScenarioInsight() && scenarioInsight.insights) ? scenarioInsight.insights : ({}) }
     function insightStatus() {
-        return hasScenarioInsight() ? scenarioInsight.status : "情境服务未接入；页面草稿不会保存到本地服务。"
+        return hasScenarioInsight() ? scenarioInsight.status : "情境服务未连接；页面草稿不会保存到本地数据。"
     }
     function insightLastError() { return hasScenarioInsight() ? String(scenarioInsight.lastError || "") : "" }
 
@@ -270,7 +274,83 @@ Item {
             "automation.unknown": "状态未知", "automation.completed": "已有完成记录",
             "automation.cancelled": "已取消", "automation.skipped": "已跳过"
         }
-        return labels[String(value || "")] || String(value || "状态未知")
+        return labels[String(value || "")] || "结果待核对"
+    }
+
+    function historyStatusLabel(value) {
+        const labels = {
+            completed: "已完成", failed: "失败", cancelled: "已取消",
+            skipped: "已跳过", running: "正在处理", queued: "等待处理",
+            pending: "等待处理", awaiting_authorization: "等待授权",
+            waiting_authorization: "等待授权", awaiting_approval: "等待审批",
+            waiting_approval: "等待审批", deferred: "已暂缓", claimed: "已开始处理",
+            expired: "已失效", unknown: "结果待核对", needs_review: "结果待核对",
+            execution_unknown: "结果待核对", unknown_needs_review: "结果待核对",
+            unknown_status: "状态待核对", "等待处理": "等待处理",
+            "等待授权": "等待授权", "正在执行": "正在执行", "已完成记录": "已完成记录",
+            "失败记录": "失败记录", "已取消记录": "已取消记录", "等待资源": "等待资源",
+            "需核查": "结果待核对", "结果待核对": "结果待核对"
+        }
+        return labels[String(value || "")] || "状态待核对"
+    }
+
+    function historyEventLabel(value) {
+        const labels = {
+            task_created: "已创建任务", task_started: "开始处理", task_completed: "处理完成",
+            task_failed: "处理失败", task_cancelled: "已取消", permission_checked: "已核对权限",
+            permission_granted: "已授予权限", permission_revoked: "已撤销权限",
+            manual_run_requested: "已提交手动运行请求", scheduled_run_queued: "已加入定时队列",
+            verified_device_event_queued: "已加入设备事件处理队列", run_claimed: "已开始处理",
+            run_completed: "本次运行已完成", run_failed: "本次运行未完成",
+            run_cancelled: "本次运行已取消", file_search_requested: "已提交文件搜索请求",
+            file_search_queued: "已加入搜索队列", file_search_completed: "文件搜索已结束",
+            file_search_failed: "文件搜索未完成", file_plan_declined: "已取消文件计划",
+            file_plan_cancelled_before_execution: "已取消文件计划",
+            execution_approved_waiting: "已确认并等待处理", user_cancelled: "已取消"
+        }
+        return labels[String(value || "")] || "事件待核对"
+    }
+
+    function historyActionLabel(value) {
+        const labels = {
+            workspace_created: "创建工作空间", workspace_updated: "更新工作空间",
+            workspace_deleted: "删除工作空间", workspace_enabled: "更改工作空间状态",
+            workspace_disabled: "停用工作空间", workspace_confirmation_recheck: "重新核对工作空间确认",
+            workspace_item_confirmation: "确认工作空间目标",
+            file_directory_authorization: "文件目录授权", file_directory_grant_changed: "更改目录许可",
+            file_directory_state_changed: "更改目录状态", application_grant_changed: "更改应用许可",
+            application_registered: "登记应用", application_reauthorized: "重新核对应用许可",
+            favorite_added: "添加常用入口", favorite_deleted: "移除常用入口",
+            favorite_enabled: "更改常用入口状态", skill_state_changed: "更改技能状态",
+            user_confirmation: "用户确认", user_confirmation_recheck: "重新核对确认",
+            user_cancel: "取消请求", execution_gate: "执行许可检查", preflight: "启动前检查",
+            user_search_request: "提交本地请求", simulation_result: "模拟结果",
+            organization_preview: "整理预览", directory_open_preview: "打开目录预览",
+            directory_open_confirmation: "打开目录确认", workspace_preview: "工作空间预览",
+            workspace_user_confirmation: "工作空间确认", workspace_cancel: "取消工作空间请求",
+            directory_open_confirmation_recheck: "重新核对目录打开确认",
+            clipboard_preview: "剪贴板预览", clipboard_confirmation: "剪贴板确认",
+            clipboard_result: "剪贴板处理结果", window_switch_confirmation: "运行窗口确认",
+            window_switch_cancel: "取消运行窗口切换", v2_window_switch_simulation: "模拟窗口切换",
+            file_item_authorization_timeout: "文件许可状态待核对",
+            profile_migration_private_index_consent_revoked: "迁移时停用正文索引许可",
+            profile_migration_private_index_cache_cleared: "迁移时清除正文索引缓存"
+        }
+        return labels[String(value || "")] || "权限操作待核对"
+    }
+
+    function historyDecisionLabel(value) {
+        const labels = {
+            approved: "已确认", allow: "允许", allowed: "允许",
+            granted: "已授予", revoked: "已撤销", denied: "未获授权",
+            blocked: "已阻止", completed: "已完成", failed: "失败",
+            cancelled: "已取消", deleted: "已删除", enabled: "已启用",
+            disabled: "已停用", cleared: "已清除", not_granted: "未获授权",
+            not_committed: "未写入", awaiting_user_confirmation: "等待你确认",
+            none: "尚未确认", simulated: "模拟结果", unknown: "结果待核对",
+            unknown_decision: "状态待核对"
+        }
+        return labels[String(value || "")] || "记录待核对"
     }
 
     function scenarioConditionSummary(conditions) {
@@ -413,7 +493,7 @@ Item {
             if (options[index].targetType === item.target_type && options[index].targetId === item.target_id)
                 return options[index].label + (options[index].available ? "" : "（当前不可用）")
         }
-        return item.target_type + " · " + item.target_id + "（需重新核验）"
+        return "入口身份待核对；请刷新后重新选择。"
     }
 
     function conditionsForSave() {
@@ -438,7 +518,7 @@ Item {
         }
         const conditions = conditionsForSave()
         if (conditions === null || Object.keys(conditions).length > 4) {
-            scenarioStatus = "条件重复或超过 V1 固定字段上限；尚未保存。"
+            scenarioStatus = "条件重复或超过当前支持的条件数量；尚未保存。"
             return
         }
         const result = scenarioInsight.saveScenarioCard(
@@ -633,7 +713,7 @@ Item {
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
                 warning: !root.scenarioServiceEnabled() || !root.insightSnapshot().readable
-                text: root.insightStatus() + " 建议只提供入口，不是授权或执行。"
+                text: ProductText.statusMessage(root.insightStatus()) + " 建议只提供入口，不是授权或执行。"
             }
             Label {
                 objectName: "coordinationEvidenceStatus"
@@ -645,7 +725,7 @@ Item {
                     ? Theme.Palette.textMuted : Theme.Palette.warningStatus
                 text: root.insightSnapshot().readable
                     ? "本地证据已读取；建议仍需回到来源复核。"
-                    : "本地证据不可用或尚未读取：" + root.insightStatus()
+                    : "本地证据不可用或尚未读取：" + ProductText.statusMessage(root.insightStatus())
             }
             Label {
                 objectName: "coordinationActionStatus"
@@ -655,7 +735,7 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 wrapMode: Text.Wrap
                 color: Theme.Palette.warningStatus
-                text: root.actionStatus.length > 0 ? root.actionStatus : root.insightLastError()
+                text: ProductText.statusMessage(root.actionStatus.length > 0 ? root.actionStatus : root.insightLastError())
             }
             SectionCard {
                 Layout.fillWidth: true
@@ -706,8 +786,8 @@ Item {
                         wrapMode: Text.Wrap
                         color: root.scenarioServiceEnabled() ? Theme.Palette.textMuted : Theme.Palette.warningStatus
                         text: root.scenarioServiceEnabled()
-                            ? scenarioInsight.coordinationStatus
-                            : "V1 协调服务未连接；没有读取或处理任务。"
+                            ? ProductText.statusMessage(scenarioInsight.coordinationStatus)
+                            : "协调服务未连接；没有读取或处理任务。"
                     }
                     Label {
                         Layout.fillWidth: true
@@ -737,7 +817,7 @@ Item {
                                 }
                                 Label {
                                     Layout.fillWidth: true
-                                    text: modelData.stateLabel + (modelData.waitReason ? " · " + modelData.waitReason : "")
+                                    text: ProductText.statusMessage(modelData.stateLabel + (modelData.waitReason ? " · " + modelData.waitReason : ""))
                                         + (modelData.longWait ? " · 长时间等待需人工核验" : "")
                                     color: modelData.state === "unknown" || modelData.longWait
                                         ? Theme.Palette.warningStatus : Theme.Palette.textMuted
@@ -768,7 +848,7 @@ Item {
                                 id: alertCard
                                 anchors.fill: parent
                                 anchors.margins: 10
-                                Label { Layout.fillWidth: true; text: modelData.title + " · " + modelData.stateLabel + " · " + modelData.evidenceState; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
+                                Label { Layout.fillWidth: true; text: modelData.title + " · " + ProductText.statusMessage(modelData.stateLabel) + " · " + ProductText.statusMessage(modelData.evidenceState); color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
                                 Label { Layout.fillWidth: true; text: "出现次数 " + modelData.occurrenceCount + "；候选提醒不等于已确诊故障。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
                                 Flow {
                                     Layout.fillWidth: true
@@ -892,14 +972,14 @@ Item {
                                 anchors.margins: 10
                                 Label {
                                     Layout.fillWidth: true
-                                    text: modelData.skill + " · " + modelData.status
+                                    text: String(modelData.skill || "任务") + " · " + root.historyStatusLabel(modelData.status)
                                     color: Theme.Palette.textPrimary
                                     font.weight: Font.DemiBold
                                     wrapMode: Text.Wrap
                                 }
                                 Label {
                                     Layout.fillWidth: true
-                                    text: "记录时间（UTC） " + modelData.createdAtUtc
+                                    text: "记录时间（本机） " + LocalTime.fromIso(modelData.createdAtUtc, true)
                                         + " · 事件 " + modelData.eventCount
                                         + " · 权限记录 " + modelData.auditCount
                                         + (modelData.auditTruncated ? "（仅显示最近部分）" : "")
@@ -939,8 +1019,8 @@ Item {
                             delegate: Label {
                                 required property var modelData
                                 Layout.fillWidth: true
-                                text: "事件：" + modelData.event + " · " + modelData.status
-                                    + " · " + modelData.timeUtc
+                                text: "事件：" + root.historyEventLabel(modelData.event) + " · " + root.historyStatusLabel(modelData.status)
+                                    + " · 本机时间 " + LocalTime.fromIso(modelData.timeUtc, true)
                                 color: Theme.Palette.textMuted
                                 wrapMode: Text.Wrap
                             }
@@ -950,15 +1030,15 @@ Item {
                             delegate: Label {
                                 required property var modelData
                                 Layout.fillWidth: true
-                                text: "权限记录：" + modelData.action + " · " + modelData.decision
-                                    + " · " + modelData.timeUtc
+                                text: "权限记录：" + root.historyActionLabel(modelData.action) + " · " + root.historyDecisionLabel(modelData.decision)
+                                    + " · 本机时间 " + LocalTime.fromIso(modelData.timeUtc, true)
                                 color: Theme.Palette.textMuted
                                 wrapMode: Text.Wrap
                             }
                         }
                         Label {
                             Layout.fillWidth: true
-                            text: "不显示任务正文、结果 JSON、本机路径或审计原因；历史只读，不会重试任务。"
+                            text: "不显示任务正文、结果详细载荷、本机路径或审计原因；历史只读，不会重试任务。"
                             color: Theme.Palette.textSubtle
                             wrapMode: Text.Wrap
                         }
@@ -1010,7 +1090,7 @@ Item {
                                     }
                                     Label {
                                         Layout.fillWidth: true
-                                        text: modelData.decision + " · UTC " + modelData.timeUtc
+                                        text: root.historyDecisionLabel(modelData.decision) + " · 本机时间 " + LocalTime.fromIso(modelData.timeUtc, true)
                                         color: modelData.verification === "verified"
                                             ? Theme.Palette.textMuted : Theme.Palette.warningStatus
                                         wrapMode: Text.Wrap
@@ -1047,7 +1127,7 @@ Item {
                 ColumnLayout {
                     visible: root.selectedSection === "insights"
                     Layout.fillWidth: true
-                    Label { Layout.fillWidth: true; text: "设备说明（V1 本地只读服务）"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
+                    Label { Layout.fillWidth: true; text: "设备状态说明"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
                     Label { objectName: "localDeviceInsightSummary"; Layout.fillWidth: true; text: root.insightInsights().device ? root.insightInsights().device.summary : "尚未刷新；状态未知。"; color: Theme.Palette.dataText; wrapMode: Text.Wrap }
                     Label { Layout.fillWidth: true; text: "设备结论状态：" + root.stateLabel(root.insightInsights().device ? root.insightInsights().device.state : "unknown") + "。候选异常不等于确诊故障。"; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
                     Repeater { model: root.insightInsights().device ? root.insightInsights().device.evidence || [] : []; delegate: Label { required property string modelData; Layout.fillWidth: true; text: "证据：" + modelData; color: Theme.Palette.textMuted; wrapMode: Text.Wrap } }
@@ -1067,7 +1147,7 @@ Item {
                                 Label {
                                     Layout.fillWidth: true
                                     text: modelData.title + "\n" + modelData.summary
-                                        + (modelData.timestampUtc ? "\n记录时间（UTC）：" + modelData.timestampUtc : "")
+                                        + (modelData.timestampUtc ? "\n记录时间（本机）：" + LocalTime.fromIso(modelData.timestampUtc, true) : "")
                                     color: Theme.Palette.infoText
                                     wrapMode: Text.Wrap
                                 }
@@ -1129,7 +1209,7 @@ Item {
                         delegate: Label {
                             required property var modelData
                             Layout.fillWidth: true
-                            text: root.stateLabel(modelData.stateCode) + " · " + modelData.disposition + " · " + modelData.freshness
+                            text: root.stateLabel(modelData.stateCode) + " · " + ProductText.statusMessage(modelData.disposition) + " · " + ProductText.statusMessage(modelData.freshness)
                             color: Theme.Palette.textMuted
                             wrapMode: Text.Wrap
                         }
@@ -1142,7 +1222,7 @@ Item {
                     Layout.fillWidth: true
                     RowLayout {
                         Layout.fillWidth: true
-                        Label { Layout.fillWidth: true; text: "情境卡 · 最多显示当前 V1 服务上限内记录"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                        Label { Layout.fillWidth: true; text: "情境卡 · 仅显示当前已读取的记录"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
                         ZDButton { objectName: "newScenarioCard"; text: "新建情境卡"; enabled: true; onClicked: root.beginNewScenario() }
                         ZDButton { text: "刷新目录"; enabled: root.scenarioServiceEnabled(); onClicked: if (root.scenarioServiceEnabled()) scenarioInsight.refreshCards() }
                     }
@@ -1195,7 +1275,7 @@ Item {
                                 delegate: RowLayout {
                                     required property var modelData
                                     Layout.fillWidth: true
-                                    Label { Layout.fillWidth: true; text: "证据状态：" + root.stateLabel(modelData.state) + " · " + modelData.label + "\n" + modelData.reason; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                                    Label { Layout.fillWidth: true; text: "证据状态：" + root.stateLabel(modelData.state) + " · " + modelData.label + "\n" + ProductText.statusMessage(modelData.reason); color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
                                     ZDButton {
                                         objectName: "scenarioTargetPreview_" + String(scenarioCardDelegate.modelData.scenarioId)
                                             + "_" + String(modelData.itemOrder)

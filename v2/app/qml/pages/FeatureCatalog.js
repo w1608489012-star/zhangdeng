@@ -19,13 +19,13 @@ var groups = [
             { id: "workspace-clipboard-text", label: "剪贴板文本", kind: "页面", route: "clipboard", capability: "clipboard", availability: "full", commandPurpose: "detail", detail: "由用户主动读取文本；预览、复制和清空按快照及确认合同处理，不监听或保存正文。" },
             { id: "workspace-favorite-add", label: "添加常用入口", kind: "对话框", route: "favorites", section: "add", capability: "favorites", availability: "full", commandPurpose: "detail", detail: "收藏功能入口或已登记对象；收藏不复制权限，也不会启动目标。" },
             { id: "workspace-favorites", label: "常用入口", kind: "页面", route: "favorites", section: "list", capability: "favorites", availability: "full", commandPurpose: "detail", detail: "读取持久收藏、顺序及对象可用状态；失效对象需重新核验或清理。" },
-            { id: "workspace-launch-preview", label: "工作空间启动前计划", kind: "对话框 / 预览", route: "workspace", capability: "plan", availability: "conditional", commandPurpose: "detail", detail: "只在显式计划实验中生成隔离预览；不会启动目标。" }
+            { id: "workspace-launch-preview", label: "工作空间启动前计划", kind: "对话框 / 预览", route: "workspace", capability: "plan", availability: "conditional", commandPurpose: "detail", detail: "生成工作空间启动前预览；查看预览不会授权或启动目标。" }
         ]
     },
     {
         key: "files", title: "文件", subtitle: "仅访问用户授权目录；搜索和定位不修改来源文件。",
         items: [
-            { id: "file-rename-preview", label: "重命名预览", kind: "对话框 / 预览", route: "files", capability: "file-rename-preview", availability: "review_pending", commandPurpose: "detail", detail: "路径竞态安全仍在复核；实际重命名执行保持锁定。" },
+            { id: "file-rename-preview", label: "重命名预览", kind: "对话框 / 预览", route: "files", capability: "file-rename-preview", availability: "review_pending", commandPurpose: "detail", detail: "已授权目录可生成只读预览；实际修改文件暂未开放，目录安全核查仍未完成。" },
             { id: "file-task-details", label: "文件任务详情", kind: "对话框", route: "files", capability: "file-history", availability: "full", commandPurpose: "detail", detail: "只读展示真实文件任务；读取失败和无记录分别呈现。" },
             { id: "files", label: "文件工具", kind: "页面", route: "files", capability: "file-search", availability: "authorization", commandPurpose: "detail", detail: "支持只读文件名与元数据搜索；持久化会话逐项核验用户选择的目录与授权。不会读取正文或执行重命名。" }
         ]
@@ -67,11 +67,11 @@ var groups = [
             { id: "automation-rule-editor", label: "自动化规则编辑器", kind: "编辑器", route: "automation", section: "editor", capability: "automation", availability: "conditional", commandPurpose: "detail", detail: "规则默认停用；触发器、动作、总开关和规则授权分开核验。" },
             { id: "automation-rules", label: "自动化规则中心", kind: "页面", route: "automation", section: "rules", capability: "automation", availability: "conditional", commandPurpose: "detail", detail: "从自动化服务读取规则；读取失败与空列表分别呈现。" },
             { id: "automation-rules-activity", label: "自动化活动记录", kind: "标签", route: "automation", section: "activity", capability: "automation", availability: "full", commandPurpose: "detail", detail: "活动记录来自本地服务事实；通知为应用内活动，不是 Windows 系统通知。" },
-            { id: "automation-rules-runs", label: "自动化运行记录", kind: "标签", route: "automation", section: "runs", capability: "automation", availability: "full", commandPurpose: "detail", detail: "等待、执行、失败、跳过、取消和 UNKNOWN 按真实记录分开展示。" },
+            { id: "automation-rules-runs", label: "自动化运行记录", kind: "标签", route: "automation", section: "runs", capability: "automation", availability: "full", commandPurpose: "detail", detail: "等待、执行、失败、跳过、取消和待核对状态按实际记录分别展示。" },
             { id: "automation-workspace-plan", label: "规则触发的工作空间计划", kind: "记录 / 详情", route: "automation", section: "runs", capability: "automation", availability: "conditional", commandPurpose: "detail", detail: "进入自动化运行记录查看工作空间确认请求的真实状态；查看不会授权或启动工作空间。拒绝和后续处理仍受原有关口约束。" },
-            { id: "workflow", label: "工作流中心", kind: "页面", route: "workflow-center", section: "workflows", capability: "workflow", availability: "conditional", commandPurpose: "detail", detail: "保存、启用、审批与运行由版本和授权分别约束；未知状态须只读核验。" },
+            { id: "workflow", label: "工作流中心", kind: "页面", route: "workflow-center", section: "workflows", capability: "workflow", availability: "conditional", commandPurpose: "detail", detail: "保存、启用、审批与运行由版本和授权分别约束；未知结果须刷新核对。" },
             { id: "workflow-approval-preview", label: "工作流审批预览", kind: "记录 / 详情", route: "workflow-center", section: "workflows", capability: "workflow", availability: "conditional", commandPurpose: "detail", detail: "进入工作流中心查看已核验的待审批状态；审批仍受现有版本、权限与确认关口约束，不会因打开此入口而批准或运行。" },
-            { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "workflow-center", section: "editor", capability: "workflow", availability: "conditional", commandPurpose: "detail", detail: "使用 V1 支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。" }
+            { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "workflow-center", section: "editor", capability: "workflow", availability: "conditional", commandPurpose: "detail", detail: "使用受支持的步骤定义并核对版本；不开放任意脚本或未经授权写入。" }
         ]
     },
     {
@@ -87,7 +87,7 @@ var groups = [
     {
         key: "settings_management", title: "设置与管理", subtitle: "界面偏好与模块状态按真实服务回读。",
         items: [
-            { id: "settings", label: "设置与状态", kind: "页面", route: "settings", capability: "preferences", availability: "full", commandPurpose: "detail", detail: "主题、密度及应用内快捷键由 V2 偏好服务保存；不修改系统热键或 V1 设置。" },
+            { id: "settings", label: "设置与状态", kind: "页面", route: "settings", capability: "preferences", availability: "full", commandPurpose: "detail", detail: "主题、密度及应用内快捷键保存在界面偏好设置中；不修改系统热键或其他应用设置。" },
             { id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts", capability: "shortcuts", availability: "full", commandPurpose: "detail", detail: "快捷键保存后作用于掌灯应用；冲突校验不注册系统全局热键。" }
         ]
     }

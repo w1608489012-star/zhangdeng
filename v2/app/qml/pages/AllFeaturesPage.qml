@@ -434,39 +434,39 @@ Item {
 
     function statusFor(feature) {
         const state = root.featureState(feature)
-        if (state === "not_wired") return "尚未接入"
-        if (state === "locked") return "安全复核中 · 保持锁定"
-        if (state === "unverified") return "待原生核验"
-        if (state === "disconnected") return "当前会话未连接"
-        if (state === "demo") return "演示模式"
+        if (state === "not_wired") return "暂未开放"
+        if (state === "locked") return "暂未开放（安全复核中）"
+        if (state === "unverified") return "待本机环境核验"
+        if (state === "disconnected") return "当前模式未启用"
+        if (state === "demo") return "演示模式（示例数据）"
         if (state === "authorization") return "需先授权"
-        if (state === "failed") return "服务失败"
-        if (state === "unknown") return "状态待核验"
-        if (state === "partial") return "部分可用 · 按对象与权限核验"
+        if (state === "failed") return "读取或操作失败"
+        if (state === "unknown") return "结果待核对"
+        if (state === "partial") return "部分功能可用 · 其余按对象与权限核对"
         return "当前可用"
     }
 
     function detailFor(feature) {
         const state = root.featureState(feature)
         if (state === "not_wired")
-            return feature.detail + " 该子功能尚未接入业务服务；页面入口仅用于定位相关区域。"
+            return feature.detail + " 该功能暂未开放；此入口仅用于查看说明。"
         if (state === "locked")
-            return feature.detail + "安全复核未完成；保持锁定，不提供执行入口。"
+            return feature.detail + " 安全复核尚未完成，当前保持锁定，不提供执行入口。"
         if (state === "unverified")
-            return feature.detail + " 服务已装配，但尚未完成所需的 Windows 原生验收。"
+            return feature.detail + " 仍需在目标 Windows 环境中核验。"
         if (state === "disconnected")
-            return feature.detail + " 当前会话未连接" + capabilityLabel(feature.capability)
+            return feature.detail + " 当前服务未连接" + capabilityLabel(feature.capability)
                 + "；缺失数据不会显示为成功或空结果。"
         if (state === "demo")
-            return feature.detail + " 当前为演示会话，不代表真实业务服务已连接。"
+            return feature.detail + " 当前为演示模式，示例数据不代表真实业务状态。"
         if (state === "authorization")
-            return feature.detail + " 当前授权条件未满足；页面不会自动扩大访问范围。"
+            return feature.detail + " 当前尚未满足授权条件；不会自动扩大访问范围。"
         if (state === "failed")
-            return feature.detail + " 当前服务报告失败；没有将失败状态当作无记录或成功。"
+            return feature.detail + " 当前读取或操作失败；不会将失败显示为空记录或成功。"
         if (state === "unknown")
-            return feature.detail + " 当前服务状态无法核验；未推定为成功或空结果。"
+            return feature.detail + " 当前结果待核对；不会推定为成功或空结果。"
         if (state === "partial")
-            return feature.detail + " 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。"
+            return feature.detail + " 当前仅部分功能可用；具体操作仍按对象状态、授权和安全确认核对。"
         return feature.detail
     }
 
@@ -587,7 +587,7 @@ Item {
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 tone: typeof shell !== "undefined" && shell.sessionMode === "demo" ? "warning" : "info"
                 text: typeof shell !== "undefined" && shell.sessionMode === "demo"
-                    ? "当前为隔离合成会话；目录只显示当前已接入入口。" : "入口根据当前会话服务显示；导航不会启动或执行功能。"
+                    ? "当前为演示模式；目录显示示例入口。" : "入口根据当前服务状态显示；导航不会启动或执行功能。"
                 detailText: (typeof shell !== "undefined" ? shell.modeNotice : "当前会话状态尚未连接。")
                     + " 搜索与定位不授予权限，不会启动应用、打开文件或执行任务。"
             }

@@ -2,12 +2,15 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
+import "../components/LocalTime.js" as LocalTime
 
 Item {
     id: root
     objectName: "workflowCenterPage"
     signal navigate(string route)
+    readonly property bool productSession: typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
     readonly property bool workflowBridgeConnected:
         typeof workflowCenter !== "undefined" && workflowCenter !== null
     readonly property var workflowBridge: root.workflowBridgeConnected ? workflowCenter : ({
@@ -92,6 +95,49 @@ Item {
         if (type === "record_event") return "本地事件记录"
         return "不支持的步骤"
     }
+    function runStateLabel(state) {
+        const labels = {
+            not_started: "尚未开始", queued: "等待处理", awaiting_approval: "等待审批",
+            running: "正在运行", completed: "已完成", failed: "失败", cancelled: "已取消",
+            blocked: "已阻断", revoked: "已撤销", stale: "需要刷新核对",
+            unknown: "结果待核对", execution_unknown: "结果待核对",
+            unavailable: "当前模式未启用"
+        }
+        return labels[String(state || "unknown")] || "结果待核对"
+    }
+    function eventLabel(eventName) {
+        const labels = {
+            approval_requested: "请求审批", approval_granted: "已批准",
+            approval_denied: "已拒绝", run_started: "开始运行", run_completed: "运行完成",
+            run_failed: "运行失败", run_cancelled: "已取消", step_started: "步骤开始",
+            step_completed: "步骤完成", step_failed: "步骤失败", step_skipped: "步骤跳过",
+            unresolved: "结果待核对"
+        }
+        return labels[String(eventName || "")] || "工作流记录"
+    }
+    function approvalPermissionLabel(permission) {
+        const labels = {
+            "application.launch": "启动已登记的应用",
+            "filesystem.search": "在已授权目录搜索文件名和基础信息（不读取正文）",
+            "filesystem.rename": "按已确认的计划重命名文件",
+            "workspace.launch": "按已确认的计划启动工作空间",
+            "filesystem.open_directory": "打开单独授权的本地目录",
+            "clipboard.transform_text": "在预览和确认后处理当前剪贴板文本",
+            "automation.rules": "管理本地自动化规则",
+            "workflow.execute": "运行本地工作流；审批步骤仍需逐次确认",
+            "desktop.window.activate": "切换到本次确认的运行窗口"
+        }
+        const key = String(permission || "")
+        return Object.prototype.hasOwnProperty.call(labels, key)
+            ? labels[key] : "未识别的权限（需核对）"
+    }
+    function displayWorkflowText(value) {
+        const sessionText = root.productSession ? "本机模式" : "当前临时测试会话"
+        return ProductText.statusMessage(String(value || "")
+            .replace(/隔离工作流配置/g, root.productSession ? "本地工作流配置" : "临时测试工作流配置")
+            .replace(/持久隔离会话/g, sessionText)
+            .replace(/只读核验/g, "刷新核对"))
+    }
     function prepareApprovalDecision(approved) {
         var item = root.workflowBridge.pendingApproval
         if (!item || !root.workflowBridge.crossModuleEnabled)
@@ -126,31 +172,31 @@ Item {
     }
     function workflowBannerSummary() {
         if (!root.workflowBridge.enabled)
-            return String(root.workflowBridge.status || "工作流服务未连接；不会读取正式配置。")
+            return root.displayWorkflowText(root.workflowBridge.status || "工作流服务未连接；不会读取正式配置。")
                 + "\n不会读取正式工作流数据或创建运行。"
         if (root.workflowBridge.unresolved)
-            return "写入或运行状态未知；只读核验前保持阻断。"
+            return "结果待核对；刷新核对前保持阻断。"
         const listState = root.workflowListStateKind()
         if (listState === "unverified" || listState === "mismatch")
-            return "工作流列表读取与展示事实尚未一致；请核查状态原文，不能据此认定为空。"
-        if (root.workflowStatusIsWarning(root.workflowBridge.status))
-            return "工作流当前存在需要核查的状态；请先查看上方完整状态，能力以当前对象核验结果为准。"
-        if (root.selectedSection === "editor")
+            return "工作流列表与读取结果不一致；请查看上方状态详情，不能据此认定为空。"
+        if (root.selectedSection === "editor") {
             return root.workflowBridge.canEditDraft
                 ? "当前编辑的是工作流配置草稿；保存不会授予运行权或替代人工审批。"
                 : "当前对象处于只读或受保护状态；编辑资格按对象状态核验。"
+        }
         return root.workflowBridge.persistentConfigurationEnabled
-            ? "此会话接入持久配置；对象状态决定是否可编辑，配置不会授予运行权。"
-            : "当前仅管理隔离的停用、未授权工作流配置。"
+            ? "本机工作流配置已连接；对象状态决定是否可编辑，配置不会授予运行权。"
+            : (root.productSession
+                ? "当前仅查看本机工作流状态；配置编辑尚未启用。"
+                : "当前仅管理临时测试中的停用、未授权工作流配置。")
     }
     function workflowStatusIsWarning(status) {
-        // Classification changes only visual severity; the complete bridge text remains visible.
+        // This affects warning severity only; list facts come from typed Bridge properties.
         return /失败|未知|错误|无效|不一致|不可用|需核查|撤销|取消|阻断|未授权|未连接|unresolved|unknown|blocked|revoked|cancelled|failed|disconnected/i.test(String(status || ""))
     }
     function workflowListReadCount() {
-        const status = String(root.workflowBridge.status || "")
-        const match = status.match(/^已读取 (\d+) 条隔离工作流配置；全部保持停用。$/)
-        return match ? Number(match[1]) : -1
+        return root.workflowBridge.listReadSucceeded
+            ? Number(root.workflowBridge.listReadCount) : -1
     }
     function workflowListHasFilters() {
         return String(root.workflowBridge.searchQuery || "").trim().length > 0
@@ -189,8 +235,7 @@ Item {
                 || (total === 0 && String(root.workflowBridge.selectedWorkflowId || "").length > 0))
             return "mismatch"
 
-        if (total === 0 && visibleCount === 0
-                && !root.workflowStatusIsWarning(root.workflowBridge.status))
+        if (total === 0 && visibleCount === 0)
             return "confirmed-empty"
         if (total > 0 && visibleCount === 0 && root.workflowListHasFilters())
             return "filtered-no-match"
@@ -349,22 +394,26 @@ Item {
                 text: root.workflowBannerSummary()
                 detailText: (root.workflowBridge.enabled
                     ? (root.workflowBridge.crossModuleEnabled
-                        ? "持久隔离会话：工作流使用 V1 运行器。工作空间启动需先授权工作流，再逐项核对应用身份与权限，并在运行中单独人工审批；不会自动批准后续步骤。"
+                        ? "工作流关联的应用会逐项核对身份与权限，并在运行中单独审批；后续步骤不会自动批准。"
                         : (root.workflowBridge.manualRunEnabled
-                            ? "隔离手动运行模式：只有用户分别确认授权与运行后，V1 才处理批准的本地步骤；不启动外部程序、工作空间或自动调度。"
-                            : "仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。"))
-                    : "当前模式未接入隔离工作流配置；不会读取正式工作流数据。")
+                            ? "临时测试模式下，只有分别确认授权与运行后才会处理已批准的本地步骤；不会启动外部程序、工作空间或自动调度。"
+                            : (root.productSession
+                                ? "仅管理本机工作流配置。保存后的配置保持停用且未授权；当前未开放授权、调度或运行。"
+                                : "仅管理本次临时测试中的工作流定义。保存后的配置保持停用且未授权；不会调度或运行。")))
+                    : (root.productSession
+                        ? "当前工作流服务未启用；不会读取或更改工作流数据。"
+                        : "当前模式未启用工作流配置；不会读取正式工作流数据。"))
                     + (root.selectedSection === "editor"
                         ? "\n\n" + (root.workflowBridge.crossModuleEnabled
-                            ? "工作流编辑说明：生成运行请求不等于批准；外部启动仍须逐步审批。摘要和本地记录按 V1 合同处理。"
+                            ? "生成运行请求不等于批准；外部启动仍须逐步审批。摘要和本机记录按既定规则处理。"
                             : (root.workflowBridge.persistentConfigurationEnabled
                                 ? "工作流编辑说明：仅允许编辑并保存禁用态草稿；不会核验或授予目标执行权限，也不允许启用、运行或恢复工作流。提醒只写本地，不发送系统通知。"
-                                : "工作流编辑说明：仅允许配置 V1 已定义的本地摘要与本地活动步骤。工作空间步骤编辑需要独立的持久配置会话。"))
+                                : "仅允许配置现有的本地摘要与本地活动步骤。工作空间步骤编辑需要独立的正式配置会话。"))
                         : "")
                     + (root.selectedSection === "editor" && root.selectedDraftStep
                        && root.selectedDraftStep.type !== "notification"
                        && root.selectedDraftStep.type !== "record_event"
-                        ? "\n\n步骤说明：步骤执行仍受工作流授权、任务权限、审批及 UNKNOWN 恢复合同约束。编辑此配置不会取得运行资格。"
+                         ? "\n\n步骤说明：步骤仍受工作流授权、任务权限、审批及未知结果核对要求约束。编辑此配置不会取得运行资格。"
                         : "")
             }
             SectionCard {
@@ -396,11 +445,10 @@ Item {
                     id: workflowCenterStatusNotice
                     objectName: "workflowCenterStatus"
                     visible: root.workflowBridge.enabled
-                        && root.selectedSection !== "editor"
                         && String(root.workflowBridge.status || "").length > 0
                     Layout.fillWidth: true
                     warning: root.workflowCurrentStateIsWarning()
-                    text: root.workflowBridge.status
+                    text: root.displayWorkflowText(root.workflowBridge.status)
                 }
                 RowLayout {
                     visible: root.workflowBridge.unresolved
@@ -500,7 +548,7 @@ Item {
                             visible: root.workflowListStateKind() === "filtered-no-match"
                             Layout.fillWidth: true
                             text: root.workflowListStateKind() === "confirmed-empty"
-                                ? root.workflowBridge.status
+                                ? root.displayWorkflowText(root.workflowBridge.status)
                                 : "没有匹配的工作流配置；已保存数据未删除。"
                             warning: false
                         }
@@ -519,7 +567,7 @@ Item {
                             visible: root.workflowBridge.enabled
                             Layout.fillWidth: true
                             text: root.workflowBridge.manualRunEnabled
-                                  ? "运行状态来自 V1 SQLite：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。"
+                                  ? "运行状态来自本机保存记录：等待处理、资源受阻、正在运行、已完成、失败、已取消或结果待核对。"
                                   : "运行历史状态仅作识别说明；当前模式不会创建运行记录。"
                             color: Theme.Palette.textMuted
                             wrapMode: Text.Wrap
@@ -546,24 +594,24 @@ Item {
                             ZDButton {
                                 objectName: "authorizeWorkflow"
                                 text: "明确授权并启用"
-                                enabled: root.workflowBridge.manualRunEnabled && root.workflowBridge.selectedDetail
-                                         && !root.workflowBridge.selectedDetail.enabled && !root.workflowBridge.unresolved
+                                enabled: root.workflowBridge.manualRunEnabled && Boolean(root.workflowBridge.selectedDetail)
+                                         && !Boolean(root.workflowBridge.selectedDetail.enabled) && !root.workflowBridge.unresolved
                                          && !root.workflowBridge.hasActiveRun
                                 onClicked: root.prepareExecution("enable")
                             }
                             ZDButton {
                                 objectName: "disableWorkflow"
                                 text: "停用并撤销授权"
-                                enabled: root.workflowBridge.manualRunEnabled && root.workflowBridge.selectedDetail
-                                         && root.workflowBridge.selectedDetail.enabled && !root.workflowBridge.unresolved
+                                enabled: root.workflowBridge.manualRunEnabled && Boolean(root.workflowBridge.selectedDetail)
+                                         && Boolean(root.workflowBridge.selectedDetail.enabled) && !root.workflowBridge.unresolved
                                          && !root.workflowBridge.hasActiveRun
                                 onClicked: root.prepareExecution("disable")
                             }
                             ZDButton {
                                 objectName: "prepareManualWorkflowRun"
                                 text: "预览手动运行"
-                                enabled: root.workflowBridge.manualRunEnabled && root.workflowBridge.selectedDetail
-                                         && root.workflowBridge.selectedDetail.enabled && !root.workflowBridge.unresolved
+                                enabled: root.workflowBridge.manualRunEnabled && Boolean(root.workflowBridge.selectedDetail)
+                                         && Boolean(root.workflowBridge.selectedDetail.enabled) && !root.workflowBridge.unresolved
                                          && !root.workflowBridge.hasActiveRun
                                 onClicked: root.prepareExecution("run")
                             }
@@ -573,27 +621,27 @@ Item {
                             visible: root.workflowBridge.manualRunEnabled
                             Layout.fillWidth: true
                             title: "运行历史（只读）"
-                            subtitle: "读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。"
+                            subtitle: "读取本机保存的运行、步骤、事件和结果；查看历史不会重新运行。"
                             StatusNotice {
                                 objectName: "workflowApprovalStatus"
                                 visible: root.workflowBridge.crossModuleEnabled
                                 Layout.fillWidth: true
                                 warning: Boolean(root.workflowBridge.pendingApproval)
                                 text: root.workflowBridge.pendingApproval
-                                      ? root.workflowBridge.pendingApprovalStatus
-                                      : root.workflowBridge.pendingApprovalStatus
+                                      ? root.displayWorkflowText(root.workflowBridge.pendingApprovalStatus)
+                                      : root.displayWorkflowText(root.workflowBridge.pendingApprovalStatus)
                             }
                             SectionCard {
                                 objectName: "automationWorkflowRecovery"
                                 visible: root.workflowBridge.automationSourceEnabled
                                 Layout.fillWidth: true
                                 title: "重启后待核验的自动化工作流"
-                                subtitle: "只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。"
+                                subtitle: "核对自动化来源、授权、版本、审批和步骤记录；不会自动继续。后续处理需要你逐项明确选择。"
                                 StatusNotice {
                                     objectName: "automationWorkflowRecoveryStatus"
                                     Layout.fillWidth: true
                                     warning: root.workflowBridge.automationRecoveryCandidates.length > 0
-                                    text: root.workflowBridge.automationRecoveryStatus
+                                    text: root.displayWorkflowText(root.workflowBridge.automationRecoveryStatus)
                                 }
                                 Repeater {
                                     model: root.workflowBridge.automationRecoveryCandidates
@@ -602,14 +650,14 @@ Item {
                                         Layout.fillWidth: true
                                         Label {
                                             Layout.fillWidth: true
-                                            text: modelData.workflow_name + " · v" + modelData.workflow_version
-                                                  + " · " + modelData.label + " · " + modelData.state
+                                            text: modelData.workflow_name + " · 版本 " + modelData.workflow_version
+                                                  + " · " + modelData.label + " · " + root.runStateLabel(modelData.state)
                                             color: Theme.Palette.textBody
                                             wrapMode: Text.Wrap
                                         }
                                         ZDButton {
                                             objectName: "recoverAutomationWorkflowRun"
-                                            text: "只读核验后继续"
+                                            text: "刷新核对后继续处理"
                                             enabled: !root.workflowBridge.runnerBusy && !root.workflowBridge.unresolved
                                                      && !root.workflowBridge.executionUnresolved
                                                      && !root.workflowBridge.dirty
@@ -623,14 +671,14 @@ Item {
                                 visible: root.workflowBridge.crossModuleEnabled && Boolean(root.workflowBridge.pendingApproval)
                                 Layout.fillWidth: true
                                 title: "待人工审批"
-                                subtitle: "批准只处理此审批步骤；V1 随后还会重新核验工作空间版本、应用身份与权限。"
+                                subtitle: "批准只放行此审批步骤；随后仍会重新核对工作空间版本、应用身份与权限。"
                                 Label {
                                     Layout.fillWidth: true
                                     text: root.workflowBridge.pendingApproval
                                           ? root.workflowBridge.pendingApproval.workflow_name + " · v"
                                             + root.workflowBridge.pendingApproval.workflow_version
                                             + " · " + root.workflowBridge.pendingApproval.workspace_name
-                                            + " · 工作空间 v" + root.workflowBridge.pendingApproval.workspace_version
+                                            + " · 工作空间版本 " + root.workflowBridge.pendingApproval.workspace_version
                                           : ""
                                     color: Theme.Palette.textPrimary
                                     wrapMode: Text.Wrap
@@ -640,10 +688,10 @@ Item {
                                     text: root.workflowBridge.pendingApproval
                                           ? root.workflowBridge.pendingApproval.prompt
                                             + "\n目标：" + root.workflowBridge.pendingApproval.targets.map(function(x) {
-                                                return x.name + "（" + x.state + "）"
+                                                return x.name + "（" + root.runStateLabel(x.state) + "）"
                                               }).join("、")
-                                            + "\n权限：" + root.workflowBridge.pendingApproval.required_permissions.join("、")
-                                            + "\n到期：" + root.workflowBridge.pendingApproval.expires_at_utc
+                                            + "\n所需权限：" + root.workflowBridge.pendingApproval.required_permissions.map(root.approvalPermissionLabel).join("、")
+                                            + "\n到期（本机时间）：" + LocalTime.fromIso(root.workflowBridge.pendingApproval.expires_at_utc, true)
                                           : ""
                                     color: Theme.Palette.textBody
                                     wrapMode: Text.Wrap
@@ -654,14 +702,14 @@ Item {
                                     ZDButton {
                                         objectName: "approveWorkflowWorkspaceStep"
                                         text: "审核并批准此启动步骤"
-                                        enabled: root.workflowBridge.crossModuleEnabled && root.workflowBridge.pendingApproval
+                                        enabled: Boolean(root.workflowBridge.crossModuleEnabled && root.workflowBridge.pendingApproval)
                                                  && !root.workflowBridge.unresolved && !root.workflowBridge.runnerBusy
                                         onClicked: root.prepareApprovalDecision(true)
                                     }
                                     ZDButton {
                                         objectName: "rejectWorkflowWorkspaceStep"
                                         text: "拒绝并取消本次运行"
-                                        enabled: root.workflowBridge.crossModuleEnabled && root.workflowBridge.pendingApproval
+                                        enabled: Boolean(root.workflowBridge.crossModuleEnabled && root.workflowBridge.pendingApproval)
                                                  && !root.workflowBridge.unresolved && !root.workflowBridge.runnerBusy
                                         onClicked: root.prepareApprovalDecision(false)
                                     }
@@ -684,7 +732,7 @@ Item {
                                 Label {
                                     Layout.fillWidth: true
                                     text: root.workflowBridge.currentRunId
-                                          ? "当前运行：" + root.workflowBridge.currentRunId + " · " + root.workflowBridge.currentRunState
+                                           ? "当前运行结果：" + root.runStateLabel(root.workflowBridge.currentRunState)
                                           : "尚无当前运行"
                                     color: Theme.Palette.textBody
                                     wrapMode: Text.Wrap
@@ -708,7 +756,8 @@ Item {
                                     required property var modelData
                                     objectName: "workflowRunRow_" + index
                                     Layout.fillWidth: true
-                                    text: "运行 " + modelData.run_id + " · v" + modelData.workflow_version + " · " + modelData.state
+                                    text: "工作流运行 · 版本 " + modelData.workflow_version
+                                        + " · " + root.runStateLabel(modelData.state)
                                     onClicked: root.workflowBridge.selectRun(modelData.run_id)
                                 }
                             }
@@ -716,8 +765,8 @@ Item {
                                 visible: root.workflowBridge.selectedRun !== null
                                 Layout.fillWidth: true
                                 text: root.workflowBridge.selectedRun
-                                      ? "详情：" + root.workflowBridge.selectedRun.workflow_name + " · v" + root.workflowBridge.selectedRun.workflow_version
-                                        + " · " + root.workflowBridge.selectedRun.state : ""
+                                      ? "详情：" + root.workflowBridge.selectedRun.workflow_name + " · 版本 " + root.workflowBridge.selectedRun.workflow_version
+                                        + " · " + root.runStateLabel(root.workflowBridge.selectedRun.state) : ""
                                 color: Theme.Palette.textBody
                                 wrapMode: Text.Wrap
                             }
@@ -727,7 +776,7 @@ Item {
                                     required property var modelData
                                     required property int index
                                     Layout.fillWidth: true
-                                    text: (index + 1) + ". " + root.stepLabel(modelData.step.type) + " · " + modelData.state
+                                    text: (index + 1) + ". " + root.stepLabel(modelData.step.type) + " · " + root.runStateLabel(modelData.state)
                                     color: Theme.Palette.textMuted
                                     wrapMode: Text.Wrap
                                 }
@@ -737,7 +786,7 @@ Item {
                                 delegate: Label {
                                     required property var modelData
                                     Layout.fillWidth: true
-                                    text: "事件：" + modelData.event_name + " · " + modelData.state
+                                    text: root.eventLabel(modelData.event_name) + " · " + root.runStateLabel(modelData.state)
                                     color: Theme.Palette.textMuted
                                     wrapMode: Text.Wrap
                                 }
@@ -1002,8 +1051,8 @@ Item {
                                         && root.selectedDraftStep.type !== "record_event"
                                     Layout.fillWidth: true
                                     text: root.workflowBridge.unresolved
-                                        ? "运行状态未知；此步骤保持只读并等待核验。"
-                                        : "此步骤按 V1 合同读取摘要；当前没有额外可编辑参数。"
+                                  ? "结果待核对；此步骤保持只读。"
+                                  : "此步骤读取摘要；当前没有额外可编辑参数。"
                                     color: root.workflowCurrentStateIsWarning()
                                         ? Theme.Palette.warningStatus : Theme.Palette.textMuted
                                     font.family: Theme.Palette.fontFamily
@@ -1017,7 +1066,7 @@ Item {
                                         && root.selectedSection === "editor"
                                         && String(root.workflowBridge.status || "").length > 0
                                     Layout.fillWidth: true
-                                    text: root.workflowBridge.status
+                                    text: root.displayWorkflowText(root.workflowBridge.status)
                                     color: warningState
                                         ? Theme.Palette.warningStatus : Theme.Palette.textMuted
                                     wrapMode: Text.Wrap
@@ -1153,8 +1202,8 @@ Item {
         Label {
             Layout.fillWidth: true
             text: root.workflowBridge.unresolved
-                ? "状态未知 · 只读核验后再继续"
-                : root.workflowBridge.dirty ? "草稿未保存" : root.workflowBridge.status
+                    ? "结果待核对 · 刷新核对后再继续"
+                : root.workflowBridge.dirty ? "草稿未保存" : root.displayWorkflowText(root.workflowBridge.status)
             color: root.workflowCurrentStateIsWarning() || root.workflowBridge.dirty
                 ? Theme.Palette.warningStatus : Theme.Palette.textMuted
             font.pixelSize: Theme.Metrics.secondaryText
@@ -1202,7 +1251,7 @@ Item {
                         + " · 工作空间：" + root.workflowBridge.pendingApproval.workspace_name
                         + " · 目标：" + root.workflowBridge.pendingApproval.targets.map(function(x) { return x.name }).join("、")
                         + (root.approvalDecision
-                           ? "\n批准仅放行此审批步骤。V1 会再次检查版本、权限和文件身份；如果计划变化，将要求重新审批。"
+                           ? "\n批准仅放行此审批步骤。系统会再次检查版本、权限和文件身份；如果计划变化，将要求重新审批。"
                            : "\n拒绝将取消当前工作流剩余步骤，不会启动任何目标。")
                       : "审批已失效；没有处理"
                 color: Theme.Palette.textPrimary
@@ -1273,7 +1322,7 @@ Item {
             StatusNotice {
                 Layout.fillWidth: true
                 warning: true
-                text: root.workflowBridge.executionPreview ? root.workflowBridge.executionPreview.state
+                text: root.workflowBridge.executionPreview ? root.runStateLabel(root.workflowBridge.executionPreview.state)
                      : "没有操作可确认。"
             }
         }
@@ -1327,15 +1376,15 @@ Item {
             Label { Layout.fillWidth: true; visible: Boolean(root.workflowBridge.preview && root.workflowBridge.preview.operation === "update"); text: "原步骤顺序："; color: Theme.Palette.textMuted }
             Repeater {
                 model: root.workflowBridge.preview && root.workflowBridge.preview.operation === "update" ? root.workflowBridge.preview.old_steps : []
-                delegate: Label { required property var modelData; required property int index; Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type) + "  [" + modelData.id + "]"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                delegate: Label { required property var modelData; required property int index; Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type); color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
             }
             Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "保存后步骤顺序：" : ""; color: Theme.Palette.textBody }
             Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "步骤顺序（" + root.workflowBridge.preview.steps.length + " 项）：" : ""; color: Theme.Palette.textBody }
             Repeater {
                 model: root.workflowBridge.preview ? root.workflowBridge.preview.steps : []
-                delegate: Label { required property var modelData; required property int index; Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type) + "  [" + modelData.id + "]"; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
+                delegate: Label { required property var modelData; required property int index; Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type); color: Theme.Palette.textBody; wrapMode: Text.Wrap }
             }
-            StatusNotice { Layout.fillWidth: true; warning: true; text: root.workflowBridge.preview ? root.workflowBridge.preview.state : "" }
+            StatusNotice { Layout.fillWidth: true; warning: true; text: root.workflowBridge.preview ? root.runStateLabel(root.workflowBridge.preview.state) : "" }
         }
         footer: ZDDialogFooter {
             ZDButton { objectName: "cancelWorkflowPreview"; text: "取消"; onClicked: root.cancelPreview() }
@@ -1355,7 +1404,7 @@ Item {
         onRejected: root.cancelDelete()
         onClosed: if (root.intentToken) root.cancelDelete()
         contentItem: ColumnLayout {
-            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "将软删除“" + root.workflowBridge.preview.name + "”，保留 V1 版本和配置历史。" : "当前没有可删除的预览。"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
+            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "将移除“" + root.workflowBridge.preview.name + "”的当前入口；保留既有版本和配置历史。" : "当前没有可删除的预览。"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
             StatusNotice { Layout.fillWidth: true; warning: true; text: "此操作不删除运行记录，也不执行工作流。确认前没有写入。" }
         }
         footer: ZDDialogFooter {

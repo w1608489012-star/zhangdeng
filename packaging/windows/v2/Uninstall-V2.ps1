@@ -2,10 +2,10 @@ $ErrorActionPreference = "Stop"
 $expectedInstall = Join-Path $env:LOCALAPPDATA "Programs/ZhangdengV2"
 $installFull = [IO.Path]::GetFullPath($expectedInstall)
 if (((Split-Path -Leaf $installFull) -ne "ZhangdengV2") -or ($installFull -eq [IO.Path]::GetPathRoot($installFull))) {
-    throw "Refusing to remove anything except a dedicated ZhangdengV2 installation directory."
+    throw "为防止误删，只能移除专用的掌灯程序安装目录。"
 }
 if (-not (Test-Path -LiteralPath $installFull -PathType Container)) {
-    throw "Installation directory was not found: $installFull"
+    throw "未找到掌灯安装目录：$installFull"
 }
 foreach ($required in @(
     (Join-Path $installFull "app/ZhangdengV2.exe"),
@@ -14,13 +14,13 @@ foreach ($required in @(
     (Join-Path $installFull "Uninstall-V2.ps1")
 )) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
-        throw "Expected product install marker is missing; refusing removal: $required"
+        throw "缺少预期的产品文件标记。为防止误删，已停止卸载：$required"
     }
 }
-Write-Host "Only application files and shortcuts will be removed. V2 profile data under LOCALAPPDATA\ZhangdengV2\profile is kept."
-$confirmation = Read-Host "Type REMOVE V2 APPLICATION FILES to continue"
-if ($confirmation -cne "REMOVE V2 APPLICATION FILES") {
-    Write-Host "Cancelled; no files were removed."
+Write-Host "本次仅移除掌灯程序文件及本产品快捷方式；LOCALAPPDATA\ZhangdengV2\profile 中的本地个人资料会保留。"
+$confirmation = Read-Host "请输入“确认卸载掌灯”继续"
+if ($confirmation -cne "确认卸载掌灯") {
+    Write-Host "已取消；没有移除任何文件。"
     exit 0
 }
 
@@ -54,13 +54,13 @@ if ((Test-Path -LiteralPath $startMenuFull -PathType Container) -and -not (Get-C
     Remove-Item -LiteralPath $startMenuFull
 }
 if ([IO.Path]::GetFullPath($installFull).TrimEnd('\') -ine [IO.Path]::GetFullPath($expectedInstall).TrimEnd('\')) {
-    throw "Install path does not match the per-user product location; refusing recursive removal."
+    throw "安装路径与当前用户的产品位置不一致。为防止误删，已停止递归移除。"
 }
 $reparseEntry = Get-ChildItem -LiteralPath $installFull -Force -Recurse | Where-Object {
     ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0
 } | Select-Object -First 1
 if ($reparseEntry -or ((Get-Item -LiteralPath $installFull).Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
-    throw "The install tree contains a reparse point; refusing recursive removal."
+    throw "安装目录中包含特殊链接或系统映射。为防止误删，已安全停止卸载。"
 }
 Remove-Item -LiteralPath $installFull -Recurse -Force
-Write-Host "Application files removed. V2 profile data was preserved."
+Write-Host "掌灯程序文件已移除；本地个人资料已保留。"

@@ -2,7 +2,9 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/LocalTime.js" as LocalTime
 import "../theme" as Theme
+import "../components/ProductText.js" as ProductText
 
 Item {
     id: root
@@ -70,7 +72,7 @@ Item {
                 Layout.columnSpan: healthScroll.availableWidth >= 1040 ? 2 : 1
                 warning: !shell.deviceHistoryEnabled
                 text: shell.deviceHistoryEnabled
-                    ? "查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。"
+                    ? "查看记录不会修改内容。点击“保存”后，人工观察和笔记会写入本地记录；这不代表问题已确诊，也不会诊断、修复或启动程序。"
                     : "当前模式未启用设备历史或人工记录；不会读取设备数据。"
             }
 
@@ -146,7 +148,7 @@ Item {
                     }
                     Label {
                         objectName: "deviceObservationSaveStatus"
-                        text: shell.deviceHealthOperationStatus
+                        text: ProductText.statusMessage(shell.deviceHealthOperationStatus)
                         color: shell.deviceHealthOperationStatus.indexOf("失败") >= 0
                             ? Theme.Palette.warningStatus : Theme.Palette.textMuted
                         font.pixelSize: 10
@@ -164,7 +166,7 @@ Item {
                 Layout.columnSpan: healthScroll.availableWidth >= 1040 && !deviceHealthDetailCard.visible ? 2 : 1
                 Layout.alignment: Qt.AlignTop
                 title: "记录列表"
-                subtitle: shell.deviceHistoryStatus
+                subtitle: ProductText.statusMessage(shell.deviceHistoryStatus)
                 Label {
                     objectName: "deviceHealthEmptyState"
                     visible: shell.deviceHealthCases.length === 0
@@ -195,7 +197,7 @@ Item {
                         contentItem: ColumnLayout {
                             spacing: 3
                             Label {
-                                text: modelData.title + " · " + modelData.status_label
+                                text: modelData.title + " · " + ProductText.statusMessage(modelData.status_label)
                                 color: Theme.Palette.textPrimary
                                 font.pixelSize: 11
                                 font.weight: Font.DemiBold
@@ -204,7 +206,7 @@ Item {
                             }
                             Label {
                                 text: modelData.category + " · " + _provenance(modelData.provenance)
-                                    + " · " + modelData.created_at_utc + " UTC"
+                                    + " · 记录时间（本机）" + LocalTime.fromIso(modelData.created_at_utc, true)
                                     + (modelData.occurrence_count > 0
                                         ? " · 关联候选事件 " + modelData.occurrence_count + " 次" : "")
                                 color: Theme.Palette.textMuted
@@ -236,16 +238,16 @@ Item {
                 subtitle: {
                     const c = shell.deviceHealthDetail.case || ({})
                     return c.category + " · " + _provenance(c.provenance)
-                        + " · " + c.status + " · 来源：" + c.evidence_source
+                        + " · " + ProductText.stateLabel(c.status) + " · 来源：" + c.evidence_source
                 }
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
                         text: {
                             const c = shell.deviceHealthDetail.case || ({})
-                            return "创建 " + c.created_at_utc + " UTC · 最近更新 "
-                                + c.updated_at_utc + " UTC"
-                                + (c.resolved_at_utc ? " · 历史解决时间 " + c.resolved_at_utc + " UTC" : "")
+                            return "创建（本机时间）" + LocalTime.fromIso(c.created_at_utc, true) + " · 最近更新（本机时间）"
+                                + LocalTime.fromIso(c.updated_at_utc, true)
+                                + (c.resolved_at_utc ? " · 历史解决时间（本机时间）" + LocalTime.fromIso(c.resolved_at_utc, true) : "")
                         }
                         color: Theme.Palette.textMuted
                         font.pixelSize: 10
@@ -301,8 +303,8 @@ Item {
                             }
                             Label {
                                 text: _provenance(modelData.provenance) + " · " + modelData.evidence_source
-                                    + " · " + modelData.created_at_utc + " UTC"
-                                    + (modelData.resolved_at_utc ? " · 确认时间 " + modelData.resolved_at_utc + " UTC" : "")
+                                    + " · 记录时间（本机）" + LocalTime.fromIso(modelData.created_at_utc, true)
+                                    + (modelData.resolved_at_utc ? " · 确认时间（本机）" + LocalTime.fromIso(modelData.resolved_at_utc, true) : "")
                                 color: Theme.Palette.textSubtle
                                 font.pixelSize: 10
                                 wrapMode: Text.Wrap
@@ -420,7 +422,7 @@ Item {
                     model: shell.deviceHealthDetail.occurrences || []
                     delegate: Label {
                         required property var modelData
-                        text: modelData.occurred_at_utc + " UTC · " + _provenance(modelData.provenance)
+                        text: LocalTime.fromIso(modelData.occurred_at_utc, true) + "（本机时间） · " + _provenance(modelData.provenance)
                             + (modelData.linked_candidate_event ? " · 关联规则候选事件（未确诊）" : "")
                             + " · " + modelData.evidence_source
                         color: Theme.Palette.textMuted

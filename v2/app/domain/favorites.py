@@ -228,9 +228,9 @@ class FavoritesBridge(QObject):
     @staticmethod
     def _status_label(code: str) -> str:
         return {
-            "missing": "本机 V2 收藏文件尚不存在；添加后会保存。",
-            "loaded": "常用入口已从 V2 专属收藏文件读取。",
-            "path_unavailable": "V2 收藏目录不可用；本次变更无法保存。",
+            "missing": "本机常用入口文件尚不存在；添加后会保存。",
+            "loaded": "常用入口已从本机文件读取。",
+            "path_unavailable": "本机收藏位置不可用；本次变更无法保存。",
             "corrupt": "收藏文件损坏；已保留原文件并阻止覆盖。",
             "invalid_fields": "收藏文件字段不合法；已保留原文件并阻止覆盖。",
             "unsupported_version": "收藏文件版本不支持；已保留原文件并阻止覆盖。",
@@ -650,12 +650,12 @@ class FavoritesBridge(QObject):
             total = int(legacy_store.favorite_count())
             if total > MAX_FAVORITE_ENTRIES:
                 self._status = (
-                    f"V1 收藏共有 {total} 项，超过当前导入上限；原记录保持不变，未作部分迁移。"
+                    f"旧版常用入口共有 {total} 项，超过当前导入上限；原记录保持不变，没有部分导入。"
                 )
                 return
             rows = list(legacy_store.favorites(limit=MAX_FAVORITE_ENTRIES + 1))
             if len(rows) != total:
-                self._status = "V1 收藏列表读取不完整；原记录保持不变，没有迁移。"
+                self._status = "旧版常用入口读取不完整；原记录保持不变，没有导入。"
                 return
             imported: list[dict[str, str]] = []
             skipped = 0
@@ -676,24 +676,24 @@ class FavoritesBridge(QObject):
                 })
             normalized = _normalize_entries(imported)
             if normalized is None:
-                self._status = "V1 收藏身份或字段不一致；原记录保持不变，没有迁移。"
+                self._status = "旧版常用入口身份或内容不一致；原记录保持不变，没有导入。"
                 return
             if not normalized:
                 if skipped:
                     self._status = (
-                        f"未迁移 {skipped} 项旧版命令收藏；它们仍保留在 V1，不会被执行。"
+                        f"有 {skipped} 项旧版命令入口未导入；原记录仍保留，不会因此执行。"
                     )
                 return
             result = self.store.save(normalized)
             if not result.success:
                 self._status_code = result.status_code
-                self._status = self._status_label(result.status_code) + " V1 原收藏未更改。"
+                self._status = self._status_label(result.status_code) + " 旧版收藏未更改。"
                 return
             self._entries = list(normalized)
             self._status_code = "loaded"
             self._status = (
-                f"已将 {len(normalized)} 项旧版收藏复制到 V2；V1 原记录保留，收藏不改变权限。"
-                + (f" {skipped} 项不支持的旧命令收藏仍留在 V1。" if skipped else "")
+                f"已导入 {len(normalized)} 项旧版常用入口；原记录保留，收藏不改变权限。"
+                + (f" {skipped} 项不支持的旧命令入口仍保留在原位置。" if skipped else "")
             )
         except Exception:
-            self._status = "V1 收藏读取失败或状态未知；没有更改源记录，也没有部分迁移。"
+            self._status = "旧版常用入口读取失败或结果待核对；没有更改来源，也没有部分导入。"

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
@@ -57,7 +58,7 @@ Item {
                     Label {
                         text: root.lab.liveMode
                             ? "按需查看已登记应用的运行窗口；只有明确确认后才请求切换到所选窗口。"
-                            : "查看固定合成窗口样例，并在逐次确认后进行隔离模拟切换。"
+                            : "当前仅显示示例窗口；切换操作不会作用于真实桌面。"
                         color: Theme.Palette.textMuted
                         font.pixelSize: 11
                         wrapMode: Text.Wrap
@@ -81,8 +82,8 @@ Item {
                 title: "窗口与工作空间"
                 subtitle: root.lab.enabled
                     ? (root.lab.liveMode
-                        ? "仅按明确操作刷新已登记应用；相同名称表示不同窗口实例。QML 只接收临时选择句柄，不接收 HWND、PID 或路径。"
-                        : "窗口清单只在按下刷新后读取固定替身。相同名称表示不同窗口实例；QML 只接收本次会话的临时选择句柄。")
+                        ? "仅在你点击刷新后读取已登记应用窗口。相同名称可能对应不同窗口；掌灯会按当前选择核对目标。"
+                        : "窗口清单只在按下刷新后读取固定示例。相同名称可能对应不同窗口实例。")
                     : "此功能仅在单独启动的隔离窗口实验中启用。默认模式不会扫描本机窗口。"
 
                 RowLayout {
@@ -135,7 +136,7 @@ Item {
 
                 Label {
                     objectName: "windowListingNotice"
-                    text: root.lab.listingNotice
+                    text: ProductText.statusMessage(root.lab.listingNotice)
                     color: root.lab.listingPartial ? Theme.Palette.warningText : Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -167,8 +168,8 @@ Item {
                                 Layout.fillWidth: true
                             }
                             Label {
-                                text: modelData.status_text + " · " + modelData.enabled_text
-                                    + " · " + modelData.window_count + (root.lab.liveMode ? " 个关联窗口" : " 个合成窗口")
+                            text: ProductText.statusMessage(modelData.status_text + " · " + modelData.enabled_text)
+                                    + " · " + modelData.window_count + (root.lab.liveMode ? " 个关联窗口" : " 个示例窗口")
                                     + (modelData.application_summary ? " · " + modelData.application_summary : "")
                                 color: Theme.Palette.textMuted
                                 font.pixelSize: 10
@@ -179,7 +180,7 @@ Item {
                     }
                 }
 
-                Label { text: "合成窗口实例"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold }
+                Label { text: root.lab.liveMode ? "运行窗口" : "示例窗口"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold }
                 ListView {
                     id: windowList
                     objectName: "syntheticWindowList"
@@ -255,12 +256,12 @@ Item {
                 Layout.bottomMargin: 22
                 title: root.lab.liveMode ? "真实窗口切换历史" : "切换任务历史"
                 subtitle: root.lab.liveMode
-                    ? "只读核对 V1 隔离任务、事件与授权审计；历史浏览不会切换窗口或写入数据库。"
-                    : "只读核对 V1 隔离任务、事件与授权审计；刷新历史不会创建任务或写入数据库。"
+                    ? "这里只查看已记录的切换结果；浏览历史不会切换窗口或更改数据。"
+                    : "这里只查看示例切换记录；刷新历史不会创建任务或更改数据。"
                 RowLayout {
                     Layout.fillWidth: true
-                    Label { Layout.fillWidth: true; text: root.lab.historyNotice; color: Theme.Palette.textMuted; font.pixelSize: 10 }
-                    ZDButton { objectName: "refreshWindowTaskHistory"; text: "只读刷新"; enabled: root.lab.enabled; onClicked: root.lab.refreshHistory() }
+                    Label { Layout.fillWidth: true; text: ProductText.statusMessage(root.lab.historyNotice); color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    ZDButton { objectName: "refreshWindowTaskHistory"; text: "刷新记录"; enabled: root.lab.enabled; onClicked: root.lab.refreshHistory() }
                 }
                 Repeater {
                     model: root.lab.historyRows
@@ -296,7 +297,7 @@ Item {
                 Layout.columnSpan: pageScroll.availableWidth >= 1040 ? 2 : 1
                 Layout.bottomMargin: 18
                 warning: root.lab.unresolved || root.lab.listingPartial
-                text: root.lab.status
+                text: ProductText.statusMessage(root.lab.status)
             }
 
             RowLayout {
@@ -352,7 +353,7 @@ Item {
                 Layout.fillWidth: true
             }
             Label {
-                text: String((root.lab.preview || ({})).minimized_text || "")
+                text: ProductText.statusMessage(String((root.lab.preview || ({})).minimized_text || ""))
                 color: Theme.Palette.textMuted
                 font.pixelSize: 11
                 Layout.fillWidth: true
@@ -360,7 +361,7 @@ Item {
             StatusNotice {
                 Layout.fillWidth: true
                 warning: true
-                text: String((root.lab.preview || ({})).notice || "当前没有可核验的切换预览。")
+                text: ProductText.statusMessage(String((root.lab.preview || ({})).notice || "当前没有可核验的切换预览。"))
             }
         }
         footer: RowLayout {

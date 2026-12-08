@@ -1,5 +1,6 @@
 import QtQuick
 import "../theme" as Theme
+import "LocalTime.js" as LocalTime
 
 Item {
     id: root
@@ -70,7 +71,7 @@ Item {
                     ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke()
                 }
                 ctx.fillText("暂无有效读数", left + 8, Math.max(22, height / 2))
-                ctx.fillText("时间轴 UTC", left, height - 6)
+                ctx.fillText("时间（本机）", left, height - 6)
                 return
             }
 
@@ -120,18 +121,18 @@ Item {
             ctx.fillStyle = Theme.Palette.textSubtle
             ctx.font = "9px sans-serif"
             ctx.textAlign = "right"
-            ctx.fillText("UTC", right, height - 20)
+            ctx.fillText("时间（本机）", right, height - 20)
             if (end > start) {
                 const tickValues = [start, (start + end) / 2, end]
                 for (let i = 0; i < tickValues.length; i++) {
                     const x = left + (right - left) * i / 2
-                    const label = new Date(tickValues[i] * 1000).toISOString().slice(5, 16).replace("T", " ")
+                    const label = LocalTime.fromEpochSeconds(tickValues[i], false)
                     ctx.textAlign = i === 0 ? "left" : (i === 2 ? "right" : "center")
                     ctx.fillText(label, x, height - 7)
                 }
             } else {
                 ctx.textAlign = "left"
-                ctx.fillText("单个时间点 · UTC", left, height - 7)
+                ctx.fillText("单个时间点 · 本机时间", left, height - 7)
             }
         }
         Component.onCompleted: requestPaint()

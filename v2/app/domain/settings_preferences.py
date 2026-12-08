@@ -361,7 +361,7 @@ class SettingsPreferenceService(QObject):
     def shortcutStatus(self) -> str:
         return {
             "missing": "快捷键文件尚不存在；当前使用应用内默认组合。",
-            "loaded": "已读取 V2 专属应用内快捷键；不注册系统全局热键。",
+            "loaded": "已读取保存在本机的应用内快捷键；不会注册 Windows 全局热键。",
             "saved": "快捷键已保存并应用于当前掌灯窗口。",
             "path_unavailable": "快捷键目录不可用；当前窗口组合未更改。",
             "unreadable": "快捷键文件无法读取；使用安全默认值。",
@@ -384,35 +384,35 @@ class SettingsPreferenceService(QObject):
     @Property(str, notify=storageChanged)
     def diskStatus(self) -> str:
         labels = {
-            "missing": "磁盘：未找到已保存值，当前使用默认值",
-            "loaded": "磁盘：已从 V2 专属偏好文件读取",
-            "saved": "磁盘：已保存到 V2 专属偏好文件",
-            "corrupt": "磁盘：文件格式损坏，已安全回退到默认值",
-            "unsupported_version": "磁盘：配置版本不支持，已安全回退到默认值",
-            "invalid_fields": "磁盘：配置字段不合法，已安全回退到默认值",
-            "too_large": "磁盘：文件超出读取限制，已安全回退到默认值",
-            "unreadable": "磁盘：文件无法访问，已安全回退到默认值",
-            "path_unavailable": "磁盘：本机应用数据目录不可用，当前使用会话值",
-            "save_failed": "磁盘：保存失败",
+            "missing": "尚无已保存的界面偏好，当前使用默认设置",
+            "loaded": "本机界面偏好：已读取",
+            "saved": "本机界面偏好：已保存",
+            "corrupt": "本机设置文件格式异常，已安全恢复默认设置",
+            "unsupported_version": "本机设置格式暂不支持，已安全恢复默认设置",
+            "invalid_fields": "本机设置内容不完整或无效，已安全恢复默认设置",
+            "too_large": "本机设置文件超出读取限制，已安全恢复默认设置",
+            "unreadable": "本机设置文件无法读取，已安全恢复默认设置",
+            "path_unavailable": "本机设置位置暂不可用，当前会话仍使用现有设置",
+            "save_failed": "本机界面偏好未能保存",
         }
-        return labels.get(self._status_code, "磁盘：状态未知")
+        return labels.get(self._status_code, "界面偏好状态待核对")
 
     @Property(str, notify=storageChanged)
     def nextLaunchStatus(self) -> str:
         if self._status_code in {"loaded", "saved"}:
-            return "下次启动可从 V2 专属偏好文件恢复当前值"
+            return "下次启动可从本机偏好文件恢复当前设置"
         if self._status_code == "missing":
-            return "当前使用浅色/标准默认值；下次启动仍使用默认值"
+            return "当前使用浅色/标准默认设置；下次启动仍使用默认值"
         if self._status_code == "save_failed":
             return "本次已生效，未能保存到下次启动"
         if self._status_code == "path_unavailable":
-            return "本次会话可用；偏好目录不可用，未能保存到下次启动"
-        return "当前会话已使用默认值；下次启动将重新读取并安全回退"
+            return "本机设置位置暂不可用；当前会话仍可调整"
+        return "当前会话已使用默认设置；下次启动将重新读取并安全恢复"
 
     @Property(str, notify=storageChanged)
     def feedback(self) -> str:
         if self._status_code == "loaded":
-            return "已载入本机 V2 界面偏好。"
+            return "已载入本机界面偏好。"
         if self._status_code == "saved":
             return "界面偏好已保存；下次启动可恢复。"
         if self._status_code == "save_failed":
@@ -420,8 +420,8 @@ class SettingsPreferenceService(QObject):
         if self._status_code == "missing":
             return "没有已保存偏好；本次使用浅色/标准默认值。"
         if self._status_code == "path_unavailable":
-            return "无法使用本机 V2 偏好目录；当前会话仍可调整。"
-        return "偏好读取遇到问题，已安全回退到浅色/标准；可在本次会话继续调整。"
+            return "本机设置位置暂不可用；当前会话仍可调整。"
+        return "读取界面偏好时遇到问题，已安全恢复为浅色/标准；本次会话仍可调整。"
 
     def _save_current(self) -> bool:
         result = self.store.save(self._theme, self._density)

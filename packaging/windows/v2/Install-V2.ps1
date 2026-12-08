@@ -9,18 +9,18 @@ $payloadSource = Join-Path $packageRoot "payload/src"
 $appExe = Join-Path $payloadApp "ZhangdengV2.exe"
 $migrationExe = Join-Path $payloadMigration "MigrationWizard.exe"
 
-if ($env:OS -ne "Windows_NT") { throw "This setup package is for Windows only." }
+if ($env:OS -ne "Windows_NT") { throw "此安装包仅支持 Windows。" }
 if ($installLeaf -ne "ZhangdengV2" -or $installFull -eq [IO.Path]::GetPathRoot($installFull)) {
-    throw "The per-user installation location is invalid; no files were copied."
+    throw "当前用户的安装位置无效；没有复制任何文件。"
 }
 if ((-not (Test-Path -LiteralPath $appExe -PathType Leaf)) -or (-not (Test-Path -LiteralPath $migrationExe -PathType Leaf))) {
-    throw "Package payload is incomplete; no install was started."
+    throw "安装包内容不完整；尚未开始安装。"
 }
 if (-not (Test-Path -LiteralPath (Join-Path $payloadSource "super_brain/storage.py") -PathType Leaf)) {
-    throw "Inherited local engine payload is incomplete; no install was started."
+    throw "安装所需的本地运行组件不完整；尚未开始安装。"
 }
 if (Test-Path -LiteralPath $installFull) {
-    throw "Install destination already exists; refusing to overwrite or merge: $installFull"
+    throw "安装目标已存在。为避免覆盖或合并现有内容，安装已停止：$installFull"
 }
 $startMenuFull = [IO.Path]::GetFullPath((Join-Path $env:APPDATA "Microsoft/Windows/Start Menu/Programs/掌灯 V2"))
 $desktopFull = [IO.Path]::GetFullPath([Environment]::GetFolderPath("Desktop"))
@@ -30,7 +30,7 @@ $shortcutPaths = @(
     (Join-Path $desktopFull "掌灯 V2.lnk")
 )
 if ($shortcutPaths | Where-Object { Test-Path -LiteralPath $_ }) {
-    throw "A shortcut with the same name already exists; refusing to overwrite it."
+    throw "同名快捷方式已存在。为避免覆盖，安装已停止。"
 }
 
 New-Item -ItemType Directory -Path $installFull | Out-Null
@@ -68,9 +68,9 @@ try {
     }
 }
 catch {
-    Write-Error "Installation stopped. No profile data was changed. Review the newly created user-space folder before retrying: $installFull"
+    Write-Error "安装已停止；个人资料未更改。重试前请检查新建的程序文件夹：$installFull"
     throw
 }
 
-Write-Host "Installed for the current Windows user: $installFull"
-Write-Host "Created Start Menu and Desktop shortcuts. Existing V2 profile data was not read or changed."
+Write-Host "已为当前 Windows 用户安装掌灯：$installFull"
+Write-Host "已创建开始菜单和桌面快捷方式。现有个人资料未读取或更改。"

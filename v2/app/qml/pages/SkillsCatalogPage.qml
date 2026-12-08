@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
@@ -36,7 +37,7 @@ Item {
         const ok = Boolean(skillCatalog && skillCatalog.confirmStateChange
             && skillCatalog.confirmStateChange(token))
         actionStatus = ok ? "技能登记状态已更新；对应权限仍需在具体功能中单独确认。"
-            : (skillCatalog && skillCatalog.status ? String(skillCatalog.status) : "技能状态未改变。")
+            : "技能状态未改变；请刷新后核对当前记录。"
         skillStateDialog.close()
     }
 
@@ -80,7 +81,7 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 warning: true
                 text: root.bridge && root.bridge.connected
-                    ? "目录状态来自 V1 内置技能注册表。启用/停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由对应业务模块复核。个人技能卡由另一模块管理。"
+                    ? "目录状态来自掌灯内置技能清单。启用或停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由相应功能单独核对。个人技能卡在独立页面管理。"
                     : "此目录显示应用随附的技能声明；当前会话未连接注册表，状态不可核验。这里不能启动任意技能。"
             }
             Flow {
@@ -101,8 +102,8 @@ Item {
                             Layout.fillWidth: true
                             Label { Layout.fillWidth: true; text: "来源：" + modelData.source; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
                             Label { Layout.fillWidth: true; text: "声明权限：" + modelData.permissions.join("、"); color: Theme.Palette.textBody; wrapMode: Text.Wrap }
-                            Label { Layout.fillWidth: true; text: "启用状态：" + modelData.enabled_status; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
-                            Label { Layout.fillWidth: true; text: "执行资格：" + modelData.execution_eligibility; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
+                            Label { Layout.fillWidth: true; text: "启用状态：" + ProductText.statusMessage(modelData.enabled_status); color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
+                            Label { Layout.fillWidth: true; text: "执行资格：" + ProductText.statusMessage(modelData.execution_eligibility); color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
                             Flow {
                                 Layout.fillWidth: true
                                 spacing: 8
@@ -129,7 +130,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
-                text: root.actionStatus.length > 0 ? root.actionStatus
+                text: root.actionStatus.length > 0 ? ProductText.statusMessage(root.actionStatus)
                     : (root.bridge && root.bridge.status ? String(root.bridge.status) : "技能状态不可用。")
             }
             StatusNotice {

@@ -3,13 +3,15 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 import "../theme" as Theme
+import "../components/LocalTime.js" as LocalTime
+import "../components/ProductText.js" as ProductText
 
 Item {
     id: root
     objectName: "deviceLivePanel"
     readonly property string intervalPreferenceLabel:
         (typeof deviceMonitor !== "undefined" && deviceMonitor !== null)
-            ? String(deviceMonitor.intervalPreferenceStatus || "当前会话未提供设备监测偏好状态。")
+            ? ProductText.statusMessage(deviceMonitor.intervalPreferenceStatus || "当前会话未提供设备监测偏好状态。")
             : "当前会话未接入设备监测偏好。"
 
     ScrollView {
@@ -58,7 +60,9 @@ Item {
                         id: deviceModeLabel
                         objectName: "deviceModeLabel"
                         anchors.centerIn: parent
-                        text: shell.deviceEnabled ? "隔离设备实验" : "当前模式未启用"
+                        text: shell.sessionMode === "product"
+                            ? (shell.deviceEnabled ? "本机监测 · 按需开启" : "监测当前不可用")
+                            : (shell.deviceEnabled ? "隔离设备实验" : "当前模式未启用")
                         color: shell.deviceEnabled ? Theme.Palette.infoText : Theme.Palette.warningText
                         font.pixelSize: 10
                         font.weight: Font.DemiBold
@@ -71,7 +75,13 @@ Item {
                 Layout.fillWidth: true
                 Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
                 warning: !shell.deviceEnabled
-                text: shell.deviceModeNotice
+                text: shell.sessionMode === "product"
+                    ? (!shell.deviceEnabled
+                        ? "设备监测当前不可用；没有读取本机指标。"
+                        : (shell.deviceMonitoring
+                            ? "正在按设定间隔读取本机 CPU、内存与供电指标。采样偏好保存在本地，不联网、不读取个人文件。"
+                            : "尚未开始监测。点击“开始监测”后读取本机 CPU、内存与供电指标；采样偏好保存在本地，不联网、不读取个人文件。"))
+                    : shell.deviceModeNotice
             }
 
             SectionCard {
@@ -216,7 +226,7 @@ Item {
                     Layout.fillWidth: true
                     Label {
                         objectName: "deviceProfileStatus"
-                        text: shell.deviceProfileStatus
+                        text: ProductText.statusMessage(shell.deviceProfileStatus)
                         color: Theme.Palette.textMuted
                         font.pixelSize: 11
                         wrapMode: Text.Wrap
@@ -268,7 +278,7 @@ Item {
                             }
                             Label {
                                 objectName: "deviceProfileFreshness_" + modelData.key
-                                text: modelData.refresh_label + " · 本次刷新 " + modelData.observed_at + " UTC"
+                                text: modelData.refresh_label + " · 本次刷新（本机时间） " + LocalTime.fromIso(modelData.observed_at, true)
                                 color: modelData.refresh_state === "historical_unverified"
                                     || modelData.refresh_state === "unavailable"
                                     ? Theme.Palette.warningText : Theme.Palette.infoText

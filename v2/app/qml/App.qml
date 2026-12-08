@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "components"
+import "components/ProductText.js" as ProductText
 import "pages"
 import "theme" as Theme
 
@@ -33,10 +34,13 @@ ApplicationWindow {
     property string shutdownStatus: ""
     property bool shutdownDegraded: false
     readonly property bool shellAvailable: typeof shell !== "undefined" && shell !== null
+    readonly property bool productSession: window.shellAvailable && shell.sessionMode === "product"
     readonly property string shellUiCurrentPage:
         !window.closingAfterGuards && window.shellAvailable ? shell.currentPage : ""
     readonly property string shellUiModeLabel:
         !window.closingAfterGuards && window.shellAvailable ? shell.modeLabel : ""
+    readonly property string shellUiSessionMode:
+        !window.closingAfterGuards && window.shellAvailable ? shell.sessionMode : "unavailable"
     readonly property string shellUiSidebarModeNotice:
         !window.closingAfterGuards && window.shellAvailable ? shell.sidebarModeNotice : ""
     readonly property string shellUiSessionDetails: window.sessionScopeSummary()
@@ -117,16 +121,40 @@ ApplicationWindow {
     property bool pendingCoordinationClose: false
     property var pendingCoordinationTarget: null
 
+    function displayRunState(state) {
+        const labels = {
+            queued: "等待处理", claimed: "已开始", running: "正在处理",
+            completed: "已完成", failed: "失败", skipped: "已跳过",
+            cancelled: "已取消", not_started: "尚未开始",
+            unknown: "结果待核对", needs_review: "结果待核对",
+            awaiting_approval: "等待审批", approval_blocked: "等待审批",
+            resource_blocked: "等待资源", unavailable: "当前不可用"
+        }
+        return labels[String(state || "")] || "状态待核对"
+    }
+
+    function displayCloseGuardMessage(value) {
+        const message = ProductText.statusMessage(value)
+        return window.productSession
+            ? message.replace(/临时数据/g, "本地数据").replace(/隔离数据/g, "本地数据")
+            : message
+    }
+
     function sessionScopeSummary() {
-        if (window.closingAfterGuards || !window.shellAvailable)
-            return "当前会话已关闭或尚未连接。没有读取数据，也不会恢复未决执行。"
-        const store = typeof workspaceCore !== "undefined" && workspaceCore !== null
-            ? workspaceCore : null
-        const dataPath = store && store.dataDirectoryPath
-            ? String(store.dataDirectoryPath) : "当前会话未公开数据目录路径。"
+        if (window.closingAfterGuards)
+            return "应用正在关闭；未决操作不会自动恢复或重试。"
+        if (!window.shellAvailable)
+            return "会话尚未连接；没有读取数据，也不会恢复未决执行。"
+        const mode = window.shellUiSessionMode
+        const scopeSummary = mode === "product"
+            ? "工作空间和业务记录保存在本地；私人资料保存在独立资料库。各项服务状态请在相应页面核对。"
+            : mode === "demo"
+                ? "此演示仅展示示例数据；未连接本地正式数据或私人资料库。"
+                : String(mode).indexOf("isolated_") === 0
+                    ? "此为临时测试会话；不会连接本地正式数据。"
+                    : "当前会话模式待核对；不会据此显示正式数据或可用状态。"
         return shell.modeLabel + "\n\n" + shell.sidebarModeNotice
-            + "\n\n主业务数据：" + dataPath
-            + "\n私人资料库保持独立的数据边界。"
+            + "\n\n" + scopeSummary
             + "\n导航只定位页面或对象；任务、工作流和外部操作需要各自授权与确认。"
             + "\n未知结果只允许核验，不会自动重试。"
             + "\n剪贴板不会在后台持续读取。"
@@ -1002,7 +1030,7 @@ ApplicationWindow {
         width: Math.min(window.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: workspaceExecutionBridge ? workspaceExecutionBridge.closePrompt
+            text: workspaceExecutionBridge ? window.displayCloseGuardMessage(workspaceExecutionBridge.closePrompt)
                 : "固定测试进程、任务或结果仍需核验。"
             color: Theme.Palette.warningStatus
             wrapMode: Text.Wrap
@@ -1197,8 +1225,8 @@ ApplicationWindow {
         width: Math.min(window.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: workflowBridge ? workflowBridge.closePrompt
-                                  : "工作流结果尚未核验；不能离开或关闭临时数据库。"
+            text: workflowBridge ? window.displayCloseGuardMessage(workflowBridge.closePrompt)
+                                  : "工作流结果尚未核对；请先刷新核对，当前操作保护仍有效。"
             color: Theme.Palette.warningText
             wrapMode: Text.Wrap
         }
@@ -1214,7 +1242,7 @@ ApplicationWindow {
             Item { Layout.fillWidth: true }
             ZDButton {
                 objectName: "reviewWorkflowAndNavigate"
-                text: "只读核验后继续"
+                text: "刷新核对后继续"
                 highlighted: true
                 onClicked: {
                     if (!workflowBridge.reviewUnresolved())
@@ -1238,8 +1266,8 @@ ApplicationWindow {
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
             text: workflowBridge
-                  ? workflowBridge.closePrompt + " 当前状态：" + workflowBridge.currentRunState + "。"
-                  : "工作流仍在运行；临时数据库保持打开。"
+                  ? window.displayCloseGuardMessage(workflowBridge.closePrompt) + " 当前状态：" + window.displayRunState(workflowBridge.currentRunState) + "。"
+                  : "工作流仍在运行；当前数据保持打开。"
             color: Theme.Palette.warningText
             wrapMode: Text.Wrap
         }
@@ -1351,13 +1379,14 @@ ApplicationWindow {
             spacing: 10
             Label {
                 objectName: "unresolvedLabCloseNotice"
-                text: window.automationBridge && window.automationBridge.unresolved ? window.automationBridge.manualStatus
+                text: window.displayCloseGuardMessage(
+                    window.automationBridge && window.automationBridge.unresolved ? window.automationBridge.manualStatus
                     : (executionLabBridge && executionLabBridge.enabled ? executionLabBridge.closePrompt
                       : (launchPreviewBridge && launchPreviewBridge.enabled ? launchPreviewBridge.closePrompt
                       : (windowSwitchBridge && windowSwitchBridge.enabled ? windowSwitchBridge.closePrompt
                           : (window.knowledgeBridge && window.knowledgeBridge.unresolved ? window.knowledgeBridge.closePrompt
                               : (window.skillBridge && window.skillBridge.unresolved ? window.skillBridge.closePrompt
-                                  : (window.workflowBridge && window.workflowBridge.unresolved ? window.workflowBridge.closePrompt : ""))))))
+                                  : (window.workflowBridge && window.workflowBridge.unresolved ? window.workflowBridge.closePrompt : "")))))))
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -1367,8 +1396,12 @@ ApplicationWindow {
                     || (window.skillBridge && window.skillBridge.unresolved)
                     || (window.automationBridge && window.automationBridge.unresolved)
                     || (window.workflowBridge && window.workflowBridge.unresolved)
-                    ? "未核验的临时数据不会被强制丢弃；请完成只读复核后再关闭。"
-                    : "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。"
+                    ? (window.productSession
+                        ? "操作结果尚未核对，现有本地数据不会被强制丢弃；请先刷新核对，关闭保护仍有效。"
+                        : "未核验的临时数据不会被强制丢弃；请完成刷新核对后再关闭。")
+                    : (window.productSession
+                        ? "确认后将放弃本次未保存的编辑，不影响已有本地数据。"
+                        : "确认后将结束本次临时会话并清理临时记录；无法恢复其中尚未保存的数据。")
                 color: Theme.Palette.textMuted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -1378,7 +1411,7 @@ ApplicationWindow {
             ZDButton {
                 objectName: "retryLabCloseVerification"
                 text: window.knowledgeBridge && window.knowledgeBridge.busy
-                    ? "等待资料操作结束" : "再次只读核验"
+                    ? "等待资料操作结束" : "刷新核对状态"
                 enabled: !(window.knowledgeBridge && window.knowledgeBridge.busy)
                 onClicked: {
                     if (window.skillBridge && window.skillBridge.unresolved)
@@ -1427,7 +1460,7 @@ ApplicationWindow {
         width: Math.min(window.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: window.automationBridge ? window.automationBridge.status : "自动化状态需要复核。"
+            text: window.automationBridge ? ProductText.statusMessage(window.automationBridge.status) : "自动化状态需要核对。"
             color: Theme.Palette.warningText
             wrapMode: Text.Wrap
         }
@@ -1478,7 +1511,7 @@ ApplicationWindow {
         width: Math.min(window.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。"
+            text: "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建工作流运行记录。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1537,9 +1570,9 @@ ApplicationWindow {
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
             text: window.automationBridge
-                ? "运行状态：" + window.automationBridge.currentRunState
-                    + "。隔离数据库仍被保护；不会强制结束或删除排队任务。"
-                : "运行状态未确认。"
+                ? "运行状态：" + window.displayRunState(window.automationBridge.currentRunState)
+                    + "。当前数据仍受保护；不会强制结束或删除排队任务。"
+                : "运行状态待核对。"
             color: Theme.Palette.warningText
             wrapMode: Text.Wrap
         }
@@ -1563,7 +1596,7 @@ ApplicationWindow {
         width: Math.min(window.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: "将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。"
+            text: "将关闭自动化总开关，并按现有规则跳过尚未开始的排队项目。此操作不会执行动作；确认后才会继续退出。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1617,7 +1650,7 @@ ApplicationWindow {
                 Layout.rightMargin: 12
                 Layout.topMargin: 8
                 warning: true
-                text: window.shutdownStatus
+                text: window.displayCloseGuardMessage(window.shutdownStatus)
             }
             Item {
                 id: pageViewport
@@ -1839,7 +1872,7 @@ ApplicationWindow {
                 objectName: "commandResultSummary"
                 visible: true
                 text: commandNavigationBridge.enabled
-                    ? commandNavigationBridge.status
+                    ? ProductText.statusMessage(commandNavigationBridge.status)
                     : "当前会话未连接命令目录；关闭面板不会影响任何业务数据。"
                 color: Theme.Palette.textMuted
                 font.pixelSize: 11
@@ -1850,7 +1883,7 @@ ApplicationWindow {
             Label {
                 objectName: "commandCatalogNotice"
                 visible: commandNavigationBridge.enabled && commandNavigationBridge.catalogNotice.length > 0
-                text: commandNavigationBridge.catalogNotice
+                text: ProductText.statusMessage(commandNavigationBridge.catalogNotice)
                 color: Theme.Palette.warningMuted
                 font.pixelSize: 10
                 wrapMode: Text.Wrap
@@ -1870,7 +1903,7 @@ ApplicationWindow {
                         ? (commandNavigationBridge.query.trim().length === 0
                             ? "输入关键词开始查找。空查询不会扫描文件或列出真实内容。"
                             : "没有匹配结果；可以调整关键词后重试。")
-                        : commandNavigationBridge.status
+                        : ProductText.statusMessage(commandNavigationBridge.status)
                     color: Theme.Palette.textSubtle
                     font.pixelSize: 12
                     wrapMode: Text.Wrap
@@ -1900,7 +1933,9 @@ ApplicationWindow {
                     height: 44
                     highlighted: index === commandNavigationBridge.selectedIndex
                     Accessible.name: modelData.name
-                    Accessible.description: modelData.module + "；" + modelData.purpose + "；" + modelData.availability
+                    Accessible.description: ProductText.statusMessage(modelData.module) + "；"
+                        + ProductText.statusMessage(modelData.purpose) + "；"
+                        + ProductText.statusMessage(modelData.availability)
                     contentItem: RowLayout {
                         spacing: 8
                         Label {
@@ -1921,7 +1956,7 @@ ApplicationWindow {
                         }
                         Label {
                             Layout.preferredWidth: 112
-                            text: modelData.availability
+                            text: ProductText.statusMessage(modelData.availability)
                             color: modelData.catalog_enabled
                                 ? Theme.Palette.infoText : Theme.Palette.warningText
                             font.pixelSize: Theme.Metrics.metadataText

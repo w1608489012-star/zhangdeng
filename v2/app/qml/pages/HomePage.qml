@@ -7,6 +7,7 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "homePage"
+    readonly property bool productSession: typeof shell !== "undefined" && shell.sessionMode === "product"
     readonly property bool dashboardWideLayout: width >= 1040
     Accessible.name: "本机工作台"
     signal navigate(string route)
@@ -131,7 +132,7 @@ Item {
     function safeHistoryStatus(value) {
         return String(value || "")
             .replace(/task\/run/gi, "任务与计划")
-            .replace(/SQLite/gi, "临时数据库")
+            .replace(/SQLite/gi, root.productSession ? "本地数据" : "临时数据")
             .replace(/V1/gi, "本地服务")
     }
 

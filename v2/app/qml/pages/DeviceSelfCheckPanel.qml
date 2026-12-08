@@ -4,6 +4,8 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import "../components"
 import "../theme" as Theme
+import "../components/LocalTime.js" as LocalTime
+import "../components/ProductText.js" as ProductText
 
 Item {
     id: root
@@ -103,8 +105,8 @@ Item {
             Label {
                 Layout.fillWidth: true
                 text: "将独占新建用户选定的本地文件，不覆盖已有内容；最大 "
-                    + (root.deviceCore04Bridge.diagnosticPackagePreview.maxPackageBytes || 0)
-                    + " 字节；不会上传。\n目标文件：" + root.diagnosticOutputPath
+                    + ProductText.byteSize(root.deviceCore04Bridge.diagnosticPackagePreview.maxPackageBytes || 0)
+                    + "；不会上传。\n目标文件：" + root.diagnosticOutputPath
                 wrapMode: Text.Wrap
                 color: Theme.Palette.warningText
             }
@@ -130,7 +132,7 @@ Item {
         }
         contentItem: Label {
             width: Math.min(root.width - 48, 520)
-            text: "本机完整报告汇总当前隔离数据中可读取范围内的趋势、缺测与空档、设备事实来源时间及健康记录状态。"
+            text: "本机完整报告汇总可读取范围内的趋势、缺测与空档、设备事实来源时间及健康记录状态。"
                 + "统计范围有上限；不含人工笔记正文、设备型号值、序列号、路径或日志。只写入用户选定的本机 HTML 文件，不上传，并独占新建、不覆盖已有文件。\n目标文件："
                 + root.healthOutputPath
             wrapMode: Text.Wrap
@@ -155,7 +157,9 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 title: "本地自检"
-                subtitle: "显式运行有界的只读检查。检查对象为本次隔离 SQLite、隔离配置位置与随应用部署的源码清单；不扫描硬件或系统，不修复、不联网。"
+                subtitle: shell.sessionMode === "product"
+                    ? "开始后检查本地数据完整性与运行配置；不扫描硬件或个人文件，不修改系统，也不会联网。"
+                    : "显式运行有界的只读检查。检查对象为本次隔离数据、配置位置与随应用部署的文件清单；不扫描硬件或系统，不修复、不联网。"
 
                 Label {
                     text: root.deviceCore04Bridge.modeNotice
@@ -189,7 +193,7 @@ Item {
                 }
                 Label {
                     objectName: "localDeviceDiagnosticsStatus"
-                    text: root.deviceCore04Bridge.status
+                    text: ProductText.statusMessage(root.deviceCore04Bridge.status)
                     color: Theme.Palette.textPrimary
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
@@ -198,9 +202,9 @@ Item {
                 Label {
                     visible: root.deviceCore04Bridge.diagnosticSummary.generatedAtUtc !== undefined
                     text: visible
-                        ? "结果：" + root.deviceCore04Bridge.diagnosticSummary.severityLabel
-                            + " · 生成于 " + root.deviceCore04Bridge.diagnosticSummary.generatedAtUtc
-                            + " · 数据库状态 " + root.deviceCore04Bridge.diagnosticSummary.databaseStateLabel
+                        ? "结果：" + ProductText.statusMessage(root.deviceCore04Bridge.diagnosticSummary.severityLabel)
+                            + " · 生成于（本机时间）" + LocalTime.fromIso(root.deviceCore04Bridge.diagnosticSummary.generatedAtUtc, true)
+                            + " · 数据状态 " + ProductText.statusMessage(root.deviceCore04Bridge.diagnosticSummary.databaseStateLabel)
                             + " · 表 " + root.deviceCore04Bridge.diagnosticSummary.tablesPresent
                             + "/" + root.deviceCore04Bridge.diagnosticSummary.tablesExpected
                         : "尚无本次自检结果。"
@@ -214,7 +218,8 @@ Item {
                     delegate: Label {
                         required property var modelData
                         Layout.fillWidth: true
-                        text: modelData.label + " · " + modelData.severityLabel + " · " + modelData.detail
+                        text: modelData.label + " · " + ProductText.statusMessage(modelData.severityLabel)
+                            + " · " + ProductText.statusMessage(modelData.detail)
                         color: modelData.severity === "error" || modelData.severity === "attention"
                             ? Theme.Palette.warningText : Theme.Palette.textMuted
                         font.pixelSize: 10
@@ -230,7 +235,7 @@ Item {
                 }
                 Label {
                     objectName: "diagnosticPackageStatus"
-                    text: root.deviceCore04Bridge.diagnosticPackageStatus
+                    text: ProductText.statusMessage(root.deviceCore04Bridge.diagnosticPackageStatus)
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -242,7 +247,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 title: "本机完整健康报告"
-                subtitle: "与脱敏分享诊断包分开，汇总本机隔离历史的完整有界范围。预览不会创建文件；确认后生成离线 HTML。候选事件不是确诊故障。"
+                subtitle: "与脱敏分享诊断包分开，汇总本机可读取范围内的历史。预览不会创建文件；确认后生成离线 HTML。候选事件不是确诊故障。"
 
                 ZDButton {
                     objectName: "previewDeviceHealthReport"
@@ -252,7 +257,7 @@ Item {
                 }
                 Label {
                     objectName: "deviceHealthReportStatus"
-                    text: root.deviceCore04Bridge.healthReportStatus
+                    text: ProductText.statusMessage(root.deviceCore04Bridge.healthReportStatus)
                     color: Theme.Palette.textPrimary
                     font.pixelSize: 11
                     wrapMode: Text.Wrap

@@ -150,9 +150,11 @@ Item {
 
     function renameStatus() {
         const preview = typeof fileRenamePreview !== "undefined" ? fileRenamePreview : null
-        if (preview && preview.enabled)
-            return "仅合成目录可生成预览；真实重命名执行保持锁定"
-        return "真实重命名能力保持锁定；预览未接入当前会话"
+        if (!preview || !preview.enabled)
+            return "预览服务未连接；不会修改文件。"
+        if (preview.readOnlyMode === true)
+            return "可查看已授权目录的只读重命名预览；实际修改文件暂未开放，目录安全核查仍未完成。"
+        return "当前仅提供受限预览；不会修改文件。"
     }
 
     function historyStatus() {
@@ -329,7 +331,7 @@ Item {
                     Layout.fillWidth: true
                     spacing: 8
                     Label {
-                        text: "外观偏好仅保存到 V2 偏好文件，不影响业务数据。"
+                        text: "外观偏好仅保存在本机，不影响工作数据。"
                         color: Theme.Palette.infoText
                         font.pixelSize: Theme.Metrics.secondaryText
                         elide: Text.ElideRight
@@ -346,7 +348,7 @@ Item {
                 Label {
                     objectName: "settingsSafetyNotice"
                     visible: root.safetyDetailsExpanded
-                    text: root.modeSummary() + " 主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。"
+                    text: root.modeSummary() + "主题和密度保存在界面偏好设置中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不修改本地数据，也不改变 Windows 显示缩放，不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。"
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -491,7 +493,7 @@ Item {
                         SettingsRow {
                             objectName: "settingsThemeRow"
                             title: "界面主题"
-                            description: "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。"
+                            description: "浅色或深色，保存到界面偏好设置；不会自动跟随 Windows 系统主题。"
                             statusText: Theme.Palette.themeMode === "dark" ? "深色" : "浅色"
                             statusColor: Theme.Palette.accentText
                             controlWidth: 208
@@ -549,7 +551,7 @@ Item {
                         SettingsRow {
                             objectName: "settingsDensityRow"
                             title: "内容密度"
-                            description: "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。"
+                            description: "标准或紧凑控件间距，保存到界面偏好设置；不会修改系统显示缩放。"
                             statusText: Theme.Palette.densityMode === "compact" ? "紧凑" : "标准"
                             statusColor: Theme.Palette.accentText
                             controlWidth: 208
@@ -786,10 +788,10 @@ Item {
                             objectName: "settingsWorkspaceStatus"
                             title: "工作空间列表与保存"
                             description: root.isProductSession()
-                                ? "工作空间保存在掌灯 V2 专属本机数据库；启动仍需独立预览和逐次确认。"
+                                ? "工作空间保存在本地数据中；启动仍需单独预览和逐次确认。"
                                 : (typeof shell !== "undefined" && shell && shell.sessionMode === "demo"
                                     ? "默认演示数据保存在内存中，不会提交到本机配置。"
-                                    : "本次隔离实验可能写入临时工作空间数据库；关闭应用后清理。")
+                                    : "临时测试模式可能保存工作空间示例；关闭应用后清理。")
                             statusText: root.workspaceStatus()
                             statusColor: typeof workspaceCore !== "undefined" && workspaceCore && workspaceCore.enabled
                                 && !(typeof shell !== "undefined" && shell && shell.sessionMode === "demo")
@@ -837,7 +839,7 @@ Item {
                         SettingsRow {
                             objectName: "settingsRenameStatus"
                             title: "重命名预览"
-                            description: "只在明确启用的合成目录生成预览并核查取消；不确认执行。"
+                            description: "在已授权目录中查看重命名预览；不执行文件修改。"
                             statusText: root.renameStatus()
                             statusColor: typeof fileRenamePreview !== "undefined" && fileRenamePreview && fileRenamePreview.enabled
                                 ? Theme.Palette.infoText : Theme.Palette.warningText
@@ -944,14 +946,14 @@ Item {
                         SettingsRow {
                             title: "偏好保存"
                             description: root.isProductSession()
-                                ? "界面偏好保存在 V2 专属本机资料区；只含主题、密度与应用内快捷键。"
-                                : "隔离实验界面偏好保存在 V2 实验资料区；只含主题、密度与应用内快捷键。"
+                                ? "界面偏好设置保存在本机；只包含主题、密度与应用内快捷键。"
+                                : "当前临时会话的界面偏好仅供本次使用；不会写入正式个人资料。"
                             statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: Theme.Palette.infoText
                         }
                         SettingsRow {
                             title: "窗口与系统缩放"
-                            description: "窗口可按 Windows 常规方式调整大小；V2 不会修改系统 DPI。"
+                            description: "窗口可按 Windows 常规方式调整大小；掌灯不会修改系统显示设置。"
                             statusText: "不会改变 Windows 显示缩放"
                             statusColor: Theme.Palette.infoText
                         }
@@ -1034,7 +1036,7 @@ Item {
                         }
                         SettingsRow {
                             title: "偏好数据"
-                            description: "主题、密度与应用内快捷键保存在 V2 专属偏好文件中，与业务数据库分开。"
+                            description: "主题、密度与应用内快捷键保存在独立的界面偏好设置中，与本地业务数据分开。"
                             statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: Theme.Palette.infoText
                         }
@@ -1062,7 +1064,7 @@ Item {
             spacing: 12
             Label {
                 objectName: "restoreSettingsScope"
-                text: "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。"
+                text: "确认后将主题和内容密度恢复为浅色、标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape。只会更新界面偏好设置，不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件或本地业务数据。若保存失败，当前显示值仍生效，但相应设置可能无法在下次启动恢复。"
                 color: Theme.Palette.textBody
                 font.pixelSize: 11
                 wrapMode: Text.Wrap

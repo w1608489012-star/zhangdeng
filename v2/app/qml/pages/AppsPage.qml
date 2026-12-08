@@ -3,11 +3,14 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 import "../theme" as Theme
+import "../components/LocalTime.js" as LocalTime
+import "../components/ProductText.js" as ProductText
 
 Item {
     id: root
     objectName: "appsPage"
     signal navigate(string route)
+    readonly property bool productSession: typeof shell !== "undefined" && shell.sessionMode === "product"
     readonly property int appTwoColumnBreakpoint: 1040
     // App.qml is also loaded by narrow tests that exercise the existing approval drill.
     property var executionBridge: (typeof appExecution !== "undefined" && appExecution !== null)
@@ -74,7 +77,9 @@ Item {
                         font.weight: Font.Bold
                     }
                     Label {
-                        text: "查看合成应用登记状态，明确预览并管理单个目标授权。"
+                        text: root.productSession
+                            ? "查看本机应用登记状态；启动前仍需核对并明确确认。"
+                            : "查看合成应用登记状态；启动前仍需核对并明确确认。"
                         color: Theme.Palette.textMuted
                         font.pixelSize: 11
                         wrapMode: Text.Wrap
@@ -88,8 +93,9 @@ Item {
                     implicitHeight: modeLabel.implicitHeight + 12
                     Label {
                         id: modeLabel
-                        text: appCatalog.enabled ? "临时应用实验"
-                            : root.userApplicationBridge.enabled ? "持久化会话" : "功能演示"
+                        text: appCatalog.enabled ? "临时测试模式 · 应用登记"
+                            : root.productSession ? "本地数据会话"
+                            : root.userApplicationBridge.enabled ? "临时测试模式 · 工作空间接入" : "演示模式"
                         color: appCatalog.enabled || root.userApplicationBridge.enabled
                             ? Theme.Palette.warningMuted : Theme.Palette.textMuted
                         font.pixelSize: 10
@@ -109,8 +115,8 @@ Item {
                 Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
                 warning: true
                 text: root.userApplicationBridge.enabled
-                    ? root.userApplicationBridge.status
-                        + " 应用登记与授权来自同一 V1 服务；登记不等于授权，授权也不等于启动。"
+                    ? ProductText.statusMessage(root.userApplicationBridge.status)
+                        + " 应用登记与启动授权分别管理；登记不等于授权，授权也不等于启动。"
                     : appCatalog.modeNotice
             }
 
@@ -120,7 +126,7 @@ Item {
                 visible: root.userApplicationBridge.enabled
                 Layout.fillWidth: true
                 title: "已登记的本机应用"
-                subtitle: "每个目标都按当前文件身份和 V1 授权事实重新核验。独立启动和工作空间启动都须分别预览并逐次确认。"
+                subtitle: "每个目标都会重新核对文件身份和当前授权。单独启动或通过工作空间启动，均须分别预览并逐次确认。"
 
                 Flow {
                     Layout.fillWidth: true
@@ -161,7 +167,7 @@ Item {
                                 }
                                 Label {
                                     text: modelData.authorized
-                                        ? "V1 目标启动授权已启用；仍需工作空间逐次确认。"
+                                        ? "已获得应用启动授权；仍需在每次启动前确认。"
                                         : (modelData.reason || "当前不可启动；请重新核验。")
                                     color: modelData.authorized
                                         ? Theme.Palette.dataSecondary : Theme.Palette.warningText
@@ -197,7 +203,7 @@ Item {
                 visible: root.userApplicationBridge.enabled
                 Layout.fillWidth: true
                 title: "单应用独立启动"
-                subtitle: "使用 V1 TaskService、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。"
+                subtitle: "登记、授权与启动分别核对；完成授权后，当前启动仍需预览并确认。"
 
                 StatusNotice {
                     objectName: "appDirectLaunchSafetyNotice"
@@ -241,7 +247,7 @@ Item {
                     }
                     ZDButton {
                         objectName: "recoverDirectApplicationLaunch"
-                        text: "只读核验 UNKNOWN"
+                        text: "刷新核对启动结果"
                         visible: root.directLaunchBridge.unresolved
                         enabled: root.directLaunchBridge.unresolved
                         onClicked: root.directLaunchBridge.recoverReadOnly()
@@ -280,7 +286,7 @@ Item {
                     Label { text: "任务结果"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
                     Label {
                         objectName: "appDirectLaunchStatus"
-                        text: root.directLaunchBridge.status
+                        text: ProductText.statusMessage(root.directLaunchBridge.status)
                         color: root.directLaunchBridge.unresolved
                             ? Theme.Palette.warningText : Theme.Palette.textBody
                         wrapMode: Text.Wrap
@@ -299,7 +305,7 @@ Item {
                            : "已证明进程创建；当前运行状态未知。")
                         : (root.directLaunchBridge.unresolved
                            ? "进程创建事实未知；不可重试。"
-                           : "V1 未确认进程创建。")
+                           : "尚未确认启动请求已创建进程。")
                     color: root.directLaunchBridge.unresolved
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
                     wrapMode: Text.Wrap
@@ -307,7 +313,7 @@ Item {
                 }
                 Label {
                     objectName: "appDirectLaunchStatusNotice"
-                    text: root.directLaunchBridge.status
+                    text: ProductText.statusMessage(root.directLaunchBridge.status)
                     color: root.directLaunchBridge.unresolved
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
                     wrapMode: Text.Wrap
@@ -466,7 +472,7 @@ Item {
                         font.pixelSize: 10
                         wrapMode: Text.Wrap
                     }
-                    Label { text: "V1 权限门"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "权限状态"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
                     Label {
                         objectName: "appPermissionCheckState"
                         text: appCatalog.selected.permission_check_text || "未核验"
@@ -477,7 +483,7 @@ Item {
                     Label { text: "实际执行"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
                     Label {
                         objectName: "appExecutionState"
-                        text: appCatalog.selected.execution_text || "本批应用启动锁定"
+                        text: appCatalog.selected.execution_text || "当前未开放；不会启动应用"
                         color: Theme.Palette.warningText
                         font.pixelSize: 10
                     }
@@ -485,7 +491,7 @@ Item {
 
                 Label {
                     objectName: "appSelectedStatus"
-                    text: appCatalog.selected.status_text || "应用目录未连接"
+                    text: ProductText.statusMessage(appCatalog.selected.status_text || "应用目录未连接")
                     color: appCatalog.selected.has_conflict
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
                     font.pixelSize: 10
@@ -615,7 +621,7 @@ Item {
 
                 Label {
                     objectName: "appLaunchPreviewStatus"
-                    text: appLaunchPreview.status
+                    text: ProductText.statusMessage(appLaunchPreview.status)
                     color: appLaunchPreview.status.startsWith("未知")
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
                     font.pixelSize: 10
@@ -636,7 +642,7 @@ Item {
                 Label {
                     objectName: "appHistoryTruncatedNotice"
                     visible: appCatalog.historyTruncated
-                    text: appCatalog.historyNotice
+                    text: ProductText.statusMessage(appCatalog.historyNotice)
                     color: Theme.Palette.warningText
                     font.pixelSize: 10
                 }
@@ -661,7 +667,7 @@ Item {
                             Layout.fillWidth: true
                         }
                         Label {
-                            text: modelData.occurred_at
+                            text: "本机时间 " + LocalTime.fromIso(modelData.occurred_at, true)
                             color: Theme.Palette.textSubtle
                             font.pixelSize: 10
                         }
@@ -684,21 +690,21 @@ Item {
                 Layout.fillWidth: true
                 Layout.bottomMargin: 20
                 title: "启动预览任务历史"
-                subtitle: "按当前合成目标读取 V1 任务、任务事件与权限审计；仅浏览不会创建任务或写入数据库。"
+                subtitle: "按当前所选目标读取本机任务、事件与权限记录；浏览不会新增任务或更改数据。"
 
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
                         objectName: "appLaunchHistoryNotice"
                         visible: appLaunchPreview.historyTruncated
-                        text: appLaunchPreview.historyNotice
+                        text: ProductText.statusMessage(appLaunchPreview.historyNotice)
                         color: Theme.Palette.warningText
                         font.pixelSize: 10
                         Layout.fillWidth: true
                     }
                     ZDButton {
                         objectName: "appLaunchHistoryRefreshButton"
-                        text: "只读刷新"
+                        text: "刷新记录"
                         enabled: appLaunchPreview.enabled
                         onClicked: appLaunchPreview.refreshHistory()
                     }
@@ -722,7 +728,7 @@ Item {
                             font.pixelSize: 10
                         }
                         Label {
-                            text: modelData.status_text
+                            text: ProductText.statusMessage(modelData.status_text)
                             color: modelData.status_text.startsWith("未知")
                                 ? Theme.Palette.warningText : Theme.Palette.textMuted
                             font.pixelSize: 10
@@ -730,7 +736,7 @@ Item {
                             Layout.fillWidth: true
                         }
                         Label {
-                            text: modelData.occurred_at
+                            text: "本机时间 " + LocalTime.fromIso(modelData.occurred_at, true)
                             color: Theme.Palette.textSubtle
                             font.pixelSize: 10
                         }
@@ -738,7 +744,7 @@ Item {
                 }
                 Label {
                     visible: appLaunchPreview.history.length === 0
-                    text: "当前合成目标尚无启动预览任务。"
+                    text: "当前目标尚无启动预览记录。"
                     color: Theme.Palette.textSubtle
                     font.pixelSize: 10
                 }
@@ -749,8 +755,8 @@ Item {
                 Layout.alignment: Qt.AlignTop
                 visible: root.executionBridge.enabled
                 Layout.fillWidth: true
-                title: "固定测试替身模拟"
-                subtitle: "明确确认会消费 V1 一次性授权并记录模拟结果。只调用进程内固定替身，不启动真实应用。"
+                title: "模拟启动测试"
+                subtitle: "每次确认会使用本次单次许可并记录模拟结果。仅调用内置模拟流程，不会启动真实应用。"
 
                 StatusNotice {
                     objectName: "appExecutionSafetyNotice"
@@ -846,7 +852,7 @@ Item {
                 }
                 Label {
                     objectName: "appExecutionStatus"
-                    text: root.executionBridge.status
+                    text: ProductText.statusMessage(root.executionBridge.status)
                     color: root.executionBridge.status.startsWith("未知")
                            || root.executionBridge.status.startsWith("执行结果")
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
@@ -863,12 +869,12 @@ Item {
                 Layout.fillWidth: true
                 Layout.bottomMargin: 20
                 title: "模拟任务与结果"
-                subtitle: "只读显示所选合成目标的 V1 任务、执行门和结果审计核验；浏览不会新增记录。"
+                subtitle: "只读显示当前目标的任务、许可检查与结果记录；浏览不会新增记录。"
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
                         visible: root.executionBridge.historyTruncated
-                        text: root.executionBridge.historyNotice
+                        text: ProductText.statusMessage(root.executionBridge.historyNotice)
                         color: Theme.Palette.warningText
                         font.pixelSize: 10
                         Layout.fillWidth: true
@@ -895,14 +901,14 @@ Item {
                         height: 36
                         Label { text: modelData.task_text; color: Theme.Palette.textBody; font.pixelSize: 10 }
                         Label {
-                            text: modelData.status_text
+                            text: ProductText.statusMessage(modelData.status_text)
                             color: modelData.status_text.startsWith("未知")
                                 ? Theme.Palette.warningText : Theme.Palette.textMuted
                             font.pixelSize: 10
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
-                        Label { text: modelData.occurred_at; color: Theme.Palette.textSubtle; font.pixelSize: 10 }
+                        Label { text: "本机时间 " + LocalTime.fromIso(modelData.occurred_at, true); color: Theme.Palette.textSubtle; font.pixelSize: 10 }
                     }
                 }
                 Label {
@@ -917,7 +923,7 @@ Item {
                 objectName: "appCatalogStatus"
                 Layout.fillWidth: true
                 Layout.bottomMargin: 16
-                text: appCatalog.status
+                text: ProductText.statusMessage(appCatalog.status)
                 color: Theme.Palette.textMuted
                 font.pixelSize: 10
                 wrapMode: Text.Wrap
@@ -973,7 +979,7 @@ Item {
             Label {
                 objectName: "appActionConfirmationSummary"
                 text: (actionDialog.openedPreview.summary || "")
-                    + "\n\n此处只修改本次隔离实验记录；应用启动仍锁定。"
+                      + "\n\n此操作只更新技能登记状态；不会启动应用或授予启动权限。"
                 color: Theme.Palette.textBody
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
@@ -1074,7 +1080,7 @@ Item {
                 id: executionWarningAcknowledgement
                 objectName: "appExecutionWarningAcknowledgement"
                 visible: Boolean(executionConfirmationDialog.openedPreview.warning_required)
-                text: "我已阅读资源说明，理解将消费一次性授权并写入模拟结果。"
+                text: "我已阅读资源说明，理解本次会使用单次许可并记录模拟结果。"
                 checked: false
             }
             Label {
@@ -1120,13 +1126,13 @@ Item {
         contentItem: ColumnLayout {
             spacing: 10
             Label {
-                text: "此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。"
+                text: "此操作会为当前已登记应用开启启动许可，不会立即启动应用；每次启动仍需重新生成预览并明确确认。"
                 color: Theme.Palette.textBody
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
             Label {
-                text: root.userApplicationBridge.status
+                text: ProductText.statusMessage(root.userApplicationBridge.status)
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -1221,7 +1227,7 @@ Item {
                 checked: false
             }
             Label {
-                text: "确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。"
+                text: "确认后将使用本次单次许可请求启动应用。掌灯不保证应用已完全加载，也不会在失败或结果待核对时自动重试。"
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -1330,8 +1336,8 @@ Item {
             }
             Label {
                 text: appLaunchPreview.drillAvailable
-                    ? "确认后 V1 会写入批准审计，系统立即尝试取消准确任务；启动器与执行许可消费均未接线。"
-                    : "执行消费者隔离未能证明；本次仅可取消预览，肯定授权演练已锁定。"
+                    ? "确认后会记录本次批准，并立即尝试取消指定任务；实际启动与执行许可消费尚未开放。"
+                    : "当前无法确认执行边界，演练保持锁定；本次仅可取消预览。"
                 color: Theme.Palette.warningText
                 font.pixelSize: 10
                 wrapMode: Text.Wrap

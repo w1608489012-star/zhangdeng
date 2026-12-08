@@ -35,7 +35,7 @@ class CommandSearchResult:
     def to_dict(self) -> dict[str, object]:
         if self.is_workspace:
             if self.catalog_enabled:
-                availability = "目录当前可用；本批仅查看配置，不执行。"
+                availability = "目录当前可用；这里只查看配置，不会执行。"
             else:
                 reason = _safe_text(self.unavailable_reason) or "当前目录不允许启动"
                 availability = f"不可启动：{reason}；仍可复核后只读查看配置。"
@@ -51,13 +51,13 @@ class CommandSearchResult:
             elif self.target_type in {"application", "directory", "workflow"}:
                 availability = "对象身份将在页面内再次核验；这里只导航和定位，不执行。"
             else:
-                availability = "本批未接入此功能，不执行。"
+                availability = "当前未接入此功能，不会执行。"
         else:
             reason = _safe_text(self.unavailable_reason) or "目录状态受限"
             if self.target_type in {"application", "directory", "workflow"}:
                 availability = f"当前受限：{reason}；仍可打开详情复核，不执行。"
             else:
-                availability = f"受限：{reason}；本批未接入，不执行。"
+                availability = f"当前受限：{reason}；不会执行。"
         return {
             "command_id": self.command_id,
             "name": self.name,
@@ -78,7 +78,7 @@ class CommandSearchResult:
                 "查看配置" if self.is_workspace else
                 "打开分类" if self.target_type == "ui_feature" and self.feature_section else
                 "定位页面" if self.target_type == "ui_feature" else
-                "本批未接入"
+                "当前不可用"
             ),
             "feature_route": self.feature_route or "",
             "feature_section": self.feature_section or "",
@@ -96,6 +96,12 @@ _DYNAMIC_TARGET_ROUTES = {
     "application": "workspace",
     "directory": "files",
     "workflow": "workflow-center",
+}
+
+_DYNAMIC_TARGET_LABELS = {
+    "application": "工作空间",
+    "directory": "文件工具",
+    "workflow": "工作流中心",
 }
 
 
@@ -163,9 +169,9 @@ class CommandNavigation:
         route_intent = command.route_intent
         if workspace_id is not None:
             purpose = (
-                "“准备”查询只定位此配置；本批不准备启动计划或执行。"
+                "此入口只定位配置；不会启动计划或执行。"
                 if route_intent == "prepare_workspace"
-                else "打开配置查看名称、说明和登记状态；本批不执行授权启动。"
+                else "打开配置查看名称、说明和登记状态；不会授权或启动。"
             )
         else:
             purpose = _safe_text(command.purpose)
@@ -265,7 +271,7 @@ class CommandNavigation:
         elif self.catalog_notice:
             self.status = f"找到 {len(self.results)} 项。{self.catalog_notice}"
         elif len(self.results) >= MAX_RESULTS:
-            self.status = f"显示 {MAX_RESULTS} 项（V1 单次搜索上限）；可能还有更多匹配结果。"
+            self.status = f"显示 {MAX_RESULTS} 项（单次搜索最多显示这些结果）；可能还有更多匹配项。"
         else:
             self.status = f"找到 {len(self.results)} 项；尚未选择，Enter 不会自动选择第一项。"
         return self.results
@@ -277,7 +283,7 @@ class CommandNavigation:
         result = self.results[index]
         self._set_selection(result.command_id)
         self.status = (
-            f"已选择：{result.name}。按 Enter 确认；本批不执行任何命令。"
+            f"已选择：{result.name}。按 Enter 确认；本次只定位，不执行命令。"
         )
         return True
 
@@ -296,23 +302,23 @@ class CommandNavigation:
         self._assert_owner_thread()
         selected = self.selected_result
         if selected is None:
-            self.status = "请先用方向键或鼠标明确选择一项；没有自动选择或执行。"
+            self.status = "请先用方向键或鼠标明确选择一项；不会自动选择或执行。"
             return NavigationDecision(False, message=self.status)
         if not selected.is_workspace:
             target_type = str(selected.target_type or "")
-            route = _DYNAMIC_TARGET_ROUTES.get(target_type)
-            if route is not None:
+            route_label = _DYNAMIC_TARGET_LABELS.get(target_type)
+            if route_label is not None:
                 latest, reason = self.validate_dynamic_target(selected)
                 if latest is None:
                     self.status = reason
                     return NavigationDecision(False, message=self.status)
                 message = (
-                    f"已核验目录对象身份，可定位到{route}页面；"
+                    f"已核验目录对象身份，可定位到{route_label}页面；"
                     "页面将再次检查目标状态。本次只导航，不执行、不授权。"
                 )
                 self.status = message
                 return NavigationDecision(True, str(latest.target_id or ""), message)
-            self.status = "该目录入口本批未接入；没有执行、启动或打开任何内容。"
+            self.status = "该目录入口暂未开放；没有执行、启动或打开任何内容。"
             return NavigationDecision(False, message=self.status)
 
         workspace_id = selected.workspace_id or ""
@@ -334,7 +340,7 @@ class CommandNavigation:
             latest is not None and latest.target_version != selected_version
         ):
             message = (
-                f"工作空间版本已更新（目录 v{selected_version or '?'}，当前 v{current.version}）；"
+                f"工作空间版本已更新（原记录版本 {selected_version or '未知'}，当前为 {current.version}）；"
                 "未使用旧结果。请从刷新后的结果重新选择。"
             )
             self._refresh_results_preserving_selection()
@@ -385,17 +391,17 @@ class CommandNavigation:
             restriction = f"不能启动：{reason}。" if reason else ""
             self.status = (
                 f"“准备”意图只定位到 v{current.version} 配置。{restriction}"
-                "本批不准备启动计划、不申请授权、不执行。"
+                "当前不会生成启动计划、申请许可或执行。"
             )
         elif latest.unavailable_reason:
             reason = _safe_text(latest.unavailable_reason)
             self.status = (
                 f"已定位到 v{current.version} 配置。不能启动：{reason}；"
-                "本批仅查看配置，不申请授权或执行。"
+                "当前仅查看配置，不申请许可或执行。"
             )
         else:
             self.status = (
-                f"已定位到 v{current.version} 配置；本批仅查看，不执行授权启动。"
+                f"已定位到 v{current.version} 配置；当前仅查看，不会按许可启动。"
             )
         self.editor.status = self.status
         return NavigationDecision(True, workspace_id, self.status)

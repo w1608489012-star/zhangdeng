@@ -1444,7 +1444,7 @@ class FileSearchAdapter:
         if self._skipped_links:
             text += f"跳过链接或重解析点 {self._skipped_links} 项。"
         if self._truncated:
-            text += "结果达到 V1 资源上限；计数不是整个目录的精确总数。"
+            text += "已达到单次安全扫描上限；当前计数不是整个目录的精确总数。"
         if context["cancel_event"].is_set():
             text += "取消请求到达时，V1 已先记录搜索完成。"
         self._set_status("completed", text + "目标文件未被修改；任务与审计写入临时数据库。")

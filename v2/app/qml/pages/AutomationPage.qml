@@ -2,12 +2,14 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
     id: root
     objectName: "automationCenterPage"
     signal navigate(string route)
+    readonly property bool productSession: typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
     readonly property bool automationBridgeConnected:
         typeof automationRules !== "undefined" && automationRules !== null
     property var automationBridge: root.automationBridgeConnected ? automationRules : ({
@@ -52,6 +54,40 @@ Item {
     property string draftStatus: "规则服务未连接；当前内容仅为本地草稿。"
     property string pendingAuthorizationToken: ""
     property string pendingManualRunToken: ""
+
+    function actionTypeLabel(action) {
+        const type = typeof action === "object" && action !== null ? String(action.type || "") : String(action || "")
+        const labels = {
+            record_event: "记录本地活动",
+            diagnostic_summary: "生成诊断摘要",
+            notification: "显示应用内提醒",
+            workspace_confirmation: "创建待确认的工作空间计划",
+            start_workflow: "请求运行已授权工作流"
+        }
+        return labels[type] || "动作待核对"
+    }
+
+    function eventTypeLabel(value) {
+        const labels = {
+            approval_requested: "请求审批", approval_granted: "已批准",
+            approval_denied: "已拒绝", run_started: "开始运行",
+            run_completed: "运行完成", run_failed: "运行失败",
+            run_cancelled: "已取消", step_started: "步骤开始",
+            step_completed: "步骤完成", step_failed: "步骤失败",
+            step_skipped: "步骤跳过", unresolved: "结果待核对"
+        }
+        return labels[String(value || "")] || "活动记录"
+    }
+
+    function actionPreviewText(action) {
+        if (!action || typeof action !== "object")
+            return actionTypeLabel(action)
+        const parts = [actionTypeLabel(action)]
+        if (action.title) parts.push(String(action.title))
+        if (action.note) parts.push(String(action.note))
+        if (action.message) parts.push(String(action.message))
+        return parts.join(" · ")
+    }
 
     function selectSection(value) {
         if (["rules", "editor", "activity", "runs", "plan"].indexOf(value) < 0)
@@ -169,7 +205,7 @@ Item {
         ruleConfirmDialog.intentKind = "authorization"
         var detail = root.automationBridge.selectedDetail
         if (!enabled) {
-            ruleConfirmDialog.previewSummary = "将按 V1 原有授权服务停用总开关或当前规则；排队项可能被跳过。不会启动新任务。"
+            ruleConfirmDialog.previewSummary = "将停用自动化总开关或当前规则；尚未开始的排队项可能被跳过。不会启动新任务。"
         } else if (!root.automationBridge.scheduleMode) {
             ruleConfirmDialog.previewSummary = "将明确启用自动化总开关或当前规则授权。启用总开关不会启用全部规则；手动运行仍须逐次预览和确认。"
         } else if (!ruleAuthorization) {
@@ -192,8 +228,8 @@ Item {
                     ? "\n" + root.automationBridge.scheduleOccurrenceWarning : "")
         } else if (detail && detail.definition.trigger.type === "device_event") {
             ruleConfirmDialog.previewSummary = "规则：“" + detail.name + "” · v" + detail.version
-                + "\n触发条件：V1 设备事件 " + detail.definition.trigger.event
-                + "\n动作：" + detail.definition.action.type
+                + "\n触发条件：设备状态变化"
+                + "\n动作：" + root.actionPreviewText(detail.definition.action)
                 + "\n设备监测必须由用户显式开启；本规则不创建后台监听器。"
         } else {
             ruleConfirmDialog.previewSummary = "规则：“" + (detail ? detail.name : "未知规则")
@@ -249,10 +285,14 @@ Item {
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
                 warning: true
-                        text: root.automationBridge.scheduleMode
-                    ? "本机定时隔离实验：支持一次性、每日和每周规则，以及本地记录/隔离历史摘要。总开关与每条规则分别授权；授权后，到点将自动执行本地动作。仅掌灯运行期间检查，不提供关闭期间的后台调度或补执行。无通知、文件操作、应用启动、联网或后台常驻。"
+                text: root.automationBridge.scheduleMode
+                    ? (root.productSession
+                        ? "自动化规则保存在本地。总开关与每条规则分别授权；启用后仅在掌灯运行期间按设定时间触发，不会补执行错过的时段，也不会后台常驻。动作仍受各自权限与确认要求约束。"
+                        : "临时测试模式：支持一次性、每日和每周规则及本地活动记录。总开关与每条规则分别授权；仅掌灯运行期间检查，不会补执行错过的时段，也不会联网或后台常驻。")
                     : root.automationBridge.manualRunEnabled
-                        ? "隔离手动执行实验：仅逐次手动触发已授权的本地记录或隔离历史摘要。没有定时器、设备监听器或后台消费者；不启动应用、操作文件、执行工作流或读取正式规则。"
+                        ? (root.productSession
+                            ? "手动触发仍需逐次预览与确认。应用、文件、工作流及权限操作各自遵循独立授权，不会由此开放其他执行能力。"
+                            : "隔离手动执行实验：仅逐次手动触发已授权的本地活动记录或历史摘要。不会启动应用、操作文件或执行工作流。")
                         : "隔离规则配置已接入。自动化总开关及规则保持关闭；这里只保存受限配置，不调度、不触发、不发送通知、不执行工作流或启动应用。"
             }
             SectionCard {
@@ -345,11 +385,11 @@ Item {
                         Label {
                             Layout.fillWidth: true
                             text: root.automationBridge.searchRules(root.ruleSearch, root.ruleCategory).length
-                                ? "隔离规则（显示 " + root.automationBridge.searchRules(root.ruleSearch, root.ruleCategory).length
-                                    + " / " + root.automationBridge.items.length + "）"
+                                ? "自动化规则（显示 " + root.automationBridge.searchRules(root.ruleSearch, root.ruleCategory).length
+                                  + " / " + root.automationBridge.items.length + "）"
                                 : root.automationBridge.items.length
                                     ? "没有符合当前搜索和分类的规则。"
-                                    : "当前没有已保存规则；空列表来自隔离数据库回读。"
+                                    : "当前列表未显示规则；请先刷新并核对状态。"
                             color: Theme.Palette.textPrimary
                             wrapMode: Text.Wrap
                         }
@@ -429,7 +469,7 @@ Item {
                                 objectName: "automationOnceScheduleStatus"
                                 Layout.fillWidth: true
                                 warning: root.automationBridge.scheduleStatusCode !== "completed"
-                                text: root.automationBridge.scheduleStatusLabel + " · " + root.automationBridge.scheduleStatus
+                                text: root.automationBridge.scheduleStatusLabel + " · " + ProductText.statusMessage(root.automationBridge.scheduleStatus)
                             }
                             Label {
                                 Layout.fillWidth: true
@@ -442,7 +482,7 @@ Item {
                             ZDButton {
                                 objectName: "automationScheduleUnknownReview"
                                 visible: root.automationBridge.unresolved
-                                text: "只读核验定时运行结果"
+                                text: "刷新核对定时运行结果"
                                 onClicked: root.automationBridge.reviewUnresolved()
                             }
                             ZDButton {
@@ -462,7 +502,7 @@ Item {
                                 objectName: "automationManualStatus"
                                 Layout.fillWidth: true
                                 warning: root.automationBridge.statusCode !== "completed"
-                                text: root.automationBridge.manualStatus
+                                text: ProductText.statusMessage(root.automationBridge.manualStatus)
                             }
                             ZDButton {
                                 objectName: "automationManualTrigger"
@@ -479,7 +519,7 @@ Item {
                             ZDButton {
                                 objectName: "automationContinueQueuedRun"
                                 visible: root.automationBridge.currentRunState === "queued"
-                                text: "再次尝试 V1 资源准入"
+                                text: "再次检查资源状态"
                                 enabled: root.automationBridge.manualRunEnabled
                                     && !root.automationBridge.unresolved
                                 onClicked: root.automationBridge.continueQueuedRun()
@@ -489,7 +529,7 @@ Item {
                             objectName: "automationRuleLabStatus"
                             Layout.fillWidth: true
                             warning: root.automationBridge.unresolved || root.automationBridge.dirty
-                            text: root.automationBridge.status
+                            text: ProductText.statusMessage(root.automationBridge.status)
                         }
                         ZDButton {
                             objectName: "automationReviewUnknown"
@@ -562,8 +602,8 @@ Item {
                             Layout.fillWidth: true
                             Layout.columnSpan: automationLabEditor.columns
                             text: root.automationBridge.selectedRuleId
-                                ? "已保存规则 v" + root.automationBridge.selectedVersion + "；保存新版本会使其继续保持禁用。"
-                                : "新规则配置；确认后创建版本 v1，默认禁用。"
+                                ? "已保存规则第 " + root.automationBridge.selectedVersion + " 版；保存新版本后仍保持禁用。"
+                                : "新规则配置；确认后创建第 1 版，默认禁用。"
                             color: Theme.Palette.textPrimary
                             wrapMode: Text.Wrap
                         }
@@ -588,17 +628,17 @@ Item {
                             Layout.columnSpan: automationLabEditor.columns
                             title: "固定规则定义"
                             subtitle: root.automationBridge.scheduleMode
-                                ? "V1 负责手动、一次性、每日和每周触发的定义校验、日程去重、协调准入、执行锁与本地动作。"
+                                ? "掌灯会核对手动、一次性、每日和每周触发条件，并按本地记录处理重复时段、资源状态与授权。"
                                 : root.automationBridge.manualRunEnabled
                                     ? "仅允许手动触发的本地记录或隔离历史摘要；不开放脚本、通知或外部动作。"
                                     : "手动触发 → 本地记录；没有自由表达式或可执行脚本。"
                             Label {
                                 Layout.fillWidth: true
                                 text: root.automationBridge.scheduleMode
-                                    ? "仅支持手动、schedule/once、schedule/daily、schedule/weekly；动作限本地记录或隔离历史摘要。启用前会展示触发条件和动作，并明确告知授权后会在程序运行期间自动执行。不会启动外部程序或操作文件。"
+                                    ? "仅支持手动、一次性、每日或每周触发；动作限本地记录或临时测试历史摘要。启用前会展示触发条件和动作，并明确告知授权后会在程序运行期间自动执行。不会启动外部程序或操作文件。"
                                     : root.automationBridge.manualRunEnabled
                                         ? "诊断摘要只使用隔离库中的本地历史，不是正式设备诊断。运行需分别授权总开关、规则，并在预览后再次手动确认。"
-                                        : "定义只保存在临时数据库。单条规则禁用，自动化总开关关闭，不会调度或运行。"
+                                        : "定义只保存在本次临时测试数据中。单条规则禁用，自动化总开关关闭，不会调度或运行。"
                                 color: Theme.Palette.textSecondary
                                 wrapMode: Text.Wrap
                             }
@@ -630,7 +670,7 @@ Item {
                                 && root.automationBridge.draftTriggerType === "device_event"
                             Layout.fillWidth: true
                             Layout.columnSpan: automationLabEditor.columns
-                            text: "仅使用 V1 已验证的设备采样转变及事件去重。须显式启动设备监测并分别授权总开关与规则；不会后台持续监听。"
+                            text: "仅使用已记录的设备采样变化，并按规则去重。须先明确开启设备监测，再分别授权总开关与规则；不会后台持续监听。"
                             color: Theme.Palette.textSecondary
                             wrapMode: Text.Wrap
                         }
@@ -694,7 +734,7 @@ Item {
                                 && root.automationBridge.draftTriggerType === "schedule"
                             Layout.fillWidth: true
                             Layout.columnSpan: automationLabEditor.columns
-                            text: "保存只建立禁用配置。总开关与规则分别授权后，本程序才会唤醒；V1 的20秒迟到宽限、错过状态、时区换算和日程去重保持生效。"
+                                text: "保存只建立禁用配置。总开关与规则分别授权后，掌灯才会检查触发时间；错过时段不会补执行，重复时段会按本地记录核对。"
                             color: Theme.Palette.textSecondary
                             wrapMode: Text.Wrap
                         }
@@ -809,7 +849,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.columnSpan: automationLabEditor.columns
                             warning: root.automationBridge.unresolved
-                            text: root.automationBridge.status
+                            text: ProductText.statusMessage(root.automationBridge.status)
                         }
                         Flow {
                             Layout.fillWidth: true
@@ -858,7 +898,7 @@ Item {
                                 ? (root.selectedSection === "activity"
                                     ? "活动来源未接入；当前无法读取活动事实，不代表没有活动。"
                                     : "运行历史来源未接入；不能显示模拟运行、失败或完成记录。")
-                                : "只读展示 V1 隔离 SQLite 的手动运行、事件与本地活动；查看历史不会再次触发。"
+                                : "只读查看本次临时测试中的运行、事件与本地活动；查看历史不会再次触发。"
                         }
                         RowLayout {
                             visible: root.automationLabEnabled
@@ -870,7 +910,7 @@ Item {
                             }
                             Label {
                                 Layout.fillWidth: true
-                                text: root.automationBridge.manualStatus
+                                text: ProductText.statusMessage(root.automationBridge.manualStatus)
                                 color: Theme.Palette.textSecondary
                                 wrapMode: Text.Wrap
                             }
@@ -881,8 +921,8 @@ Item {
                                 required property var modelData
                                 objectName: "automationRunHistoryItem_" + modelData.runId
                                 Layout.fillWidth: true
-                                text: modelData.ruleName + " · v" + modelData.version + " · "
-                                    + modelData.actionType + " · " + modelData.stateLabel
+                                text: modelData.ruleName + " · 第 " + modelData.version + " 版 · "
+                                    + root.actionTypeLabel(modelData.actionType) + " · " + ProductText.statusMessage(modelData.stateLabel)
                                 onClicked: root.automationBridge.selectRun(modelData.runId)
                             }
                         }
@@ -894,10 +934,9 @@ Item {
                             Label {
                                 Layout.fillWidth: true
                                 text: root.automationBridge.runDetails
-                                    ? "运行 " + root.automationBridge.runDetails.runId
-                                        + " · 规则 " + root.automationBridge.runDetails.ruleId
-                                        + " · v" + root.automationBridge.runDetails.version
-                                        + " · " + root.automationBridge.runDetails.stateLabel
+                                    ? "规则“" + root.automationBridge.runDetails.ruleName + "” · 第 "
+                                        + root.automationBridge.runDetails.version + " 版 · "
+                                        + ProductText.statusMessage(root.automationBridge.runDetails.stateLabel)
                                     : "选择一条本地运行记录查看详情。"
                                 color: Theme.Palette.textPrimary
                                 wrapMode: Text.Wrap
@@ -908,7 +947,7 @@ Item {
                                 delegate: Label {
                                     required property var modelData
                                     Layout.fillWidth: true
-                                    text: modelData.event_name + " · " + modelData.state
+                                    text: root.eventTypeLabel(modelData.event_name) + " · " + ProductText.stateLabel(modelData.state)
                                     color: Theme.Palette.textSecondary
                                     wrapMode: Text.Wrap
                                 }
@@ -990,21 +1029,21 @@ Item {
                 objectName: "automationRulePreviewSummary"
                 text: ruleConfirmDialog.intentKind === "authorization" ? ruleConfirmDialog.previewSummary
                     : ruleConfirmDialog.intentKind === "delete"
-                    ? "将软删除规则“" + (root.automationBridge.selectedDetail ? root.automationBridge.selectedDetail.name : "未知规则")
-                        + "”（v" + root.automationBridge.selectedVersion + "）。V1 会保留历史记录和审计；不会删除运行记录或执行动作。"
+                    ? "将移除规则“" + (root.automationBridge.selectedDetail ? root.automationBridge.selectedDetail.name : "未知规则")
+                        + "”（第 " + root.automationBridge.selectedVersion + " 版）。本机历史与操作记录会保留；不会删除运行记录或执行动作。"
                     : "规则名称：“" + root.automationBridge.draftName + "”\n说明：" + root.automationBridge.draftDescription
                         + "\n定义：" + (root.automationBridge.scheduleMode
-                            ? root.scheduleDraftSummary() + " → " + root.automationBridge.draftActionType
+                            ? root.scheduleDraftSummary() + " → " + root.actionTypeLabel(root.automationBridge.draftActionType)
                             : root.automationBridge.manualRunEnabled
-                                ? root.automationBridge.draftActionType : "手动触发 → 本地记录（固定）") + "\n版本："
+                                ? root.actionTypeLabel(root.automationBridge.draftActionType) : "手动触发 → 本地记录（固定）") + "\n版本："
                         + (root.automationBridge.selectedRuleId
-                            ? "v" + root.automationBridge.selectedVersion + " → v" + (root.automationBridge.selectedVersion + 1)
-                            : "新建 v1")
+                            ? "第 " + root.automationBridge.selectedVersion + " 版 → 第 " + (root.automationBridge.selectedVersion + 1) + " 版"
+                            : "新建第 1 版")
                         + (root.automationBridge.scheduleMode
                             ? "\n此时只保存禁用规则配置；仍需分别明确授权总开关与规则。定时规则获授权后，到点会在本程序运行期间自动执行本地动作。"
                             : root.automationBridge.manualRunEnabled
-                                ? "\n仅保存本次隔离规则配置，不会自动触发。"
-                                : "\n仅写入本次隔离 SQLite；总开关关闭、规则禁用，不创建运行、计划或通知。")
+                                ? "\n仅保存本次临时测试规则配置，不会自动触发。"
+                                : "\n仅保存本次临时测试配置；总开关关闭、规则禁用，不创建运行、计划或通知。")
                         + (root.automationBridge.scheduleMode
                             && root.automationBridge.scheduleOccurrenceWarning
                             ? "\n" + root.automationBridge.scheduleOccurrenceWarning : "")
@@ -1044,19 +1083,18 @@ Item {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 text: root.automationBridge.manualPreview
-                    ? "规则：“" + root.automationBridge.manualPreview.ruleName + "” · ID "
-                        + root.automationBridge.manualPreview.ruleId + " · v"
-                        + root.automationBridge.manualPreview.version
+                    ? "规则：“" + root.automationBridge.manualPreview.ruleName + "” · 第 "
+                        + root.automationBridge.manualPreview.version + " 版"
                         + "\n触发：用户手动触发；不会自动调度。\n动作："
-                        + JSON.stringify(root.automationBridge.manualPreview.action)
-                        + "\n预计仅写入一条隔离 V1 运行事件链和一条本地活动。不会执行应用、文件、工作流或权限消费。"
+                        + root.actionPreviewText(root.automationBridge.manualPreview.action)
+                        + "\n这次操作不会执行应用、文件或工作流，也不会授予权限。"
                     : "预览已失效；没有创建运行。"
                 color: Theme.Palette.textBody
             }
             StatusNotice {
                 Layout.fillWidth: true
                 warning: true
-                text: "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。"
+                text: "诊断摘要（如适用）只读取本地历史记录，不代表设备诊断结论。再次确认后仅会执行预览中明确列出的动作。"
             }
             RowLayout {
                 Layout.fillWidth: true

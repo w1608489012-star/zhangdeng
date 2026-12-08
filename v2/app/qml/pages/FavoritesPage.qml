@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
@@ -129,7 +130,8 @@ Item {
         }
         const item = favoritesBridge.resolve(index)
         if (!item || !item.available) {
-            statusText = item && item.availability ? String(item.availability) : "入口已失效；没有导航。"
+            statusText = item && item.availability
+                ? ProductText.statusMessage(item.availability) : "入口已失效；没有导航。"
             return false
         }
         navigateTarget(String(item.route), String(item.kind), String(item.token))
@@ -158,7 +160,7 @@ Item {
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
                 text: root.favoritesBridge
-                    ? root.favoritesBridge.diskStatus + " 收藏仅保存入口身份与显示名称；打开目标仍经过页面安全守卫，不授予权限。"
+                    ? ProductText.statusMessage(root.favoritesBridge.diskStatus) + " 收藏仅保存入口身份与显示名称；打开目标仍经过页面安全守卫，不授予权限。"
                     : "选择、排序和移除只改变本次页面会话中的入口列表。当前页面不连接持久化收藏；导航仍由统一守卫处理，不改变目标权限。"
             }
             SectionCard {
@@ -178,7 +180,7 @@ Item {
                     objectName: "favoritesActionStatus"
                     Layout.fillWidth: true
                     visible: root.statusText.length > 0
-                    text: root.statusText
+                    text: ProductText.statusMessage(root.statusText)
                     warning: root.statusText.indexOf("失败") >= 0
                         || root.statusText.indexOf("不可用") >= 0
                         || root.statusText.indexOf("失效") >= 0
@@ -202,7 +204,7 @@ Item {
                                 if (!root.favoritesBridge)
                                     return "本次会话入口"
                                 const source = String(modelData.source || "")
-                                const availability = String(modelData.availability || "")
+                                const availability = ProductText.statusMessage(modelData.availability)
                                 return [source, availability].filter(function(value) {
                                     return value.length > 0
                                 }).join(" · ")

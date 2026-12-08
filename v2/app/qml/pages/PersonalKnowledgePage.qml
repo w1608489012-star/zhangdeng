@@ -2,12 +2,17 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
     id: root
     objectName: "personalKnowledgePage"
     property string pendingSelectionToken: ""
+
+    function formatUserBytes(value) {
+        return ProductText.byteSize(value)
+    }
 
     function syncIndexTab() {
         const active = root.visible && knowledgeTabs.currentIndex === 1
@@ -134,8 +139,8 @@ Item {
             visible: knowledgeTabs.currentIndex === 0
             warning: true
             text: personalKnowledge.persistentMode
-                ? "闪记保存在掌灯 V2 独立本地私人资料库中，可在下次启动后读取。资料正文不会进入主业务数据库、任务审计或日志；本地处理，不读取剪贴板、不联网。"
-                : "仅限本次隔离实验和合成文本；不要录入真实私人信息。内容保存在独立临时资料库，正常退出后清理，异常退出不保证清理。这里不会读取剪贴板、扫描文件或联网。"
+                ? "闪记保存在独立私人资料库中，可在下次启动后读取。资料正文不会进入本地业务数据、任务记录或日志；只在本机处理，不读取剪贴板、不联网。"
+                : "仅限本次临时测试和示例文本；不要录入真实私人信息。内容保存在独立临时资料中，正常退出后清理，异常退出不保证清理。这里不会读取剪贴板、扫描文件或联网。"
         }
 
         StatusNotice {
@@ -147,7 +152,7 @@ Item {
                 || personalKnowledge.state === "stale"
                 || personalKnowledge.state === "unknown"
                 || personalKnowledge.state === "blocked"
-            text: personalKnowledge.status
+            text: ProductText.statusMessage(personalKnowledge.status)
         }
 
         ScrollView {
@@ -362,8 +367,8 @@ Item {
                                 enabled: !personalKnowledge.busy
                                 text: personalKnowledge.draftBody
                                 placeholderText: personalKnowledge.persistentMode
-                                    ? "在本地记录闪记内容；上限 64 KiB UTF-8"
-                                    : "输入本次实验的合成内容；上限 64 KiB UTF-8"
+                                    ? "在本地记录闪记内容；上限约 64 KB"
+                                    : "输入本次实验的示例内容；上限约 64 KB"
                                 textFormat: TextEdit.PlainText
                                 wrapMode: TextEdit.Wrap
                                 selectByMouse: true
@@ -442,7 +447,8 @@ Item {
                 warning: personalKnowledge.indexStatus.state === "blocked"
                     || personalKnowledge.indexStatus.state === "unknown"
                     || personalKnowledge.indexStatus.state === "incomplete"
-                text: personalKnowledge.status + "\n" + (personalKnowledge.indexStatus.reason || "")
+                text: ProductText.statusMessage(personalKnowledge.status) + "\n"
+                    + ProductText.statusMessage(personalKnowledge.indexStatus.reason || "")
             }
 
             RowLayout {
@@ -570,7 +576,7 @@ Item {
                 }
                 Label {
                     text: "文件 " + (personalKnowledge.indexStatus.fileCount || 0)
-                        + " · 正文 " + (personalKnowledge.indexStatus.textBytes || 0) + " 字节"
+                        + " · 正文 " + root.formatUserBytes(personalKnowledge.indexStatus.textBytes || 0)
                     color: Theme.Palette.textMuted
                 }
             }
@@ -638,7 +644,7 @@ Item {
             objectName: "knowledgeIndexUnavailable"
             Layout.fillWidth: true
             visible: knowledgeTabs.currentIndex === 1 && !personalKnowledge.indexEnabled
-            text: "本地资料索引只在隔离知识实验或明确的 V2 持久会话中可用；当前模式不会登记目录或读取文件。"
+            text: "本地资料索引仅在临时测试或正式会话中提供；当前模式不会登记目录或读取文件。"
             color: Theme.Palette.textMuted
             wrapMode: Text.Wrap
         }
@@ -753,7 +759,7 @@ Item {
             }
             Label {
                 text: indexAuthorizationDialog.capturedKind === "cleanup_retry"
-                    ? "当前访问已阻止。此操作只重试 V1 缓存清理；不会重新开放授权，也不修改来源文件。"
+                    ? "当前访问已阻止。此操作只重试索引缓存清理；不会重新开放授权，也不修改来源文件。"
                     : (personalKnowledge.persistentMode
                         ? "后续索引和搜索只访问文件工具中已登记且仍获授权的本机目录。正文读取仍需单独确认；授权变化或目录身份变化会使旧结果失效。"
                         : "后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。正文授权与目录授权彼此独立。")
@@ -861,10 +867,14 @@ Item {
             spacing: 10
             Label {
                 text: confirmationDialog.capturedKind === "save"
-                    ? "以下内容将在你确认后写入本次隔离私人资料库。"
+                    ? (personalKnowledge.persistentMode
+                        ? "以下内容将在你确认后写入独立私人资料库。"
+                        : "以下内容将在你确认后写入本次临时私人资料库。")
                     : (confirmationDialog.capturedKind === "delete"
                         ? "只删除这条已选闪记，不会删除任何来源文件。"
-                        : "仅删除本次隔离私人资料库中的闪记；此操作不可撤销。")
+                        : (personalKnowledge.persistentMode
+                            ? "仅删除独立私人资料库中的闪记；此操作不可撤销。"
+                            : "仅删除本次临时私人资料库中的闪记；此操作不可撤销。"))
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -872,8 +882,8 @@ Item {
             Label {
                 visible: confirmationDialog.capturedKind === "save"
                 text: personalKnowledge.confirmation.operation + " · 正文 "
-                    + personalKnowledge.confirmation.characters + " 字符 · "
-                    + personalKnowledge.confirmation.utf8Bytes + " UTF-8 字节 · "
+                    + personalKnowledge.confirmation.characters + " 字 · "
+                    + root.formatUserBytes(personalKnowledge.confirmation.utf8Bytes) + " · "
                     + personalKnowledge.confirmation.lines + " 行"
                 color: Theme.Palette.textMuted
                 wrapMode: Text.Wrap
