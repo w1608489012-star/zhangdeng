@@ -1,0 +1,8 @@
+{
+  "file": "v2/verification/def-central-fix02/raw/migration_closure_probe.json",
+  "baseline_commit": "c021051d3666446a4e8c5e32376debcce1988b87",
+  "baseline_sha256": "70d1564a6e8c8cc6da72cc7d48b1e2bc0349c83e0780e7ab9c5ed4a950dc2e98",
+  "probe_generated_worktree_sha256": "b9054bdbd22f4bc6d8795af77fd95c7db53482eaf24d528410af19be2d0da9b1",
+  "new_probe_output_preserved_at": "D:/codex/handoff/final-batch05-function-closure01/migration-closure-probe.json",
+  "restoration": "restore exact HEAD bytes after the legacy probe rewrote its configured raw output path"
+}

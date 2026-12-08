@@ -1,0 +1,257 @@
+{
+  "baseline_commit": "a1e73ba1510680027ec3ce405a72f8b10fd9513f",
+  "candidate_commit": "3f55476b5b543bd3c2ee5ae968b27ef312ad84b6",
+  "test_scopes_sha256": "fb5a49b909c8ac23bf196bde632c493f133283cd0c03f108f320149923500073",
+  "changed_product_files": [
+    {
+      "path": "v2/app/domain/data_migration.py",
+      "baseline_sha256": "d25f0bb6f1e111d4881fd067305c29440e5a07e6d5add283b5a3d84231bbf2f5",
+      "candidate_sha256": "8802f16fdd810c54408e0fbc78a6e058041a97c262e0a04f87447cd45330d68f",
+      "pin_references": [
+        {
+          "scope": "final_batch01",
+          "execution": "approved",
+          "expected_node_count": 11,
+          "expected_sha256": "62ec555dd3ad751a1c1a8dcdff208c441ebaba31f83711c64380f9ad71b58501",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        }
+      ]
+    },
+    {
+      "path": "v2/app/domain/workspace_associations.py",
+      "baseline_sha256": "3f2a04fa88158c61aeefcc30e3b6d1a58f4a06e3e5a81e44bdf1a39d75b571e1",
+      "candidate_sha256": "944b0f8e293538bbf7233344ad82de931288ba5f858c6c08008a2ccec24e6b86",
+      "pin_references": [
+        {
+          "scope": "product_realuse03",
+          "execution": "approved",
+          "expected_node_count": 11,
+          "expected_sha256": "f8d295d56a822547ab5b7e57a9490fc657b04a20074030c1397809a7ace8b7f8",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse10",
+          "execution": "approved",
+          "expected_node_count": 13,
+          "expected_sha256": "f8d295d56a822547ab5b7e57a9490fc657b04a20074030c1397809a7ace8b7f8",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        }
+      ]
+    },
+    {
+      "path": "v2/app/qml/App.qml",
+      "baseline_sha256": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65",
+      "candidate_sha256": "800e3b7b14dd30db554dd634f5e2e561b17c290c09f61d3ad1bfe2da8dd0f69f",
+      "pin_references": [
+        {
+          "scope": "gui_closure04",
+          "execution": "approved",
+          "expected_node_count": 21,
+          "expected_sha256": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "function_closure02",
+          "execution": "approved",
+          "expected_node_count": 17,
+          "expected_sha256": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "function_closure03",
+          "execution": "approved",
+          "expected_node_count": 20,
+          "expected_sha256": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "function_closure04",
+          "execution": "approved",
+          "expected_node_count": 18,
+          "expected_sha256": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "function_closure05",
+          "execution": "approved",
+          "expected_node_count": 15,
+          "expected_sha256": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse01",
+          "execution": "approved",
+          "expected_node_count": 7,
+          "expected_sha256": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse10",
+          "execution": "approved",
+          "expected_node_count": 13,
+          "expected_sha256": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse14",
+          "execution": "approved",
+          "expected_node_count": 9,
+          "expected_sha256": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "final_batch01",
+          "execution": "approved",
+          "expected_node_count": 11,
+          "expected_sha256": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        }
+      ]
+    },
+    {
+      "path": "v2/app/qml/pages/AppsPage.qml",
+      "baseline_sha256": "771811b1f854a70d57ed8e81a8df5465b9bbbd036c359bcb4dc9ab9d02789153",
+      "candidate_sha256": "7e1e8b988d0466824eda9ccc860c8ea133fd5c3d103df4f35510230213ed365f",
+      "pin_references": [
+        {
+          "scope": "gui_closure04",
+          "execution": "approved",
+          "expected_node_count": 21,
+          "expected_sha256": "86a6125483b253291283f873995079f55f0cc62f85119e9b8bb43afb5dcc6541",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse02",
+          "execution": "approved",
+          "expected_node_count": 8,
+          "expected_sha256": "86a6125483b253291283f873995079f55f0cc62f85119e9b8bb43afb5dcc6541",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse10",
+          "execution": "approved",
+          "expected_node_count": 13,
+          "expected_sha256": "86a6125483b253291283f873995079f55f0cc62f85119e9b8bb43afb5dcc6541",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        }
+      ]
+    },
+    {
+      "path": "v2/app/qml/pages/ClipboardPage.qml",
+      "baseline_sha256": "b86eb0e7f0dd28501640b2eb3ee5cfae4b1d54226cea6f6d5d2fe42a887fc7bd",
+      "candidate_sha256": "49b90a387bfacbb9e1494b62a0ff57ab24f633b5b1ba8e3d0597b1fb89803732",
+      "pin_references": [
+        {
+          "scope": "gui_closure04",
+          "execution": "approved",
+          "expected_node_count": 21,
+          "expected_sha256": "257da4de0846b026c31d69309d76756b5ef073cd54129f18fa4088325eb49f43",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse07",
+          "execution": "approved",
+          "expected_node_count": 17,
+          "expected_sha256": "257da4de0846b026c31d69309d76756b5ef073cd54129f18fa4088325eb49f43",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse10",
+          "execution": "approved",
+          "expected_node_count": 13,
+          "expected_sha256": "257da4de0846b026c31d69309d76756b5ef073cd54129f18fa4088325eb49f43",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "final_batch01",
+          "execution": "approved",
+          "expected_node_count": 11,
+          "expected_sha256": "257da4de0846b026c31d69309d76756b5ef073cd54129f18fa4088325eb49f43",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        }
+      ]
+    },
+    {
+      "path": "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "baseline_sha256": "2a284d4f698fcae45009fc30ab3e58a136974c3ce2c849416d88cef455b14d9b",
+      "candidate_sha256": "9eff7d1d21b50daf1c07b400e6a3fbb33e3936f7899c18186132ffd645a6d87b",
+      "pin_references": [
+        {
+          "scope": "gui_closure04",
+          "execution": "approved",
+          "expected_node_count": 21,
+          "expected_sha256": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse01",
+          "execution": "approved",
+          "expected_node_count": 7,
+          "expected_sha256": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse02",
+          "execution": "approved",
+          "expected_node_count": 8,
+          "expected_sha256": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse03",
+          "execution": "approved",
+          "expected_node_count": 11,
+          "expected_sha256": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse04",
+          "execution": "approved",
+          "expected_node_count": 9,
+          "expected_sha256": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        },
+        {
+          "scope": "product_realuse05",
+          "execution": "approved",
+          "expected_node_count": 7,
+          "expected_sha256": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+          "baseline_matches_pin": false,
+          "candidate_matches_pin": false
+        }
+      ]
+    }
+  ],
+  "approved_scope_union_count": 14,
+  "approved_scope_union_nodes": 183,
+  "newly_mismatched_scopes_where_baseline_matched": {},
+  "newly_mismatched_scope_count": 0,
+  "newly_mismatched_nodes": 0,
+  "static_only_changed": false,
+  "pin_files_modified": false,
+  "formal_test_runner_executed": false
+}

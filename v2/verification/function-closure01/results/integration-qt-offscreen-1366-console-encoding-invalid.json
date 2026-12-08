@@ -1,0 +1,186 @@
+{
+  "probe": "FUNCTION-CLOSURE01 official Qt6 isolated app integration",
+  "evidence_kind": "official Qt 6.8.3 offscreen QML runtime plus synthetic isolated services",
+  "real_system_clipboard_access": false,
+  "target_program_started": false,
+  "product_user_profile_access": false,
+  "font": {
+    "source": "C:\\Windows\\Fonts\\msyh.ttc",
+    "registration_id": 0,
+    "families": [
+      "Microsoft YaHei",
+      "Microsoft YaHei UI"
+    ],
+    "selected_family": "Microsoft YaHei UI",
+    "scope": "local Qt offscreen evidence only; not a product font packaging test"
+  },
+  "FC01-A-unavailable-service": {
+    "result": "PASS",
+    "enabled": false,
+    "select_rejected": true,
+    "register_rejected": true,
+    "interpretation": "no service attached; does not claim a distinct permission-denial path"
+  },
+  "screenshots": {
+    "apps-page": {
+      "file": "v2\\verification\\function-closure01\\results\\fc01-a-apps-page-offscreen.png",
+      "pixel_size": [
+        1366,
+        768
+      ],
+      "sha256": "bd31a902d2006d071261fe49d38c4f5c5c7db149fc0db244141351fd339d1ac6",
+      "evidence_kind": "Qt 6.8.3 offscreen render; not Windows native interaction"
+    },
+    "app-registration-confirmation": {
+      "file": "v2\\verification\\function-closure01\\results\\fc01-a-registration-confirmation-offscreen.png",
+      "pixel_size": [
+        1366,
+        768
+      ],
+      "sha256": "7aa5a8c9db4dd561722080aca4c1dd1f5b77bc27a5411392c675b62a35ff994c",
+      "evidence_kind": "Qt 6.8.3 offscreen render; not Windows native interaction"
+    },
+    "workspace-associations": {
+      "file": "v2\\verification\\function-closure01\\results\\fc01-b-workspace-associations-offscreen.png",
+      "pixel_size": [
+        1366,
+        768
+      ],
+      "sha256": "174f7c81a2b32ab239bc813a608ced8d66552befb5453ce02a869a50eee0cb41",
+      "evidence_kind": "Qt 6.8.3 offscreen render; not Windows native interaction"
+    },
+    "clipboard-preset-prefill": {
+      "file": "v2\\verification\\function-closure01\\results\\fc01-b-clipboard-preset-offscreen.png",
+      "pixel_size": [
+        1366,
+        768
+      ],
+      "sha256": "805b623eef83c6fb5f43461c3479dfe294d452b2bd731a855d2d1f0361f1c3ce",
+      "evidence_kind": "Qt 6.8.3 offscreen render; not Windows native interaction"
+    }
+  },
+  "FC01-A-invalid-path": {
+    "result": "PASS",
+    "non_executable_path_accepted": false,
+    "can_register": false,
+    "registry_unchanged": true,
+    "status": "当前没有可登记的已核验目标。"
+  },
+  "FC01-A-confirmation-cancel": {
+    "result": "PASS",
+    "registered_after_cancel": false,
+    "registry_unchanged": true
+  },
+  "FC01-A": {
+    "result": "PASS",
+    "selection": "synthetic repository payload copied into isolated app fixture root",
+    "selection_service_accepted": true,
+    "actual_qml_confirmation_button_mouse_event": true,
+    "registered": true,
+    "authorized": false,
+    "target_program_started": false,
+    "persistent_registry_count_before_after": [
+      0,
+      1
+    ],
+    "duplicate_selection_reused_existing_identity": true,
+    "duplicate_register_rejected": true,
+    "registry_count_after_duplicate": 1,
+    "details": "Existing V1 TaskService and UserSelectedApplicationAdapter performed registration; page did not grant or launch."
+  },
+  "favorite_button_diagnostics": {
+    "rows": [
+      {
+        "kind": "favorite",
+        "identity": "workspace:47e43439-891c-4c26-9568-10151c4cfd90",
+        "reference_kind": "workspace",
+        "reference_id": "47e43439-891c-4c26-9568-10151c4cfd90",
+        "label": "合成只读样例",
+        "available": true,
+        "favorite_route": "workspace",
+        "favorite_token": "MorQNhv8AGmzDQVwF8K0Hu0l"
+      }
+    ],
+    "selected_workspace": "fcfe9478-2e68-4da6-a6e2-64cb7d009487",
+    "tab": "associations",
+    "workspace_visible": true,
+    "workspace_size": [
+      1146.0,
+      712.0
+    ],
+    "card_visible": true,
+    "repeater_count": 1,
+    "repeater_item_at_zero": false,
+    "delegate_object_names": [],
+    "matching_objects": [
+      "workspaceAssociationsCard",
+      "workspaceAssociationRows",
+      "workspaceAssociationLabel_workspace:47e43439-891c-4c26-9568-10151c4cfd90",
+      "workspaceAssociationsStatus",
+      "workspaceAssociationsSafetyNotice"
+    ]
+  },
+  "FC01-B-favorite": {
+    "result": "PASS",
+    "actual_qml_button_mouse_event": true,
+    "route_after_action": "workspace",
+    "workspace_after_action": "47e43439-891c-4c26-9568-10151c4cfd90",
+    "navigation_guard_path": "WorkspaceCorePage signal -> App.qml openFavoriteTarget -> FavoritesBridge.selectTarget -> WorkspaceCoordinator/WorkspaceEditor",
+    "permissions_changed": false,
+    "target_program_started": false
+  },
+  "FC01-B-favorite-draft-guard": {
+    "result": "PASS",
+    "dirty_created_by_qt_key_events": true,
+    "selection_blocked": true,
+    "draft_retained": true,
+    "one_shot_favorite_token_cleared": true
+  },
+  "FC01-B-clipboard-preset-draft-guard": {
+    "result": "PASS",
+    "dirty_created_by_qt_key_events": true,
+    "navigation_blocked": true,
+    "draft_retained_until_test_cleanup": true,
+    "continue_editing_cleared_one_shot_preset": true,
+    "clipboard_text_read_or_written": false
+  },
+  "FC01-B-clipboard-preset": {
+    "result": "PASS",
+    "actual_qml_button_mouse_event": true,
+    "route_after_action": "clipboard",
+    "selected_operations": [
+      "trim"
+    ],
+    "clipboard_backend_factory_calls": 0,
+    "snapshots_created": 0,
+    "transform_previews_created": 0,
+    "clipboard_text_read_or_written": false,
+    "permissions_changed": false,
+    "task_started": false
+  },
+  "FC01-B-stale-preset": {
+    "result": "PASS",
+    "association_removed": true,
+    "stale_preset_accepted": false,
+    "status": "该预设已移除或无法核验；没有应用预设。"
+  },
+  "environment": {
+    "PySide6": "6.8.3",
+    "Qt": "6.8.3",
+    "platform": "offscreen",
+    "QT_QPA_PLATFORM": "offscreen",
+    "logical_window": [
+      1366,
+      768
+    ]
+  },
+  "warnings": [],
+  "result": "PASS",
+  "app_exit_code": 0,
+  "qt_messages": [
+    {
+      "type": "1",
+      "message": "QFontDatabase: Cannot find font directory D:/codex/skill-core01-validation01-env01/venv/Lib/site-packages/PySide6/lib/fonts.\nNote that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig."
+    }
+  ]
+}

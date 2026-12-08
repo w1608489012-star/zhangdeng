@@ -1,0 +1,929 @@
+diff --git a/v2/app/domain/data_migration.py b/v2/app/domain/data_migration.py
+index ae9ea2d..9437aa4 100644
+--- a/v2/app/domain/data_migration.py
++++ b/v2/app/domain/data_migration.py
+@@ -1106,6 +1106,9 @@ class ProfileMigrationService:
+             file_rows = int(connection.execute("SELECT COUNT(*) FROM indexed_text_files").fetchone()[0])
+             chunk_rows = (int(connection.execute("SELECT COUNT(*) FROM indexed_text_chunks").fetchone()[0])
+                           if "indexed_text_chunks" in tables else 0)
++            secure_delete_row = connection.execute("PRAGMA secure_delete=ON").fetchone()
++            if secure_delete_row is None or int(secure_delete_row[0]) != 1:
++                raise MigrationError("暂存私人资料库无法启用安全删除；目标未发布。")
+             connection.execute("BEGIN IMMEDIATE")
+             for table in cache_tables:
+                 safe_table = table.replace('"', '""')
+@@ -1136,6 +1139,7 @@ class ProfileMigrationService:
+                     "orphan_cache_rows_removed": orphan_cache_rows,
+                     "flash_notes_digest": notes_digest,
+                     "schema_unchanged": True,
++                    "secure_delete_enabled": True,
+                     "user_version": user_version}
+         except MigrationError:
+             if connection is not None and connection.in_transaction:
+diff --git a/v2/app/domain/workspace_associations.py b/v2/app/domain/workspace_associations.py
+index 566d510..a14e58a 100644
+--- a/v2/app/domain/workspace_associations.py
++++ b/v2/app/domain/workspace_associations.py
+@@ -302,19 +302,25 @@ class WorkspaceAssociationBridge(QObject):
+             favorite_entries = {}
+         for item in data["favorites"]:
+             favorite = favorite_entries.get((item["kind"], item["target_id"]))
+-            available = favorite is not None
+-            if favorite is not None:
+-                available = bool(self.favorites._resolve(favorite)[0])
++            presentation = self.favorites._present(favorite) if favorite is not None else {}
++            available = bool(presentation.get("available") and presentation.get("token"))
+             rows.append({"kind": "favorite", "identity": f"{item['kind']}:{item['target_id']}",
+                          "reference_kind": item["kind"], "reference_id": item["target_id"],
+                          "label": (favorite["label"] if favorite else "收藏对象已移除") +
+-                         ("" if available else " · 当前失效"), "available": available})
++                         ("" if available else " · 当前失效"), "available": available,
++                         "favorite_route": str(presentation.get("route", "")),
++                         "favorite_token": str(presentation.get("token", ""))})
+         for item in data["clipboard_presets"]:
+-            label_map = {row["id"]: row["label"] for row in self.clipboard.operationOptions} if self.clipboard else {}
++            options = list(self.clipboard.operationOptions) if self.clipboard else []
++            label_map = {str(row["id"]): str(row["label"]) for row in options}
+             details = "、".join(label_map.get(op, op) for op in item["operations"])
++            available = bool(
++                self.clipboard and self.clipboard.enabled and self.clipboard.transformEnabled
++                and item["operations"] and all(op in label_map for op in item["operations"])
++            )
+             rows.append({"kind": "clipboard_preset", "identity": item["preset_id"],
+                          "reference_id": item["preset_id"],
+-                         "label": f"{item['name']} · {details}", "available": True})
++                         "label": f"{item['name']} · {details}", "available": available})
+         navigator = self.command_navigation
+         command_service = getattr(navigator, "commands", None)
+         if command_service is not None:
+@@ -335,6 +341,50 @@ class WorkspaceAssociationBridge(QObject):
+     def selectedWorkspaceId(self) -> str:
+         return str(self.core.selectedId) if self.core else ""
+ 
++    @Slot(str, str, result="QVariantMap")
++    def prepareClipboardPreset(self, preset_id: str, expected_workspace_id: str) -> dict[str, Any]:
++        """Return a validated operation preset, never clipboard text or an action token."""
++        workspace_id = str(expected_workspace_id or "")
++        if (not self.enabled or not self.clipboard or not self.clipboard.enabled
++                or not self.clipboard.transformEnabled or not workspace_id
++                or not self.core or str(self.core.selectedId) != workspace_id):
++            self._status = "剪贴板预设或工作空间当前不可用；没有读取剪贴板。"
++            self.changed.emit()
++            return {"success": False, "message": self._status}
++        try:
++            snapshot = self.core.editor.repository.get_workspace(workspace_id)
++            selected_id = str(self.core.editor.selected_workspace_id or "")
++            data, status = self.store.load(workspace_id)
++        except Exception:
++            snapshot, selected_id, data, status = None, "", self.store.empty(), "unreadable"
++        if snapshot is None or selected_id != workspace_id or status not in {"missing", "loaded"}:
++            self._status = "工作空间身份或关联记录无法核验；没有应用预设。"
++            self.changed.emit()
++            return {"success": False, "message": self._status}
++        preset = next((row for row in data["clipboard_presets"]
++                       if row.get("preset_id") == str(preset_id)), None)
++        normalized = self.store._preset(preset) if preset is not None else None
++        if normalized is None:
++            self._status = "该预设已移除或无法核验；没有应用预设。"
++            self.changed.emit()
++            return {"success": False, "message": self._status}
++        available_operations = {
++            str(row.get("id", "")) for row in self.clipboard.operationOptions
++            if isinstance(row, dict)
++        }
++        operations = list(normalized["operations"])
++        if not operations or any(operation not in available_operations for operation in operations):
++            self._status = "该预设包含当前不支持的转换项；没有应用预设。"
++            self.changed.emit()
++            return {"success": False, "message": self._status}
++        self._status = "已核验工作空间预设；只会填入转换选项，不会读取或写入剪贴板。"
++        self.changed.emit()
++        return {
++            "success": True, "workspace_id": workspace_id,
++            "preset_id": normalized["preset_id"], "name": normalized["name"],
++            "operations": operations, "message": self._status,
++        }
++
+     def _mutate(self, section: str, item: dict[str, Any], *, remove=False) -> bool:
+         if not self.enabled or not self.core.selectedId or section not in {
+             "favorites", "clipboard_presets", "shortcuts",
+diff --git a/v2/app/qml/App.qml b/v2/app/qml/App.qml
+index bae4692..95e02b5 100644
+--- a/v2/app/qml/App.qml
++++ b/v2/app/qml/App.qml
+@@ -117,6 +117,7 @@ ApplicationWindow {
+     property string automationCloseIntentToken: ""
+     property string pendingFavoriteRoute: ""
+     property string pendingFavoriteToken: ""
++    property var pendingWorkspaceClipboardPreset: null
+     property string pendingCoordinationRoute: ""
+     property bool pendingCoordinationClose: false
+     property var pendingCoordinationTarget: null
+@@ -227,6 +228,9 @@ ApplicationWindow {
+     }
+ 
+     function continueWorkspaceDraftEditing() {
++        if (pendingWorkspaceClipboardPreset
++                && pendingWorkspaceRoute === "clipboard")
++            pendingWorkspaceClipboardPreset = null
+         pendingWorkspaceRoute = ""
+         pendingWorkspaceClose = false
+         pendingWorkspaceQuickCommandTarget = null
+@@ -549,8 +553,11 @@ ApplicationWindow {
+                 favoritesStore.refreshTargets()
+             return false
+         }
+-        if (item.kind !== "route" && !favoritesStore.selectTarget(token))
++        if (item.kind !== "route" && !favoritesStore.selectTarget(token)) {
++            pendingFavoriteToken = ""
++            pendingFavoriteRoute = ""
+             return false
++        }
+         pendingFavoriteToken = ""
+         pendingFavoriteRoute = ""
+         return true
+@@ -577,6 +584,45 @@ ApplicationWindow {
+         return true
+     }
+ 
++    function finishPendingWorkspaceClipboardPreset() {
++        const pending = pendingWorkspaceClipboardPreset
++        if (!pending || shell.currentPage !== "clipboard")
++            return false
++        const verified = (typeof workspaceAssociations !== "undefined" && workspaceAssociations)
++            ? workspaceAssociations.prepareClipboardPreset(
++                String(pending.preset_id), String(pending.workspace_id)) : null
++        const page = pageLoader.item
++        if (!verified || !verified.success || !page || !page.applyAssociatedPreset) {
++            pendingWorkspaceClipboardPreset = null
++            return false
++        }
++        pendingWorkspaceClipboardPreset = null
++        return Boolean(page.applyAssociatedPreset(
++            String(verified.preset_id), String(verified.name), verified.operations))
++    }
++
++    function openWorkspaceClipboardPreset(presetId, workspaceId) {
++        if (typeof workspaceAssociations === "undefined" || !workspaceAssociations)
++            return false
++        const prepared = workspaceAssociations.prepareClipboardPreset(
++            String(presetId), String(workspaceId))
++        if (!prepared || !prepared.success)
++            return false
++        pendingWorkspaceClipboardPreset = {
++            preset_id: String(prepared.preset_id),
++            workspace_id: String(prepared.workspace_id)
++        }
++        const before = shell.currentPage
++        if (!requestNavigate("clipboard")) {
++            if (!hasDeferredNavigation("clipboard"))
++                pendingWorkspaceClipboardPreset = null
++            return false
++        }
++        if (before === "clipboard" && shell.currentPage === "clipboard")
++            return finishPendingWorkspaceClipboardPreset()
++        return true
++    }
++
+     function requestPageSection(route, section) {
+         if (shell.currentPage === route) {
+             const current = pageLoader.item
+@@ -773,6 +819,10 @@ ApplicationWindow {
+                 Qt.callLater(window.syncDevicePageLifecycle)
+             }
+             Qt.callLater(window.finishPendingFavoriteTarget)
++            Qt.callLater(window.finishPendingWorkspaceClipboardPreset)
++            if (window.pendingWorkspaceClipboardPreset
++                    && shell.currentPage !== "workspace" && shell.currentPage !== "clipboard")
++                window.pendingWorkspaceClipboardPreset = null
+         }
+     }
+ 
+@@ -1706,6 +1756,7 @@ ApplicationWindow {
+                             appExecution.setPageActive(currentPage === "apps")
+                         window.syncWindowPageLifecycle()
+                         Qt.callLater(window.finishPendingCoordinationTarget)
++                        Qt.callLater(window.finishPendingWorkspaceClipboardPreset)
+                     }
+                 }
+             }
+@@ -1725,7 +1776,14 @@ ApplicationWindow {
+         }
+     }
+     Component { id: syntheticWorkspacePage; WorkspacePage {} }
+-    Component { id: coreWorkspacePage; WorkspaceCorePage {} }
++    Component { id: coreWorkspacePage; WorkspaceCorePage {
++        onOpenAssociatedFavorite: function(route, kind, token) {
++            window.openFavoriteTarget(route, kind, token)
++        }
++        onApplyAssociatedClipboardPreset: function(presetId, workspaceId) {
++            window.openWorkspaceClipboardPreset(presetId, workspaceId)
++        }
++    } }
+     Component { id: filesComponent; FilesPage {} }
+     Component { id: settingsComponent; SettingsPage {} }
+     Component { id: deviceComponent; DevicePage {} }
+diff --git a/v2/app/qml/pages/AppsPage.qml b/v2/app/qml/pages/AppsPage.qml
+index 557fb90..a985e89 100644
+--- a/v2/app/qml/pages/AppsPage.qml
++++ b/v2/app/qml/pages/AppsPage.qml
+@@ -1,5 +1,6 @@
+ import QtQuick
+ import QtQuick.Controls
++import QtQuick.Dialogs
+ import QtQuick.Layouts
+ import "../components"
+ import "../theme" as Theme
+@@ -27,8 +28,11 @@ Item {
+     property var userApplicationBridge: (typeof workspaceUserApplication !== "undefined"
+         && workspaceUserApplication !== null) ? workspaceUserApplication : ({
+             enabled: false, registeredTargets: [], selectedTargetId: 0,
++            selectedName: "", canRegister: false, unresolved: false,
+             status: "当前会话未连接本机应用登记。",
+             canAuthorizeStandalone: false,
++            selectExecutable: function(_path) { return false },
++            registerSelected: function() { return false },
+             selectRegisteredTarget: function(_targetId) { return false }
+         })
+     property var directLaunchBridge: (typeof applicationDirectLaunch !== "undefined"
+@@ -132,13 +136,50 @@ Item {
+                     Layout.fillWidth: true
+                     spacing: 8
+                     ZDButton {
+-                        objectName: "manageRegisteredAppsInWorkspace"
+-                        text: "前往工作空间登记或管理授权"
++                        objectName: "chooseAppForRegistration"
++                        text: "选择应用文件…"
++                        enabled: root.userApplicationBridge.enabled
++                            && !root.userApplicationBridge.unresolved
++                        onClicked: appRegistrationFileDialog.open()
++                    }
++                    ZDButton {
++                        objectName: "registerSelectedApplication"
++                        text: "登记所选应用…"
+                         highlighted: true
++                        enabled: root.userApplicationBridge.canRegister
++                        onClicked: appRegistrationConfirmation.open()
++                    }
++                    ZDButton {
++                        objectName: "manageRegisteredAppsInWorkspace"
++                        text: "前往工作空间管理目标关联"
+                         onClicked: root.navigate("workspace")
+                     }
+                 }
+ 
++                Label {
++                    objectName: "appRegistrationSelectionSummary"
++                    Layout.fillWidth: true
++                    text: root.userApplicationBridge.selectedName.length > 0
++                        ? "当前选择：" + root.userApplicationBridge.selectedName
++                        : "逐个选择本机 .exe 文件；不会扫描目录。"
++                    color: Theme.Palette.textBody
++                    wrapMode: Text.Wrap
++                }
++                Label {
++                    objectName: "appRegistrationStatus"
++                    Layout.fillWidth: true
++                    text: ProductText.statusMessage(root.userApplicationBridge.status)
++                    color: root.userApplicationBridge.canRegister
++                        ? Theme.Palette.textMuted : Theme.Palette.warningText
++                    wrapMode: Text.Wrap
++                }
++                StatusNotice {
++                    objectName: "appRegistrationSafetyNotice"
++                    Layout.fillWidth: true
++                    warning: true
++                    text: "登记只建立单个应用目标记录，不授予启动权限，也不会启动程序。重复、失效或身份变化的目标由登记服务重新核验。"
++                }
++
+                 Repeater {
+                     objectName: "appRegisteredTargets"
+                     model: root.userApplicationBridge.registeredTargets
+@@ -189,7 +230,7 @@ Item {
+ 
+                 Label {
+                     visible: root.userApplicationBridge.registeredTargets.length === 0
+-                    text: "没有已登记的本机应用。需要添加时，请在工作空间页面通过文件选择器逐个选择。"
++                    text: "没有已登记的本机应用。"
+                     color: Theme.Palette.textSubtle
+                     font.pixelSize: 11
+                     wrapMode: Text.Wrap
+@@ -931,6 +972,65 @@ Item {
+         }
+     }
+ 
++    FileDialog {
++        id: appRegistrationFileDialog
++        objectName: "appRegistrationFileDialog"
++        title: "选择一个本机 Windows 应用"
++        fileMode: FileDialog.OpenFile
++        nameFilters: ["Windows 应用程序 (*.exe)"]
++        onAccepted: {
++            if (selectedFile && selectedFile.toLocalFile().length > 0)
++                root.userApplicationBridge.selectExecutable(selectedFile.toLocalFile())
++        }
++    }
++
++    ZDDialog {
++        id: appRegistrationConfirmation
++        objectName: "appRegistrationConfirmation"
++        modal: true
++        focus: true
++        title: "登记所选应用？"
++        standardButtons: Dialog.NoButton
++        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
++        width: Math.min(root.width - 36, 520)
++        anchors.centerIn: Overlay.overlay
++        contentItem: ColumnLayout {
++            spacing: 10
++            Label {
++                objectName: "appRegistrationConfirmationSummary"
++                Layout.fillWidth: true
++                text: "将只登记“" + root.userApplicationBridge.selectedName
++                    + "”这一已核验应用文件，不扫描其他目录。登记不会授予启动权限，也不会启动程序；授权和启动仍须分别确认。"
++                color: Theme.Palette.textBody
++                wrapMode: Text.Wrap
++            }
++            Label {
++                Layout.fillWidth: true
++                text: ProductText.statusMessage(root.userApplicationBridge.status)
++                color: Theme.Palette.warningText
++                wrapMode: Text.Wrap
++            }
++        }
++        footer: RowLayout {
++            ZDButton {
++                objectName: "cancelAppRegistration"
++                text: "返回"
++                onClicked: appRegistrationConfirmation.close()
++            }
++            Item { Layout.fillWidth: true }
++            ZDButton {
++                objectName: "confirmAppRegistration"
++                text: "确认登记"
++                highlighted: true
++                enabled: root.userApplicationBridge.canRegister
++                onClicked: {
++                    if (root.userApplicationBridge.registerSelected())
++                        appRegistrationConfirmation.close()
++                }
++            }
++        }
++    }
++
+     ZDDialog {
+         id: actionDialog
+         objectName: "appActionConfirmation"
+diff --git a/v2/app/qml/pages/ClipboardPage.qml b/v2/app/qml/pages/ClipboardPage.qml
+index fba4992..e397ab4 100644
+--- a/v2/app/qml/pages/ClipboardPage.qml
++++ b/v2/app/qml/pages/ClipboardPage.qml
+@@ -18,6 +18,39 @@ Item {
+     readonly property var bridge: typeof clipboardReader !== "undefined" ? clipboardReader : null
+     readonly property var knowledgeBridge: typeof personalKnowledge !== "undefined" ? personalKnowledge : null
+ 
++    function applyAssociatedPreset(presetId, presetName, operations) {
++        if (!bridge || !bridge.enabled || !bridge.transformEnabled) {
++            statusText = "剪贴板转换服务不可用；预设没有应用，也没有读取剪贴板。"
++            return false
++        }
++        if (clearConfirmationToken.length > 0 || transformPreviewToken.length > 0) {
++            statusText = "当前有待处理的剪贴板操作；先处理或取消后再应用预设。"
++            return false
++        }
++        if (!operations || typeof operations === "string"
++                || typeof operations.length !== "number"
++                || !Number.isInteger(operations.length) || operations.length === 0) {
++            statusText = "预设内容无法核验；没有应用任何转换项。"
++            return false
++        }
++        const allowed = {}
++        for (const option of bridge.operationOptions || [])
++            allowed[String(option.id)] = true
++        const selected = []
++        for (let index = 0; index < operations.length; index++) {
++            const operation = String(operations[index])
++            if (!allowed[operation] || selected.indexOf(operation) >= 0) {
++                statusText = "预设包含无效或重复的转换项；没有应用。"
++                return false
++            }
++            selected.push(operation)
++        }
++        selectedTransformOperations = selected
++        statusText = "已填入“" + String(presetName || presetId)
++            + "”的转换选项；尚未读取或更改剪贴板。请主动读取后再单独预览。"
++        return true
++    }
++
+     function importSnapshotToPrivateNote() {
+         if (!bridge || !knowledgeBridge || !knowledgeBridge.enabled || !snapshotToken
+                 || transformPreviewToken.length > 0 || clearConfirmationToken.length > 0) {
+diff --git a/v2/app/qml/pages/WorkspaceCorePage.qml b/v2/app/qml/pages/WorkspaceCorePage.qml
+index cc43e29..ed43784 100644
+--- a/v2/app/qml/pages/WorkspaceCorePage.qml
++++ b/v2/app/qml/pages/WorkspaceCorePage.qml
+@@ -9,6 +9,8 @@ import "../theme" as Theme
+ Item {
+     id: root
+     objectName: "workspaceCorePage"
++    signal openAssociatedFavorite(string route, string kind, string token)
++    signal applyAssociatedClipboardPreset(string presetId, string workspaceId)
+     readonly property bool productSession: typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
+     property string historyWorkspaceId: ""
+     property string executionConfirmToken: ""
+@@ -45,7 +47,8 @@ Item {
+         ? windowSwitchLab : ({ liveMode: false, workspaceRows: [], status: "", refreshWorkspaceRuntime: function() {} })
+     property var associationBridge: (typeof workspaceAssociations !== "undefined" && workspaceAssociations !== null)
+         ? workspaceAssociations : ({ enabled: false, status: "当前模式未接入工作空间关联保存。",
+-             associations: [], favoriteOptions: [], shortcutOptions: [],
++             associations: [], favoriteOptions: [], shortcutOptions: [], selectedWorkspaceId: "",
++             prepareClipboardPreset: function() { return {success: false} },
+              associateFavorite: function() { return false }, disassociateFavorite: function() { return false },
+              associateClipboardPreset: function() { return false }, removeClipboardPreset: function() { return false },
+              associateShortcut: function() { return false }, removeShortcut: function() { return false } })
+@@ -733,6 +736,27 @@ Item {
+                                     font.pixelSize: 11
+                                     wrapMode: Text.Wrap
+                                 }
++                                ZDButton {
++                                    objectName: "openWorkspaceAssociation_" + modelData.kind
++                                        + "_" + modelData.reference_id
++                                    visible: modelData.kind === "favorite"
++                                    text: "打开收藏"
++                                    enabled: modelData.available
++                                        && String(modelData.favorite_token || "").length > 0
++                                    onClicked: root.openAssociatedFavorite(
++                                        modelData.favorite_route,
++                                        modelData.reference_kind,
++                                        modelData.favorite_token)
++                                }
++                                ZDButton {
++                                    objectName: "useWorkspaceClipboardPreset_" + modelData.reference_id
++                                    visible: modelData.kind === "clipboard_preset"
++                                    text: "使用预设"
++                                    enabled: modelData.available && root.associationBridge.enabled
++                                    onClicked: root.applyAssociatedClipboardPreset(
++                                        modelData.reference_id,
++                                        root.associationBridge.selectedWorkspaceId)
++                                }
+                                 ZDButton {
+                                     objectName: "removeWorkspaceAssociation_" + modelData.kind
+                                         + "_" + modelData.reference_id
+diff --git a/v2/verification/def-central-fix02/probes/__pycache__/migration_closure_probe.cpython-312.pyc b/v2/verification/def-central-fix02/probes/__pycache__/migration_closure_probe.cpython-312.pyc
+deleted file mode 100644
+index 4994dd6d44bb5fef81a5bbef11259f008a7477e9..0000000000000000000000000000000000000000
+GIT binary patch
+literal 0
+HcmV?d00001
+
+literal 49619
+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
+

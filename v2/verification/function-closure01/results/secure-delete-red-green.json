@@ -1,0 +1,80 @@
+{
+  "baseline_commit": "3bcd3d27855ca5ff62b2d9d3f9aed725bc5d33ce",
+  "green": {
+    "consent_count": 0,
+    "database_file_sha256_before_after": [
+      "bb0b3accb6f55906a8f0c17cc3d02fe7a7d6bb557574ce37d07d2ac80f37e871",
+      "b0eff34c36657d0de6c334dcd0ce7908dc6b1ec8623312da46ef22e85bab26f7"
+    ],
+    "effective_secure_delete_when_target_opened": [
+      0
+    ],
+    "indexed_file_count": 0,
+    "journal_sidecars_after_close": [],
+    "normalization": {
+      "consents": [
+        {
+          "directory_id": 1,
+          "indexed_text_chunks": 0,
+          "indexed_text_files": 1,
+          "previous_state": "complete"
+        }
+      ],
+      "flash_notes_digest": "039118c842933e105eab2c650c9484906083f9b2ec5a25f22e8f2bef11333183",
+      "indexed_text_chunks_removed": 0,
+      "indexed_text_files_removed": 1,
+      "orphan_cache_rows_removed": 0,
+      "schema_unchanged": true,
+      "secure_delete_enabled": true,
+      "user_version": 7
+    },
+    "notes_body": "KEEP_NOTE_BODY",
+    "notes_count": 1,
+    "quick_check": [
+      "ok"
+    ],
+    "synthetic_body_sentinel_remaining_in_active_database": false,
+    "user_version": 7
+  },
+  "green_contract_pass": true,
+  "probe": "FC01-D active target private database secure_delete",
+  "red": {
+    "consent_count": 0,
+    "database_file_sha256_before_after": [
+      "bb0b3accb6f55906a8f0c17cc3d02fe7a7d6bb557574ce37d07d2ac80f37e871",
+      "05490e76d7f7c096ad75e17cf4b26c6ef516ea3fc0c99fa8c9891f9c166721f0"
+    ],
+    "effective_secure_delete_when_target_opened": [
+      0
+    ],
+    "indexed_file_count": 0,
+    "journal_sidecars_after_close": [],
+    "normalization": {
+      "consents": [
+        {
+          "directory_id": 1,
+          "indexed_text_chunks": 0,
+          "indexed_text_files": 1,
+          "previous_state": "complete"
+        }
+      ],
+      "flash_notes_digest": "039118c842933e105eab2c650c9484906083f9b2ec5a25f22e8f2bef11333183",
+      "indexed_text_chunks_removed": 0,
+      "indexed_text_files_removed": 1,
+      "orphan_cache_rows_removed": 0,
+      "schema_unchanged": true,
+      "user_version": 7
+    },
+    "notes_body": "KEEP_NOTE_BODY",
+    "notes_count": 1,
+    "quick_check": [
+      "ok"
+    ],
+    "synthetic_body_sentinel_remaining_in_active_database": true,
+    "user_version": 7
+  },
+  "red_default_off_contract_fail": true,
+  "sqlite_compile_options": [],
+  "sqlite_version": "3.45.3",
+  "synthetic_only": true
+}
