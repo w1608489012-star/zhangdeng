@@ -1,0 +1,651 @@
+{
+  "App_cleanup_dialogs": [
+    {
+      "line": 1201,
+      "text": ": \"工作流结果尚未核验；不能离开或关闭临时数据库。\""
+    },
+    {
+      "line": 1242,
+      "text": ": \"工作流仍在运行；临时数据库保持打开。\""
+    },
+    {
+      "line": 1371,
+      "text": ": \"确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。\""
+    },
+    {
+      "line": 1481,
+      "text": "text: \"请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。\""
+    },
+    {
+      "line": 1540,
+      "text": "? \"运行状态：\" + window.automationBridge.currentRunState"
+    },
+    {
+      "line": 1566,
+      "text": "text: \"将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。\""
+    }
+  ],
+  "shell_bridge_init": [],
+  "skill_catalog_ids": [
+    {
+      "line": 1,
+      "text": "\"\"\"V2 view of reviewed V1 skill declarations and their persisted state.\"\"\""
+    },
+    {
+      "line": 20,
+      "text": "\"file.rename\": (\"files\", \"FILE-CORE03 仍锁定；真实重命名不可用。\"),"
+    },
+    {
+      "line": 38,
+      "text": "\"\"\"Bind the existing V1 task/permission owner and guarded V2 shell route.\"\"\""
+    },
+    {
+      "line": 82,
+      "text": "\"source\": \"V1 审核内置技能注册表\","
+    },
+    {
+      "line": 91,
+      "text": "\"状态来自 V1 SkillRegistry。启用只表示技能已登记可用；\""
+    },
+    {
+      "line": 101,
+      "text": "\"\"\"Enter the existing module service flow after V1 registration checks."
+    },
+    {
+      "line": 104,
+      "text": "operation. That page collects the concrete target and calls its V1"
+    },
+    {
+      "line": 122,
+      "text": "\"message\": \"FILE-CORE03 仍锁定；统一入口拒绝重命名调用。\","
+    },
+    {
+      "line": 157,
+      "text": "f\"选择具体目标后，业务服务须通过 V1 PermissionService 重新核验“{permission_text}”，\""
+    },
+    {
+      "line": 168,
+      "text": "\"\"\"Read a bounded, redacted view of real V1 tasks and audit events.\"\"\""
+    },
+    {
+      "line": 213,
+      "text": "self._status = \"任务与权限记录来自 V1 SQLite；路径、正文和结果载荷已省略。\""
+    },
+    {
+      "line": 218,
+      "text": "self._status = \"V1 任务或审计读取失败；没有将未知状态显示为空成功记录。\""
+    }
+  ],
+  "realuse04_refs": {
+    "automation_persistent_lab.py": [
+      {
+        "line": 18,
+        "text": "\"\"\"Join the REALUSE04 LocalStore and run only explicitly reauthorized rules.\"\"\""
+      },
+      {
+        "line": 36,
+        "text": "raise ValueError(\"持久化自动化必须共享 REALUSE04 的 TaskService 与 LocalStore\")"
+      }
+    ],
+    "window_switch_lab.py": [
+      {
+        "line": 192,
+        "text": "raise ValueError(\"真实窗口管理只允许接入 REALUSE04 的持久隔离会话\")"
+      }
+    ]
+  },
+  "clipboard_qa": [
+    {
+      "line": 213,
+      "text": "text: \"剪贴板不会自动读取或持续监听。只有点击“读取一次”才会将不超过 1,000,000 字节的纯文本放入本页内存。复制和清空要求使用未过期快照；清空需二次确认，内容变化时会拒绝覆盖。不会保存正文到掌灯数据或日志。请勿在验收时读取真实私人内容。\""
+    }
+  ],
+  "homepage_replace": [
+    {
+      "line": 134,
+      "text": ".replace(/SQLite/gi, \"临时数据库\")"
+    }
+  ],
+  "settings_outdated": [
+    {
+      "line": 154,
+      "text": "return \"仅合成目录可生成预览；真实重命名执行保持锁定\""
+    },
+    {
+      "line": 349,
+      "text": "text: root.modeSummary() + \" 主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。\""
+    },
+    {
+      "line": 494,
+      "text": "description: \"浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。\""
+    },
+    {
+      "line": 552,
+      "text": "description: \"标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。\""
+    },
+    {
+      "line": 789,
+      "text": "? \"工作空间保存在掌灯 V2 专属本机数据库；启动仍需独立预览和逐次确认。\""
+    },
+    {
+      "line": 947,
+      "text": "? \"界面偏好保存在 V2 专属本机资料区；只含主题、密度与应用内快捷键。\""
+    },
+    {
+      "line": 1037,
+      "text": "description: \"主题、密度与应用内快捷键保存在 V2 专属偏好文件中，与业务数据库分开。\""
+    },
+    {
+      "line": 1065,
+      "text": "text: \"确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。\""
+    }
+  ],
+  "coordination_json_utc": [
+    {
+      "line": 136,
+      "text": "return JSON.stringify([scenarioId, scenarioVersion, scenarioName, scenarioDescription,"
+    },
+    {
+      "line": 441,
+      "text": "scenarioStatus = \"条件重复或超过 V1 固定字段上限；尚未保存。\""
+    },
+    {
+      "line": 710,
+      "text": ": \"V1 协调服务未连接；没有读取或处理任务。\""
+    },
+    {
+      "line": 902,
+      "text": "text: \"记录时间（UTC） \" + modelData.createdAtUtc"
+    },
+    {
+      "line": 961,
+      "text": "text: \"不显示任务正文、结果 JSON、本机路径或审计原因；历史只读，不会重试任务。\""
+    },
+    {
+      "line": 1013,
+      "text": "text: modelData.decision + \" · UTC \" + modelData.timeUtc"
+    },
+    {
+      "line": 1050,
+      "text": "Label { Layout.fillWidth: true; text: \"设备说明（V1 本地只读服务）\"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }"
+    },
+    {
+      "line": 1070,
+      "text": "+ (modelData.timestampUtc ? \"\\n记录时间（UTC）：\" + modelData.timestampUtc : \"\")"
+    },
+    {
+      "line": 1145,
+      "text": "Label { Layout.fillWidth: true; text: \"情境卡 · 最多显示当前 V1 服务上限内记录\"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }"
+    }
+  ],
+  "pk_kib": [
+    {
+      "line": 137,
+      "text": "? \"闪记保存在掌灯 V2 独立本地私人资料库中，可在下次启动后读取。资料正文不会进入主业务数据库、任务审计或日志；本地处理，不读取剪贴板、不联网。\""
+    },
+    {
+      "line": 365,
+      "text": "? \"在本地记录闪记内容；上限 64 KiB UTF-8\""
+    },
+    {
+      "line": 366,
+      "text": ": \"输入本次实验的合成内容；上限 64 KiB UTF-8\""
+    },
+    {
+      "line": 876,
+      "text": "+ personalKnowledge.confirmation.utf8Bytes + \" UTF-8 字节 · \""
+    }
+  ],
+  "files_v1": [
+    {
+      "line": 64,
+      "text": "? \"仅读取本次合成目录中的文件名与基本信息；重命名预览权限与搜索授权分开核对。\""
+    },
+    {
+      "line": 94,
+      "text": "? \"搜索只读取文件名和元数据。只有标明可预览的合成目录，才能显式生成重命名预览；预览和取消会写入本次临时数据库。不会确认执行、读取正文或修改文件。\""
+    },
+    {
+      "line": 108,
+      "text": ": \"只有明确启用隔离实验后才会创建合成目录。\""
+    },
+    {
+      "line": 111,
+      "text": "text: fileSearch.persistentMode ? \"已登记的本机目录\" : \"合成目录\""
+    },
+    {
+      "line": 351,
+      "text": "text: \"扫描触及 V1 资源上限；上方匹配数仅适用于当前受限扫描。\""
+    },
+    {
+      "line": 479,
+      "text": ": \"只使用当前搜索页的合成文件结果。选择项目和修改规则不会创建任务。\""
+    },
+    {
+      "line": 484,
+      "text": ": \"预览权限独立于搜索授权；每次生成前都会由 V1 复核目录和文件身份。\""
+    }
+  ],
+  "auto_confirm_enum": [
+    {
+      "line": 25,
+      "text": "scheduleTimezone: \"\", draftActionType: \"record_event\", draftActionTitle: \"\","
+    },
+    {
+      "line": 181,
+      "text": "+ \"\\n动作：\" + (detail.definition.action.type === \"record_event\""
+    },
+    {
+      "line": 253,
+      "text": "? \"本机定时隔离实验：支持一次性、每日和每周规则，以及本地记录/隔离历史摘要。总开关与每条规则分别授权；授权后，到点将自动执行本地动作。仅掌灯运行期间检查，不提供关闭期间的后台调度或补执行。无通知、文件操作、应用启动、联网或后台常驻。\""
+    },
+    {
+      "line": 352,
+      "text": ": \"当前没有已保存规则；空列表来自隔离数据库回读。\""
+    },
+    {
+      "line": 719,
+      "text": "var selected = \"record_event\""
+    },
+    {
+      "line": 721,
+      "text": "selected = [\"record_event\", \"diagnostic_summary\", \"notification\","
+    },
+    {
+      "line": 724,
+      "text": "selected = [\"record_event\", \"diagnostic_summary\", \"start_workflow\"][index]"
+    },
+    {
+      "line": 788,
+      "text": "&& [\"record_event\", \"notification\"].indexOf(root.automationBridge.draftActionType) >= 0"
+    },
+    {
+      "line": 798,
+      "text": "&& [\"record_event\", \"notification\"].indexOf(root.automationBridge.draftActionType) >= 0"
+    },
+    {
+      "line": 885,
+      "text": "+ modelData.actionType + \" · \" + modelData.stateLabel"
+    },
+    {
+      "line": 919,
+      "text": "&& root.automationBridge.runDetails.actionType === \"workspace_confirmation\""
+    },
+    {
+      "line": 1059,
+      "text": "text: \"诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。\""
+    }
+  ],
+  "wf_page": [
+    {
+      "line": 152,
+      "text": "const match = status.match(/^已读取 (\\d+) 条隔离工作流配置；全部保持停用。$/)"
+    },
+    {
+      "line": 356,
+      "text": ": \"当前模式未接入隔离工作流配置；不会读取正式工作流数据。\")"
+    },
+    {
+      "line": 522,
+      "text": "? \"运行状态来自 V1 SQLite：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。\""
+    },
+    {
+      "line": 576,
+      "text": "subtitle: \"读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。\""
+    },
+    {
+      "line": 591,
+      "text": "subtitle: \"只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。\""
+    }
+  ],
+  "window_switch": [
+    {
+      "line": 60,
+      "text": ": \"查看固定合成窗口样例，并在逐次确认后进行隔离模拟切换。\""
+    },
+    {
+      "line": 84,
+      "text": "? \"仅按明确操作刷新已登记应用；相同名称表示不同窗口实例。QML 只接收临时选择句柄，不接收 HWND、PID 或路径。\""
+    },
+    {
+      "line": 85,
+      "text": ": \"窗口清单只在按下刷新后读取固定替身。相同名称表示不同窗口实例；QML 只接收本次会话的临时选择句柄。\")"
+    },
+    {
+      "line": 171,
+      "text": "+ \" · \" + modelData.window_count + (root.lab.liveMode ? \" 个关联窗口\" : \" 个合成窗口\")"
+    },
+    {
+      "line": 182,
+      "text": "Label { text: \"合成窗口实例\"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold }"
+    },
+    {
+      "line": 258,
+      "text": "? \"只读核对 V1 隔离任务、事件与授权审计；历史浏览不会切换窗口或写入数据库。\""
+    },
+    {
+      "line": 259,
+      "text": ": \"只读核对 V1 隔离任务、事件与授权审计；刷新历史不会创建任务或写入数据库。\""
+    }
+  ],
+  "apps_page": [
+    {
+      "line": 200,
+      "text": "subtitle: \"使用 V1 TaskService、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。\""
+    },
+    {
+      "line": 752,
+      "text": "title: \"固定测试替身模拟\""
+    },
+    {
+      "line": 976,
+      "text": "+ \"\\n\\n此处只修改本次隔离实验记录；应用启动仍锁定。\""
+    },
+    {
+      "line": 1019,
+      "text": "title: \"仅确认固定测试替身模拟\""
+    },
+    {
+      "line": 1077,
+      "text": "text: \"我已阅读资源说明，理解将消费一次性授权并写入模拟结果。\""
+    },
+    {
+      "line": 1081,
+      "text": "text: \"确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。\""
+    },
+    {
+      "line": 1097,
+      "text": "text: \"确认并运行测试替身\""
+    },
+    {
+      "line": 1123,
+      "text": "text: \"此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。\""
+    },
+    {
+      "line": 1224,
+      "text": "text: \"确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。\""
+    }
+  ],
+  "ws_core_page": [
+    {
+      "line": 102,
+      "text": ".replace(/UNKNOWN \\/ 需核查/gi, \"状态未知，需核查\")"
+    },
+    {
+      "line": 478,
+      "text": "? \"已保存版本 v\" + workspaceCore.version + \"；保存前会原子校验稳定 ID 与版本。\""
+    },
+    {
+      "line": 1029,
+      "text": "text: \"此隔离实验允许在明确确认后按工作空间顺序真实启动所选应用。每个目标需单独登记与授权，之后还需对完整计划再次确认。仅读取所选 .exe 的身份与内容指纹。\""
+    },
+    {
+      "line": 1260,
+      "text": "? \"UNKNOWN 已锁定；不会重试。\""
+    },
+    {
+      "line": 1726,
+      "text": "text: \"只登记当前选择的单个 .exe，不扫描其他目录。V1 登记接口会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。\""
+    },
+    {
+      "line": 1848,
+      "text": "? \"即将授权本次 V1 工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，"
+    }
+  ],
+  "personal_skills": [
+    {
+      "line": 283,
+      "text": "? \"技能卡配置保存在 V2 专属本地目录；工作空间、应用身份和授权来自当前持久化实验数据库。启用技能卡不会授权执行；调用预览后仍须再次明确确认，实际启动由工作空间原有 V1 权限链负责。\""
+    },
+    {
+      "line": 554,
+      "text": "Label { visible: root.editorTypeKey === \"device_info\"; text: \"固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。\"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap"
+    },
+    {
+      "line": 559,
+      "text": "text: \"步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。\""
+    },
+    {
+      "line": 668,
+      "text": "Label { text: \"目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。\"; color: Theme.Palette.textMuted; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }"
+    }
+  ],
+  "device_panels": {
+    "DeviceLivePanel.qml": [
+      {
+        "line": 61,
+        "text": "text: shell.deviceEnabled ? \"隔离设备实验\" : \"当前模式未启用\""
+      }
+    ],
+    "DeviceTrendsPanel.qml": [
+      {
+        "line": 134,
+        "text": "return \"尚未读取历史。刷新只读当前隔离会话，不会触发采样。\""
+      },
+      {
+        "line": 137,
+        "text": "return s.first_sample + \" UTC 至 \" + s.last_sample"
+      },
+      {
+        "line": 138,
+        "text": "+ \" UTC · \" + (s.history_sample_limited ? \"最近最多 \" : \"\")"
+      },
+      {
+        "line": 284,
+        "text": "text: modelData.time + \" UTC · \" + modelData.from + \" → \" + modelData.to"
+      },
+      {
+        "line": 339,
+        "text": "text: modelData.rule + \" · \" + modelData.started_at_utc + \" UTC\""
+      },
+      {
+        "line": 370,
+        "text": "text: shell.deviceTrendSummary.formatted_text || \"刷新历史后显示 V1 趋势分析说明。\""
+      }
+    ],
+    "DeviceHealthPanel.qml": [
+      {
+        "line": 73,
+        "text": "? \"查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。\""
+      },
+      {
+        "line": 207,
+        "text": "+ \" · \" + modelData.created_at_utc + \" UTC\""
+      },
+      {
+        "line": 246,
+        "text": "return \"创建 \" + c.created_at_utc + \" UTC · 最近更新 \""
+      },
+      {
+        "line": 247,
+        "text": "+ c.updated_at_utc + \" UTC\""
+      },
+      {
+        "line": 248,
+        "text": "+ (c.resolved_at_utc ? \" · 历史解决时间 \" + c.resolved_at_utc + \" UTC\" : \"\")"
+      },
+      {
+        "line": 304,
+        "text": "+ \" · \" + modelData.created_at_utc + \" UTC\""
+      },
+      {
+        "line": 305,
+        "text": "+ (modelData.resolved_at_utc ? \" · 确认时间 \" + modelData.resolved_at_utc + \" UTC\" : \"\")"
+      },
+      {
+        "line": 423,
+        "text": "text: modelData.occurred_at_utc + \" UTC · \" + _provenance(modelData.provenance)"
+      }
+    ],
+    "DeviceSelfCheckPanel.qml": [
+      {
+        "line": 133,
+        "text": "text: \"本机完整报告汇总当前隔离数据中可读取范围内的趋势、缺测与空档、设备事实来源时间及健康记录状态。\""
+      },
+      {
+        "line": 158,
+        "text": "subtitle: \"显式运行有界的只读检查。检查对象为本次隔离 SQLite、隔离配置位置与随应用部署的源码清单；不扫描硬件或系统，不修复、不联网。\""
+      },
+      {
+        "line": 245,
+        "text": "subtitle: \"与脱敏分享诊断包分开，汇总本机隔离历史的完整有界范围。预览不会创建文件；确认后生成离线 HTML。候选事件不是确诊故障。\""
+      }
+    ],
+    "TrendLineChart.qml": [
+      {
+        "line": 73,
+        "text": "ctx.fillText(\"时间轴 UTC\", left, height - 6)"
+      },
+      {
+        "line": 123,
+        "text": "ctx.fillText(\"UTC\", right, height - 20)"
+      },
+      {
+        "line": 134,
+        "text": "ctx.fillText(\"单个时间点 · UTC\", left, height - 7)"
+      }
+    ]
+  },
+  "placeholder_page": [
+    {
+      "line": 20,
+      "text": "StatusNotice { Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28; warning: true; text: \"此功能尚未接入；当前页面不会读取设备、文件、授权或设置数据。\" }"
+    },
+    {
+      "line": 28,
+      "text": "Label { text: \"尚未接入\"; color: Theme.Palette.warningStatus; font.pixelSize: 15; font.weight: Font.DemiBold }"
+    },
+    {
+      "line": 29,
+      "text": "Label { text: \"此占位页不会读取设备、文件、授权或设置数据。\"; color: Theme.Palette.textMuted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }"
+    }
+  ],
+  "command_nav": [
+    {
+      "line": 1,
+      "text": "\"\"\"Safe V1 command-catalog adapter for V2 workspace-configuration navigation.\"\"\""
+    },
+    {
+      "line": 38,
+      "text": "availability = \"目录当前可用；本批仅查看配置，不执行。\""
+    },
+    {
+      "line": 54,
+      "text": "availability = \"本批未接入此功能，不执行。\""
+    },
+    {
+      "line": 60,
+      "text": "availability = f\"受限：{reason}；本批未接入，不执行。\""
+    },
+    {
+      "line": 81,
+      "text": "\"本批未接入\""
+    },
+    {
+      "line": 111,
+      "text": "\"\"\"Search V1's in-memory catalog and route only freshly checked workspaces.\"\"\""
+    },
+    {
+      "line": 166,
+      "text": "\"“准备”查询只定位此配置；本批不准备启动计划或执行。\""
+    },
+    {
+      "line": 168,
+      "text": "else \"打开配置查看名称、说明和登记状态；本批不执行授权启动。\""
+    },
+    {
+      "line": 268,
+      "text": "self.status = f\"显示 {MAX_RESULTS} 项（V1 单次搜索上限）；可能还有更多匹配结果。\""
+    },
+    {
+      "line": 280,
+      "text": "f\"已选择：{result.name}。按 Enter 确认；本批不执行任何命令。\""
+    },
+    {
+      "line": 315,
+      "text": "self.status = \"该目录入口本批未接入；没有执行、启动或打开任何内容。\""
+    },
+    {
+      "line": 388,
+      "text": "\"本批不准备启动计划、不申请授权、不执行。\""
+    },
+    {
+      "line": 394,
+      "text": "\"本批仅查看配置，不申请授权或执行。\""
+    },
+    {
+      "line": 398,
+      "text": "f\"已定位到 v{current.version} 配置；本批仅查看，不执行授权启动。\""
+    }
+  ],
+  "mig_gui": [
+    {
+      "line": 288,
+      "text": "f\"V1 数据结构版本：{self.preview.schema_version}；\""
+    },
+    {
+      "line": 289,
+      "text": "f\"待复制资产：{len(self.preview.artifact_names)} 项，\""
+    },
+    {
+      "line": 348,
+      "text": "self.summary.setText(\"迁移结果：\" + str(result.get(\"state\", \"unknown\")))"
+    },
+    {
+      "line": 349,
+      "text": "self.assets.appendPlainText(\"\\n迁移结果已由既有服务返回；不会自动重复迁移。\")"
+    },
+    {
+      "line": 357,
+      "text": "self, \"正在核验迁移结果\", \"迁移服务正在完成事务和回读核验，请等待状态返回后再关闭。\","
+    }
+  ],
+  "v1_auto_rules": [
+    {
+      "line": 151,
+      "text": "raise RuleValidationError(\"本批仅支持随操作系统变化的本机时区\")"
+    },
+    {
+      "line": 183,
+      "text": "raise RuleValidationError(\"每周日期必须是 0 至 6 的非空列表（周一为 0）\")"
+    }
+  ],
+  "v1_file_ops": [
+    {
+      "line": 697,
+      "text": "raise FileSafetyError(\"句柄对象不是普通目录或属于重解析点\")"
+    },
+    {
+      "line": 704,
+      "text": "raise FileSafetyError(\"文件项是目录或重解析点\")"
+    },
+    {
+      "line": 783,
+      "text": "raise FileSafetyError(\"文件正在删除或具有多个硬链接名称\")"
+    },
+    {
+      "line": 1448,
+      "text": "raise FileSafetyError(\"仅支持普通文件；链接、目录和重解析点均被拒绝\")"
+    },
+    {
+      "line": 1450,
+      "text": "raise FileSafetyError(\"不支持具有多个硬链接名称的文件\")"
+    },
+    {
+      "line": 1827,
+      "text": "f\"目标硬链接已创建但源名称无法移除，状态需人工检查：{exc}\""
+    },
+    {
+      "line": 1993,
+      "text": "raise FileSafetyError(\"实际操作点发现源文件是重解析点\")"
+    },
+    {
+      "line": 1995,
+      "text": "raise FileSafetyError(\"实际操作点发现父目录是重解析点\")"
+    },
+    {
+      "line": 2220,
+      "text": "reason=\"互斥等待超时；本次文件项没有进入执行区间\","
+    }
+  ]
+}

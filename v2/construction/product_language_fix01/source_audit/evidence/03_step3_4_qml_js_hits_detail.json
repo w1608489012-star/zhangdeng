@@ -1,0 +1,3161 @@
+[
+  {
+    "file": "v2/app/qml/App.qml",
+    "hit_count": 10,
+    "hits": [
+      {
+        "line": 122,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "return \"当前会话已关闭或尚未连接。没有读取数据，也不会恢复未决执行。\"",
+        "literals": [
+          "当前会话已关闭或尚未连接。没有读取数据，也不会恢复未决执行。"
+        ]
+      },
+      {
+        "line": 131,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "+ \"\\n未知结果只允许核验，不会自动重试。\"",
+        "literals": [
+          "\\n未知结果只允许核验，不会自动重试。"
+        ]
+      },
+      {
+        "line": 1201,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"工作流结果尚未核验；不能离开或关闭临时数据库。\"",
+        "literals": [
+          "工作流结果尚未核验；不能离开或关闭临时数据库。"
+        ]
+      },
+      {
+        "line": 1217,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"只读核验后继续\"",
+        "literals": [
+          "只读核验后继续"
+        ]
+      },
+      {
+        "line": 1242,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"工作流仍在运行；临时数据库保持打开。\"",
+        "literals": [
+          "工作流仍在运行；临时数据库保持打开。"
+        ]
+      },
+      {
+        "line": 1371,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ],
+          "D_safety_semantics": [
+            "misleading_cleanup"
+          ]
+        },
+        "text": ": \"确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。\"",
+        "literals": [
+          "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。"
+        ]
+      },
+      {
+        "line": 1381,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "? \"等待资料操作结束\" : \"再次只读核验\"",
+        "literals": [
+          "等待资料操作结束",
+          "再次只读核验"
+        ]
+      },
+      {
+        "line": 1481,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。\"",
+        "literals": [
+          "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。"
+        ]
+      },
+      {
+        "line": 1541,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "+ \"。隔离数据库仍被保护；不会强制结束或删除排队任务。\"",
+        "literals": [
+          "。隔离数据库仍被保护；不会强制结束或删除排队任务。"
+        ]
+      },
+      {
+        "line": 1566,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。\"",
+        "literals": [
+          "将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/components/TrendLineChart.qml",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 73,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "ctx.fillText(\"时间轴 UTC\", left, height - 6)",
+        "literals": [
+          "时间轴 UTC"
+        ]
+      },
+      {
+        "line": 134,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "ctx.fillText(\"单个时间点 · UTC\", left, height - 7)",
+        "literals": [
+          "单个时间点 · UTC"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/AllFeaturesPage.qml",
+    "hit_count": 8,
+    "hits": [
+      {
+        "line": 206,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "text": "if (status.indexOf(\"文件搜索正在进行\") === 0) return \"partial\"",
+        "literals": [
+          "文件搜索正在进行",
+          "partial"
+        ]
+      },
+      {
+        "line": 437,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "if (state === \"not_wired\") return \"尚未接入\"",
+        "literals": [
+          "not_wired",
+          "尚未接入"
+        ]
+      },
+      {
+        "line": 438,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "if (state === \"locked\") return \"安全复核中 · 保持锁定\"",
+        "literals": [
+          "安全复核中 · 保持锁定"
+        ]
+      },
+      {
+        "line": 439,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "text": "if (state === \"unverified\") return \"待原生核验\"",
+        "literals": [
+          "unverified",
+          "待原生核验"
+        ]
+      },
+      {
+        "line": 444,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "if (state === \"unknown\") return \"状态待核验\"",
+        "literals": [
+          "状态待核验"
+        ]
+      },
+      {
+        "line": 445,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "text": "if (state === \"partial\") return \"部分可用 · 按对象与权限核验\"",
+        "literals": [
+          "partial",
+          "部分可用 · 按对象与权限核验"
+        ]
+      },
+      {
+        "line": 452,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return feature.detail + \" 该子功能尚未接入业务服务；页面入口仅用于定位相关区域。\"",
+        "literals": [
+          " 该子功能尚未接入业务服务；页面入口仅用于定位相关区域。"
+        ]
+      },
+      {
+        "line": 454,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "return feature.detail + \"安全复核未完成；保持锁定，不提供执行入口。\"",
+        "literals": [
+          "安全复核未完成；保持锁定，不提供执行入口。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/AppsPage.qml",
+    "hit_count": 28,
+    "hits": [
+      {
+        "line": 77,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: \"查看合成应用登记状态，明确预览并管理单个目标授权。\"",
+        "literals": [
+          "查看合成应用登记状态，明确预览并管理单个目标授权。"
+        ]
+      },
+      {
+        "line": 113,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "+ \" 应用登记与授权来自同一 V1 服务；登记不等于授权，授权也不等于启动。\"",
+        "literals": [
+          " 应用登记与授权来自同一 V1 服务；登记不等于授权，授权也不等于启动。"
+        ]
+      },
+      {
+        "line": 123,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "subtitle: \"每个目标都按当前文件身份和 V1 授权事实重新核验。独立启动和工作空间启动都须分别预览并逐次确认。\"",
+        "literals": [
+          "每个目标都按当前文件身份和 V1 授权事实重新核验。独立启动和工作空间启动都须分别预览并逐次确认。"
+        ]
+      },
+      {
+        "line": 164,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"V1 目标启动授权已启用；仍需工作空间逐次确认。\"",
+        "literals": [
+          "V1 目标启动授权已启用；仍需工作空间逐次确认。"
+        ]
+      },
+      {
+        "line": 200,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref",
+            "internal_tech_terms"
+          ]
+        },
+        "text": "subtitle: \"使用 V1 TaskService、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。\"",
+        "literals": [
+          "使用 V1 TaskService、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。"
+        ]
+      },
+      {
+        "line": 206,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "text: \"仅启动当前明确选择、已登记且文件身份重新核验的单个应用。不会使用工作空间启动路径，也不会自动重试。\"",
+        "literals": [
+          "仅启动当前明确选择、已登记且文件身份重新核验的单个应用。不会使用工作空间启动路径，也不会自动重试。"
+        ]
+      },
+      {
+        "line": 244,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ],
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"只读核验 UNKNOWN\"",
+        "literals": [
+          "只读核验 UNKNOWN"
+        ]
+      },
+      {
+        "line": 302,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": ": \"V1 未确认进程创建。\")",
+        "literals": [
+          "V1 未确认进程创建。"
+        ]
+      },
+      {
+        "line": 327,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"默认模式没有连接本地应用目录。显式隔离应用实验才会建立合成目标。\"",
+        "literals": [
+          "默认模式没有连接本地应用目录。显式隔离应用实验才会建立合成目标。"
+        ]
+      },
+      {
+        "line": 332,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: \"合成目标\"",
+        "literals": [
+          "合成目标"
+        ]
+      },
+      {
+        "line": 411,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"当前没有可显示的合成应用样例。\"",
+        "literals": [
+          "当前没有可显示的合成应用样例。"
+        ]
+      },
+      {
+        "line": 428,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"选择一个合成目标查看当前状态。\"",
+        "literals": [
+          "选择一个合成目标查看当前状态。"
+        ]
+      },
+      {
+        "line": 469,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "Label { text: \"V1 权限门\"; color: Theme.Palette.textMuted; font.pixelSize: 10 }",
+        "literals": [
+          "V1 权限门"
+        ]
+      },
+      {
+        "line": 480,
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "text": "text: appCatalog.selected.execution_text || \"本批应用启动锁定\"",
+        "literals": [
+          "本批应用启动锁定"
+        ]
+      },
+      {
+        "line": 687,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "subtitle: \"按当前合成目标读取 V1 任务、任务事件与权限审计；仅浏览不会创建任务或写入数据库。\"",
+        "literals": [
+          "按当前合成目标读取 V1 任务、任务事件与权限审计；仅浏览不会创建任务或写入数据库。"
+        ]
+      },
+      {
+        "line": 741,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: \"当前合成目标尚无启动预览任务。\"",
+        "literals": [
+          "当前合成目标尚无启动预览任务。"
+        ]
+      },
+      {
+        "line": 752,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "title: \"固定测试替身模拟\"",
+        "literals": [
+          "固定测试替身模拟"
+        ]
+      },
+      {
+        "line": 753,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "subtitle: \"明确确认会消费 V1 一次性授权并记录模拟结果。只调用进程内固定替身，不启动真实应用。\"",
+        "literals": [
+          "明确确认会消费 V1 一次性授权并记录模拟结果。只调用进程内固定替身，不启动真实应用。"
+        ]
+      },
+      {
+        "line": 866,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "subtitle: \"只读显示所选合成目标的 V1 任务、执行门和结果审计核验；浏览不会新增记录。\"",
+        "literals": [
+          "只读显示所选合成目标的 V1 任务、执行门和结果审计核验；浏览不会新增记录。"
+        ]
+      },
+      {
+        "line": 910,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: \"当前合成目标暂无可核验应用任务。\"",
+        "literals": [
+          "当前合成目标暂无可核验应用任务。"
+        ]
+      },
+      {
+        "line": 976,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "+ \"\\n\\n此处只修改本次隔离实验记录；应用启动仍锁定。\"",
+        "literals": [
+          "\\n\\n此处只修改本次隔离实验记录；应用启动仍锁定。"
+        ]
+      },
+      {
+        "line": 1019,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "title: \"仅确认固定测试替身模拟\"",
+        "literals": [
+          "仅确认固定测试替身模拟"
+        ]
+      },
+      {
+        "line": 1077,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"我已阅读资源说明，理解将消费一次性授权并写入模拟结果。\"",
+        "literals": [
+          "我已阅读资源说明，理解将消费一次性授权并写入模拟结果。"
+        ]
+      },
+      {
+        "line": 1081,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: \"确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。\"",
+        "literals": [
+          "确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。"
+        ]
+      },
+      {
+        "line": 1097,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: \"确认并运行测试替身\"",
+        "literals": [
+          "确认并运行测试替身"
+        ]
+      },
+      {
+        "line": 1123,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref",
+            "raw_state_tokens"
+          ]
+        },
+        "text": "text: \"此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。\"",
+        "literals": [
+          "此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。"
+        ]
+      },
+      {
+        "line": 1224,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。\"",
+        "literals": [
+          "确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。"
+        ]
+      },
+      {
+        "line": 1333,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"确认后 V1 会写入批准审计，系统立即尝试取消准确任务；启动器与执行许可消费均未接线。\"",
+        "literals": [
+          "确认后 V1 会写入批准审计，系统立即尝试取消准确任务；启动器与执行许可消费均未接线。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/AutomationPage.qml",
+    "hit_count": 16,
+    "hits": [
+      {
+        "line": 172,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "ruleConfirmDialog.previewSummary = \"将按 V1 原有授权服务停用总开关或当前规则；排队项可能被跳过。不会启动新任务。\"",
+        "literals": [
+          "将按 V1 原有授权服务停用总开关或当前规则；排队项可能被跳过。不会启动新任务。"
+        ]
+      },
+      {
+        "line": 195,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "+ \"\\n触发条件：V1 设备事件 \" + detail.definition.trigger.event",
+        "literals": [
+          "\\n触发条件：V1 设备事件 "
+        ]
+      },
+      {
+        "line": 253,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"本机定时隔离实验：支持一次性、每日和每周规则，以及本地记录/隔离历史摘要。总开关与每条规则分别授权；授权后，到点将自动执行本地动作。仅掌灯运行期间检查，不提供关闭期间的后台调度或补执行。无通知、文件操作、应用启动、联网或后台常驻。\"",
+        "literals": [
+          "本机定时隔离实验：支持一次性、每日和每周规则，以及本地记录/隔离历史摘要。总开关与每条规则分别授权；授权后，到点将自动执行本地动作。仅掌灯运行期间检查，不提供关闭期间的后台调度或补执行。无通知、文件操作、应用启动、联网或后台常驻。"
+        ]
+      },
+      {
+        "line": 352,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"当前没有已保存规则；空列表来自隔离数据库回读。\"",
+        "literals": [
+          "当前没有已保存规则；空列表来自隔离数据库回读。"
+        ]
+      },
+      {
+        "line": 445,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"只读核验定时运行结果\"",
+        "literals": [
+          "只读核验定时运行结果"
+        ]
+      },
+      {
+        "line": 482,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"再次尝试 V1 资源准入\"",
+        "literals": [
+          "再次尝试 V1 资源准入"
+        ]
+      },
+      {
+        "line": 591,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"V1 负责手动、一次性、每日和每周触发的定义校验、日程去重、协调准入、执行锁与本地动作。\"",
+        "literals": [
+          "V1 负责手动、一次性、每日和每周触发的定义校验、日程去重、协调准入、执行锁与本地动作。"
+        ]
+      },
+      {
+        "line": 601,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"定义只保存在临时数据库。单条规则禁用，自动化总开关关闭，不会调度或运行。\"",
+        "literals": [
+          "定义只保存在临时数据库。单条规则禁用，自动化总开关关闭，不会调度或运行。"
+        ]
+      },
+      {
+        "line": 633,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"仅使用 V1 已验证的设备采样转变及事件去重。须显式启动设备监测并分别授权总开关与规则；不会后台持续监听。\"",
+        "literals": [
+          "仅使用 V1 已验证的设备采样转变及事件去重。须显式启动设备监测并分别授权总开关与规则；不会后台持续监听。"
+        ]
+      },
+      {
+        "line": 697,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"保存只建立禁用配置。总开关与规则分别授权后，本程序才会唤醒；V1 的20秒迟到宽限、错过状态、时区换算和日程去重保持生效。\"",
+        "literals": [
+          "保存只建立禁用配置。总开关与规则分别授权后，本程序才会唤醒；V1 的20秒迟到宽限、错过状态、时区换算和日程去重保持生效。"
+        ]
+      },
+      {
+        "line": 861,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref",
+            "internal_tech_terms"
+          ]
+        },
+        "text": ": \"只读展示 V1 隔离 SQLite 的手动运行、事件与本地活动；查看历史不会再次触发。\"",
+        "literals": [
+          "只读展示 V1 隔离 SQLite 的手动运行、事件与本地活动；查看历史不会再次触发。"
+        ]
+      },
+      {
+        "line": 994,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "+ \"”（v\" + root.automationBridge.selectedVersion + \"）。V1 会保留历史记录和审计；不会删除运行记录或执行动作。\"",
+        "literals": [
+          "）。V1 会保留历史记录和审计；不会删除运行记录或执行动作。"
+        ]
+      },
+      {
+        "line": 1007,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": ": \"\\n仅写入本次隔离 SQLite；总开关关闭、规则禁用，不创建运行、计划或通知。\")",
+        "literals": [
+          "\\n仅写入本次隔离 SQLite；总开关关闭、规则禁用，不创建运行、计划或通知。"
+        ]
+      },
+      {
+        "line": 1051,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ],
+          "C_terminology_and_ux": [
+            "raw_json_display"
+          ]
+        },
+        "text": "+ JSON.stringify(root.automationBridge.manualPreview.action)",
+        "literals": []
+      },
+      {
+        "line": 1052,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "+ \"\\n预计仅写入一条隔离 V1 运行事件链和一条本地活动。不会执行应用、文件、工作流或权限消费。\"",
+        "literals": [
+          "\\n预计仅写入一条隔离 V1 运行事件链和一条本地活动。不会执行应用、文件、工作流或权限消费。"
+        ]
+      },
+      {
+        "line": 1059,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ],
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。\"",
+        "literals": [
+          "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/ClipboardPage.qml",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 87,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": ": \"写回没有启动；请查看状态，系统不会自动重试。\")",
+        "literals": [
+          "写回没有启动；请查看状态，系统不会自动重试。"
+        ]
+      },
+      {
+        "line": 213,
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "text": "text: \"剪贴板不会自动读取或持续监听。只有点击“读取一次”才会将不超过 1,000,000 字节的纯文本放入本页内存。复制和清空要求使用未过期快照；清空需二次确认，内容变化时会拒绝覆盖。不会保存正文到掌灯数据或日志。请勿在验收时读取真实私人内容。\"",
+        "literals": [
+          "剪贴板不会自动读取或持续监听。只有点击“读取一次”才会将不超过 1,000,000 字节的纯文本放入本页内存。复制和清空要求使用未过期快照；清空需二次确认，内容变化时会拒绝覆盖。不会保存正文到掌灯数据或日志。请勿在验收时读取真实私人内容。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/CoordinationPage.qml",
+    "hit_count": 10,
+    "hits": [
+      {
+        "line": 136,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ],
+          "C_terminology_and_ux": [
+            "raw_json_display"
+          ]
+        },
+        "text": "return JSON.stringify([scenarioId, scenarioVersion, scenarioName, scenarioDescription,",
+        "literals": []
+      },
+      {
+        "line": 441,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "C_terminology_and_ux": [
+            "raw_json_display"
+          ]
+        },
+        "text": "scenarioStatus = \"条件重复或超过 V1 固定字段上限；尚未保存。\"",
+        "literals": [
+          "条件重复或超过 V1 固定字段上限；尚未保存。"
+        ]
+      },
+      {
+        "line": 710,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": ": \"V1 协调服务未连接；没有读取或处理任务。\"",
+        "literals": [
+          "V1 协调服务未连接；没有读取或处理任务。"
+        ]
+      },
+      {
+        "line": 714,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "text: \"队列仅作状态展示；本页不领取、不执行、不自动重试任务。\"",
+        "literals": [
+          "队列仅作状态展示；本页不领取、不执行、不自动重试任务。"
+        ]
+      },
+      {
+        "line": 902,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "text: \"记录时间（UTC） \" + modelData.createdAtUtc",
+        "literals": [
+          "记录时间（UTC） "
+        ]
+      },
+      {
+        "line": 961,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ],
+          "C_terminology_and_ux": [
+            "raw_json_display"
+          ],
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "text: \"不显示任务正文、结果 JSON、本机路径或审计原因；历史只读，不会重试任务。\"",
+        "literals": [
+          "不显示任务正文、结果 JSON、本机路径或审计原因；历史只读，不会重试任务。"
+        ]
+      },
+      {
+        "line": 1013,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "text: modelData.decision + \" · UTC \" + modelData.timeUtc",
+        "literals": [
+          " · UTC "
+        ]
+      },
+      {
+        "line": 1050,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "Label { Layout.fillWidth: true; text: \"设备说明（V1 本地只读服务）\"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }",
+        "literals": [
+          "设备说明（V1 本地只读服务）"
+        ]
+      },
+      {
+        "line": 1070,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "+ (modelData.timestampUtc ? \"\\n记录时间（UTC）：\" + modelData.timestampUtc : \"\")",
+        "literals": [
+          "\\n记录时间（UTC）："
+        ]
+      },
+      {
+        "line": 1145,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "Label { Layout.fillWidth: true; text: \"情境卡 · 最多显示当前 V1 服务上限内记录\"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }",
+        "literals": [
+          "情境卡 · 最多显示当前 V1 服务上限内记录"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/DeviceHealthPanel.qml",
+    "hit_count": 5,
+    "hits": [
+      {
+        "line": 73,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。\"",
+        "literals": [
+          "查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。"
+        ]
+      },
+      {
+        "line": 246,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "return \"创建 \" + c.created_at_utc + \" UTC · 最近更新 \"",
+        "literals": [
+          "创建 ",
+          " UTC · 最近更新 "
+        ]
+      },
+      {
+        "line": 248,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "+ (c.resolved_at_utc ? \" · 历史解决时间 \" + c.resolved_at_utc + \" UTC\" : \"\")",
+        "literals": [
+          " · 历史解决时间 ",
+          " UTC"
+        ]
+      },
+      {
+        "line": 305,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "+ (modelData.resolved_at_utc ? \" · 确认时间 \" + modelData.resolved_at_utc + \" UTC\" : \"\")",
+        "literals": [
+          " · 确认时间 ",
+          " UTC"
+        ]
+      },
+      {
+        "line": 423,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "text: modelData.occurred_at_utc + \" UTC · \" + _provenance(modelData.provenance)",
+        "literals": [
+          " UTC · "
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/DeviceLivePanel.qml",
+    "hit_count": 1,
+    "hits": [
+      {
+        "line": 271,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "text: modelData.refresh_label + \" · 本次刷新 \" + modelData.observed_at + \" UTC\"",
+        "literals": [
+          " · 本次刷新 ",
+          " UTC"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+    "hit_count": 1,
+    "hits": [
+      {
+        "line": 158,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "subtitle: \"显式运行有界的只读检查。检查对象为本次隔离 SQLite、隔离配置位置与随应用部署的源码清单；不扫描硬件或系统，不修复、不联网。\"",
+        "literals": [
+          "显式运行有界的只读检查。检查对象为本次隔离 SQLite、隔离配置位置与随应用部署的源码清单；不扫描硬件或系统，不修复、不联网。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/DeviceTrendsPanel.qml",
+    "hit_count": 7,
+    "hits": [
+      {
+        "line": 107,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"只读核验清理结果\"",
+        "literals": [
+          "只读核验清理结果"
+        ]
+      },
+      {
+        "line": 134,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"尚未读取历史。刷新只读当前隔离会话，不会触发采样。\"",
+        "literals": [
+          "尚未读取历史。刷新只读当前隔离会话，不会触发采样。"
+        ]
+      },
+      {
+        "line": 137,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "return s.first_sample + \" UTC 至 \" + s.last_sample",
+        "literals": [
+          " UTC 至 "
+        ]
+      },
+      {
+        "line": 138,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "+ \" UTC · \" + (s.history_sample_limited ? \"最近最多 \" : \"\")",
+        "literals": [
+          " UTC · ",
+          "最近最多 "
+        ]
+      },
+      {
+        "line": 284,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "text: modelData.time + \" UTC · \" + modelData.from + \" → \" + modelData.to",
+        "literals": [
+          " UTC · "
+        ]
+      },
+      {
+        "line": 339,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "text: modelData.rule + \" · \" + modelData.started_at_utc + \" UTC\"",
+        "literals": [
+          " UTC"
+        ]
+      },
+      {
+        "line": 370,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: shell.deviceTrendSummary.formatted_text || \"刷新历史后显示 V1 趋势分析说明。\"",
+        "literals": [
+          "刷新历史后显示 V1 趋势分析说明。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/FeatureCatalog.js",
+    "hit_count": 7,
+    "hits": [
+      {
+        "line": 28,
+        "categories": {
+          "C_terminology_and_ux": [
+            "mixed_en_cn"
+          ],
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "{ id: \"file-rename-preview\", label: \"重命名预览\", kind: \"对话框 / 预览\", route: \"files\", capability: \"file-rename-preview\", availability: \"review_pending\", commandPurpose: \"detail\", detail: \"路径竞态安全仍在复核；实际重命名执行保持锁定。\" },",
+        "literals": [
+          "重命名预览",
+          "对话框 / 预览",
+          "路径竞态安全仍在复核；实际重命名执行保持锁定。"
+        ]
+      },
+      {
+        "line": 46,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "text": "{ id: \"running-windows\", label: \"运行窗口\", kind: \"页面\", route: \"running-windows\", capability: \"windows\", availability: \"unverified\", commandPurpose: \"detail\", detail: \"只在明确授权的窗口服务下枚举并核验已登记应用窗口；标题不单独作为身份依据。\" },",
+        "literals": [
+          "运行窗口",
+          "页面",
+          "unverified",
+          "只在明确授权的窗口服务下枚举并核验已登记应用窗口；标题不单独作为身份依据。"
+        ]
+      },
+      {
+        "line": 47,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "text": "{ id: \"running-windows-workspaces\", label: \"工作空间运行视图\", kind: \"标签\", route: \"running-windows\", capability: \"windows\", availability: \"unverified\", commandPurpose: \"detail\", detail: \"将窗口状态与空间目标身份匹配；查看状态不启动、关闭或切换窗口。\" },",
+        "literals": [
+          "工作空间运行视图",
+          "标签",
+          "unverified",
+          "将窗口状态与空间目标身份匹配；查看状态不启动、关闭或切换窗口。"
+        ]
+      },
+      {
+        "line": 70,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "text": "{ id: \"automation-rules-runs\", label: \"自动化运行记录\", kind: \"标签\", route: \"automation\", section: \"runs\", capability: \"automation\", availability: \"full\", commandPurpose: \"detail\", detail: \"等待、执行、失败、跳过、取消和 UNKNOWN 按真实记录分开展示。\" },",
+        "literals": [
+          "自动化运行记录",
+          "标签",
+          "等待、执行、失败、跳过、取消和 UNKNOWN 按真实记录分开展示。"
+        ]
+      },
+      {
+        "line": 72,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "{ id: \"workflow\", label: \"工作流中心\", kind: \"页面\", route: \"workflow-center\", section: \"workflows\", capability: \"workflow\", availability: \"conditional\", commandPurpose: \"detail\", detail: \"保存、启用、审批与运行由版本和授权分别约束；未知状态须只读核验。\" },",
+        "literals": [
+          "工作流中心",
+          "页面",
+          "保存、启用、审批与运行由版本和授权分别约束；未知状态须只读核验。"
+        ]
+      },
+      {
+        "line": 74,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "{ id: \"workflow-editor\", label: \"工作流编辑器\", kind: \"编辑器\", route: \"workflow-center\", section: \"editor\", capability: \"workflow\", availability: \"conditional\", commandPurpose: \"detail\", detail: \"使用 V1 支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。\" }",
+        "literals": [
+          "工作流编辑器",
+          "编辑器",
+          "使用 V1 支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。"
+        ]
+      },
+      {
+        "line": 90,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "{ id: \"settings\", label: \"设置与状态\", kind: \"页面\", route: \"settings\", capability: \"preferences\", availability: \"full\", commandPurpose: \"detail\", detail: \"主题、密度及应用内快捷键由 V2 偏好服务保存；不修改系统热键或 V1 设置。\" },",
+        "literals": [
+          "设置与状态",
+          "页面",
+          "主题、密度及应用内快捷键由 V2 偏好服务保存；不修改系统热键或 V1 设置。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/FilesPage.qml",
+    "hit_count": 11,
+    "hits": [
+      {
+        "line": 64,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"仅读取本次合成目录中的文件名与基本信息；重命名预览权限与搜索授权分开核对。\"",
+        "literals": [
+          "仅读取本次合成目录中的文件名与基本信息；重命名预览权限与搜索授权分开核对。"
+        ]
+      },
+      {
+        "line": 65,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"此模式尚未接入搜索；不会扫描任何目录。\"",
+        "literals": [
+          "此模式尚未接入搜索；不会扫描任何目录。"
+        ]
+      },
+      {
+        "line": 92,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索任务与历史保存在此 V2 本地数据区。\"",
+        "literals": [
+          "搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索任务与历史保存在此 V2 本地数据区。"
+        ]
+      },
+      {
+        "line": 94,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"搜索只读取文件名和元数据。只有标明可预览的合成目录，才能显式生成重命名预览；预览和取消会写入本次临时数据库。不会确认执行、读取正文或修改文件。\"",
+        "literals": [
+          "搜索只读取文件名和元数据。只有标明可预览的合成目录，才能显式生成重命名预览；预览和取消会写入本次临时数据库。不会确认执行、读取正文或修改文件。"
+        ]
+      },
+      {
+        "line": 108,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"只有明确启用隔离实验后才会创建合成目录。\"",
+        "literals": [
+          "只有明确启用隔离实验后才会创建合成目录。"
+        ]
+      },
+      {
+        "line": 111,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: fileSearch.persistentMode ? \"已登记的本机目录\" : \"合成目录\"",
+        "literals": [
+          "已登记的本机目录",
+          "合成目录"
+        ]
+      },
+      {
+        "line": 219,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"只读核验登记与授权状态\"",
+        "literals": [
+          "只读核验登记与授权状态"
+        ]
+      },
+      {
+        "line": 351,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"扫描触及 V1 资源上限；上方匹配数仅适用于当前受限扫描。\"",
+        "literals": [
+          "扫描触及 V1 资源上限；上方匹配数仅适用于当前受限扫描。"
+        ]
+      },
+      {
+        "line": 484,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": ": \"预览权限独立于搜索授权；每次生成前都会由 V1 复核目录和文件身份。\"",
+        "literals": [
+          "预览权限独立于搜索授权；每次生成前都会由 V1 复核目录和文件身份。"
+        ]
+      },
+      {
+        "line": 865,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "text": "title: fileSearch.pendingAuthorization.permission === \"filesystem.search\"",
+        "literals": [
+          "filesystem.search"
+        ]
+      },
+      {
+        "line": 879,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "text": "text: fileSearch.pendingAuthorization.permission === \"filesystem.search\"",
+        "literals": [
+          "filesystem.search"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/HomePage.qml",
+    "hit_count": 4,
+    "hits": [
+      {
+        "line": 50,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"当前工作空间尚未接入；没有可核实状态。\"",
+        "literals": [
+          "当前工作空间尚未接入；没有可核实状态。"
+        ]
+      },
+      {
+        "line": 90,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"尚未接入工作空间状态；没有可核实任务摘要。\"",
+        "literals": [
+          "尚未接入工作空间状态；没有可核实任务摘要。"
+        ]
+      },
+      {
+        "line": 92,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"暂无已读取记录；当前模式尚未接入任务历史。\"",
+        "literals": [
+          "暂无已读取记录；当前模式尚未接入任务历史。"
+        ]
+      },
+      {
+        "line": 134,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ".replace(/SQLite/gi, \"临时数据库\")",
+        "literals": [
+          "临时数据库"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/PersonalKnowledgePage.qml",
+    "hit_count": 12,
+    "hits": [
+      {
+        "line": 29,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ],
+          "C_terminology_and_ux": [
+            "raw_json_display"
+          ]
+        },
+        "text": "indexAuthorizationDialog.capturedPreview = JSON.parse(JSON.stringify(preview))",
+        "literals": []
+      },
+      {
+        "line": 39,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ],
+          "C_terminology_and_ux": [
+            "raw_json_display"
+          ]
+        },
+        "text": "indexSourceOpenDialog.capturedPreview = JSON.parse(JSON.stringify(preview))",
+        "literals": []
+      },
+      {
+        "line": 137,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"闪记保存在掌灯 V2 独立本地私人资料库中，可在下次启动后读取。资料正文不会进入主业务数据库、任务审计或日志；本地处理，不读取剪贴板、不联网。\"",
+        "literals": [
+          "闪记保存在掌灯 V2 独立本地私人资料库中，可在下次启动后读取。资料正文不会进入主业务数据库、任务审计或日志；本地处理，不读取剪贴板、不联网。"
+        ]
+      },
+      {
+        "line": 138,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"仅限本次隔离实验和合成文本；不要录入真实私人信息。内容保存在独立临时资料库，正常退出后清理，异常退出不保证清理。这里不会读取剪贴板、扫描文件或联网。\"",
+        "literals": [
+          "仅限本次隔离实验和合成文本；不要录入真实私人信息。内容保存在独立临时资料库，正常退出后清理，异常退出不保证清理。这里不会读取剪贴板、扫描文件或联网。"
+        ]
+      },
+      {
+        "line": 365,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "? \"在本地记录闪记内容；上限 64 KiB UTF-8\"",
+        "literals": [
+          "在本地记录闪记内容；上限 64 KiB UTF-8"
+        ]
+      },
+      {
+        "line": 366,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": ": \"输入本次实验的合成内容；上限 64 KiB UTF-8\"",
+        "literals": [
+          "输入本次实验的合成内容；上限 64 KiB UTF-8"
+        ]
+      },
+      {
+        "line": 430,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"仅对本次实验内的固定合成目录有效。目录搜索授权与读取文件正文是两次独立授权。建立或更新索引会在本地读取 TXT、MD、CSV；索引与闪记共用本次隔离私人资料库。撤权会清除对应缓存，不修改来源文件。\"",
+        "literals": [
+          "仅对本次实验内的固定合成目录有效。目录搜索授权与读取文件正文是两次独立授权。建立或更新索引会在本地读取 TXT、MD、CSV；索引与闪记共用本次隔离私人资料库。撤权会清除对应缓存，不修改来源文件。"
+        ]
+      },
+      {
+        "line": 585,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"先选择固定合成目录并确认第一层目录搜索授权。\")",
+        "literals": [
+          "先选择固定合成目录并确认第一层目录搜索授权。"
+        ]
+      },
+      {
+        "line": 641,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"本地资料索引只在隔离知识实验或明确的 V2 持久会话中可用；当前模式不会登记目录或读取文件。\"",
+        "literals": [
+          "本地资料索引只在隔离知识实验或明确的 V2 持久会话中可用；当前模式不会登记目录或读取文件。"
+        ]
+      },
+      {
+        "line": 756,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"当前访问已阻止。此操作只重试 V1 缓存清理；不会重新开放授权，也不修改来源文件。\"",
+        "literals": [
+          "当前访问已阻止。此操作只重试 V1 缓存清理；不会重新开放授权，也不修改来源文件。"
+        ]
+      },
+      {
+        "line": 759,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。正文授权与目录授权彼此独立。\")",
+        "literals": [
+          "后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。正文授权与目录授权彼此独立。"
+        ]
+      },
+      {
+        "line": 867,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": ": \"仅删除本次隔离私人资料库中的闪记；此操作不可撤销。\")",
+        "literals": [
+          "仅删除本次隔离私人资料库中的闪记；此操作不可撤销。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/PersonalSkillsPage.qml",
+    "hit_count": 10,
+    "hits": [
+      {
+        "line": 283,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"技能卡配置保存在 V2 专属本地目录；工作空间、应用身份和授权来自当前持久化实验数据库。启用技能卡不会授权执行；调用预览后仍须再次明确确认，实际启动由工作空间原有 V1 权限链负责。\"",
+        "literals": [
+          "技能卡配置保存在 V2 专属本地目录；工作空间、应用身份和授权来自当前持久化实验数据库。启用技能卡不会授权执行；调用预览后仍须再次明确确认，实际启动由工作空间原有 V1 权限链负责。"
+        ]
+      },
+      {
+        "line": 284,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"仅在本次隔离实验中使用合成目标。实验已在临时数据库登记不可运行的合成应用与目录，并预置对应 V1 权限记录；这些记录只用于权限复核。技能卡启停不会改变权限。确认调用只生成隔离配置，不执行工作流步骤。\")",
+        "literals": [
+          "仅在本次隔离实验中使用合成目标。实验已在临时数据库登记不可运行的合成应用与目录，并预置对应 V1 权限记录；这些记录只用于权限复核。技能卡启停不会改变权限。确认调用只生成隔离配置，不执行工作流步骤。"
+        ]
+      },
+      {
+        "line": 508,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "ZDButton { objectName: \"verifyUnknownSkillResult\"; text: \"只读核验本次生成结果\"; visible: personalSkills.unresolved; highlighted: true; onClicked: personalSkills.verifyUnknown() }",
+        "literals": [
+          "只读核验本次生成结果"
+        ]
+      },
+      {
+        "line": 511,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。\"",
+        "literals": [
+          "启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。"
+        ]
+      },
+      {
+        "line": 539,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "model: [\"工作空间型\", \"设备信息整理\", \"工作空间审批\", \"自定义 V1 工作流（2–8 步）\"]",
+        "literals": [
+          "工作空间型",
+          "设备信息整理",
+          "工作空间审批",
+          "自定义 V1 工作流（2–8 步）"
+        ]
+      },
+      {
+        "line": 554,
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "text": "Label { visible: root.editorTypeKey === \"device_info\"; text: \"固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。\"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.fillWidth: true }",
+        "literals": [
+          "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。"
+        ]
+      },
+      {
+        "line": 559,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。\"",
+        "literals": [
+          "步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。"
+        ]
+      },
+      {
+        "line": 668,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "Label { text: \"目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。\"; color: Theme.Palette.textMuted; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }",
+        "literals": [
+          "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。"
+        ]
+      },
+      {
+        "line": 791,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"确认后才会调用 V1 工作空间执行链；每个应用仍会复核独立权限和文件身份。应用进程创建不等于应用已完全加载。\"",
+        "literals": [
+          "确认后才会调用 V1 工作空间执行链；每个应用仍会复核独立权限和文件身份。应用进程创建不等于应用已完全加载。"
+        ]
+      },
+      {
+        "line": 792,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": (root.invocationKind === \"workflow\" ? \"继续只会生成 version=1、停用且未经授权的隔离工作流配置；不会执行步骤或创建运行记录。\" : \"继续只会创建新的隔离工作空间配置；不会启动应用或打开目录。\")",
+        "literals": [
+          "继续只会生成 version=1、停用且未经授权的隔离工作流配置；不会执行步骤或创建运行记录。",
+          "继续只会创建新的隔离工作空间配置；不会启动应用或打开目录。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/PlaceholderPage.qml",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 20,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "StatusNotice { Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28; warning: true; text: \"此功能尚未接入；当前页面不会读取设备、文件、授权或设置数据。\" }",
+        "literals": [
+          "此功能尚未接入；当前页面不会读取设备、文件、授权或设置数据。"
+        ]
+      },
+      {
+        "line": 28,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "Label { text: \"尚未接入\"; color: Theme.Palette.warningStatus; font.pixelSize: 15; font.weight: Font.DemiBold }",
+        "literals": [
+          "尚未接入"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/SettingsPage.qml",
+    "hit_count": 28,
+    "hits": [
+      {
+        "line": 130,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"服务已连接，但默认演示模式不开放\" : \"默认演示模式 · 尚未接入\"",
+        "literals": [
+          "服务已连接，但默认演示模式不开放",
+          "默认演示模式 · 尚未接入"
+        ]
+      },
+      {
+        "line": 132,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"当前会话可用\" : \"工作空间服务尚未接入当前会话\"",
+        "literals": [
+          "当前会话可用",
+          "工作空间服务尚未接入当前会话"
+        ]
+      },
+      {
+        "line": 139,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"尚未接入当前会话\"",
+        "literals": [
+          "尚未接入当前会话"
+        ]
+      },
+      {
+        "line": 147,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"合成目录只读搜索已接入；显式操作才会搜索\"",
+        "literals": [
+          "合成目录只读搜索已接入；显式操作才会搜索"
+        ]
+      },
+      {
+        "line": 148,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"尚未接入当前会话\"",
+        "literals": [
+          "尚未接入当前会话"
+        ]
+      },
+      {
+        "line": 154,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ],
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "return \"仅合成目录可生成预览；真实重命名执行保持锁定\"",
+        "literals": [
+          "仅合成目录可生成预览；真实重命名执行保持锁定"
+        ]
+      },
+      {
+        "line": 155,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "return \"真实重命名能力保持锁定；预览未接入当前会话\"",
+        "literals": [
+          "真实重命名能力保持锁定；预览未接入当前会话"
+        ]
+      },
+      {
+        "line": 163,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"尚未接入当前会话\"",
+        "literals": [
+          "尚未接入当前会话"
+        ]
+      },
+      {
+        "line": 171,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "return status || \"收藏状态待核验；没有执行操作。\"",
+        "literals": [
+          "收藏状态待核验；没有执行操作。"
+        ]
+      },
+      {
+        "line": 189,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "return \"设备页自检与健康报告服务状态待核验。\"",
+        "literals": [
+          "设备页自检与健康报告服务状态待核验。"
+        ]
+      },
+      {
+        "line": 198,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "return \"设备自检状态待核验。\"",
+        "literals": [
+          "设备自检状态待核验。"
+        ]
+      },
+      {
+        "line": 219,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"当前会话尚未接入设备监测\"",
+        "literals": [
+          "当前会话尚未接入设备监测"
+        ]
+      },
+      {
+        "line": 228,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"当前合成应用登记实验已接入；不启动应用\"",
+        "literals": [
+          "当前合成应用登记实验已接入；不启动应用"
+        ]
+      },
+      {
+        "line": 235,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"当前会话尚未接入应用登记\"",
+        "literals": [
+          "当前会话尚未接入应用登记"
+        ]
+      },
+      {
+        "line": 332,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"外观偏好仅保存到 V2 偏好文件，不影响业务数据。\"",
+        "literals": [
+          "外观偏好仅保存到 V2 偏好文件，不影响业务数据。"
+        ]
+      },
+      {
+        "line": 349,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: root.modeSummary() + \" 主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。\"",
+        "literals": [
+          " 主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。"
+        ]
+      },
+      {
+        "line": 494,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "description: \"浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。\"",
+        "literals": [
+          "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。"
+        ]
+      },
+      {
+        "line": 552,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "description: \"标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。\"",
+        "literals": [
+          "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。"
+        ]
+      },
+      {
+        "line": 789,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"工作空间保存在掌灯 V2 专属本机数据库；启动仍需独立预览和逐次确认。\"",
+        "literals": [
+          "工作空间保存在掌灯 V2 专属本机数据库；启动仍需独立预览和逐次确认。"
+        ]
+      },
+      {
+        "line": 792,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"本次隔离实验可能写入临时工作空间数据库；关闭应用后清理。\")",
+        "literals": [
+          "本次隔离实验可能写入临时工作空间数据库；关闭应用后清理。"
+        ]
+      },
+      {
+        "line": 812,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"工作空间任务历史已接入当前会话 · 只读\" : \"尚未接入当前会话\"",
+        "literals": [
+          "工作空间任务历史已接入当前会话 · 只读",
+          "尚未接入当前会话"
+        ]
+      },
+      {
+        "line": 840,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "description: \"只在明确启用的合成目录生成预览并核查取消；不确认执行。\"",
+        "literals": [
+          "只在明确启用的合成目录生成预览并核查取消；不确认执行。"
+        ]
+      },
+      {
+        "line": 849,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"文件任务历史已接入当前会话 · 只读\" : \"尚未接入当前会话\"",
+        "literals": [
+          "文件任务历史已接入当前会话 · 只读",
+          "尚未接入当前会话"
+        ]
+      },
+      {
+        "line": 947,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"界面偏好保存在 V2 专属本机资料区；只含主题、密度与应用内快捷键。\"",
+        "literals": [
+          "界面偏好保存在 V2 专属本机资料区；只含主题、密度与应用内快捷键。"
+        ]
+      },
+      {
+        "line": 948,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"隔离实验界面偏好保存在 V2 实验资料区；只含主题、密度与应用内快捷键。\"",
+        "literals": [
+          "隔离实验界面偏好保存在 V2 实验资料区；只含主题、密度与应用内快捷键。"
+        ]
+      },
+      {
+        "line": 954,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "description: \"窗口可按 Windows 常规方式调整大小；V2 不会修改系统 DPI。\"",
+        "literals": [
+          "窗口可按 Windows 常规方式调整大小；V2 不会修改系统 DPI。"
+        ]
+      },
+      {
+        "line": 1037,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "description: \"主题、密度与应用内快捷键保存在 V2 专属偏好文件中，与业务数据库分开。\"",
+        "literals": [
+          "主题、密度与应用内快捷键保存在 V2 专属偏好文件中，与业务数据库分开。"
+        ]
+      },
+      {
+        "line": 1065,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。\"",
+        "literals": [
+          "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/SkillsCatalogPage.qml",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 58,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "? String(result.message) : \"技能路由结果未知；没有重试。\"",
+        "literals": [
+          "技能路由结果未知；没有重试。"
+        ]
+      },
+      {
+        "line": 83,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"目录状态来自 V1 内置技能注册表。启用/停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由对应业务模块复核。个人技能卡由另一模块管理。\"",
+        "literals": [
+          "目录状态来自 V1 内置技能注册表。启用/停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由对应业务模块复核。个人技能卡由另一模块管理。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/WindowSwitchPage.qml",
+    "hit_count": 8,
+    "hits": [
+      {
+        "line": 60,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"查看固定合成窗口样例，并在逐次确认后进行隔离模拟切换。\"",
+        "literals": [
+          "查看固定合成窗口样例，并在逐次确认后进行隔离模拟切换。"
+        ]
+      },
+      {
+        "line": 84,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "text": "? \"仅按明确操作刷新已登记应用；相同名称表示不同窗口实例。QML 只接收临时选择句柄，不接收 HWND、PID 或路径。\"",
+        "literals": [
+          "仅按明确操作刷新已登记应用；相同名称表示不同窗口实例。QML 只接收临时选择句柄，不接收 HWND、PID 或路径。"
+        ]
+      },
+      {
+        "line": 85,
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"窗口清单只在按下刷新后读取固定替身。相同名称表示不同窗口实例；QML 只接收本次会话的临时选择句柄。\")",
+        "literals": [
+          "窗口清单只在按下刷新后读取固定替身。相同名称表示不同窗口实例；QML 只接收本次会话的临时选择句柄。"
+        ]
+      },
+      {
+        "line": 123,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"按合成应用名称或窗口标题筛选\"",
+        "literals": [
+          "按合成应用名称或窗口标题筛选"
+        ]
+      },
+      {
+        "line": 171,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "+ \" · \" + modelData.window_count + (root.lab.liveMode ? \" 个关联窗口\" : \" 个合成窗口\")",
+        "literals": [
+          " 个关联窗口",
+          " 个合成窗口"
+        ]
+      },
+      {
+        "line": 182,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "Label { text: \"合成窗口实例\"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold }",
+        "literals": [
+          "合成窗口实例"
+        ]
+      },
+      {
+        "line": 258,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ],
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "? \"只读核对 V1 隔离任务、事件与授权审计；历史浏览不会切换窗口或写入数据库。\"",
+        "literals": [
+          "只读核对 V1 隔离任务、事件与授权审计；历史浏览不会切换窗口或写入数据库。"
+        ]
+      },
+      {
+        "line": 259,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ],
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": ": \"只读核对 V1 隔离任务、事件与授权审计；刷新历史不会创建任务或写入数据库。\"",
+        "literals": [
+          "只读核对 V1 隔离任务、事件与授权审计；刷新历史不会创建任务或写入数据库。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/WorkflowCenterPage.qml",
+    "hit_count": 17,
+    "hits": [
+      {
+        "line": 132,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "return \"写入或运行状态未知；只读核验前保持阻断。\"",
+        "literals": [
+          "写入或运行状态未知；只读核验前保持阻断。"
+        ]
+      },
+      {
+        "line": 352,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"持久隔离会话：工作流使用 V1 运行器。工作空间启动需先授权工作流，再逐项核对应用身份与权限，并在运行中单独人工审批；不会自动批准后续步骤。\"",
+        "literals": [
+          "持久隔离会话：工作流使用 V1 运行器。工作空间启动需先授权工作流，再逐项核对应用身份与权限，并在运行中单独人工审批；不会自动批准后续步骤。"
+        ]
+      },
+      {
+        "line": 354,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"隔离手动运行模式：只有用户分别确认授权与运行后，V1 才处理批准的本地步骤；不启动外部程序、工作空间或自动调度。\"",
+        "literals": [
+          "隔离手动运行模式：只有用户分别确认授权与运行后，V1 才处理批准的本地步骤；不启动外部程序、工作空间或自动调度。"
+        ]
+      },
+      {
+        "line": 355,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。\"))",
+        "literals": [
+          "仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。"
+        ]
+      },
+      {
+        "line": 356,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"当前模式未接入隔离工作流配置；不会读取正式工作流数据。\")",
+        "literals": [
+          "当前模式未接入隔离工作流配置；不会读取正式工作流数据。"
+        ]
+      },
+      {
+        "line": 359,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"工作流编辑说明：生成运行请求不等于批准；外部启动仍须逐步审批。摘要和本地记录按 V1 合同处理。\"",
+        "literals": [
+          "工作流编辑说明：生成运行请求不等于批准；外部启动仍须逐步审批。摘要和本地记录按 V1 合同处理。"
+        ]
+      },
+      {
+        "line": 362,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": ": \"工作流编辑说明：仅允许配置 V1 已定义的本地摘要与本地活动步骤。工作空间步骤编辑需要独立的持久配置会话。\"))",
+        "literals": [
+          "工作流编辑说明：仅允许配置 V1 已定义的本地摘要与本地活动步骤。工作空间步骤编辑需要独立的持久配置会话。"
+        ]
+      },
+      {
+        "line": 367,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "text": "? \"\\n\\n步骤说明：步骤执行仍受工作流授权、任务权限、审批及 UNKNOWN 恢复合同约束。编辑此配置不会取得运行资格。\"",
+        "literals": [
+          "\\n\\n步骤说明：步骤执行仍受工作流授权、任务权限、审批及 UNKNOWN 恢复合同约束。编辑此配置不会取得运行资格。"
+        ]
+      },
+      {
+        "line": 522,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref",
+            "internal_tech_terms"
+          ]
+        },
+        "text": "? \"运行状态来自 V1 SQLite：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。\"",
+        "literals": [
+          "运行状态来自 V1 SQLite：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。"
+        ]
+      },
+      {
+        "line": 576,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref",
+            "internal_tech_terms"
+          ]
+        },
+        "text": "subtitle: \"读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。\"",
+        "literals": [
+          "读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。"
+        ]
+      },
+      {
+        "line": 591,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "subtitle: \"只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。\"",
+        "literals": [
+          "只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。"
+        ]
+      },
+      {
+        "line": 612,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"只读核验后继续\"",
+        "literals": [
+          "只读核验后继续"
+        ]
+      },
+      {
+        "line": 626,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "subtitle: \"批准只处理此审批步骤；V1 随后还会重新核验工作空间版本、应用身份与权限。\"",
+        "literals": [
+          "批准只处理此审批步骤；V1 随后还会重新核验工作空间版本、应用身份与权限。"
+        ]
+      },
+      {
+        "line": 1006,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": ": \"此步骤按 V1 合同读取摘要；当前没有额外可编辑参数。\"",
+        "literals": [
+          "此步骤按 V1 合同读取摘要；当前没有额外可编辑参数。"
+        ]
+      },
+      {
+        "line": 1156,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "? \"状态未知 · 只读核验后再继续\"",
+        "literals": [
+          "状态未知 · 只读核验后再继续"
+        ]
+      },
+      {
+        "line": 1205,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"\\n批准仅放行此审批步骤。V1 会再次检查版本、权限和文件身份；如果计划变化，将要求重新审批。\"",
+        "literals": [
+          "\\n批准仅放行此审批步骤。V1 会再次检查版本、权限和文件身份；如果计划变化，将要求重新审批。"
+        ]
+      },
+      {
+        "line": 1358,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? \"将软删除“\" + root.workflowBridge.preview.name + \"”，保留 V1 版本和配置历史。\" : \"当前没有可删除的预览。\"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }",
+        "literals": [
+          "将软删除“",
+          "”，保留 V1 版本和配置历史。",
+          "当前没有可删除的预览。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/WorkspaceCorePage.qml",
+    "hit_count": 45,
+    "hits": [
+      {
+        "line": 97,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ".replace(/SQLite/gi, \"临时数据库\")",
+        "literals": [
+          "临时数据库"
+        ]
+      },
+      {
+        "line": 112,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "+ \" · 保存前校验稳定 ID 与版本。\"",
+        "literals": [
+          " · 保存前校验稳定 ID 与版本。"
+        ]
+      },
+      {
+        "line": 127,
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "text": "return \"预检已生成，等待授权；本批没有授权或执行。\"",
+        "literals": [
+          "预检已生成，等待授权；本批没有授权或执行。"
+        ]
+      },
+      {
+        "line": 131,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "return \"计划或取消状态未知，需核查；不会自动重试。\"",
+        "literals": [
+          "计划或取消状态未知，需核查；不会自动重试。"
+        ]
+      },
+      {
+        "line": 133,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"取消已核验，关联记录与审计一致；本实验没有执行。\"",
+        "literals": [
+          "取消已核验，关联记录与审计一致；本实验没有执行。"
+        ]
+      },
+      {
+        "line": 135,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"生成中断；已核验现有记录取消，本实验没有执行。\"",
+        "literals": [
+          "生成中断；已核验现有记录取消，本实验没有执行。"
+        ]
+      },
+      {
+        "line": 140,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"V1 正在处理已确认的所选应用；不要重复提交。\"",
+        "literals": [
+          "V1 正在处理已确认的所选应用；不要重复提交。"
+        ]
+      },
+      {
+        "line": 141,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"V1 正在处理已确认的固定测试目标；不要重复提交。\"",
+        "literals": [
+          "V1 正在处理已确认的固定测试目标；不要重复提交。"
+        ]
+      },
+      {
+        "line": 142,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "case \"execution_completed\": return \"启动结果已由 V1 任务、运行、事件与审计回读核验。\"",
+        "literals": [
+          "启动结果已由 V1 任务、运行、事件与审计回读核验。"
+        ]
+      },
+      {
+        "line": 143,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "case \"execution_partial_success\": return \"执行存在部分结果；历史保留，不会自动重试。\"",
+        "literals": [
+          "执行存在部分结果；历史保留，不会自动重试。"
+        ]
+      },
+      {
+        "line": 144,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "case \"execution_failed\": return \"V1 已记录失败；不会显示为启动成功。\"",
+        "literals": [
+          "V1 已记录失败；不会显示为启动成功。"
+        ]
+      },
+      {
+        "line": 145,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "case \"execution_cancelled\": return \"V1 已记录取消；本次没有显示为成功。\"",
+        "literals": [
+          "V1 已记录取消；本次没有显示为成功。"
+        ]
+      },
+      {
+        "line": 146,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ],
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "case \"execution_unknown\": return \"启动结果未知；保持阻断并等待只读核验，不会自动重试。\"",
+        "literals": [
+          "启动结果未知；保持阻断并等待只读核验，不会自动重试。"
+        ]
+      },
+      {
+        "line": 148,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "return \"尚未生成计划。点击后会在临时数据库写入预检记录；不会授权或执行。\"",
+        "literals": [
+          "尚未生成计划。点击后会在临时数据库写入预检记录；不会授权或执行。"
+        ]
+      },
+      {
+        "line": 272,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref",
+            "internal_tech_terms"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"本次使用全新临时 SQLite 和你明确选择的单个本机 .exe。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动该目标。正常关闭前必须核验进程状态；掌灯只检查所选文件，不扫描其他目录，也不访问正式数据。\"",
+        "literals": [
+          "本次使用全新临时 SQLite 和你明确选择的单个本机 .exe。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动该目标。正常关闭前必须核验进程状态；掌灯只检查所选文件，不扫描其他目录，也不访问正式数据。"
+        ]
+      },
+      {
+        "line": 274,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref",
+            "internal_tech_terms"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"本次使用全新临时 SQLite 和固定测试目标。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动唯一固定目标。目标短时运行后自然退出。正常关闭前必须核验进程已退出；不会启动其他应用、打开文件夹或访问正式数据。\"",
+        "literals": [
+          "本次使用全新临时 SQLite 和固定测试目标。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动唯一固定目标。目标短时运行后自然退出。正常关闭前必须核验进程已退出；不会启动其他应用、打开文件夹或访问正式数据。"
+        ]
+      },
+      {
+        "line": 276,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"本次会话使用临时测试数据。保存配置会写入临时空间数据；显式生成或取消计划会写入任务、计划和审计记录。正常退出后清理，崩溃时不保证清理，也不能作为持久审计。目标保持只读，不会授权、启动程序或打开个人文件。\"",
+        "literals": [
+          "本次会话使用临时测试数据。保存配置会写入临时空间数据；显式生成或取消计划会写入任务、计划和审计记录。正常退出后清理，崩溃时不保证清理，也不能作为持久审计。目标保持只读，不会授权、启动程序或打开个人文件。"
+        ]
+      },
+      {
+        "line": 277,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。\"",
+        "literals": [
+          "本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。"
+        ]
+      },
+      {
+        "line": 374,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ],
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "text: \"工作空间管理结果未知；暂停新建、复制、启停和删除。请先执行只读核验。\"",
+        "literals": [
+          "工作空间管理结果未知；暂停新建、复制、启停和删除。请先执行只读核验。"
+        ]
+      },
+      {
+        "line": 380,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"只读核验管理结果\"",
+        "literals": [
+          "只读核验管理结果"
+        ]
+      },
+      {
+        "line": 478,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "? \"已保存版本 v\" + workspaceCore.version + \"；保存前会原子校验稳定 ID 与版本。\"",
+        "literals": [
+          "已保存版本 v",
+          "；保存前会原子校验稳定 ID 与版本。"
+        ]
+      },
+      {
+        "line": 646,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"已保存配置中没有目标；可先将固定测试目标加入草稿，再保存。\"",
+        "literals": [
+          "已保存配置中没有目标；可先将固定测试目标加入草稿，再保存。"
+        ]
+      },
+      {
+        "line": 662,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"固定测试目标只在未保存草稿中；保存并回读后才可预览。\"",
+        "literals": [
+          "固定测试目标只在未保存草稿中；保存并回读后才可预览。"
+        ]
+      },
+      {
+        "line": 663,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"固定测试目标已包含在当前已保存版本中。\")",
+        "literals": [
+          "固定测试目标已包含在当前已保存版本中。"
+        ]
+      },
+      {
+        "line": 664,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"固定测试目标尚未加入；添加操作只修改草稿，不授权或启动。\"",
+        "literals": [
+          "固定测试目标尚未加入；添加操作只修改草稿，不授权或启动。"
+        ]
+      },
+      {
+        "line": 672,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: \"加入固定测试目标（草稿）\"",
+        "literals": [
+          "加入固定测试目标（草稿）"
+        ]
+      },
+      {
+        "line": 891,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"生成预览会在临时数据库写入任务、计划、逐项检查和权限审计；这不是只读查询。此处不会授权或执行。\"",
+        "literals": [
+          "生成预览会在临时数据库写入任务、计划、逐项检查和权限审计；这不是只读查询。此处不会授权或执行。"
+        ]
+      },
+      {
+        "line": 892,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"计划预览仅在独立实验模式提供；当前不会生成计划、授权或执行。\"",
+        "literals": [
+          "计划预览仅在独立实验模式提供；当前不会生成计划、授权或执行。"
+        ]
+      },
+      {
+        "line": 1029,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: \"此隔离实验允许在明确确认后按工作空间顺序真实启动所选应用。每个目标需单独登记与授权，之后还需对完整计划再次确认。仅读取所选 .exe 的身份与内容指纹。\"",
+        "literals": [
+          "此隔离实验允许在明确确认后按工作空间顺序真实启动所选应用。每个目标需单独登记与授权，之后还需对完整计划再次确认。仅读取所选 .exe 的身份与内容指纹。"
+        ]
+      },
+      {
+        "line": 1126,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"只读核验登记结果\"",
+        "literals": [
+          "只读核验登记结果"
+        ]
+      },
+      {
+        "line": 1149,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"多应用工作空间启动\" : \"固定测试目标启动\"",
+        "literals": [
+          "多应用工作空间启动",
+          "固定测试目标启动"
+        ]
+      },
+      {
+        "line": 1157,
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "? \"本模式会按工作空间保存顺序调用本地启动服务，可能真实启动多个明确选择的本机 .exe。每个目标需单独授权，并对完整列表再次确认；单项失败或结果未知不会自动重试或终止其他应用。进程创建不代表应用已完全加载。\"",
+        "literals": [
+          "本模式会按工作空间保存顺序调用本地启动服务，可能真实启动多个明确选择的本机 .exe。每个目标需单独授权，并对完整列表再次确认；单项失败或结果未知不会自动重试或终止其他应用。进程创建不代表应用已完全加载。"
+        ]
+      },
+      {
+        "line": 1158,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"本实验会真实创建一个固定、无害的本地测试进程。必须先保存配置、生成 V1 预检，再逐次明确授权。目标只运行约 10 秒后自然退出；不启动第三方应用、不执行命令、不打开文件夹。\"",
+        "literals": [
+          "本实验会真实创建一个固定、无害的本地测试进程。必须先保存配置、生成 V1 预检，再逐次明确授权。目标只运行约 10 秒后自然退出；不启动第三方应用、不执行命令、不打开文件夹。"
+        ]
+      },
+      {
+        "line": 1243,
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "text": "text: \"只读核验结果\"",
+        "literals": [
+          "只读核验结果"
+        ]
+      },
+      {
+        "line": 1255,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "? \"V1 已记录取消后续目标请求；正在核验当前项目与剩余项目。\"",
+        "literals": [
+          "V1 已记录取消后续目标请求；正在核验当前项目与剩余项目。"
+        ]
+      },
+      {
+        "line": 1260,
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ],
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "text": "? \"UNKNOWN 已锁定；不会重试。\"",
+        "literals": [
+          "UNKNOWN 已锁定；不会重试。"
+        ]
+      },
+      {
+        "line": 1282,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"当前模式尚未接入任务历史；没有读取记录。\"",
+        "literals": [
+          "当前模式尚未接入任务历史；没有读取记录。"
+        ]
+      },
+      {
+        "line": 1307,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "|| workspaceHistory.status !== \"当前模式尚未接入任务历史；没有读取记录。\"",
+        "literals": [
+          "当前模式尚未接入任务历史；没有读取记录。"
+        ]
+      },
+      {
+        "line": 1657,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ]
+        },
+        "text": "text: \"将删除“\" + workspaceCore.savedName + \"”的配置。应用登记、目录权限及既有历史不会由此删除；若 V1 数据关系要求保留关联记录，删除会被拒绝。\"",
+        "literals": [
+          "将删除“",
+          "”的配置。应用登记、目录权限及既有历史不会由此删除；若 V1 数据关系要求保留关联记录，删除会被拒绝。"
+        ]
+      },
+      {
+        "line": 1726,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: \"只登记当前选择的单个 .exe，不扫描其他目录。V1 登记接口会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。\"",
+        "literals": [
+          "只登记当前选择的单个 .exe，不扫描其他目录。V1 登记接口会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。"
+        ]
+      },
+      {
+        "line": 1756,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "text: \"确认后，本隔离会话的 V1 权限服务将允许此单个登记目标进入工作空间预检。此项授权不启动程序；启动仍需生成计划并再次明确确认。\"",
+        "literals": [
+          "确认后，本隔离会话的 V1 权限服务将允许此单个登记目标进入工作空间预检。此项授权不启动程序；启动仍需生成计划并再次明确确认。"
+        ]
+      },
+      {
+        "line": 1816,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref",
+            "internal_tech_terms"
+          ]
+        },
+        "text": "text: \"此操作请求 V1 停止后续尚未开始的目标。已经提交的启动操作不会被撤销，也不会关闭已经打开的应用。页面将等待 SQLite 逐项回读后显示已完成、未执行或需核查的结果。\"",
+        "literals": [
+          "此操作请求 V1 停止后续尚未开始的目标。已经提交的启动操作不会被撤销，也不会关闭已经打开的应用。页面将等待 SQLite 逐项回读后显示已完成、未执行或需核查的结果。"
+        ]
+      },
+      {
+        "line": 1840,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"授权并启动所选应用？\" : \"授权并启动固定测试目标？\"",
+        "literals": [
+          "授权并启动所选应用？",
+          "授权并启动固定测试目标？"
+        ]
+      },
+      {
+        "line": 1848,
+        "categories": {
+          "A_internal_ids": [
+            "v1_v2_ref"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "? \"即将授权本次 V1 工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，不扫描其他目录。\"",
+        "literals": [
+          "即将授权本次 V1 工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，不扫描其他目录。"
+        ]
+      },
+      {
+        "line": 1849,
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn",
+            "v1_v2_ref",
+            "internal_tech_terms"
+          ],
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": ": \"即将授权 V1 启动已保存工作空间中的唯一固定测试目标。目标是本批随源码提供的无害程序，只等待约 10 秒后自然退出；本次会真实创建操作系统进程，并在临时 SQLite 中记录任务、计划、事件和权限审计。不会启动第三方应用、执行脚本、打开目录或接入正式数据。\"",
+        "literals": [
+          "即将授权 V1 启动已保存工作空间中的唯一固定测试目标。目标是本批随源码提供的无害程序，只等待约 10 秒后自然退出；本次会真实创建操作系统进程，并在临时 SQLite 中记录任务、计划、事件和权限审计。不会启动第三方应用、执行脚本、打开目录或接入正式数据。"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "v2/app/qml/pages/WorkspacePage.qml",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 76,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "Label { text: \"已保存 v\" + shell.revision + \" · 2 个合成目标\"; color: Theme.Palette.dataSecondary; font.pixelSize: 10 }",
+        "literals": [
+          "已保存 v",
+          " · 2 个合成目标"
+        ]
+      },
+      {
+        "line": 109,
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "text": "StatusNotice { Layout.fillWidth: true; text: \"新增、复制与删除尚未接入。当前唯一条目为合成样例。\" }",
+        "literals": [
+          "新增、复制与删除尚未接入。当前唯一条目为合成样例。"
+        ]
+      }
+    ]
+  }
+]

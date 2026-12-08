@@ -1,0 +1,3463 @@
+{
+  "formal_product": {
+    "rc": 0,
+    "data": {
+      "mode": "product",
+      "pyside6": "6.8.3",
+      "qt": "6.8.3",
+      "qml_warnings": [
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/WorkflowCenterPage.qml:549:33: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/WorkflowCenterPage.qml:557:33: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/WorkflowCenterPage.qml:565:33: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/WorkflowCenterPage.qml:657:41: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/WorkflowCenterPage.qml:664:41: Unable to assign [undefined] to bool"
+      ],
+      "pages": {
+        "home": {
+          "total_visible_texts": 41,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "homeFavoritesCard",
+              "prop": "subtitle",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。 收藏仅用于定位，不会改变权限。",
+              "eng_hit": true
+            },
+            {
+              "obj": "homeWorkspaceSummary",
+              "prop": "text",
+              "text": "本机应用工作空间 · 编号 f61f25ee · 已保存版本 v1 · 没有未保存修改",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device": {
+          "total_visible_texts": 44,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "deviceSafetyNotice",
+              "prop": "text",
+              "text": "设备监测已显式加入 V2 持久化隔离会话，并复用同一 SQLite；默认不采样。只有手动开始或刷新后才读取本机只读指标。采样间隔偏好只保存在 V2 隔离目录，不写入 V1 配置；不会读取个人目录、联网或执行系统操作。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/live": {
+          "total_visible_texts": 31,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "deviceSafetyNotice",
+              "prop": "text",
+              "text": "设备监测已显式加入 V2 持久化隔离会话，并复用同一 SQLite；默认不采样。只有手动开始或刷新后才读取本机只读指标。采样间隔偏好只保存在 V2 隔离目录，不写入 V1 配置；不会读取个人目录、联网或执行系统操作。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/trends": {
+          "total_visible_texts": 16,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "刷新历史后显示 V1 趋势分析说明。",
+              "eng_hit": true
+            },
+            {
+              "obj": "deviceTrendSummaryCard",
+              "prop": "subtitle",
+              "text": "尚未读取历史。刷新只读当前隔离会话，不会触发采样。",
+              "eng_hit": true
+            },
+            {
+              "obj": "deviceHistoryStatusNotice",
+              "prop": "text",
+              "text": "正在只读读取本次隔离会话的历史；现有内容（若有）为上次读取结果。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/health": {
+          "total_visible_texts": 20,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "deviceObservationSaveStatus",
+              "prop": "text",
+              "text": "仅在设备隔离实验中记录用户明确提交的内容；不会诊断或操作系统。",
+              "eng_hit": true
+            },
+            {
+              "obj": "deviceHealthModeNotice",
+              "prop": "text",
+              "text": "查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/selfcheck": {
+          "total_visible_texts": 20,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "deviceObservationSaveStatus",
+              "prop": "text",
+              "text": "仅在设备隔离实验中记录用户明确提交的内容；不会诊断或操作系统。",
+              "eng_hit": true
+            },
+            {
+              "obj": "deviceHealthModeNotice",
+              "prop": "text",
+              "text": "查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workspace": {
+          "total_visible_texts": 27,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "workspaceActionBarStatus",
+              "prop": "text",
+              "text": "已保存版本 v1",
+              "eng_hit": true
+            },
+            {
+              "obj": "userSelectedApplicationRiskNotice",
+              "prop": "text",
+              "text": "此隔离实验允许在明确确认后按工作空间顺序真实启动所选应用。每个目标需单独登记与授权，之后还需对完整计划再次确认。仅读取所选 .exe 的身份与内容指纹。",
+              "eng_hit": true
+            },
+            {
+              "obj": "coreWorkspaceEditorCard",
+              "prop": "subtitle",
+              "text": "已保存版本 v1；保存前会原子校验稳定 ID 与版本。",
+              "eng_hit": true
+            },
+            {
+              "obj": "coreWorkspaceDescriptionInput",
+              "prop": "text",
+              "text": "由掌灯 V2 独立持久化实验模式管理；启动目标仍须重新核验并逐次确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "files": {
+          "total_visible_texts": 48,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_31",
+              "prop": "text",
+              "text": "搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索任务与历史保存在此 V2 本地数据区。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "apps": {
+          "total_visible_texts": 10,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "appDirectLaunchCard",
+              "prop": "subtitle",
+              "text": "使用 V1 TaskService、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appRegisteredTargetsCard",
+              "prop": "subtitle",
+              "text": "每个目标都按当前文件身份和 V1 授权事实重新核验。独立启动和工作空间启动都须分别预览并逐次确认。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appCatalogSafetyNotice",
+              "prop": "text",
+              "text": "已打开持久工作空间；尚无已登记应用。 应用登记与授权来自同一 V1 服务；登记不等于授权，授权也不等于启动。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "running-windows": {
+          "total_visible_texts": 19,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "windowLabHistoryCard",
+              "prop": "subtitle",
+              "text": "只读核对 V1 隔离任务、事件与授权审计；历史浏览不会切换窗口或写入数据库。",
+              "eng_hit": true
+            },
+            {
+              "obj": "windowLabControlsCard",
+              "prop": "subtitle",
+              "text": "仅按明确操作刷新已登记应用；相同名称表示不同窗口实例。QML 只接收临时选择句柄，不接收 HWND、PID 或路径。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "合成窗口实例",
+              "eng_hit": true
+            },
+            {
+              "obj": "windowLabSafetyNotice",
+              "prop": "text",
+              "text": "仅在用户按下刷新时，核验已登记应用的进程与窗口身份；标题只在匹配的登记应用后读取。切换需逐次确认，并由 V1 检查 HWND、PID、进程创建时间、文件身份和前台回执。不启动或关闭应用，不持续扫描。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "settings": {
+          "total_visible_texts": 20,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsDensityRow",
+              "prop": "description",
+              "text": "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsThemeRow",
+              "prop": "description",
+              "text": "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "settings/all_sections": {
+          "total_texts": 118,
+          "eng_hits_count": 13,
+          "eng_hits": [
+            {
+              "obj": "SettingsRow_QMLTYPE_291",
+              "prop": "description",
+              "text": "主题、密度与应用内快捷键保存在 V2 专属偏好文件中，与业务数据库分开。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "<USER_HOME>\\AppData\\Local\\Temp\\pla01_qt6_product_kwp01_o6\\LocalAppData\\ZhangdengV2\\profile",
+              "eng_hit": true
+            },
+            {
+              "obj": "SettingsRow_QMLTYPE_291",
+              "prop": "description",
+              "text": "窗口可按 Windows 常规方式调整大小；V2 不会修改系统 DPI。",
+              "eng_hit": true
+            },
+            {
+              "obj": "SettingsRow_QMLTYPE_291",
+              "prop": "description",
+              "text": "界面偏好保存在 V2 专属本机资料区；只含主题、密度与应用内快捷键。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsRenameStatus",
+              "prop": "description",
+              "text": "只在明确启用的合成目录生成预览并核查取消；不确认执行。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "仅合成目录可生成预览；真实重命名执行保持锁定",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsWorkspaceStatus",
+              "prop": "description",
+              "text": "工作空间保存在掌灯 V2 专属本机数据库；启动仍需独立预览和逐次确认。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsDensityRow",
+              "prop": "description",
+              "text": "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsThemeRow",
+              "prop": "description",
+              "text": "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsSafetyNotice",
+              "prop": "text",
+              "text": "当前使用掌灯 V2 专属本地数据。工作空间、应用登记、文件授权、设备历史、私人资料、技能、自动化和工作流共用受控会话；私人资料仍使用独立数据库。不会自动启动应用、运行工作流、派发定时规则或开始设备监测；剪贴板只在你明确操作时读取。各项实际操作仍须经过对应授权和确认。 主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "外观偏好仅保存到 V2 偏好文件，不影响业务数据。",
+              "eng_hit": true
+            },
+            {
+              "obj": "restoreSettingsScope",
+              "prop": "text",
+              "text": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "all": {
+          "total_visible_texts": 103,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "使用 V1 支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "保存、启用、审批与运行由版本和授权分别约束；未知状态须只读核验。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "等待、执行、失败、跳过、取消和 UNKNOWN 按真实记录分开展示。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "personal-knowledge": {
+          "total_visible_texts": 28,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "knowledgePrivacyNotice",
+              "prop": "text",
+              "text": "闪记保存在掌灯 V2 独立本地私人资料库中，可在下次启动后读取。资料正文不会进入主业务数据库、任务审计或日志；本地处理，不读取剪贴板、不联网。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "personal-skills": {
+          "total_visible_texts": 26,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。",
+              "eng_hit": true
+            },
+            {
+              "obj": "personalSkillStatus",
+              "prop": "text",
+              "text": "技能卡从持久化 V2 配置与当前 V1 数据库重新读取；调用前仍需核验工作空间、应用身份和授权。",
+              "eng_hit": true
+            },
+            {
+              "obj": "skillPrivacyNotice",
+              "prop": "text",
+              "text": "技能卡配置保存在 V2 专属本地目录；工作空间、应用身份和授权来自当前持久化实验数据库。启用技能卡不会授权执行；调用预览后仍须再次明确确认，实际启动由工作空间原有 V1 权限链负责。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "automation": {
+          "total_visible_texts": 16,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "automationRuleLabStatus",
+              "prop": "text",
+              "text": "隔离规则服务已接入；所有规则保持禁用，自动化总开关保持关闭。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "当前没有已保存规则；空列表来自隔离数据库回读。",
+              "eng_hit": true
+            },
+            {
+              "obj": "automationLabNotice",
+              "prop": "text",
+              "text": "本机定时隔离实验：支持一次性、每日和每周规则，以及本地记录/隔离历史摘要。总开关与每条规则分别授权；授权后，到点将自动执行本地动作。仅掌灯运行期间检查，不提供关闭期间的后台调度或补执行。无通知、文件操作、应用启动、联网或后台常驻。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workflow-center": {
+          "total_visible_texts": 18,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "workflowRunHistory",
+              "prop": "subtitle",
+              "text": "读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。",
+              "eng_hit": true
+            },
+            {
+              "obj": "automationWorkflowRecovery",
+              "prop": "subtitle",
+              "text": "只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。",
+              "eng_hit": true
+            },
+            {
+              "obj": "workflowRunStateContract",
+              "prop": "text",
+              "text": "运行状态来自 V1 SQLite：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。",
+              "eng_hit": true
+            },
+            {
+              "obj": "workflowCenterStatus",
+              "prop": "text",
+              "text": "已读取 0 条隔离工作流配置；全部保持停用。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workflow-center/workflows": {
+          "total_visible_texts": 17,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "workflowRunHistory",
+              "prop": "subtitle",
+              "text": "读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。",
+              "eng_hit": true
+            },
+            {
+              "obj": "automationWorkflowRecovery",
+              "prop": "subtitle",
+              "text": "只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。",
+              "eng_hit": true
+            },
+            {
+              "obj": "workflowRunStateContract",
+              "prop": "text",
+              "text": "运行状态来自 V1 SQLite：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。",
+              "eng_hit": true
+            },
+            {
+              "obj": "workflowCenterStatus",
+              "prop": "text",
+              "text": "已读取 0 条隔离工作流配置；全部保持停用。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workflow-center/editor": {
+          "total_visible_texts": 4,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "已读取 0 条隔离工作流配置；全部保持停用。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "coordination": {
+          "total_visible_texts": 11,
+          "eng_hits_count": 0,
+          "eng_hits": []
+        },
+        "quick-control": {
+          "total_visible_texts": 22,
+          "eng_hits_count": 0,
+          "eng_hits": []
+        },
+        "skills-catalog": {
+          "total_visible_texts": 46,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_31",
+              "prop": "text",
+              "text": "状态来自 V1 SkillRegistry。启用只表示技能已登记可用；不会授予权限或自动执行。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "来源：V1 审核内置技能注册表",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "执行资格：FILE-CORE03 仍锁定；真实重命名不可用。",
+              "eng_hit": true
+            },
+            {
+              "obj": "skillsCatalogNotice",
+              "prop": "text",
+              "text": "目录状态来自 V1 内置技能注册表。启用/停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由对应业务模块复核。个人技能卡由另一模块管理。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "clipboard": {
+          "total_visible_texts": 30,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "clipboardTransform_format_json",
+              "prop": "text",
+              "text": "严格解析并美化 JSON",
+              "eng_hit": true
+            },
+            {
+              "obj": "clipboardPrivacyNotice",
+              "prop": "text",
+              "text": "剪贴板不会自动读取或持续监听。只有点击“读取一次”才会将不超过 1,000,000 字节的纯文本放入本页内存。复制和清空要求使用未过期快照；清空需二次确认，内容变化时会拒绝覆盖。不会保存正文到掌灯数据或日志。请勿在验收时读取真实私人内容。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "favorites": {
+          "total_visible_texts": 5,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "favoritesActionStatus",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。",
+              "eng_hit": true
+            },
+            {
+              "obj": "favoritesSessionNotice",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。 收藏仅保存入口身份与显示名称；打开目标仍经过页面安全守卫，不授予权限。",
+              "eng_hit": true
+            }
+          ]
+        }
+      },
+      "themes": {
+        "light": {
+          "activeTheme": "light",
+          "qml_warnings_so_far": 5
+        },
+        "dark": {
+          "activeTheme": "dark",
+          "qml_warnings_so_far": 5
+        }
+      },
+      "ctrl_k_commands": [],
+      "all43_entries": [],
+      "bridge_statuses": {
+        "shell": {
+          "status": "准备就绪：仅合成数据与内存状态。",
+          "deviceHistoryStatusCode": "not_loaded"
+        },
+        "preferences": {
+          "statusCode": "missing",
+          "shortcutStatusCode": "missing"
+        },
+        "deviceMonitor": {
+          "enabled": true,
+          "status": "设备实验已加入 V2 持久化隔离会话；尚未采样。点击“开始监测”后才读取本机指标。"
+        },
+        "deviceCore04": {
+          "enabled": true,
+          "status": "仅在本次隔离设备实验中启用。自检读取隔离 SQLite 与隔离配置位置；不扫描硬件、不读取个人目录、不联网、不启动程序。"
+        },
+        "workspaceCore": {
+          "enabled": true,
+          "status": "已重新读取工作空间 v1。"
+        },
+        "workspaceExecution": {
+          "enabled": true,
+          "status": "仅允许在隔离会话中启动一个已登记、已授权且经 V1 复核的目标。"
+        },
+        "appCatalog": {
+          "enabled": false,
+          "status": "当前会话未连接应用目录；没有读取或修改任何应用权限。"
+        },
+        "appLaunchPreview": {
+          "enabled": false,
+          "status": "当前模式未连接启动预览服务；没有创建任务或读取权限历史。"
+        },
+        "appExecution": {
+          "enabled": false,
+          "status": "模拟执行未启用；没有创建任务或读取应用任务历史。"
+        },
+        "applicationDirectLaunch": {
+          "enabled": true,
+          "status": "每次单应用启动均须重新预览并明确确认；不会自动重试。"
+        },
+        "personalKnowledge": {
+          "enabled": true,
+          "status": "私人闪记尚未初始化；浏览不会创建数据库。"
+        },
+        "personalSkills": {
+          "enabled": true,
+          "status": "技能卡从持久化 V2 配置与当前 V1 数据库重新读取；调用前仍需核验工作空间、应用身份和授权。"
+        },
+        "skillCatalog": {
+          "status": "随应用提供的技能声明；启停不会授予操作权限。"
+        },
+        "automationRules": {
+          "enabled": true,
+          "status": "隔离规则服务已接入；所有规则保持禁用，自动化总开关保持关闭。",
+          "statusCode": "idle"
+        },
+        "workflowCenter": {
+          "enabled": true,
+          "status": "工作流已接入同一持久隔离会话；工作空间步骤仍需逐项授权及独立审批。"
+        },
+        "scenarioInsight": {
+          "enabled": true,
+          "status": "尚未读取本地状态；未知不表示没有待处理事项。"
+        }
+      },
+      "dialogs_scanned": [
+        {
+          "dialog": "automationManualRunConfirmDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_31",
+              "prop": "text",
+              "text": "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_31",
+              "prop": "text",
+              "text": "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationRuleConfirmDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "automationRulePreviewSummary",
+              "prop": "text",
+              "text": "规则名称：“”\n说明：\n定义：手动触发 → record_event\n版本：新建 v1\n此时只保存禁用规则配置；仍需分别明确授权总开关与规则。定时规则获授权后，到点会在本程序运行期间自动执行本地动作。\n按 V1 本机时间规则计算；夏令时不存在的本地时刻会记为错过，不会自动改到其他时间。程序关闭期间不会后台补执行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "automationRulePreviewSummary",
+              "prop": "text",
+              "text": "规则名称：“”\n说明：\n定义：手动触发 → record_event\n版本：新建 v1\n此时只保存禁用规则配置；仍需分别明确授权总开关与规则。定时规则获授权后，到点会在本程序运行期间自动执行本地动作。\n按 V1 本机时间规则计算；夏令时不存在的本地时刻会记为错过，不会自动改到其他时间。程序关闭期间不会后台补执行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "personalSkillEditorDialog",
+          "hits_count": 5,
+          "hits": [
+            {
+              "obj": "QQuickText",
+              "prop": "text",
+              "text": "本机应用工作空间 · v1 · 可用",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。",
+              "eng_hit": true
+            },
+            {
+              "obj": "structuredWorkflowEditorNotice",
+              "prop": "text",
+              "text": "步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "技能卡从持久化 V2 配置与当前 V1 数据库重新读取；调用前仍需核验工作空间、应用身份和授权。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 5,
+          "hits": [
+            {
+              "obj": "QQuickText",
+              "prop": "text",
+              "text": "本机应用工作空间 · v1 · 可用",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。",
+              "eng_hit": true
+            },
+            {
+              "obj": "structuredWorkflowEditorNotice",
+              "prop": "text",
+              "text": "步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "技能卡从持久化 V2 配置与当前 V1 数据库重新读取；调用前仍需核验工作空间、应用身份和授权。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "restoreSettingsDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "restoreSettingsScope",
+              "prop": "text",
+              "text": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "restoreSettingsScope",
+              "prop": "text",
+              "text": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "directApplicationLaunchConfirmation",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "standaloneApplicationPermissionConfirmation",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "appExecutionConfirmationDialog",
+          "hits_count": 4,
+          "hits": [
+            {
+              "obj": "appExecutionConfirmationDialog",
+              "prop": "title",
+              "text": "仅确认固定测试替身模拟",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionWarningAcknowledgement",
+              "prop": "text",
+              "text": "我已阅读资源说明，理解将消费一次性授权并写入模拟结果。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionConfirmButton",
+              "prop": "text",
+              "text": "确认并运行测试替身",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 4,
+          "hits": [
+            {
+              "obj": "QQuickPopupItem",
+              "prop": "title",
+              "text": "仅确认固定测试替身模拟",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionWarningAcknowledgement",
+              "prop": "text",
+              "text": "我已阅读资源说明，理解将消费一次性授权并写入模拟结果。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionConfirmButton",
+              "prop": "text",
+              "text": "确认并运行测试替身",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "appActionConfirmation",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "appActionConfirmationSummary",
+              "prop": "text",
+              "text": "此处只修改本次隔离实验记录；应用启动仍锁定。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "appActionConfirmationSummary",
+              "prop": "text",
+              "text": "此处只修改本次隔离实验记录；应用启动仍锁定。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "confirmWorkspaceExecutionDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "workspaceExecutionConfirmationText",
+              "prop": "text",
+              "text": "即将授权本次 V1 工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，不扫描其他目录。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "workspaceExecutionConfirmationText",
+              "prop": "text",
+              "text": "即将授权本次 V1 工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，不扫描其他目录。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "cancelWorkspaceExecutionRemainingDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "cancelWorkspaceExecutionRemainingNotice",
+              "prop": "text",
+              "text": "此操作请求 V1 停止后续尚未开始的目标。已经提交的启动操作不会被撤销，也不会关闭已经打开的应用。页面将等待 SQLite 逐项回读后显示已完成、未执行或需核查的结果。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "cancelWorkspaceExecutionRemainingNotice",
+              "prop": "text",
+              "text": "此操作请求 V1 停止后续尚未开始的目标。已经提交的启动操作不会被撤销，也不会关闭已经打开的应用。页面将等待 SQLite 逐项回读后显示已完成、未执行或需核查的结果。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "authorizeUserApplicationDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "确认后，本隔离会话的 V1 权限服务将允许此单个登记目标进入工作空间预检。此项授权不启动程序；启动仍需生成计划并再次明确确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "确认后，本隔离会话的 V1 权限服务将允许此单个登记目标进入工作空间预检。此项授权不启动程序；启动仍需生成计划并再次明确确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "registerUserApplicationDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "只登记当前选择的单个 .exe，不扫描其他目录。V1 登记接口会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "只登记当前选择的单个 .exe，不扫描其他目录。V1 登记接口会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "deleteWorkspaceDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "将删除“本机应用工作空间”的配置。应用登记、目录权限及既有历史不会由此删除；若 V1 数据关系要求保留关联记录，删除会被拒绝。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "将删除“本机应用工作空间”的配置。应用登记、目录权限及既有历史不会由此删除；若 V1 数据关系要求保留关联记录，删除会被拒绝。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "sessionDetailsDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "sessionDetailsText",
+              "prop": "text",
+              "text": "本地产品会话\n\n本地持久化 · 按需操作 · 不自动执行\n\n主业务数据：<USER_HOME>\\AppData\\Local\\Temp\\pla01_qt6_product_kwp01_o6\\LocalAppData\\ZhangdengV2\\profile\n私人资料库保持独立的数据边界。\n导航只定位页面或对象；任务、工作流和外部操作需要各自授权与确认。\n未知结果只允许核验，不会自动重试。\n剪贴板不会在后台持续读取。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "sessionDetailsText",
+              "prop": "text",
+              "text": "本地产品会话\n\n本地持久化 · 按需操作 · 不自动执行\n\n主业务数据：<USER_HOME>\\AppData\\Local\\Temp\\pla01_qt6_product_kwp01_o6\\LocalAppData\\ZhangdengV2\\profile\n私人资料库保持独立的数据边界。\n导航只定位页面或对象；任务、工作流和外部操作需要各自授权与确认。\n未知结果只允许核验，不会自动重试。\n剪贴板不会在后台持续读取。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationDisableCloseConfirm",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationRunCloseDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "运行状态：unknown。隔离数据库仍被保护；不会强制结束或删除排队任务。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "运行状态：unknown。隔离数据库仍被保护；不会强制结束或删除排队任务。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationPendingCloseDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationNavigationGuardDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "隔离规则服务已接入；所有规则保持禁用，自动化总开关保持关闭。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "隔离规则服务已接入；所有规则保持禁用，自动化总开关保持关闭。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "unresolvedLabCloseDialog",
+          "hits_count": 2,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。",
+              "eng_hit": true
+            },
+            {
+              "obj": "retryLabCloseVerification",
+              "prop": "text",
+              "text": "再次只读核验",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 2,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。",
+              "eng_hit": true
+            },
+            {
+              "obj": "retryLabCloseVerification",
+              "prop": "text",
+              "text": "再次只读核验",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "workflowUnknownNavigationDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "reviewWorkflowAndNavigate",
+              "prop": "text",
+              "text": "只读核验后继续",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "reviewWorkflowAndNavigate",
+              "prop": "text",
+              "text": "只读核验后继续",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "workspaceExecutionCloseDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "仅允许在隔离会话中启动一个已登记、已授权且经 V1 复核的目标。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_10",
+              "prop": "text",
+              "text": "仅允许在隔离会话中启动一个已登记、已授权且经 V1 复核的目标。",
+              "eng_hit": true
+            }
+          ]
+        }
+      ],
+      "sessionMode": "product",
+      "shell_status": "准备就绪：仅合成数据与内存状态。",
+      "shell_sessionBanner": null,
+      "shell_sessionModeTitle": null,
+      "shell_sessionModeBadge": null
+    },
+    "stderr_tail": ""
+  },
+  "formal_corrupt_shortcuts": {
+    "rc": 0,
+    "data": {
+      "mode": "product",
+      "pyside6": "6.8.3",
+      "qt": "6.8.3",
+      "qml_warnings": [
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/WorkflowCenterPage.qml:549:33: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/WorkflowCenterPage.qml:557:33: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/WorkflowCenterPage.qml:565:33: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/WorkflowCenterPage.qml:657:41: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/WorkflowCenterPage.qml:664:41: Unable to assign [undefined] to bool"
+      ],
+      "pages": {
+        "home": {
+          "total_visible_texts": 41,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "homeFavoritesCard",
+              "prop": "subtitle",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。 收藏仅用于定位，不会改变权限。",
+              "eng_hit": true
+            },
+            {
+              "obj": "homeWorkspaceSummary",
+              "prop": "text",
+              "text": "本机应用工作空间 · 编号 457c319c · 已保存版本 v1 · 没有未保存修改",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device": {
+          "total_visible_texts": 44,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "deviceSafetyNotice",
+              "prop": "text",
+              "text": "设备监测已显式加入 V2 持久化隔离会话，并复用同一 SQLite；默认不采样。只有手动开始或刷新后才读取本机只读指标。采样间隔偏好只保存在 V2 隔离目录，不写入 V1 配置；不会读取个人目录、联网或执行系统操作。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/live": {
+          "total_visible_texts": 31,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "deviceSafetyNotice",
+              "prop": "text",
+              "text": "设备监测已显式加入 V2 持久化隔离会话，并复用同一 SQLite；默认不采样。只有手动开始或刷新后才读取本机只读指标。采样间隔偏好只保存在 V2 隔离目录，不写入 V1 配置；不会读取个人目录、联网或执行系统操作。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/trends": {
+          "total_visible_texts": 16,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "刷新历史后显示 V1 趋势分析说明。",
+              "eng_hit": true
+            },
+            {
+              "obj": "deviceTrendSummaryCard",
+              "prop": "subtitle",
+              "text": "尚未读取历史。刷新只读当前隔离会话，不会触发采样。",
+              "eng_hit": true
+            },
+            {
+              "obj": "deviceHistoryStatusNotice",
+              "prop": "text",
+              "text": "正在只读读取本次隔离会话的历史；现有内容（若有）为上次读取结果。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/health": {
+          "total_visible_texts": 20,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "deviceObservationSaveStatus",
+              "prop": "text",
+              "text": "仅在设备隔离实验中记录用户明确提交的内容；不会诊断或操作系统。",
+              "eng_hit": true
+            },
+            {
+              "obj": "deviceHealthModeNotice",
+              "prop": "text",
+              "text": "查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/selfcheck": {
+          "total_visible_texts": 20,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "deviceObservationSaveStatus",
+              "prop": "text",
+              "text": "仅在设备隔离实验中记录用户明确提交的内容；不会诊断或操作系统。",
+              "eng_hit": true
+            },
+            {
+              "obj": "deviceHealthModeNotice",
+              "prop": "text",
+              "text": "查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workspace": {
+          "total_visible_texts": 27,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "workspaceActionBarStatus",
+              "prop": "text",
+              "text": "已保存版本 v1",
+              "eng_hit": true
+            },
+            {
+              "obj": "userSelectedApplicationRiskNotice",
+              "prop": "text",
+              "text": "此隔离实验允许在明确确认后按工作空间顺序真实启动所选应用。每个目标需单独登记与授权，之后还需对完整计划再次确认。仅读取所选 .exe 的身份与内容指纹。",
+              "eng_hit": true
+            },
+            {
+              "obj": "coreWorkspaceEditorCard",
+              "prop": "subtitle",
+              "text": "已保存版本 v1；保存前会原子校验稳定 ID 与版本。",
+              "eng_hit": true
+            },
+            {
+              "obj": "coreWorkspaceDescriptionInput",
+              "prop": "text",
+              "text": "由掌灯 V2 独立持久化实验模式管理；启动目标仍须重新核验并逐次确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "files": {
+          "total_visible_texts": 48,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_9",
+              "prop": "text",
+              "text": "搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索任务与历史保存在此 V2 本地数据区。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "apps": {
+          "total_visible_texts": 10,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "appDirectLaunchCard",
+              "prop": "subtitle",
+              "text": "使用 V1 TaskService、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appRegisteredTargetsCard",
+              "prop": "subtitle",
+              "text": "每个目标都按当前文件身份和 V1 授权事实重新核验。独立启动和工作空间启动都须分别预览并逐次确认。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appCatalogSafetyNotice",
+              "prop": "text",
+              "text": "已打开持久工作空间；尚无已登记应用。 应用登记与授权来自同一 V1 服务；登记不等于授权，授权也不等于启动。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "running-windows": {
+          "total_visible_texts": 19,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "windowLabHistoryCard",
+              "prop": "subtitle",
+              "text": "只读核对 V1 隔离任务、事件与授权审计；历史浏览不会切换窗口或写入数据库。",
+              "eng_hit": true
+            },
+            {
+              "obj": "windowLabControlsCard",
+              "prop": "subtitle",
+              "text": "仅按明确操作刷新已登记应用；相同名称表示不同窗口实例。QML 只接收临时选择句柄，不接收 HWND、PID 或路径。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "合成窗口实例",
+              "eng_hit": true
+            },
+            {
+              "obj": "windowLabSafetyNotice",
+              "prop": "text",
+              "text": "仅在用户按下刷新时，核验已登记应用的进程与窗口身份；标题只在匹配的登记应用后读取。切换需逐次确认，并由 V1 检查 HWND、PID、进程创建时间、文件身份和前台回执。不启动或关闭应用，不持续扫描。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "settings": {
+          "total_visible_texts": 20,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsDensityRow",
+              "prop": "description",
+              "text": "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsThemeRow",
+              "prop": "description",
+              "text": "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "settings/all_sections": {
+          "total_texts": 118,
+          "eng_hits_count": 13,
+          "eng_hits": [
+            {
+              "obj": "SettingsRow_QMLTYPE_185",
+              "prop": "description",
+              "text": "主题、密度与应用内快捷键保存在 V2 专属偏好文件中，与业务数据库分开。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "<USER_HOME>\\AppData\\Local\\Temp\\pla01_qt6_product_i4q0d6o8\\LocalAppData\\ZhangdengV2\\profile",
+              "eng_hit": true
+            },
+            {
+              "obj": "SettingsRow_QMLTYPE_185",
+              "prop": "description",
+              "text": "窗口可按 Windows 常规方式调整大小；V2 不会修改系统 DPI。",
+              "eng_hit": true
+            },
+            {
+              "obj": "SettingsRow_QMLTYPE_185",
+              "prop": "description",
+              "text": "界面偏好保存在 V2 专属本机资料区；只含主题、密度与应用内快捷键。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsRenameStatus",
+              "prop": "description",
+              "text": "只在明确启用的合成目录生成预览并核查取消；不确认执行。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "仅合成目录可生成预览；真实重命名执行保持锁定",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsWorkspaceStatus",
+              "prop": "description",
+              "text": "工作空间保存在掌灯 V2 专属本机数据库；启动仍需独立预览和逐次确认。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsDensityRow",
+              "prop": "description",
+              "text": "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsThemeRow",
+              "prop": "description",
+              "text": "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsSafetyNotice",
+              "prop": "text",
+              "text": "当前使用掌灯 V2 专属本地数据。工作空间、应用登记、文件授权、设备历史、私人资料、技能、自动化和工作流共用受控会话；私人资料仍使用独立数据库。不会自动启动应用、运行工作流、派发定时规则或开始设备监测；剪贴板只在你明确操作时读取。各项实际操作仍须经过对应授权和确认。 主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "外观偏好仅保存到 V2 偏好文件，不影响业务数据。",
+              "eng_hit": true
+            },
+            {
+              "obj": "restoreSettingsScope",
+              "prop": "text",
+              "text": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "all": {
+          "total_visible_texts": 104,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "使用 V1 支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "保存、启用、审批与运行由版本和授权分别约束；未知状态须只读核验。 当前服务已接入，具体动作仍按对象状态、授权和安全确认核验。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "等待、执行、失败、跳过、取消和 UNKNOWN 按真实记录分开展示。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "personal-knowledge": {
+          "total_visible_texts": 28,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "knowledgePrivacyNotice",
+              "prop": "text",
+              "text": "闪记保存在掌灯 V2 独立本地私人资料库中，可在下次启动后读取。资料正文不会进入主业务数据库、任务审计或日志；本地处理，不读取剪贴板、不联网。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "personal-skills": {
+          "total_visible_texts": 26,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。",
+              "eng_hit": true
+            },
+            {
+              "obj": "personalSkillStatus",
+              "prop": "text",
+              "text": "技能卡从持久化 V2 配置与当前 V1 数据库重新读取；调用前仍需核验工作空间、应用身份和授权。",
+              "eng_hit": true
+            },
+            {
+              "obj": "skillPrivacyNotice",
+              "prop": "text",
+              "text": "技能卡配置保存在 V2 专属本地目录；工作空间、应用身份和授权来自当前持久化实验数据库。启用技能卡不会授权执行；调用预览后仍须再次明确确认，实际启动由工作空间原有 V1 权限链负责。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "automation": {
+          "total_visible_texts": 16,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "automationRuleLabStatus",
+              "prop": "text",
+              "text": "隔离规则服务已接入；所有规则保持禁用，自动化总开关保持关闭。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "当前没有已保存规则；空列表来自隔离数据库回读。",
+              "eng_hit": true
+            },
+            {
+              "obj": "automationLabNotice",
+              "prop": "text",
+              "text": "本机定时隔离实验：支持一次性、每日和每周规则，以及本地记录/隔离历史摘要。总开关与每条规则分别授权；授权后，到点将自动执行本地动作。仅掌灯运行期间检查，不提供关闭期间的后台调度或补执行。无通知、文件操作、应用启动、联网或后台常驻。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workflow-center": {
+          "total_visible_texts": 18,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "workflowRunHistory",
+              "prop": "subtitle",
+              "text": "读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。",
+              "eng_hit": true
+            },
+            {
+              "obj": "automationWorkflowRecovery",
+              "prop": "subtitle",
+              "text": "只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。",
+              "eng_hit": true
+            },
+            {
+              "obj": "workflowRunStateContract",
+              "prop": "text",
+              "text": "运行状态来自 V1 SQLite：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。",
+              "eng_hit": true
+            },
+            {
+              "obj": "workflowCenterStatus",
+              "prop": "text",
+              "text": "已读取 0 条隔离工作流配置；全部保持停用。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workflow-center/workflows": {
+          "total_visible_texts": 17,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "workflowRunHistory",
+              "prop": "subtitle",
+              "text": "读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。",
+              "eng_hit": true
+            },
+            {
+              "obj": "automationWorkflowRecovery",
+              "prop": "subtitle",
+              "text": "只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。",
+              "eng_hit": true
+            },
+            {
+              "obj": "workflowRunStateContract",
+              "prop": "text",
+              "text": "运行状态来自 V1 SQLite：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。",
+              "eng_hit": true
+            },
+            {
+              "obj": "workflowCenterStatus",
+              "prop": "text",
+              "text": "已读取 0 条隔离工作流配置；全部保持停用。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workflow-center/editor": {
+          "total_visible_texts": 4,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "已读取 0 条隔离工作流配置；全部保持停用。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "coordination": {
+          "total_visible_texts": 11,
+          "eng_hits_count": 0,
+          "eng_hits": []
+        },
+        "quick-control": {
+          "total_visible_texts": 22,
+          "eng_hits_count": 0,
+          "eng_hits": []
+        },
+        "skills-catalog": {
+          "total_visible_texts": 46,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_9",
+              "prop": "text",
+              "text": "状态来自 V1 SkillRegistry。启用只表示技能已登记可用；不会授予权限或自动执行。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "来源：V1 审核内置技能注册表",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "执行资格：FILE-CORE03 仍锁定；真实重命名不可用。",
+              "eng_hit": true
+            },
+            {
+              "obj": "skillsCatalogNotice",
+              "prop": "text",
+              "text": "目录状态来自 V1 内置技能注册表。启用/停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由对应业务模块复核。个人技能卡由另一模块管理。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "clipboard": {
+          "total_visible_texts": 30,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "clipboardTransform_format_json",
+              "prop": "text",
+              "text": "严格解析并美化 JSON",
+              "eng_hit": true
+            },
+            {
+              "obj": "clipboardPrivacyNotice",
+              "prop": "text",
+              "text": "剪贴板不会自动读取或持续监听。只有点击“读取一次”才会将不超过 1,000,000 字节的纯文本放入本页内存。复制和清空要求使用未过期快照；清空需二次确认，内容变化时会拒绝覆盖。不会保存正文到掌灯数据或日志。请勿在验收时读取真实私人内容。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "favorites": {
+          "total_visible_texts": 5,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "favoritesActionStatus",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。",
+              "eng_hit": true
+            },
+            {
+              "obj": "favoritesSessionNotice",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。 收藏仅保存入口身份与显示名称；打开目标仍经过页面安全守卫，不授予权限。",
+              "eng_hit": true
+            }
+          ]
+        }
+      },
+      "themes": {
+        "light": {
+          "activeTheme": "light",
+          "qml_warnings_so_far": 5
+        },
+        "dark": {
+          "activeTheme": "dark",
+          "qml_warnings_so_far": 5
+        }
+      },
+      "ctrl_k_commands": [],
+      "all43_entries": [],
+      "bridge_statuses": {
+        "shell": {
+          "status": "准备就绪：仅合成数据与内存状态。",
+          "deviceHistoryStatusCode": "not_loaded"
+        },
+        "preferences": {
+          "statusCode": "missing",
+          "shortcutStatusCode": "corrupt"
+        },
+        "deviceMonitor": {
+          "enabled": true,
+          "status": "设备实验已加入 V2 持久化隔离会话；尚未采样。点击“开始监测”后才读取本机指标。"
+        },
+        "deviceCore04": {
+          "enabled": true,
+          "status": "仅在本次隔离设备实验中启用。自检读取隔离 SQLite 与隔离配置位置；不扫描硬件、不读取个人目录、不联网、不启动程序。"
+        },
+        "workspaceCore": {
+          "enabled": true,
+          "status": "已重新读取工作空间 v1。"
+        },
+        "workspaceExecution": {
+          "enabled": true,
+          "status": "仅允许在隔离会话中启动一个已登记、已授权且经 V1 复核的目标。"
+        },
+        "appCatalog": {
+          "enabled": false,
+          "status": "当前会话未连接应用目录；没有读取或修改任何应用权限。"
+        },
+        "appLaunchPreview": {
+          "enabled": false,
+          "status": "当前模式未连接启动预览服务；没有创建任务或读取权限历史。"
+        },
+        "appExecution": {
+          "enabled": false,
+          "status": "模拟执行未启用；没有创建任务或读取应用任务历史。"
+        },
+        "applicationDirectLaunch": {
+          "enabled": true,
+          "status": "每次单应用启动均须重新预览并明确确认；不会自动重试。"
+        },
+        "personalKnowledge": {
+          "enabled": true,
+          "status": "私人闪记尚未初始化；浏览不会创建数据库。"
+        },
+        "personalSkills": {
+          "enabled": true,
+          "status": "技能卡从持久化 V2 配置与当前 V1 数据库重新读取；调用前仍需核验工作空间、应用身份和授权。"
+        },
+        "skillCatalog": {
+          "status": "随应用提供的技能声明；启停不会授予操作权限。"
+        },
+        "automationRules": {
+          "enabled": true,
+          "status": "隔离规则服务已接入；所有规则保持禁用，自动化总开关保持关闭。",
+          "statusCode": "idle"
+        },
+        "workflowCenter": {
+          "enabled": true,
+          "status": "工作流已接入同一持久隔离会话；工作空间步骤仍需逐项授权及独立审批。"
+        },
+        "scenarioInsight": {
+          "enabled": true,
+          "status": "尚未读取本地状态；未知不表示没有待处理事项。"
+        }
+      },
+      "dialogs_scanned": [
+        {
+          "dialog": "automationManualRunConfirmDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_9",
+              "prop": "text",
+              "text": "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_9",
+              "prop": "text",
+              "text": "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationRuleConfirmDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "automationRulePreviewSummary",
+              "prop": "text",
+              "text": "规则名称：“”\n说明：\n定义：手动触发 → record_event\n版本：新建 v1\n此时只保存禁用规则配置；仍需分别明确授权总开关与规则。定时规则获授权后，到点会在本程序运行期间自动执行本地动作。\n按 V1 本机时间规则计算；夏令时不存在的本地时刻会记为错过，不会自动改到其他时间。程序关闭期间不会后台补执行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "automationRulePreviewSummary",
+              "prop": "text",
+              "text": "规则名称：“”\n说明：\n定义：手动触发 → record_event\n版本：新建 v1\n此时只保存禁用规则配置；仍需分别明确授权总开关与规则。定时规则获授权后，到点会在本程序运行期间自动执行本地动作。\n按 V1 本机时间规则计算；夏令时不存在的本地时刻会记为错过，不会自动改到其他时间。程序关闭期间不会后台补执行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "personalSkillEditorDialog",
+          "hits_count": 5,
+          "hits": [
+            {
+              "obj": "QQuickText",
+              "prop": "text",
+              "text": "本机应用工作空间 · v1 · 可用",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。",
+              "eng_hit": true
+            },
+            {
+              "obj": "structuredWorkflowEditorNotice",
+              "prop": "text",
+              "text": "步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "技能卡从持久化 V2 配置与当前 V1 数据库重新读取；调用前仍需核验工作空间、应用身份和授权。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 5,
+          "hits": [
+            {
+              "obj": "QQuickText",
+              "prop": "text",
+              "text": "本机应用工作空间 · v1 · 可用",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。",
+              "eng_hit": true
+            },
+            {
+              "obj": "structuredWorkflowEditorNotice",
+              "prop": "text",
+              "text": "步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "技能卡从持久化 V2 配置与当前 V1 数据库重新读取；调用前仍需核验工作空间、应用身份和授权。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "restoreSettingsDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "restoreSettingsScope",
+              "prop": "text",
+              "text": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "restoreSettingsScope",
+              "prop": "text",
+              "text": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "directApplicationLaunchConfirmation",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "standaloneApplicationPermissionConfirmation",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "appExecutionConfirmationDialog",
+          "hits_count": 4,
+          "hits": [
+            {
+              "obj": "appExecutionConfirmationDialog",
+              "prop": "title",
+              "text": "仅确认固定测试替身模拟",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionWarningAcknowledgement",
+              "prop": "text",
+              "text": "我已阅读资源说明，理解将消费一次性授权并写入模拟结果。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionConfirmButton",
+              "prop": "text",
+              "text": "确认并运行测试替身",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 4,
+          "hits": [
+            {
+              "obj": "QQuickPopupItem",
+              "prop": "title",
+              "text": "仅确认固定测试替身模拟",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionWarningAcknowledgement",
+              "prop": "text",
+              "text": "我已阅读资源说明，理解将消费一次性授权并写入模拟结果。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionConfirmButton",
+              "prop": "text",
+              "text": "确认并运行测试替身",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "appActionConfirmation",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "appActionConfirmationSummary",
+              "prop": "text",
+              "text": "此处只修改本次隔离实验记录；应用启动仍锁定。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "appActionConfirmationSummary",
+              "prop": "text",
+              "text": "此处只修改本次隔离实验记录；应用启动仍锁定。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "confirmWorkspaceExecutionDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "workspaceExecutionConfirmationText",
+              "prop": "text",
+              "text": "即将授权本次 V1 工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，不扫描其他目录。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "workspaceExecutionConfirmationText",
+              "prop": "text",
+              "text": "即将授权本次 V1 工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，不扫描其他目录。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "cancelWorkspaceExecutionRemainingDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "cancelWorkspaceExecutionRemainingNotice",
+              "prop": "text",
+              "text": "此操作请求 V1 停止后续尚未开始的目标。已经提交的启动操作不会被撤销，也不会关闭已经打开的应用。页面将等待 SQLite 逐项回读后显示已完成、未执行或需核查的结果。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "cancelWorkspaceExecutionRemainingNotice",
+              "prop": "text",
+              "text": "此操作请求 V1 停止后续尚未开始的目标。已经提交的启动操作不会被撤销，也不会关闭已经打开的应用。页面将等待 SQLite 逐项回读后显示已完成、未执行或需核查的结果。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "authorizeUserApplicationDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "确认后，本隔离会话的 V1 权限服务将允许此单个登记目标进入工作空间预检。此项授权不启动程序；启动仍需生成计划并再次明确确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "确认后，本隔离会话的 V1 权限服务将允许此单个登记目标进入工作空间预检。此项授权不启动程序；启动仍需生成计划并再次明确确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "registerUserApplicationDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "只登记当前选择的单个 .exe，不扫描其他目录。V1 登记接口会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "只登记当前选择的单个 .exe，不扫描其他目录。V1 登记接口会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "deleteWorkspaceDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "将删除“本机应用工作空间”的配置。应用登记、目录权限及既有历史不会由此删除；若 V1 数据关系要求保留关联记录，删除会被拒绝。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "将删除“本机应用工作空间”的配置。应用登记、目录权限及既有历史不会由此删除；若 V1 数据关系要求保留关联记录，删除会被拒绝。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "sessionDetailsDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "sessionDetailsText",
+              "prop": "text",
+              "text": "本地产品会话\n\n本地持久化 · 按需操作 · 不自动执行\n\n主业务数据：<USER_HOME>\\AppData\\Local\\Temp\\pla01_qt6_product_i4q0d6o8\\LocalAppData\\ZhangdengV2\\profile\n私人资料库保持独立的数据边界。\n导航只定位页面或对象；任务、工作流和外部操作需要各自授权与确认。\n未知结果只允许核验，不会自动重试。\n剪贴板不会在后台持续读取。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "sessionDetailsText",
+              "prop": "text",
+              "text": "本地产品会话\n\n本地持久化 · 按需操作 · 不自动执行\n\n主业务数据：<USER_HOME>\\AppData\\Local\\Temp\\pla01_qt6_product_i4q0d6o8\\LocalAppData\\ZhangdengV2\\profile\n私人资料库保持独立的数据边界。\n导航只定位页面或对象；任务、工作流和外部操作需要各自授权与确认。\n未知结果只允许核验，不会自动重试。\n剪贴板不会在后台持续读取。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationDisableCloseConfirm",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationRunCloseDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "运行状态：unknown。隔离数据库仍被保护；不会强制结束或删除排队任务。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "运行状态：unknown。隔离数据库仍被保护；不会强制结束或删除排队任务。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationPendingCloseDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationNavigationGuardDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "隔离规则服务已接入；所有规则保持禁用，自动化总开关保持关闭。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "隔离规则服务已接入；所有规则保持禁用，自动化总开关保持关闭。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "unresolvedLabCloseDialog",
+          "hits_count": 2,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。",
+              "eng_hit": true
+            },
+            {
+              "obj": "retryLabCloseVerification",
+              "prop": "text",
+              "text": "再次只读核验",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 2,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。",
+              "eng_hit": true
+            },
+            {
+              "obj": "retryLabCloseVerification",
+              "prop": "text",
+              "text": "再次只读核验",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "workflowUnknownNavigationDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "reviewWorkflowAndNavigate",
+              "prop": "text",
+              "text": "只读核验后继续",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "reviewWorkflowAndNavigate",
+              "prop": "text",
+              "text": "只读核验后继续",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "workspaceExecutionCloseDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "仅允许在隔离会话中启动一个已登记、已授权且经 V1 复核的目标。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_8",
+              "prop": "text",
+              "text": "仅允许在隔离会话中启动一个已登记、已授权且经 V1 复核的目标。",
+              "eng_hit": true
+            }
+          ]
+        }
+      ],
+      "sessionMode": "product",
+      "shell_status": "准备就绪：仅合成数据与内存状态。",
+      "shell_sessionBanner": null,
+      "shell_sessionModeTitle": null,
+      "shell_sessionModeBadge": null
+    },
+    "stderr_tail": ""
+  },
+  "demo_shell": {
+    "rc": 0,
+    "data": {
+      "mode": "demo",
+      "pyside6": "6.8.3",
+      "qt": "6.8.3",
+      "qml_warnings": [],
+      "pages": {
+        "home": {
+          "total_visible_texts": 41,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "homeRunSummary",
+              "prop": "text",
+              "text": "演示示例：尚未接入任务执行",
+              "eng_hit": true
+            },
+            {
+              "obj": "homeFavoritesCard",
+              "prop": "subtitle",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。 收藏仅用于定位，不会改变权限。",
+              "eng_hit": true
+            },
+            {
+              "obj": "homeDeviceSummary",
+              "prop": "text",
+              "text": "演示示例：尚未接入设备采样",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device": {
+          "total_visible_texts": 44,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "deviceSafetyNotice",
+              "prop": "text",
+              "text": "默认演示与其它实验模式不会读取设备数据。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/live": {
+          "total_visible_texts": 31,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "deviceSafetyNotice",
+              "prop": "text",
+              "text": "默认演示与其它实验模式不会读取设备数据。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/trends": {
+          "total_visible_texts": 16,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "刷新历史后显示 V1 趋势分析说明。",
+              "eng_hit": true
+            },
+            {
+              "obj": "deviceTrendSummaryCard",
+              "prop": "subtitle",
+              "text": "尚未读取历史。刷新只读当前隔离会话，不会触发采样。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/health": {
+          "total_visible_texts": 20,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "deviceObservationSaveStatus",
+              "prop": "text",
+              "text": "仅在设备隔离实验中记录用户明确提交的内容；不会诊断或操作系统。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "device/selfcheck": {
+          "total_visible_texts": 20,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "deviceObservationSaveStatus",
+              "prop": "text",
+              "text": "仅在设备隔离实验中记录用户明确提交的内容；不会诊断或操作系统。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workspace": {
+          "total_visible_texts": 37,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_21",
+              "prop": "text",
+              "text": "新增、复制与删除尚未接入。当前唯一条目为合成样例。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "已保存 v1 · 2 个合成目标",
+              "eng_hit": true
+            }
+          ]
+        },
+        "files": {
+          "total_visible_texts": 26,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "fileSearchControls",
+              "prop": "subtitle",
+              "text": "只有明确启用隔离实验后才会创建合成目录。",
+              "eng_hit": true
+            },
+            {
+              "obj": "fileSearchStatus",
+              "prop": "text",
+              "text": "当前模式尚未接入文件搜索；当前没有读取任何目录，也不会扫描任何目录。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "合成目录",
+              "eng_hit": true
+            }
+          ]
+        },
+        "apps": {
+          "total_visible_texts": 9,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "appCatalogCandidateCard",
+              "prop": "subtitle",
+              "text": "默认模式没有连接本地应用目录。显式隔离应用实验才会建立合成目标。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "合成目标",
+              "eng_hit": true
+            }
+          ]
+        },
+        "running-windows": {
+          "total_visible_texts": 20,
+          "eng_hits_count": 4,
+          "eng_hits": [
+            {
+              "obj": "windowLabHistoryCard",
+              "prop": "subtitle",
+              "text": "只读核对 V1 隔离任务、事件与授权审计；刷新历史不会创建任务或写入数据库。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "合成窗口实例",
+              "eng_hit": true
+            },
+            {
+              "obj": "windowSearchField",
+              "prop": "placeholderText",
+              "text": "按合成应用名称或窗口标题筛选",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "查看固定合成窗口样例，并在逐次确认后进行隔离模拟切换。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "settings": {
+          "total_visible_texts": 20,
+          "eng_hits_count": 3,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsDensityRow",
+              "prop": "description",
+              "text": "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsThemeRow",
+              "prop": "description",
+              "text": "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "settings/all_sections": {
+          "total_texts": 115,
+          "eng_hits_count": 14,
+          "eng_hits": [
+            {
+              "obj": "SettingsRow_QMLTYPE_16",
+              "prop": "description",
+              "text": "主题、密度与应用内快捷键保存在 V2 专属偏好文件中，与业务数据库分开。",
+              "eng_hit": true
+            },
+            {
+              "obj": "SettingsRow_QMLTYPE_16",
+              "prop": "description",
+              "text": "窗口可按 Windows 常规方式调整大小；V2 不会修改系统 DPI。",
+              "eng_hit": true
+            },
+            {
+              "obj": "SettingsRow_QMLTYPE_16",
+              "prop": "description",
+              "text": "隔离实验界面偏好保存在 V2 实验资料区；只含主题、密度与应用内快捷键。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "当前会话尚未接入应用登记",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "当前会话尚未接入设备监测",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "尚未接入当前会话",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsRenameStatus",
+              "prop": "description",
+              "text": "只在明确启用的合成目录生成预览并核查取消；不确认执行。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "默认演示模式 · 尚未接入",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsDensityRow",
+              "prop": "description",
+              "text": "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsThemeRow",
+              "prop": "description",
+              "text": "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。",
+              "eng_hit": true
+            },
+            {
+              "obj": "settingsSafetyNotice",
+              "prop": "text",
+              "text": "当前展示合成示例，仅保存在内存；不连接正式用户数据库、不读取个人文件，也不授权或执行。 主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "外观偏好仅保存到 V2 偏好文件，不影响业务数据。",
+              "eng_hit": true
+            },
+            {
+              "obj": "restoreSettingsScope",
+              "prop": "text",
+              "text": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "all": {
+          "total_visible_texts": 53,
+          "eng_hits_count": 0,
+          "eng_hits": []
+        },
+        "personal-knowledge": {
+          "total_visible_texts": 28,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "knowledgePrivacyNotice",
+              "prop": "text",
+              "text": "仅限本次隔离实验和合成文本；不要录入真实私人信息。内容保存在独立临时资料库，正常退出后清理，异常退出不保证清理。这里不会读取剪贴板、扫描文件或联网。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "personal-skills": {
+          "total_visible_texts": 25,
+          "eng_hits_count": 0,
+          "eng_hits": []
+        },
+        "automation": {
+          "total_visible_texts": 8,
+          "eng_hits_count": 0,
+          "eng_hits": []
+        },
+        "workflow-center": {
+          "total_visible_texts": 8,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "workflowServiceNotice",
+              "prop": "text",
+              "text": "当前模式未接入隔离工作流配置；不会读取正式配置。\n不会读取正式工作流数据或创建运行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workflow-center/workflows": {
+          "total_visible_texts": 7,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "workflowServiceNotice",
+              "prop": "text",
+              "text": "当前模式未接入隔离工作流配置；不会读取正式配置。\n不会读取正式工作流数据或创建运行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "workflow-center/editor": {
+          "total_visible_texts": 4,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "当前模式未接入隔离工作流配置；不会读取正式配置。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "coordination": {
+          "total_visible_texts": 11,
+          "eng_hits_count": 0,
+          "eng_hits": []
+        },
+        "quick-control": {
+          "total_visible_texts": 22,
+          "eng_hits_count": 0,
+          "eng_hits": []
+        },
+        "skills-catalog": {
+          "total_visible_texts": 25,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "启用状态：未知：当前 V2 页面未连接技能注册表",
+              "eng_hit": true
+            }
+          ]
+        },
+        "clipboard": {
+          "total_visible_texts": 19,
+          "eng_hits_count": 1,
+          "eng_hits": [
+            {
+              "obj": "clipboardPrivacyNotice",
+              "prop": "text",
+              "text": "剪贴板不会自动读取或持续监听。只有点击“读取一次”才会将不超过 1,000,000 字节的纯文本放入本页内存。复制和清空要求使用未过期快照；清空需二次确认，内容变化时会拒绝覆盖。不会保存正文到掌灯数据或日志。请勿在验收时读取真实私人内容。",
+              "eng_hit": true
+            }
+          ]
+        },
+        "favorites": {
+          "total_visible_texts": 5,
+          "eng_hits_count": 2,
+          "eng_hits": [
+            {
+              "obj": "favoritesActionStatus",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。",
+              "eng_hit": true
+            },
+            {
+              "obj": "favoritesSessionNotice",
+              "prop": "text",
+              "text": "本机 V2 收藏文件尚不存在；添加后会保存。 收藏仅保存入口身份与显示名称；打开目标仍经过页面安全守卫，不授予权限。",
+              "eng_hit": true
+            }
+          ]
+        }
+      },
+      "themes": {
+        "light": {
+          "activeTheme": "light",
+          "qml_warnings_so_far": 0
+        },
+        "dark": {
+          "activeTheme": "dark",
+          "qml_warnings_so_far": 0
+        }
+      },
+      "ctrl_k_commands": [],
+      "all43_entries": [],
+      "bridge_statuses": {
+        "shell": {
+          "status": "准备就绪：仅合成数据与内存状态。",
+          "deviceHistoryStatusCode": "disconnected"
+        },
+        "preferences": {
+          "statusCode": "missing",
+          "shortcutStatusCode": "missing"
+        },
+        "deviceMonitor": {
+          "enabled": false,
+          "status": "当前模式不会读取设备数据；需要显式启动隔离设备实验。"
+        },
+        "deviceCore04": {
+          "enabled": false,
+          "status": "当前模式未启用本地设备自检或报告；不会读取设备数据库。"
+        },
+        "workspaceCore": {
+          "enabled": false,
+          "status": "默认合成模式；V1 服务与数据库未初始化。"
+        },
+        "workspaceExecution": {
+          "enabled": false,
+          "status": "当前模式没有工作空间启动能力。"
+        },
+        "appCatalog": {
+          "enabled": false,
+          "status": "当前会话未连接应用目录；没有读取或修改任何应用权限。"
+        },
+        "appLaunchPreview": {
+          "enabled": false,
+          "status": "当前模式未连接启动预览服务；没有创建任务或读取权限历史。"
+        },
+        "appExecution": {
+          "enabled": false,
+          "status": "模拟执行未启用；没有创建任务或读取应用任务历史。"
+        },
+        "applicationDirectLaunch": {
+          "enabled": false,
+          "status": "普通演示模式未连接单应用启动服务。"
+        },
+        "personalKnowledge": {
+          "enabled": false,
+          "status": "当前模式未接入私人闪记；不会读取或创建私人资料库。"
+        },
+        "personalSkills": {
+          "enabled": false,
+          "status": "当前模式未接入个人技能卡；不会读取正式个人配置。"
+        },
+        "skillCatalog": {
+          "status": "随应用提供的技能声明；启停不会授予操作权限。"
+        },
+        "automationRules": {
+          "enabled": false,
+          "status": "当前模式未接入规则配置服务；不会读取正式规则。",
+          "statusCode": "unavailable"
+        },
+        "workflowCenter": {
+          "enabled": false,
+          "status": "当前模式未接入隔离工作流配置；不会读取正式配置。"
+        },
+        "scenarioInsight": {
+          "enabled": false,
+          "status": "默认模式未连接情境与协调服务；不会读取正式数据。"
+        }
+      },
+      "dialogs_scanned": [
+        {
+          "dialog": "automationManualRunConfirmDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_21",
+              "prop": "text",
+              "text": "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "StatusNotice_QMLTYPE_21",
+              "prop": "text",
+              "text": "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationRuleConfirmDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "automationRulePreviewSummary",
+              "prop": "text",
+              "text": "规则名称：“”\n说明：\n定义：手动触发 → 本地记录（固定）\n版本：新建 v1\n仅写入本次隔离 SQLite；总开关关闭、规则禁用，不创建运行、计划或通知。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "automationRulePreviewSummary",
+              "prop": "text",
+              "text": "规则名称：“”\n说明：\n定义：手动触发 → 本地记录（固定）\n版本：新建 v1\n仅写入本次隔离 SQLite；总开关关闭、规则禁用，不创建运行、计划或通知。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "personalSkillEditorDialog",
+          "hits_count": 3,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。",
+              "eng_hit": true
+            },
+            {
+              "obj": "structuredWorkflowEditorNotice",
+              "prop": "text",
+              "text": "步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 3,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。",
+              "eng_hit": true
+            },
+            {
+              "obj": "structuredWorkflowEditorNotice",
+              "prop": "text",
+              "text": "步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "knowledgeIndexAuthorizationDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。正文授权与目录授权彼此独立。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。正文授权与目录授权彼此独立。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "restoreSettingsDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "restoreSettingsScope",
+              "prop": "text",
+              "text": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "restoreSettingsScope",
+              "prop": "text",
+              "text": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "directApplicationLaunchConfirmation",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "standaloneApplicationPermissionConfirmation",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "appExecutionConfirmationDialog",
+          "hits_count": 4,
+          "hits": [
+            {
+              "obj": "appExecutionConfirmationDialog",
+              "prop": "title",
+              "text": "仅确认固定测试替身模拟",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionWarningAcknowledgement",
+              "prop": "text",
+              "text": "我已阅读资源说明，理解将消费一次性授权并写入模拟结果。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionConfirmButton",
+              "prop": "text",
+              "text": "确认并运行测试替身",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 4,
+          "hits": [
+            {
+              "obj": "QQuickPopupItem",
+              "prop": "title",
+              "text": "仅确认固定测试替身模拟",
+              "eng_hit": true
+            },
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionWarningAcknowledgement",
+              "prop": "text",
+              "text": "我已阅读资源说明，理解将消费一次性授权并写入模拟结果。",
+              "eng_hit": true
+            },
+            {
+              "obj": "appExecutionConfirmButton",
+              "prop": "text",
+              "text": "确认并运行测试替身",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "appActionConfirmation",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "appActionConfirmationSummary",
+              "prop": "text",
+              "text": "此处只修改本次隔离实验记录；应用启动仍锁定。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "appActionConfirmationSummary",
+              "prop": "text",
+              "text": "此处只修改本次隔离实验记录；应用启动仍锁定。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "sessionDetailsDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "sessionDetailsText",
+              "prop": "text",
+              "text": "演示数据\n\n内存中的合成示例\n\n主业务数据：当前会话未公开数据目录路径。\n私人资料库保持独立的数据边界。\n导航只定位页面或对象；任务、工作流和外部操作需要各自授权与确认。\n未知结果只允许核验，不会自动重试。\n剪贴板不会在后台持续读取。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "sessionDetailsText",
+              "prop": "text",
+              "text": "演示数据\n\n内存中的合成示例\n\n主业务数据：当前会话未公开数据目录路径。\n私人资料库保持独立的数据边界。\n导航只定位页面或对象；任务、工作流和外部操作需要各自授权与确认。\n未知结果只允许核验，不会自动重试。\n剪贴板不会在后台持续读取。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationDisableCloseConfirm",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationRunCloseDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "运行状态：unknown。隔离数据库仍被保护；不会强制结束或删除排队任务。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "运行状态：unknown。隔离数据库仍被保护；不会强制结束或删除排队任务。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "automationPendingCloseDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "unresolvedLabCloseDialog",
+          "hits_count": 2,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。",
+              "eng_hit": true
+            },
+            {
+              "obj": "retryLabCloseVerification",
+              "prop": "text",
+              "text": "再次只读核验",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 2,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。",
+              "eng_hit": true
+            },
+            {
+              "obj": "retryLabCloseVerification",
+              "prop": "text",
+              "text": "再次只读核验",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "workflowRunCloseDialog",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "当前模式没有隔离工作流资源。 当前状态：not_started。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 1,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "当前模式没有隔离工作流资源。 当前状态：not_started。",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "workflowUnknownNavigationDialog",
+          "hits_count": 2,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "当前模式没有隔离工作流资源。",
+              "eng_hit": true
+            },
+            {
+              "obj": "reviewWorkflowAndNavigate",
+              "prop": "text",
+              "text": "只读核验后继续",
+              "eng_hit": true
+            }
+          ]
+        },
+        {
+          "dialog": "QQuickPopupItem",
+          "hits_count": 2,
+          "hits": [
+            {
+              "obj": "Label_QMLTYPE_6",
+              "prop": "text",
+              "text": "当前模式没有隔离工作流资源。",
+              "eng_hit": true
+            },
+            {
+              "obj": "reviewWorkflowAndNavigate",
+              "prop": "text",
+              "text": "只读核验后继续",
+              "eng_hit": true
+            }
+          ]
+        }
+      ],
+      "sessionMode": "demo",
+      "shell_status": "准备就绪：仅合成数据与内存状态。",
+      "shell_sessionBanner": null,
+      "shell_sessionModeTitle": null,
+      "shell_sessionModeBadge": null
+    },
+    "stderr_tail": ""
+  },
+  "migration_wizard_gui": {
+    "rc": 1,
+    "data": null,
+    "stderr_tail": "ide6.QtCore.QObject.findChildren(tuple)\nSupported signatures:\n  PySide6.QtCore.QObject.findChildren(type: type, /, name: str = {}, options: PySide6.QtCore.Qt.FindChildOption = Instance(Qt.FindChildrenRecursively))\n  PySide6.QtCore.QObject.findChildren(type: type, pattern: PySide6.QtCore.QRegularExpression | str, /, options: PySide6.QtCore.Qt.FindChildOption = Instance(Qt.FindChildrenRecursively))\n"
+  }
+}

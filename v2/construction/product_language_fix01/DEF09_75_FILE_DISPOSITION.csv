@@ -1,0 +1,76 @@
+﻿index,file,audit_baseline_hits,audit_current_hits,audit_disposition,migration_note,changed_this_candidate,candidate_disposition
+1,v2/app/qml/pages/WorkspaceCorePage.qml,86,45,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+2,v2/app/qml/pages/SettingsPage.qml,66,28,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+3,v2/app/qml/pages/AppsPage.qml,60,28,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+4,v2/app/qml/pages/CoordinationPage.qml,44,10,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+5,v2/app/qml/pages/WorkflowCenterPage.qml,38,17,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+6,v2/app/qml/pages/AutomationPage.qml,36,16,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+7,v2/app/qml/pages/HomePage.qml,28,4,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+8,v2/app/qml/pages/FilesPage.qml,24,11,部分整改（正式只读预览分支已收口，仍有残留）,归入 `PLA-018` / `PLA-020,true,FIXED_CANDIDATE; Qt6 runtime pending
+9,v2/app/qml/pages/DeviceHealthPanel.qml,20,5,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+10,v2/app/qml/pages/PersonalKnowledgePage.qml,20,12,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+11,v2/app/qml/pages/PersonalSkillsPage.qml,20,10,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+12,v2/app/qml/App.qml,18,10,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+13,v2/app/qml/pages/WindowSwitchPage.qml,16,8,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+14,v2/app/qml/pages/DeviceTrendsPanel.qml,14,7,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+15,v2/app/qml/pages/FeatureCatalog.js,10,7,状态逻辑已整改；描述文案仍有残留,DEF-09 + CENTRAL-FIX01 已闭环 43 项状态分类；残余文案归入 `PLA-017,true,FIXED_CANDIDATE; Qt6 runtime pending
+16,v2/app/qml/pages/WorkspacePage.qml,10,2,仅演示模式加载（保留 `ENG-023` 红线）,保持演示标识，不混入正式模式（`PLA-022`）,false,VERIFIED_STATIC demo-only guard retained; runtime not run
+17,v2/app/qml/components/TrendLineChart.qml,6,2,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+18,v2/app/qml/pages/AllFeaturesPage.qml,6,8,状态逻辑已整改；描述文案仍有残留,DEF-09 + CENTRAL-FIX01 已闭环 43 项状态分类；残余文案归入 `PLA-017,true,FIXED_CANDIDATE; Qt6 runtime pending
+19,v2/app/qml/pages/DeviceSelfCheckPanel.qml,6,1,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+20,v2/app/qml/pages/PlaceholderPage.qml,4,2,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+21,v2/app/qml/pages/SkillsCatalogPage.qml,4,2,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+22,v2/app/qml/pages/ClipboardPage.qml,2,2,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+23,v2/app/qml/pages/DeviceLivePanel.qml,2,1,仍有用户可见残留（待集中整改）,已全量纳入 `PLA-001`～`PLA-022,true,FIXED_CANDIDATE; Qt6 runtime pending
+24,v2/app/qml/pages/QuickControlPage.qml,2,0,已清理（0 残留）,当前扫描 0 命中,false,VERIFIED_STATIC inherits zero-hit source audit only
+1,v2/app/domain/workflow_center_lab.py,172,88,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+2,v2/app/domain/automation_rule_lab.py,154,78,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,true,FIXED_CANDIDATE; Qt6 runtime pending
+3,v2/app/domain/window_switch_lab.py,146,81,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+4,v2/app/domain/workspace_history.py,144,15,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+5,v2/app/domain/personal_skill_lab.py,108,54,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+6,v2/app/domain/personal_knowledge_lab.py,98,53,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+7,v2/app/domain/application_catalog.py,88,51,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+8,v2/app/domain/application_execution_lab.py,84,47,混合：含实验分支合法标识 + 正式共享残留,保留 `--dev-*` 标识，正式路径文案归入 `PLA-008`/`PLA-009,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+9,v2/app/domain/automation_persistent_lab.py,80,46,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+10,v2/app/domain/workspace_execution_lab.py,80,42,混合：含实验分支合法标识 + 正式共享残留,保留 `--dev-*` 标识，正式路径文案归入 `PLA-008`/`PLA-009,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+11,v2/app/domain/file_search.py,78,39,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,true,FIXED_CANDIDATE; Qt6 runtime pending
+12,v2/app/domain/user_application_workspace_lab.py,74,37,混合：含实验分支合法标识 + 正式共享残留,保留 `--dev-*` 标识，正式路径文案归入 `PLA-008`/`PLA-009,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+13,v2/app/shell_bridge.py,68,39,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,true,FIXED_CANDIDATE; Qt6 runtime pending
+14,v2/app/domain/plan_preview.py,60,30,混合：含实验分支合法标识 + 正式共享残留,保留 `--dev-*` 标识，正式路径文案归入 `PLA-008`/`PLA-009,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+15,v2/app/domain/application_direct_launch.py,58,29,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+16,v2/app/domain/automation_once_schedule_lab.py,52,29,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+17,v2/app/domain/data_migration.py,50,28,授权安全逻辑已于 REVIEW03 闭环；提示词仍有工程化表述,异常/提示工程词归入 `PLA-005` / `PLA-021,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+18,v2/app/domain/application_launch_preview.py,48,23,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+19,v2/app/workspace_core_bridge.py,48,24,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+20,v2/app/device_core04_bridge.py,42,14,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+21,v2/app/domain/scenario_insight_lab.py,40,16,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+22,v2/app/domain/application_task_facts.py,38,20,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+23,v2/app/domain/workspace_core.py,38,19,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+24,v2/app/domain/favorites.py,36,13,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,true,FIXED_CANDIDATE; Qt6 runtime pending
+25,v2/app/domain/file_rename_preview.py,28,14,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+26,v2/app/scenario_insight_bridge.py,28,14,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+27,v2/app/domain/command_navigation.py,26,13,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,true,FIXED_CANDIDATE; Qt6 runtime pending
+28,v2/app/device_monitor_bridge.py,24,12,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+29,v2/app/domain/file_task_history.py,22,9,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+30,v2/app/skill_catalog_bridge.py,20,10,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,true,FIXED_CANDIDATE; Qt6 runtime pending
+31,v2/app/workspace_execution_bridge.py,18,8,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+32,v2/app/domain/settings_preferences.py,16,6,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,true,FIXED_CANDIDATE; Qt6 runtime pending
+33,v2/app/domain/device_history_cleanup.py,14,7,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+34,v2/app/main.py,14,13,主要为 CLI/内部启动与停机信息,区分 CLI 帮助与正式用户可见弹窗；纯内部日志保留,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+35,v2/app/device_history_bridge.py,12,6,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+36,v2/app/domain/automation_once_schedule.py,12,6,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+37,v2/app/domain/registered_application_windows.py,10,5,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+38,v2/app/clipboard_read_bridge.py,8,6,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+39,v2/app/domain/device_core04.py,6,5,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+40,v2/app/domain/device_monitor.py,6,3,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+41,v2/app/deferred_device_shutdown.py,4,2,主要为 CLI/内部启动与停机信息,区分 CLI 帮助与正式用户可见弹窗；纯内部日志保留,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+42,v2/app/domain/automation_persistent_schedule.py,4,4,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+43,v2/app/domain/persistent_app_workspace.py,4,8,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+44,v2/app/domain/workflow_manual_run.py,4,2,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+45,v2/app/domain/workspace_state.py,4,4,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+46,v2/app/application_catalog_bridge.py,2,0,已清理（0 残留）,当前 AST 扫描 0 命中,false,VERIFIED_STATIC inherits zero-hit source audit only
+47,v2/app/application_execution_lab_bridge.py,2,1,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+48,v2/app/file_search_bridge.py,2,1,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+49,v2/app/plan_preview_bridge.py,2,1,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+50,v2/app/workflow_center_bridge.py,2,3,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence
+51,v2/app/workspace_history_bridge.py,2,1,仍有状态/提示文案残留（待集中整改）,已纳入对应 `PLA-*` 责任项,false,UNVERIFIED unchanged; no Qt6 runtime evidence

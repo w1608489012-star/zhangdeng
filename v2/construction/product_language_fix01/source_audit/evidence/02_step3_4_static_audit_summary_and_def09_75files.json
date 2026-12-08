@@ -1,0 +1,1009 @@
+{
+  "scanned_files": {
+    "qml_js_total": 57,
+    "qml_js_with_hits": 23,
+    "qml_js_total_hits": 238,
+    "v2_py_total": 71,
+    "v2_py_with_hits": 52,
+    "v2_py_total_hits": 1082,
+    "v1_py_total": 63,
+    "v1_py_with_hits": 30,
+    "v1_py_total_hits": 114,
+    "packaging_files_scanned": 4
+  },
+  "category_counts": {
+    "qml_js": {
+      "D_safety_semantics": 20,
+      "B_dev_remnants": 99,
+      "C_terminology_and_ux": 35,
+      "A_internal_ids": 124
+    },
+    "v2_py": {
+      "B_dev_remnants": 296,
+      "C_terminology_and_ux": 135,
+      "D_safety_semantics": 125,
+      "A_internal_ids": 675
+    },
+    "v1_py": {
+      "B_dev_remnants": 5,
+      "C_terminology_and_ux": 21,
+      "D_safety_semantics": 29,
+      "A_internal_ids": 60
+    }
+  },
+  "def09_trace_counts": {
+    "qml_js_baseline_files": 24,
+    "py_baseline_files": 51,
+    "qml_js_still_nonzero": 23,
+    "py_still_nonzero": 50
+  },
+  "top_qml_js": [
+    [
+      "v2/app/qml/pages/WorkspaceCorePage.qml",
+      45
+    ],
+    [
+      "v2/app/qml/pages/AppsPage.qml",
+      28
+    ],
+    [
+      "v2/app/qml/pages/SettingsPage.qml",
+      28
+    ],
+    [
+      "v2/app/qml/pages/WorkflowCenterPage.qml",
+      17
+    ],
+    [
+      "v2/app/qml/pages/AutomationPage.qml",
+      16
+    ],
+    [
+      "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      12
+    ],
+    [
+      "v2/app/qml/pages/FilesPage.qml",
+      11
+    ],
+    [
+      "v2/app/qml/App.qml",
+      10
+    ],
+    [
+      "v2/app/qml/pages/CoordinationPage.qml",
+      10
+    ],
+    [
+      "v2/app/qml/pages/PersonalSkillsPage.qml",
+      10
+    ],
+    [
+      "v2/app/qml/pages/AllFeaturesPage.qml",
+      8
+    ],
+    [
+      "v2/app/qml/pages/WindowSwitchPage.qml",
+      8
+    ],
+    [
+      "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      7
+    ],
+    [
+      "v2/app/qml/pages/FeatureCatalog.js",
+      7
+    ],
+    [
+      "v2/app/qml/pages/DeviceHealthPanel.qml",
+      5
+    ],
+    [
+      "v2/app/qml/pages/HomePage.qml",
+      4
+    ],
+    [
+      "v2/app/qml/components/TrendLineChart.qml",
+      2
+    ],
+    [
+      "v2/app/qml/pages/ClipboardPage.qml",
+      2
+    ],
+    [
+      "v2/app/qml/pages/PlaceholderPage.qml",
+      2
+    ],
+    [
+      "v2/app/qml/pages/SkillsCatalogPage.qml",
+      2
+    ],
+    [
+      "v2/app/qml/pages/WorkspacePage.qml",
+      2
+    ],
+    [
+      "v2/app/qml/pages/DeviceLivePanel.qml",
+      1
+    ],
+    [
+      "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+      1
+    ]
+  ],
+  "top_v2_py": [
+    [
+      "v2/app/domain/workflow_center_lab.py",
+      88
+    ],
+    [
+      "v2/app/domain/window_switch_lab.py",
+      81
+    ],
+    [
+      "v2/app/domain/automation_rule_lab.py",
+      78
+    ],
+    [
+      "v2/app/domain/personal_skill_lab.py",
+      54
+    ],
+    [
+      "v2/app/domain/personal_knowledge_lab.py",
+      53
+    ],
+    [
+      "v2/app/domain/application_catalog.py",
+      51
+    ],
+    [
+      "v2/app/domain/application_execution_lab.py",
+      47
+    ],
+    [
+      "v2/app/domain/automation_persistent_lab.py",
+      46
+    ],
+    [
+      "v2/app/domain/workspace_execution_lab.py",
+      42
+    ],
+    [
+      "v2/app/domain/file_search.py",
+      39
+    ],
+    [
+      "v2/app/shell_bridge.py",
+      39
+    ],
+    [
+      "v2/app/domain/user_application_workspace_lab.py",
+      37
+    ],
+    [
+      "v2/app/domain/plan_preview.py",
+      30
+    ],
+    [
+      "v2/app/domain/application_direct_launch.py",
+      29
+    ],
+    [
+      "v2/app/domain/automation_once_schedule_lab.py",
+      29
+    ],
+    [
+      "v2/app/domain/data_migration.py",
+      28
+    ],
+    [
+      "v2/app/workspace_core_bridge.py",
+      24
+    ],
+    [
+      "v2/app/domain/application_launch_preview.py",
+      23
+    ],
+    [
+      "v2/app/domain/application_task_facts.py",
+      20
+    ],
+    [
+      "v2/app/domain/workspace_core.py",
+      19
+    ],
+    [
+      "v2/app/domain/scenario_insight_lab.py",
+      16
+    ],
+    [
+      "v2/app/domain/workspace_history.py",
+      15
+    ],
+    [
+      "v2/app/device_core04_bridge.py",
+      14
+    ],
+    [
+      "v2/app/domain/file_rename_preview.py",
+      14
+    ],
+    [
+      "v2/app/scenario_insight_bridge.py",
+      14
+    ]
+  ],
+  "top_v1_py": [
+    [
+      "src/super_brain/file_operations.py",
+      13
+    ],
+    [
+      "src/super_brain/automation_gui.py",
+      9
+    ],
+    [
+      "src/super_brain/clipboard.py",
+      9
+    ],
+    [
+      "src/super_brain/report.py",
+      8
+    ],
+    [
+      "src/super_brain/storage.py",
+      8
+    ],
+    [
+      "src/super_brain/personal_skill_templates.py",
+      7
+    ],
+    [
+      "src/super_brain/app.py",
+      6
+    ],
+    [
+      "src/super_brain/file_gui.py",
+      6
+    ],
+    [
+      "src/super_brain/insights.py",
+      5
+    ],
+    [
+      "src/super_brain/control_center.py",
+      4
+    ],
+    [
+      "src/super_brain/personal_knowledge_gui.py",
+      4
+    ],
+    [
+      "src/super_brain/workflow_gui.py",
+      4
+    ],
+    [
+      "src/super_brain/personal_knowledge.py",
+      3
+    ],
+    [
+      "src/super_brain/proactive_coordination.py",
+      3
+    ],
+    [
+      "src/super_brain/automation_rules.py",
+      2
+    ],
+    [
+      "src/super_brain/automation_rules_gui.py",
+      2
+    ],
+    [
+      "src/super_brain/scenarios.py",
+      2
+    ],
+    [
+      "src/super_brain/settings_gui.py",
+      2
+    ],
+    [
+      "src/super_brain/tasking.py",
+      2
+    ],
+    [
+      "src/super_brain/trends.py",
+      2
+    ]
+  ],
+  "def09_trace_qml": [
+    {
+      "file": "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "audit01_hits": 86,
+      "current_hits": 45,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/SettingsPage.qml",
+      "audit01_hits": 66,
+      "current_hits": 28,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/AppsPage.qml",
+      "audit01_hits": 60,
+      "current_hits": 28,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/CoordinationPage.qml",
+      "audit01_hits": 44,
+      "current_hits": 10,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "audit01_hits": 38,
+      "current_hits": 17,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/AutomationPage.qml",
+      "audit01_hits": 36,
+      "current_hits": 16,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/HomePage.qml",
+      "audit01_hits": 28,
+      "current_hits": 4,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/FilesPage.qml",
+      "audit01_hits": 24,
+      "current_hits": 11,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/DeviceHealthPanel.qml",
+      "audit01_hits": 20,
+      "current_hits": 5,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "audit01_hits": 20,
+      "current_hits": 12,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "audit01_hits": 20,
+      "current_hits": 10,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/App.qml",
+      "audit01_hits": 18,
+      "current_hits": 10,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/WindowSwitchPage.qml",
+      "audit01_hits": 16,
+      "current_hits": 8,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      "audit01_hits": 14,
+      "current_hits": 7,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/FeatureCatalog.js",
+      "audit01_hits": 10,
+      "current_hits": 7,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/WorkspacePage.qml",
+      "audit01_hits": 10,
+      "current_hits": 2,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/components/TrendLineChart.qml",
+      "audit01_hits": 6,
+      "current_hits": 2,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/AllFeaturesPage.qml",
+      "audit01_hits": 6,
+      "current_hits": 8,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+      "audit01_hits": 6,
+      "current_hits": 1,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/PlaceholderPage.qml",
+      "audit01_hits": 4,
+      "current_hits": 2,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/SkillsCatalogPage.qml",
+      "audit01_hits": 4,
+      "current_hits": 2,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/ClipboardPage.qml",
+      "audit01_hits": 2,
+      "current_hits": 2,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/DeviceLivePanel.qml",
+      "audit01_hits": 2,
+      "current_hits": 1,
+      "exists": true
+    },
+    {
+      "file": "v2/app/qml/pages/QuickControlPage.qml",
+      "audit01_hits": 2,
+      "current_hits": 0,
+      "exists": true
+    }
+  ],
+  "def09_trace_py": [
+    {
+      "file": "v2/app/domain/workflow_center_lab.py",
+      "audit01_hits": 172,
+      "current_hits": 88,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/automation_rule_lab.py",
+      "audit01_hits": 154,
+      "current_hits": 78,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/window_switch_lab.py",
+      "audit01_hits": 146,
+      "current_hits": 81,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/workspace_history.py",
+      "audit01_hits": 144,
+      "current_hits": 15,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/personal_skill_lab.py",
+      "audit01_hits": 108,
+      "current_hits": 54,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/personal_knowledge_lab.py",
+      "audit01_hits": 98,
+      "current_hits": 53,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/application_catalog.py",
+      "audit01_hits": 88,
+      "current_hits": 51,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/application_execution_lab.py",
+      "audit01_hits": 84,
+      "current_hits": 47,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/automation_persistent_lab.py",
+      "audit01_hits": 80,
+      "current_hits": 46,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/workspace_execution_lab.py",
+      "audit01_hits": 80,
+      "current_hits": 42,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/file_search.py",
+      "audit01_hits": 78,
+      "current_hits": 39,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/user_application_workspace_lab.py",
+      "audit01_hits": 74,
+      "current_hits": 37,
+      "exists": true
+    },
+    {
+      "file": "v2/app/shell_bridge.py",
+      "audit01_hits": 68,
+      "current_hits": 39,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/plan_preview.py",
+      "audit01_hits": 60,
+      "current_hits": 30,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/application_direct_launch.py",
+      "audit01_hits": 58,
+      "current_hits": 29,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/automation_once_schedule_lab.py",
+      "audit01_hits": 52,
+      "current_hits": 29,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/data_migration.py",
+      "audit01_hits": 50,
+      "current_hits": 28,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/application_launch_preview.py",
+      "audit01_hits": 48,
+      "current_hits": 23,
+      "exists": true
+    },
+    {
+      "file": "v2/app/workspace_core_bridge.py",
+      "audit01_hits": 48,
+      "current_hits": 24,
+      "exists": true
+    },
+    {
+      "file": "v2/app/device_core04_bridge.py",
+      "audit01_hits": 42,
+      "current_hits": 14,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/scenario_insight_lab.py",
+      "audit01_hits": 40,
+      "current_hits": 16,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/application_task_facts.py",
+      "audit01_hits": 38,
+      "current_hits": 20,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/workspace_core.py",
+      "audit01_hits": 38,
+      "current_hits": 19,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/favorites.py",
+      "audit01_hits": 36,
+      "current_hits": 13,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/file_rename_preview.py",
+      "audit01_hits": 28,
+      "current_hits": 14,
+      "exists": true
+    },
+    {
+      "file": "v2/app/scenario_insight_bridge.py",
+      "audit01_hits": 28,
+      "current_hits": 14,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/command_navigation.py",
+      "audit01_hits": 26,
+      "current_hits": 13,
+      "exists": true
+    },
+    {
+      "file": "v2/app/device_monitor_bridge.py",
+      "audit01_hits": 24,
+      "current_hits": 12,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/file_task_history.py",
+      "audit01_hits": 22,
+      "current_hits": 9,
+      "exists": true
+    },
+    {
+      "file": "v2/app/skill_catalog_bridge.py",
+      "audit01_hits": 20,
+      "current_hits": 10,
+      "exists": true
+    },
+    {
+      "file": "v2/app/workspace_execution_bridge.py",
+      "audit01_hits": 18,
+      "current_hits": 8,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/settings_preferences.py",
+      "audit01_hits": 16,
+      "current_hits": 6,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/device_history_cleanup.py",
+      "audit01_hits": 14,
+      "current_hits": 7,
+      "exists": true
+    },
+    {
+      "file": "v2/app/main.py",
+      "audit01_hits": 14,
+      "current_hits": 13,
+      "exists": true
+    },
+    {
+      "file": "v2/app/device_history_bridge.py",
+      "audit01_hits": 12,
+      "current_hits": 6,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/automation_once_schedule.py",
+      "audit01_hits": 12,
+      "current_hits": 6,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/registered_application_windows.py",
+      "audit01_hits": 10,
+      "current_hits": 5,
+      "exists": true
+    },
+    {
+      "file": "v2/app/clipboard_read_bridge.py",
+      "audit01_hits": 8,
+      "current_hits": 6,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/device_core04.py",
+      "audit01_hits": 6,
+      "current_hits": 5,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/device_monitor.py",
+      "audit01_hits": 6,
+      "current_hits": 3,
+      "exists": true
+    },
+    {
+      "file": "v2/app/deferred_device_shutdown.py",
+      "audit01_hits": 4,
+      "current_hits": 2,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/automation_persistent_schedule.py",
+      "audit01_hits": 4,
+      "current_hits": 4,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/persistent_app_workspace.py",
+      "audit01_hits": 4,
+      "current_hits": 8,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/workflow_manual_run.py",
+      "audit01_hits": 4,
+      "current_hits": 2,
+      "exists": true
+    },
+    {
+      "file": "v2/app/domain/workspace_state.py",
+      "audit01_hits": 4,
+      "current_hits": 4,
+      "exists": true
+    },
+    {
+      "file": "v2/app/application_catalog_bridge.py",
+      "audit01_hits": 2,
+      "current_hits": 0,
+      "exists": true
+    },
+    {
+      "file": "v2/app/application_execution_lab_bridge.py",
+      "audit01_hits": 2,
+      "current_hits": 1,
+      "exists": true
+    },
+    {
+      "file": "v2/app/file_search_bridge.py",
+      "audit01_hits": 2,
+      "current_hits": 1,
+      "exists": true
+    },
+    {
+      "file": "v2/app/plan_preview_bridge.py",
+      "audit01_hits": 2,
+      "current_hits": 1,
+      "exists": true
+    },
+    {
+      "file": "v2/app/workflow_center_bridge.py",
+      "audit01_hits": 2,
+      "current_hits": 3,
+      "exists": true
+    },
+    {
+      "file": "v2/app/workspace_history_bridge.py",
+      "audit01_hits": 2,
+      "current_hits": 1,
+      "exists": true
+    }
+  ],
+  "packaging_results": [
+    {
+      "file": "packaging/windows/v2/build_v2_package.ps1",
+      "ui_lines_count": 15,
+      "ui_lines": [
+        {
+          "line": 15,
+          "text": "if ($env:OS -ne \"Windows_NT\") { throw \"V2 Windows package must be built on Windows.\" }",
+          "categories": {
+            "A_internal_ids": [
+              "v1_v2_ref"
+            ]
+          }
+        },
+        {
+          "line": 19,
+          "text": "throw \"Use a standard-user build shell; this package does not need administrator access.\"",
+          "categories": {}
+        },
+        {
+          "line": 21,
+          "text": "if (-not (Test-Path -LiteralPath $pythonPath -PathType Leaf)) { throw \"Build Python was not found.\" }",
+          "categories": {}
+        },
+        {
+          "line": 23,
+          "text": "throw \"Output already exists; refusing to overwrite: $outputFull\"",
+          "categories": {}
+        },
+        {
+          "line": 27,
+          "text": "if ($LASTEXITCODE -ne 0) { throw \"Cannot inspect the requested isolated build environment.\" }",
+          "categories": {}
+        },
+        {
+          "line": 30,
+          "text": "throw \"Requires preinstalled PyInstaller $requiredPyInstaller; found $($versions.pyinstaller). No dependencies were installed.\"",
+          "categories": {}
+        },
+        {
+          "line": 33,
+          "text": "throw \"Requires PySide6 $requiredPySide to match this candidate; found $($versions.pyside).\"",
+          "categories": {}
+        },
+        {
+          "line": 37,
+          "text": "throw \"Qt QML import directory is missing; build stopped fail-closed.\"",
+          "categories": {
+            "A_internal_ids": [
+              "internal_tech_terms"
+            ]
+          }
+        },
+        {
+          "line": 48,
+          "text": "if (-not (Test-Path -LiteralPath $required)) { throw \"Required package input is missing: $required\" }",
+          "categories": {}
+        },
+        {
+          "line": 78,
+          "text": "if ($LASTEXITCODE -ne 0) { throw \"V2 GUI build failed; outputs retained at $outputFull\" }",
+          "categories": {
+            "A_internal_ids": [
+              "v1_v2_ref"
+            ]
+          }
+        },
+        {
+          "line": 96,
+          "text": "if ($LASTEXITCODE -ne 0) { throw \"Migration GUI build failed; outputs retained at $outputFull\" }",
+          "categories": {}
+        },
+        {
+          "line": 109,
+          "text": "if ($copyCode -ge 8) { throw \"Could not stage inherited source files (robocopy exit $copyCode).\" }",
+          "categories": {}
+        },
+        {
+          "line": 118,
+          "text": "Write-Host \"Per-user setup archive created: $archive\"",
+          "categories": {}
+        },
+        {
+          "line": 119,
+          "text": "Write-Host \"SHA-256: $digest\"",
+          "categories": {}
+        },
+        {
+          "line": 120,
+          "text": "Write-Warning \"This script builds a package; it does not install it, run either application, sign binaries, or claim Windows UAT.\"",
+          "categories": {}
+        }
+      ]
+    },
+    {
+      "file": "packaging/windows/v2/Install-V2.ps1",
+      "ui_lines_count": 11,
+      "ui_lines": [
+        {
+          "line": 12,
+          "text": "if ($env:OS -ne \"Windows_NT\") { throw \"This setup package is for Windows only.\" }",
+          "categories": {}
+        },
+        {
+          "line": 14,
+          "text": "throw \"The per-user installation location is invalid; no files were copied.\"",
+          "categories": {}
+        },
+        {
+          "line": 17,
+          "text": "throw \"Package payload is incomplete; no install was started.\"",
+          "categories": {}
+        },
+        {
+          "line": 20,
+          "text": "throw \"Inherited local engine payload is incomplete; no install was started.\"",
+          "categories": {}
+        },
+        {
+          "line": 23,
+          "text": "throw \"Install destination already exists; refusing to overwrite or merge: $installFull\"",
+          "categories": {}
+        },
+        {
+          "line": 33,
+          "text": "throw \"A shortcut with the same name already exists; refusing to overwrite it.\"",
+          "categories": {}
+        },
+        {
+          "line": 53,
+          "text": "$shortcut = $shell.CreateShortcut($link.path)",
+          "categories": {}
+        },
+        {
+          "line": 57,
+          "text": "$shortcut.Description = $link.description",
+          "categories": {}
+        },
+        {
+          "line": 71,
+          "text": "Write-Error \"Installation stopped. No profile data was changed. Review the newly created user-space folder before retrying: $installFull\"",
+          "categories": {}
+        },
+        {
+          "line": 75,
+          "text": "Write-Host \"Installed for the current Windows user: $installFull\"",
+          "categories": {}
+        },
+        {
+          "line": 76,
+          "text": "Write-Host \"Created Start Menu and Desktop shortcuts. Existing V2 profile data was not read or changed.\"",
+          "categories": {
+            "A_internal_ids": [
+              "v1_v2_ref"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "file": "packaging/windows/v2/README.md",
+      "ui_lines_count": 0,
+      "ui_lines": []
+    },
+    {
+      "file": "packaging/windows/v2/Uninstall-V2.ps1",
+      "ui_lines_count": 10,
+      "ui_lines": [
+        {
+          "line": 5,
+          "text": "throw \"Refusing to remove anything except a dedicated ZhangdengV2 installation directory.\"",
+          "categories": {}
+        },
+        {
+          "line": 8,
+          "text": "throw \"Installation directory was not found: $installFull\"",
+          "categories": {}
+        },
+        {
+          "line": 17,
+          "text": "throw \"Expected product install marker is missing; refusing removal: $required\"",
+          "categories": {}
+        },
+        {
+          "line": 20,
+          "text": "Write-Host \"Only application files and shortcuts will be removed. V2 profile data under LOCALAPPDATA\\ZhangdengV2\\profile is kept.\"",
+          "categories": {
+            "A_internal_ids": [
+              "v1_v2_ref"
+            ]
+          }
+        },
+        {
+          "line": 21,
+          "text": "$confirmation = Read-Host \"Type REMOVE V2 APPLICATION FILES to continue\"",
+          "categories": {
+            "A_internal_ids": [
+              "v1_v2_ref"
+            ]
+          }
+        },
+        {
+          "line": 23,
+          "text": "Write-Host \"Cancelled; no files were removed.\"",
+          "categories": {}
+        },
+        {
+          "line": 38,
+          "text": "$shortcut = $shell.CreateShortcut($shortcutPath)",
+          "categories": {}
+        },
+        {
+          "line": 57,
+          "text": "throw \"Install path does not match the per-user product location; refusing recursive removal.\"",
+          "categories": {}
+        },
+        {
+          "line": 63,
+          "text": "throw \"The install tree contains a reparse point; refusing recursive removal.\"",
+          "categories": {
+            "A_internal_ids": [
+              "internal_tech_terms"
+            ]
+          }
+        },
+        {
+          "line": 66,
+          "text": "Write-Host \"Application files removed. V2 profile data was preserved.\"",
+          "categories": {
+            "A_internal_ids": [
+              "v1_v2_ref"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

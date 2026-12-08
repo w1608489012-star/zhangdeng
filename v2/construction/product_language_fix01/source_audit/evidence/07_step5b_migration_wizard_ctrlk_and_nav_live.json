@@ -1,0 +1,180 @@
+{
+  "migration_wizard_idle": {
+    "title": "掌灯 · 旧版资料迁移",
+    "widgets": [
+      {
+        "type": "QLabel",
+        "obj": "",
+        "text": "将旧版资料带入掌灯 V2",
+        "placeholder": ""
+      },
+      {
+        "type": "QLabel",
+        "obj": "",
+        "text": "迁移只读取你明确选择的本机资料，并在尚不存在的 V2 资料区创建副本。不会修改旧版来源，也不会覆盖或合并已有的 V2 资料。",
+        "placeholder": ""
+      },
+      {
+        "type": "QGroupBox",
+        "obj": "",
+        "text": "选择旧版资料位置",
+        "placeholder": ""
+      },
+      {
+        "type": "QLineEdit",
+        "obj": "migrationSourceDirectory",
+        "text": "",
+        "placeholder": "尚未选择资料文件夹"
+      },
+      {
+        "type": "QPushButton",
+        "obj": "migrationSelectSourceButton",
+        "text": "选择文件夹…",
+        "placeholder": ""
+      },
+      {
+        "type": "QGroupBox",
+        "obj": "",
+        "text": "核对迁移内容",
+        "placeholder": ""
+      },
+      {
+        "type": "QLabel",
+        "obj": "migrationPreviewSummary",
+        "text": "选择文件夹后，先生成只读预览。",
+        "placeholder": ""
+      },
+      {
+        "type": "QPlainTextEdit",
+        "obj": "migrationPreviewAssets",
+        "text": "",
+        "placeholder": "预览只列出将复制的文件名，不显示个人正文。"
+      },
+      {
+        "type": "QGroupBox",
+        "obj": "",
+        "text": "明确确认后才会开始",
+        "placeholder": ""
+      },
+      {
+        "type": "QCheckBox",
+        "obj": "migrationExplicitConsent",
+        "text": "我确认已核对来源，并理解迁移会新建 V2 资料副本；不会修改旧版来源。",
+        "placeholder": ""
+      },
+      {
+        "type": "QLabel",
+        "obj": "",
+        "text": "本次一次性确认短语（需完整输入）：",
+        "placeholder": ""
+      },
+      {
+        "type": "QLabel",
+        "obj": "migrationConfirmationPhrase",
+        "text": "—",
+        "placeholder": ""
+      },
+      {
+        "type": "QLineEdit",
+        "obj": "migrationConfirmationInput",
+        "text": "",
+        "placeholder": "输入上方完整短语；其他输入均取消"
+      },
+      {
+        "type": "QLabel",
+        "obj": "migrationStatus",
+        "text": "尚未读取任何用户选择的来源。",
+        "placeholder": ""
+      },
+      {
+        "type": "QPushButton",
+        "obj": "migrationPreviewButton",
+        "text": "生成只读预览",
+        "placeholder": ""
+      },
+      {
+        "type": "QPushButton",
+        "obj": "migrationCancelPreviewButton",
+        "text": "取消预览",
+        "placeholder": ""
+      },
+      {
+        "type": "QPushButton",
+        "obj": "migrationConfirmButton",
+        "text": "开始迁移",
+        "placeholder": ""
+      },
+      {
+        "type": "QPushButton",
+        "obj": "migrationCloseButton",
+        "text": "关闭",
+        "placeholder": ""
+      }
+    ]
+  },
+  "migration_wizard_after_preview": {
+    "summary": "V1 数据结构版本：12；待复制资产：1 项，合计 602,112 字节。",
+    "status": "只读预览完成。尚未写入 V2 资料区，也没有修改来源。",
+    "phrase": "迁移 44ad93eb39b04fbdb4e72d056447d025",
+    "assets": "super-brain.sqlite3"
+  },
+  "migration_wizard_after_confirm": {
+    "summary": "迁移结果：migrated",
+    "status": "迁移已提交；来源保持不变，目标数据库及备份已独立核验。",
+    "assets": "super-brain.sqlite3\n\n迁移结果已由既有服务返回；不会自动重复迁移。"
+  },
+  "feature_commands_43_count": 0,
+  "feature_commands_43": [],
+  "command_navigation_strings": [
+    "\"\"\"Safe V1 command-catalog adapter for V2 workspace-configuration navigation.\"\"\"",
+    "availability = \"目录当前可用；本批仅查看配置，不执行。\"",
+    "availability = \"本批未接入此功能，不执行。\"",
+    "availability = f\"受限：{reason}；本批未接入，不执行。\"",
+    "\"本批未接入\"",
+    "\"\"\"Search V1's in-memory catalog and route only freshly checked workspaces.\"\"\"",
+    "raise RuntimeError(\"本地命令目录和工作空间 SQLite 仅能由创建它的界面线程访问。\")",
+    "\"“准备”查询只定位此配置；本批不准备启动计划或执行。\"",
+    "else \"打开配置查看名称、说明和登记状态；本批不执行授权启动。\"",
+    "self.status = f\"显示 {MAX_RESULTS} 项（V1 单次搜索上限）；可能还有更多匹配结果。\"",
+    "f\"已选择：{result.name}。按 Enter 确认；本批不执行任何命令。\"",
+    "self.status = \"该目录入口本批未接入；没有执行、启动或打开任何内容。\"",
+    "\"本批不准备启动计划、不申请授权、不执行。\"",
+    "\"本批仅查看配置，不申请授权或执行。\"",
+    "f\"已定位到 v{current.version} 配置；本批仅查看，不执行授权启动。\""
+  ],
+  "device_page_section_ids": [],
+  "device_selfcheck_labels": [
+    "选择脱敏分享诊断包保存位置",
+    "选择本机完整健康报告保存位置",
+    "创建脱敏分享诊断包？",
+    "包含：",
+    "排除：",
+    "将独占新建用户选定的本地文件，不覆盖已有内容；最大 ",
+    "生成本机完整健康报告？",
+    "本机完整报告汇总当前隔离数据中可读取范围内的趋势、缺测与空档、设备事实来源时间及健康记录状态。",
+    "本地自检",
+    "显式运行有界的只读检查。检查对象为本次隔离 SQLite、隔离配置位置与随应用部署的源码清单；不扫描硬件或系统，不修复、不联网。",
+    "取消",
+    "选择位置并创建诊断包…",
+    "本机完整健康报告",
+    "与脱敏分享诊断包分开，汇总本机隔离历史的完整有界范围。预览不会创建文件；确认后生成离线 HTML。候选事件不是确诊故障。",
+    "选择位置并生成离线报告…"
+  ],
+  "sidebar_labels": [
+    "工作台",
+    "工作空间",
+    "文件",
+    "自动化",
+    "资料与技能",
+    "全部工具",
+    "掌灯",
+    "本机工作台",
+    "设置",
+    "设置"
+  ],
+  "topbar_labels": [
+    "搜索功能与已登记对象",
+    "本次会话范围",
+    "关闭"
+  ]
+}

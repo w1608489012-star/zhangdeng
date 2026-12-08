@@ -1,0 +1,10 @@
+{
+  "branch": "v2-final-batch05-layout-redesign-implement01",
+  "product_commit": "0a07a182fc42307aaef5266ac7e0058317af8c9c",
+  "product_tree": "4a5cd640a136ae45cb35e5072fca548988f0389f",
+  "parent": "c500b0dda19ba40af832a15f09e25606546c5c76",
+  "app_tree": "5ccf6a3b6c501932fb635fcf978a814a3816d4ad",
+  "changed_files": 36,
+  "source_diff_sha256": "e3be86d746cad50b53658e6d2199d3901955ef583d5d7dc4d7a0df39817ff5d5",
+  "source_diff_bytes": 303018
+}

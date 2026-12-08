@@ -1,0 +1,1439 @@
+[
+  {
+    "file": "src/super_brain/app.py",
+    "hit_count": 6,
+    "hits": [
+      {
+        "line": 1800,
+        "context": "string_literal",
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "value": "该功能尚未接入；没有修改任何设置。",
+        "source_line": "messagebox.showwarning(\"设置与功能状态\", \"该功能尚未接入；没有修改任何设置。\", parent=self.root)"
+      },
+      {
+        "line": 3554,
+        "context": "string_literal",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "任务尚未进入执行区间，也没有启动应用。\\n\\n等待原因：",
+        "source_line": "f\"任务尚未进入执行区间，也没有启动应用。\\n\\n等待原因：{reason_label(getattr(exc, 'reason_code', None))}\\n\\n\""
+      },
+      {
+        "line": 3571,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "启动未能开始；失败状态已记录，不会自动重试。",
+        "source_line": "self.task_service.fail_launch(task_id, \"启动未能开始；失败状态已记录，不会自动重试。\")"
+      },
+      {
+        "line": 3581,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "启动结果未知。请人工检查目标应用；程序不会自动重试。",
+        "source_line": "\"应用启动结果待复核\", \"启动结果未知。请人工检查目标应用；程序不会自动重试。\","
+      },
+      {
+        "line": 4057,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": " UTC；最近更新：",
+        "source_line": "f\"首次记录：{case['created_at_utc']} UTC；最近更新：{case['updated_at_utc']} UTC\","
+      },
+      {
+        "line": 4647,
+        "context": "return_value",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "启动结果未知；请检查目标应用，掌灯不会自动重试。",
+        "source_line": "return \"启动结果未知；请检查目标应用，掌灯不会自动重试。\""
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/authorization_lock.py",
+    "hit_count": 1,
+    "hits": [
+      {
+        "line": 116,
+        "context": "call_OSError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "文件授权锁路径存在额外硬链接",
+        "source_line": "raise OSError(\"文件授权锁路径存在额外硬链接\")"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/automation_gui.py",
+    "hit_count": 9,
+    "hits": [
+      {
+        "line": 413,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "按 JSON 格式整理（需单独执行）",
+        "source_line": "ttk.Checkbutton(row_three, text=\"按 JSON 格式整理（需单独执行）\","
+      },
+      {
+        "line": 427,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "提示：首尾 / 行尾清理会删除空白；合并空行和去重会删除重复内容；换行、制表符和 JSON 格式整理会改变内容。请检查预览后再确认。",
+        "source_line": "text=\"提示：首尾 / 行尾清理会删除空白；合并空行和去重会删除重复内容；换行、制表符和 JSON 格式整理会改变内容。请检查预览后再确认。\","
+      },
+      {
+        "line": 1039,
+        "context": "string_literal",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "已提交取消；当前已进入执行区间的单项会返回结果后停止后续项目。",
+        "source_line": "self.status_var.set(\"已提交取消；当前已进入执行区间的单项会返回结果后停止后续项目。\")"
+      },
+      {
+        "line": 1450,
+        "context": "assign_message",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "剪贴板最终状态未知，请人工检查；不会自动重试。",
+        "source_line": "\"剪贴板最终状态未知，请人工检查；不会自动重试。\""
+      },
+      {
+        "line": 1462,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "启动未能开始；失败状态已记录，不会自动重试。",
+        "source_line": "self.tasks.fail_launch(task_id, \"启动未能开始；失败状态已记录，不会自动重试。\")"
+      },
+      {
+        "line": 1472,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "启动结果未知。请人工检查目标应用；程序不会自动重试。",
+        "source_line": "\"应用启动结果待复核\", \"启动结果未知。请人工检查目标应用；程序不会自动重试。\","
+      },
+      {
+        "line": 1508,
+        "context": "assign_message",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "剪贴板最终状态未知，请人工检查；不会自动重试。",
+        "source_line": "message = \"剪贴板最终状态未知，请人工检查；不会自动重试。\""
+      },
+      {
+        "line": 1661,
+        "context": "return_value",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "结果未知；请核对本地任务记录",
+        "source_line": "return \"结果未知；请核对本地任务记录\""
+      },
+      {
+        "line": 1672,
+        "context": "return_value",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "结果未知",
+        "source_line": "\"blocked\": \"被权限阻止\", \"not_attempted\": \"未执行\", \"unknown\": \"结果未知\","
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/automation_rules.py",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 151,
+        "context": "call_RuleValidationError",
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "value": "本批仅支持随操作系统变化的本机时区",
+        "source_line": "raise RuleValidationError(\"本批仅支持随操作系统变化的本机时区\")"
+      },
+      {
+        "line": 183,
+        "context": "call_RuleValidationError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "raw_json_display"
+          ]
+        },
+        "value": "每周日期必须是 0 至 6 的非空列表（周一为 0）",
+        "source_line": "raise RuleValidationError(\"每周日期必须是 0 至 6 的非空列表（周一为 0）\")"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/automation_rules_gui.py",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 45,
+        "context": "assign_RUN_LABELS",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "结果未知",
+        "source_line": "\"missed\": \"错过未补执行\", \"unknown\": \"结果未知\","
+      },
+      {
+        "line": 590,
+        "context": "assign_message",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "关闭后不再领取新自动化动作；尚未开始的排队与工作空间请求会被跳过或取消。已经进入动作执行区间的本地动作会完成。",
+        "source_line": "\"关闭后不再领取新自动化动作；尚未开始的排队与工作空间请求会被跳过或取消。\""
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/clipboard.py",
+    "hit_count": 9,
+    "hits": [
+      {
+        "line": 31,
+        "context": "assign_TRANSFORM_OPERATION_LABELS",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "严格解析并美化 JSON",
+        "source_line": "\"format_json\": \"严格解析并美化 JSON\","
+      },
+      {
+        "line": 94,
+        "context": "call_ValueError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "严格 JSON 美化需单独执行，不能与其他文本转换组合",
+        "source_line": "raise ValueError(\"严格 JSON 美化需单独执行，不能与其他文本转换组合\")"
+      },
+      {
+        "line": 159,
+        "context": "call_ClipboardOperationError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "JSON 嵌套层级超过安全限制。",
+        "source_line": "raise ClipboardOperationError(\"invalid_json\", \"JSON 嵌套层级超过安全限制。\")"
+      },
+      {
+        "line": 165,
+        "context": "call_ClipboardOperationError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "JSON 结构过于复杂；没有生成预览。",
+        "source_line": "raise ClipboardOperationError(\"too_large\", \"JSON 结构过于复杂；没有生成预览。\")"
+      },
+      {
+        "line": 172,
+        "context": "call_ValueError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "非标准 JSON 常量",
+        "source_line": "raise ValueError(\"非标准 JSON 常量\")"
+      },
+      {
+        "line": 186,
+        "context": "assign_message",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "JSON 文本解析失败（第 ",
+        "source_line": "message = f\"JSON 文本解析失败（第 {exc.lineno} 行，第 {exc.colno} 列）；没有自动修复。\""
+      },
+      {
+        "line": 188,
+        "context": "assign_message",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "JSON 文本不符合严格解析要求；没有自动修复。",
+        "source_line": "message = \"JSON 文本不符合严格解析要求；没有自动修复。\""
+      },
+      {
+        "line": 198,
+        "context": "call_ClipboardOperationError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "JSON 美化结果超过 1 MB 限制。",
+        "source_line": "raise ClipboardOperationError(\"too_large\", \"JSON 美化结果超过 1 MB 限制。\")"
+      },
+      {
+        "line": 203,
+        "context": "call_ClipboardOperationError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "JSON 无法安全美化；没有生成预览。",
+        "source_line": "raise ClipboardOperationError(\"invalid_json\", \"JSON 无法安全美化；没有生成预览。\") from exc"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/control_center.py",
+    "hit_count": 4,
+    "hits": [
+      {
+        "line": 85,
+        "context": "string_literal",
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "value": "面板布局持久化与浮窗行为尚未接入。",
+        "source_line": "SettingEntry(\"notifications.layout\", \"卡片顺序与浮窗\", \"面板布局持久化与浮窗行为尚未接入。\", (\"面板\", \"卡片\", \"浮窗\")),"
+      },
+      {
+        "line": 90,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "value": "采样间隔和资源预算调整不在本批设置页中。",
+        "source_line": "SettingEntry(\"device.resource_budget\", \"采样资源预算\", \"采样间隔和资源预算调整不在本批设置页中。\", (\"采样\", \"资源\")),"
+      },
+      {
+        "line": 100,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "主库结构版本由当前 LocalStore 读取；本页不会迁移数据库。",
+        "source_line": "SettingEntry(\"advanced.schema\", \"数据库兼容\", \"主库结构版本由当前 LocalStore 读取；本页不会迁移数据库。\", (\"SQLite\", \"schema\", \"版本\"), integrated=True),"
+      },
+      {
+        "line": 101,
+        "context": "string_literal",
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "value": "查看已有本地备份与回退说明；自动恢复尚未接入。",
+        "source_line": "SettingEntry(\"advanced.backup\", \"备份与回退\", \"查看已有本地备份与回退说明；自动恢复尚未接入。\", (\"备份\", \"恢复\", \"回滚\")),"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/coordination.py",
+    "hit_count": 1,
+    "hits": [
+      {
+        "line": 313,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "value": "后台任务不在本批审核过的只读维护清单中",
+        "source_line": "return \"后台任务不在本批审核过的只读维护清单中\""
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/diagnostics_gui.py",
+    "hit_count": 1,
+    "hits": [
+      {
+        "line": 287,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "• 结果未知的操作：",
+        "source_line": "lines.append(f\"• 结果未知的操作：{snapshot.aggregates.get('unknown_outcomes') if snapshot.aggregates.get('unknown_outcomes') is not None else '未知'}\")"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/file_gui.py",
+    "hit_count": 6,
+    "hits": [
+      {
+        "line": 143,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "修改时间起（ISO 8601）",
+        "source_line": "ttk.Label(row3, text=\"修改时间起（ISO 8601）\").pack(side=\"left\")"
+      },
+      {
+        "line": 145,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "止（ISO 8601）",
+        "source_line": "ttk.Label(row3, text=\"止（ISO 8601）\").pack(side=\"left\")"
+      },
+      {
+        "line": 184,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "修改时间 UTC",
+        "source_line": "(\"size\", \"字节数\", 100), (\"modified\", \"修改时间 UTC\", 180),"
+      },
+      {
+        "line": 503,
+        "context": "string_literal",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "撤权成功提交后，尚未进入单项执行区间的文件项会被拒绝。写入先取得提交点时该项会完成；等待超时会明确报告撤权未提交。",
+        "source_line": "\"撤权成功提交后，尚未进入单项执行区间的文件项会被拒绝。\""
+      },
+      {
+        "line": 673,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "目录或授权已变化；旧搜索不会重试，当前状态：",
+        "source_line": "f\"目录或授权已变化；旧搜索不会重试，当前状态：{task_state_label(state)}。\""
+      },
+      {
+        "line": 1111,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "取消结果尚未确认；本次计划不会重试。请先在详细记录中核对任务状态，再决定下一步。任务编号：",
+        "source_line": "\"取消结果尚未确认；本次计划不会重试。\""
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/file_operations.py",
+    "hit_count": 13,
+    "hits": [
+      {
+        "line": 479,
+        "context": "call_FileHandleReleaseError",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": " 句柄关闭结果未知：",
+        "source_line": "f\"{record.kind} 句柄关闭结果未知：{record.close_error}\","
+      },
+      {
+        "line": 493,
+        "context": "call_FileHandleReleaseError",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": " 句柄关闭结果未知：",
+        "source_line": "f\"{record.kind} 句柄关闭结果未知：{record.close_error}\","
+      },
+      {
+        "line": 697,
+        "context": "call_FileSafetyError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "句柄对象不是普通目录或属于重解析点",
+        "source_line": "raise FileSafetyError(\"句柄对象不是普通目录或属于重解析点\")"
+      },
+      {
+        "line": 704,
+        "context": "call_FileSafetyError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "文件项是目录或重解析点",
+        "source_line": "raise FileSafetyError(\"文件项是目录或重解析点\")"
+      },
+      {
+        "line": 783,
+        "context": "call_FileSafetyError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "文件正在删除或具有多个硬链接名称",
+        "source_line": "raise FileSafetyError(\"文件正在删除或具有多个硬链接名称\")"
+      },
+      {
+        "line": 1448,
+        "context": "call_FileSafetyError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "仅支持普通文件；链接、目录和重解析点均被拒绝",
+        "source_line": "raise FileSafetyError(\"仅支持普通文件；链接、目录和重解析点均被拒绝\")"
+      },
+      {
+        "line": 1450,
+        "context": "call_FileSafetyError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "不支持具有多个硬链接名称的文件",
+        "source_line": "raise FileSafetyError(\"不支持具有多个硬链接名称的文件\")"
+      },
+      {
+        "line": 1744,
+        "context": "call_FileSafetyError",
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "value": "目标与本批次另一项源文件重合；拒绝循环或交换重命名",
+        "source_line": "raise FileSafetyError(\"目标与本批次另一项源文件重合；拒绝循环或交换重命名\")"
+      },
+      {
+        "line": 1791,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "value": "按扩展名归类建议；本批不执行跨目录移动",
+        "source_line": "status, detail = \"preview_only\", \"按扩展名归类建议；本批不执行跨目录移动\""
+      },
+      {
+        "line": 1827,
+        "context": "call_FileSafetyError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "目标硬链接已创建但源名称无法移除，状态需人工检查：",
+        "source_line": "f\"目标硬链接已创建但源名称无法移除，状态需人工检查：{exc}\""
+      },
+      {
+        "line": 1993,
+        "context": "call_FileSafetyError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "实际操作点发现源文件是重解析点",
+        "source_line": "raise FileSafetyError(\"实际操作点发现源文件是重解析点\")"
+      },
+      {
+        "line": 1995,
+        "context": "call_FileSafetyError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "实际操作点发现父目录是重解析点",
+        "source_line": "raise FileSafetyError(\"实际操作点发现父目录是重解析点\")"
+      },
+      {
+        "line": 2220,
+        "context": "string_literal",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "互斥等待超时；本次文件项没有进入执行区间",
+        "source_line": "reason=\"互斥等待超时；本次文件项没有进入执行区间\","
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/insights.py",
+    "hit_count": 5,
+    "hits": [
+      {
+        "line": 415,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "候选事件开始时间（UTC）：",
+        "source_line": "evidence_lines.append(f\"候选事件开始时间（UTC）：{event_start}\")"
+      },
+      {
+        "line": 417,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "规则记录时间（UTC）：",
+        "source_line": "evidence_lines.append(f\"规则记录时间（UTC）：{event_detected}\")"
+      },
+      {
+        "line": 419,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "记录的结束时间（UTC）：",
+        "source_line": "evidence_lines.append(f\"记录的结束时间（UTC）：{event_ended}\")"
+      },
+      {
+        "line": 422,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "最新样本时间（UTC）：",
+        "source_line": "evidence_lines.insert(0, f\"最新样本时间（UTC）：{sample_time}；采样行 ID：{sample_id or '未知'}\")"
+      },
+      {
+        "line": 475,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": " 最近样本时间（UTC）：",
+        "source_line": "f\"{reason} 最近样本时间（UTC）：{sample_time or '无效'}。\","
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/insights_gui.py",
+    "hit_count": 1,
+    "hits": [
+      {
+        "line": 142,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "   来源时间（UTC）：",
+        "source_line": "lines.append(f\"   来源时间（UTC）：{item.timestamp_utc}\")"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/personal_knowledge.py",
+    "hit_count": 3,
+    "hits": [
+      {
+        "line": 466,
+        "context": "call_PersonalKnowledgeError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "闪记正文最多 64 KiB。",
+        "source_line": "raise PersonalKnowledgeError(\"note_too_large\", \"闪记正文最多 64 KiB。\")"
+      },
+      {
+        "line": 963,
+        "context": "string_literal",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": " 个链接、重解析点或不支持的云同步项目；范围不完整。",
+        "source_line": "f\"跳过 {report.skipped_links} 个链接、重解析点或不支持的云同步项目；范围不完整。\""
+      },
+      {
+        "line": 1157,
+        "context": "assign_reason",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "安全文件句柄释放结果未知；索引保持未完成，需重新核查资源状态。",
+        "source_line": "reason = \"安全文件句柄释放结果未知；索引保持未完成，需重新核查资源状态。\""
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/personal_knowledge_gui.py",
+    "hit_count": 4,
+    "hits": [
+      {
+        "line": 38,
+        "context": "return_value",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "结果未知",
+        "source_line": "\"unknown\": \"结果未知\","
+      },
+      {
+        "line": 152,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "正文（上限 64 KiB）",
+        "source_line": "ttk.Label(right, text=\"正文（上限 64 KiB）\").grid(row=3, column=0, sticky=\"nw\", padx=3, pady=3)"
+      },
+      {
+        "line": 195,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "须先启用文件搜索并授权目录，再单独同意读取此目录正文。仅在你点击建立或更新时扫描；只读 UTF-8 TXT、MD、CSV。单文件 ≤1 MiB，目录最多 1000 个普通文件、深度 4、正文总量 20 MiB。",
+        "source_line": "text=(\"须先启用文件搜索并授权目录，再单独同意读取此目录正文。仅在你点击建立或更新时扫描；\""
+      },
+      {
+        "line": 620,
+        "context": "call_PersonalKnowledgeError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "闪记正文最多 64 KiB；没有生成预览。",
+        "source_line": "raise PersonalKnowledgeError(\"note_too_large\", \"闪记正文最多 64 KiB；没有生成预览。\")"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/personal_skill_templates.py",
+    "hit_count": 7,
+    "hits": [
+      {
+        "line": 80,
+        "context": "call_ValueError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "JSON 配置包含重复字段",
+        "source_line": "raise ValueError(\"JSON 配置包含重复字段\")"
+      },
+      {
+        "line": 517,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "value": "app.launch / application.launch；生成工作空间不启动应用，后续逐项预览确认",
+        "source_line": "\"app.launch / application.launch；生成工作空间不启动应用，后续逐项预览确认\","
+      },
+      {
+        "line": 536,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "value": "filesystem.open_directory；生成工作空间不打开目录，后续逐项预览确认",
+        "source_line": "\"filesystem.open_directory；生成工作空间不打开目录，后续逐项预览确认\","
+      },
+      {
+        "line": 654,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "value": "目录打开由 filesystem.open_directory 授权，运行时仍逐项预览确认",
+        "source_line": "\"目录打开由 filesystem.open_directory 授权，运行时仍逐项预览确认\","
+      },
+      {
+        "line": 679,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "工作流仅由原 WorkflowService 创建，初始停用且未授权",
+        "source_line": "\"工作流仅由原 WorkflowService 创建，初始停用且未授权\","
+      },
+      {
+        "line": 707,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "raw_state_tokens"
+          ]
+        },
+        "value": "目录：原 filesystem.open_directory 逐项复核",
+        "source_line": "else \"目录：原 filesystem.open_directory 逐项复核\""
+      },
+      {
+        "line": 735,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "工作流配置由原 WorkflowService 创建，默认停用且无授权",
+        "source_line": "\"工作流配置由原 WorkflowService 创建，默认停用且无授权\","
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/proactive_coordination.py",
+    "hit_count": 3,
+    "hits": [
+      {
+        "line": 193,
+        "context": "return_value",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "原工作流记录为失败；失败原因请在原工作流中心查看，不会自动重试。",
+        "source_line": "\"workflow.failed\": \"原工作流记录为失败；失败原因请在原工作流中心查看，不会自动重试。\","
+      },
+      {
+        "line": 194,
+        "context": "return_value",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "原工作流记录需要人工核实；不会自动重试。",
+        "source_line": "\"workflow.needs_review\": \"原工作流记录需要人工核实；不会自动重试。\","
+      },
+      {
+        "line": 503,
+        "context": "call_CoordinationConfigError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "主动协调配置不是有效 UTF-8 JSON",
+        "source_line": "raise CoordinationConfigError(\"主动协调配置不是有效 UTF-8 JSON\") from exc"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/report.py",
+    "hit_count": 8,
+    "hits": [
+      {
+        "line": 224,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": " UTC<br>统计时间范围：",
+        "source_line": "<p>生成时间：{_e(timestamp)} UTC<br>统计时间范围：{_e(report_period)}</p>"
+      },
+      {
+        "line": 224,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "</p>\\n<p class=\"notice\">本报告由用户主动在本机生成，仅使用本地 SQLite 记录。规则提示不构成机器学习预测或硬件故障结论；未校准的可信程度不以数值代替。</p>\\n\\n<h2>设备档案</h2>\\n<p>设备事实按自动采集、人工记录或推断结果标注。用户提供的惠普光影精灵 6 Pro 型号说明不代表本次自动检测结果。</p>\\n<p>本地档案首次自动检测时间：",
+        "source_line": "<p>生成时间：{_e(timestamp)} UTC<br>统计时间范围：{_e(report_period)}</p>"
+      },
+      {
+        "line": 229,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "</p>\\n<table><thead><tr><th>项目</th><th>记录值</th><th>来源类型</th><th>证据来源</th><th>记录时间 UTC</th><th>说明 / 可信程度</th></tr></thead><tbody>",
+        "source_line": "<p>本地档案首次自动检测时间：{_e(first_auto_detection or \"暂无自动档案记录\")}{\" UTC\" if first_auto_detection else \"\"}</p>"
+      },
+      {
+        "line": 230,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "</tbody></table>\\n<h3>档案变化历史</h3><table><thead><tr><th>记录时间 UTC</th><th>项目</th><th>记录值</th><th>来源类型</th><th>证据来源</th></tr></thead><tbody>",
+        "source_line": "<table><thead><tr><th>项目</th><th>记录值</th><th>来源类型</th><th>证据来源</th><th>记录时间 UTC</th><th>说明 / 可信程度</th></tr></thead><tbody>{''.join(fact_rows)}</tbody></table>"
+      },
+      {
+        "line": 252,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": " 次。</p>\\n<table><thead><tr><th>日期 UTC</th><th>次数</th></tr></thead><tbody>",
+        "source_line": "<p>记录的候选异常事件共 {summary['event_count']} 次。</p>"
+      },
+      {
+        "line": 253,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "</tbody></table>\\n<table><thead><tr><th>规则</th><th>开始时间 UTC</th><th>检测时间 UTC</th><th>结束时间 UTC</th><th>状态</th><th>起始证据</th><th>结束证据</th></tr></thead><tbody>",
+        "source_line": "<table><thead><tr><th>日期 UTC</th><th>次数</th></tr></thead><tbody>{''.join(day_rows)}</tbody></table>"
+      },
+      {
+        "line": 260,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "</ul>\\n<table><thead><tr><th>关联记录</th><th>类型</th><th>内容</th><th>问题状态</th><th>来源类型</th><th>证据来源</th><th>可信程度</th><th>记录时间 UTC</th></tr></thead><tbody>",
+        "source_line": "<h3>仍未解决或待观察</h3><ul>{''.join(pending_items)}</ul>"
+      },
+      {
+        "line": 261,
+        "context": "return_value",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "</tbody></table>\\n<h3>第三方诊断结果（人工补录）</h3>\\n<table><thead><tr><th>机构 / 工具</th><th>结果</th><th>时间 UTC</th><th>来源类型</th><th>证据来源</th><th>可信程度</th><th>备注</th></tr></thead><tbody>",
+        "source_line": "<table><thead><tr><th>关联记录</th><th>类型</th><th>内容</th><th>问题状态</th><th>来源类型</th><th>证据来源</th><th>可信程度</th><th>记录时间 UTC</th></tr></thead><tbody>{''.join(note_rows)}</tbody></table>"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/resource_policy.py",
+    "hit_count": 1,
+    "hits": [
+      {
+        "line": 107,
+        "context": "call_ValueError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "异常证据必须是 JSON 文本",
+        "source_line": "raise ValueError(\"异常证据必须是 JSON 文本\")"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/scenarios.py",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 334,
+        "context": "call_ValueError",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "场景入口必须使用类型与稳定 ID 的二元组",
+        "source_line": "raise ValueError(\"场景入口必须使用类型与稳定 ID 的二元组\")"
+      },
+      {
+        "line": 708,
+        "context": "call_ValueError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "场景条件 JSON 超过容量上限",
+        "source_line": "raise ValueError(\"场景条件 JSON 超过容量上限\")"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/settings_gui.py",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 305,
+        "context": "string_literal",
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "value": "尚未接入",
+        "source_line": "ttk.Button(row, text=\"尚未接入\", state=\"disabled\", style=\"S1.TButton\").grid(row=2, column=1, sticky=\"e\", padx=(8, 0))"
+      },
+      {
+        "line": 315,
+        "context": "return_value",
+        "categories": {
+          "B_dev_remnants": [
+            "lab_experiment_synth"
+          ]
+        },
+        "value": "尚未接入；当前不可配置。",
+        "source_line": "return \"尚未接入；当前不可配置。\""
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/storage.py",
+    "hit_count": 8,
+    "hits": [
+      {
+        "line": 187,
+        "context": "call_RuntimeError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "数据库 schema 版本 ",
+        "source_line": "f\"数据库 schema 版本 {version} 高于本程序支持的版本 {SCHEMA_VERSION}；未修改数据库\""
+      },
+      {
+        "line": 907,
+        "context": "call_RuntimeError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "检测到不完整的协调器 schema；为保护历史数据，迁移已停止",
+        "source_line": "raise RuntimeError(\"检测到不完整的协调器 schema；为保护历史数据，迁移已停止\")"
+      },
+      {
+        "line": 1095,
+        "context": "call_RuntimeError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "场景卡 schema 名称已被非数据表对象占用；迁移已停止",
+        "source_line": "raise RuntimeError(\"场景卡 schema 名称已被非数据表对象占用；迁移已停止\")"
+      },
+      {
+        "line": 1099,
+        "context": "call_RuntimeError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "检测到不完整的场景卡 schema；为保护历史数据，迁移已停止",
+        "source_line": "raise RuntimeError(\"检测到不完整的场景卡 schema；为保护历史数据，迁移已停止\")"
+      },
+      {
+        "line": 1721,
+        "context": "assign_reason",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "程序在批量重命名期间退出；未完成项的文件系统状态需要逐项复核，不会自动重试。",
+        "source_line": "reason = \"程序在批量重命名期间退出；未完成项的文件系统状态需要逐项复核，不会自动重试。\""
+      },
+      {
+        "line": 1736,
+        "context": "assign_reason",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "程序在工作空间逐项执行期间退出；已发起项目结果需要人工核对，不会自动重试。",
+        "source_line": "reason = \"程序在工作空间逐项执行期间退出；已发起项目结果需要人工核对，不会自动重试。\""
+      },
+      {
+        "line": 1777,
+        "context": "assign_reason",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "窗口切换请求进入执行区间后程序退出；前台状态无法确认，请人工检查。",
+        "source_line": "reason = \"窗口切换请求进入执行区间后程序退出；前台状态无法确认，请人工检查。\""
+      },
+      {
+        "line": 3978,
+        "context": "call_ValueError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "场景条件必须是合法 JSON 对象",
+        "source_line": "raise ValueError(\"场景条件必须是合法 JSON 对象\") from exc"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/tasking.py",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 695,
+        "context": "assign_reason",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ],
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "启动操作进入执行区间后未能确认最终结果；请人工核对，不会自动重试。",
+        "source_line": "reason = \"启动操作进入执行区间后未能确认最终结果；请人工核对，不会自动重试。\""
+      },
+      {
+        "line": 811,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "启动未能开始；失败状态已记录，不会自动重试。",
+        "source_line": "worker_tasks.fail_launch(task_id, \"启动未能开始；失败状态已记录，不会自动重试。\")"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/trends.py",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 168,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "历史趋势（基于本地 SQLite 记录）",
+        "source_line": "lines = [\"历史趋势（基于本地 SQLite 记录）\"]"
+      },
+      {
+        "line": 173,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": " UTC；共 ",
+        "source_line": "f\"统计时间范围：{data['first_sample']} 至 {data['last_sample']} UTC；\""
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/ui_copy.py",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 19,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "结果未知",
+        "source_line": "\"unknown\": \"结果未知\","
+      },
+      {
+        "line": 143,
+        "context": "return_value",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "结果未知",
+        "source_line": "\"unknown\": \"结果未知\","
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/ui_preferences.py",
+    "hit_count": 1,
+    "hits": [
+      {
+        "line": 84,
+        "context": "call_PreferenceFileError",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "偏好文件不是有效 UTF-8 JSON",
+        "source_line": "raise PreferenceFileError(\"偏好文件不是有效 UTF-8 JSON\") from exc"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/window_gui.py",
+    "hit_count": 1,
+    "hits": [
+      {
+        "line": 358,
+        "context": "string_literal",
+        "categories": {
+          "A_internal_ids": [
+            "internal_tech_terms"
+          ]
+        },
+        "value": "\\n窗口实例：PID ",
+        "source_line": "f\"程序路径：{item.identity.executable_path}\\n窗口实例：PID {item.identity.process_id}\\n\\n\""
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/window_service.py",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 123,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "窗口切换结果未知；请检查当前桌面状态。",
+        "source_line": "detail=\"窗口切换结果未知；请检查当前桌面状态。\","
+      },
+      {
+        "line": 213,
+        "context": "string_literal",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "切换结果未知；请检查当前桌面状态。",
+        "source_line": "\"window_switch_result_unknown\": \"切换结果未知；请检查当前桌面状态。\","
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/workflow.py",
+    "hit_count": 2,
+    "hits": [
+      {
+        "line": 98,
+        "context": "call_WorkflowValidationError",
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "value": "本批固定采用失败后停止策略",
+        "source_line": "raise WorkflowValidationError(\"本批固定采用失败后停止策略\")"
+      },
+      {
+        "line": 166,
+        "context": "call_WorkflowValidationError",
+        "categories": {
+          "A_internal_ids": [
+            "batch_cn"
+          ]
+        },
+        "value": "本批审批仅可批准其紧邻的同一工作空间启动计划",
+        "source_line": "raise WorkflowValidationError(\"本批审批仅可批准其紧邻的同一工作空间启动计划\")"
+      }
+    ]
+  },
+  {
+    "file": "src/super_brain/workflow_gui.py",
+    "hit_count": 4,
+    "hits": [
+      {
+        "line": 26,
+        "context": "assign_RUN_LABELS",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "结果未知",
+        "source_line": "\"skipped\": \"已跳过\", \"unknown\": \"结果未知\", \"needs_review\": \"需要核实\","
+      },
+      {
+        "line": 43,
+        "context": "assign_STEP_LABELS",
+        "categories": {
+          "D_safety_semantics": [
+            "unknown_or_cancel_semantics"
+          ]
+        },
+        "value": "结果未知",
+        "source_line": "\"cancelled\": \"已取消\", \"skipped\": \"未执行\", \"unknown\": \"结果未知\","
+      },
+      {
+        "line": 618,
+        "context": "string_literal",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "停用该工作流？尚未开始的步骤和待审批计划会停止；已经进入执行区间的当前步骤可安全收尾，后续步骤会停止。",
+        "source_line": "if enable else \"停用该工作流？尚未开始的步骤和待审批计划会停止；已经进入执行区间的当前步骤可安全收尾，后续步骤会停止。\""
+      },
+      {
+        "line": 687,
+        "context": "string_literal",
+        "categories": {
+          "C_terminology_and_ux": [
+            "jargon_cn"
+          ]
+        },
+        "value": "停止后续尚未执行的步骤？当前已经进入执行区间的单项可能先完成。",
+        "source_line": "\"取消后续步骤\", \"停止后续尚未执行的步骤？当前已经进入执行区间的单项可能先完成。\","
+      }
+    ]
+  }
+]
