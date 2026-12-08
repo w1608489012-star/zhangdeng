@@ -1,0 +1,8 @@
+finding,category,severity,authorized_source_files,evidence,status
+DCR01-DEF14-01,product_security,P1,"data_migration.py",migration_authorization_probe.json;source_contract_matrix.json,implemented_review_pending
+DCR01-DEF09-01,product_status,P1,"settings_preferences.py;AllFeaturesPage.qml",service_status_probe.json;qml_function_probe_qt515.json,implemented_Qt6_metaobject_pending
+DCR01-DEF09-02,product_status,P2,"device_history_bridge.py;shell_bridge.py;AllFeaturesPage.qml",service_status_probe.json;qml_function_probe_qt515.json,implemented_formal_assembly_pending
+DCR01-DEF09-EV01,evidence_quality,P2,"probe-only",def09_ev01_comparison.json;historical_artifact_hashes,probe_corrected_history_preserved
+DCR01-DEF10-01,product_workflow_route,P2,"WorkflowCenterPage.qml",source_contract_matrix.json;qml_function_probe_qt515.json,implemented_review_pending
+DCR01-DEF14-02,product_input,P3,"ZDDateTimeFilterField.qml",qml_function_probe_qt515.json,implemented_review_pending
+DCR01-DEF13-01,product_status_copy,P3,"SettingsPage.qml",qml_function_probe_qt515.json,implemented_review_pending

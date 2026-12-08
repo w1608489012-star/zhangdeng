@@ -1,0 +1,192 @@
+{
+  "installer_package": {
+    "pkg_exists": true,
+    "deliv_zip_exists": true,
+    "pkg_sha256": "20701e3f5531ed069ab1204b1c70e145c974a26199109fabcde10b3575e4e8fa",
+    "pkg_size": 200755874,
+    "expected_sha_match": true,
+    "deliv_zip_pkg_members": [
+      "package/ZhangdengV2-Setup.zip"
+    ],
+    "deliv_zip_pkg_sha_match": true,
+    "entry_count": 4106,
+    "has_internal_qml_app": true,
+    "has_internal_qml_datefield": true,
+    "has_migration_internal_src": true,
+    "has_top_payload_src": true,
+    "payload_src_pyc": [],
+    "git_consistency_checks": [
+      {
+        "zip_entry": "Install-V2.ps1",
+        "git_path": "packaging/windows/v2/Install-V2.ps1",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "Uninstall-V2.ps1",
+        "git_path": "packaging/windows/v2/Uninstall-V2.ps1",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "README.md",
+        "git_path": "packaging/windows/v2/README.md",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "payload/app/_internal/qml/pages/FilesPage.qml",
+        "git_path": "v2/app/qml/pages/FilesPage.qml",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "payload/app/_internal/qml/pages/AutomationPage.qml",
+        "git_path": "v2/app/qml/pages/AutomationPage.qml",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "payload/app/_internal/qml/pages/HomePage.qml",
+        "git_path": "v2/app/qml/pages/HomePage.qml",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "payload/app/_internal/qml/pages/SettingsPage.qml",
+        "git_path": "v2/app/qml/pages/SettingsPage.qml",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "payload/app/_internal/qml/pages/AllFeaturesPage.qml",
+        "git_path": "v2/app/qml/pages/AllFeaturesPage.qml",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "payload/app/_internal/qml/pages/FeatureCatalog.js",
+        "git_path": "v2/app/qml/pages/FeatureCatalog.js",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "payload/app/_internal/qml/pages/CoordinationPage.qml",
+        "git_path": "v2/app/qml/pages/CoordinationPage.qml",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "payload/app/_internal/qml/components/ZDDateTimeFilterField.qml",
+        "git_path": "v2/app/qml/components/ZDDateTimeFilterField.qml",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "payload/src/super_brain/file_operations.py",
+        "git_path": "src/super_brain/file_operations.py",
+        "present": true,
+        "match": true
+      },
+      {
+        "zip_entry": "payload/src/super_brain/personal_knowledge.py",
+        "git_path": "src/super_brain/personal_knowledge.py",
+        "present": true,
+        "match": true
+      }
+    ],
+    "all_git_files_match": true
+  },
+  "def14_qml_date_weekday": {
+    "date_field": {
+      "loaded": true,
+      "qml_warnings": [],
+      "initial_valid": true,
+      "after_choose_date_accepted": [
+        "2026-12-06T16:00:00.000Z"
+      ],
+      "after_choose_date_valid": true,
+      "invalid_time_inputValid": false,
+      "invalid_time_commit_ok": false,
+      "invalid_time_msg": "请输入 24 小时制时间，例如 09:30 或 09:30:00。",
+      "after_clear_timeText": "00:00:00",
+      "edge_after_clear_with_empty_value_timeText": "99:99",
+      "edge_rechoose_after_clear_valid": false,
+      "edge_rechoose_after_clear_msg": "请输入 24 小时制时间，例如 09:30 或 09:30:00。"
+    },
+    "weekday_selector": {
+      "loaded": true,
+      "initial_summary": "周一、周三、周五",
+      "add_thu_ok": true,
+      "after_add_thu": "0,2,3,4",
+      "after_add_thu_summary": "周一、周三、周四、周五",
+      "remaining_one": "4",
+      "remove_last_blocked": true,
+      "after_attempt_remove_last": "4",
+      "sanitized_summary": "周一、周日"
+    }
+  },
+  "def14_dir_workflow_and_def08": {
+    "dir_registered_id": 1,
+    "def08_on_6cffd037": {
+      "can_search_before_revoke": true,
+      "invalid_date_range_after_gt_before_started": false,
+      "invalid_date_range_status": "搜索条件无效：修改时间起点不能晚于终点；未提交任务。",
+      "outofband_revoke_canSearch_before_refresh": true,
+      "outofband_revoke_start_search_blocked": true,
+      "outofband_revoke_canSearch_after_refresh": false,
+      "bridge_revoke_canSearch": "no_direct_method",
+      "ntfs_junction_created": true,
+      "ntfs_junction_blocked_by_search": true,
+      "ntfs_junction_error": "AttributeError: 'FileOperationService' object has no attribute 'search_directory'"
+    },
+    "def14_directory_workflow": {
+      "authorized_snapshot_ok": false,
+      "authorized_target_type": null,
+      "list_live_authorized_available": null,
+      "list_draft_reason_no_verify_claim": null,
+      "revoked_snapshot_blocked": true,
+      "revoked_reason": "本会话未接入受控的用户应用身份核验。",
+      "list_live_revoked_available": null,
+      "recovered_snapshot_ok": false,
+      "root_replaced_by_junction_created": true,
+      "root_replaced_by_junction_blocked": true,
+      "root_replaced_by_junction_reason": "本会话未接入受控的用户应用身份核验。",
+      "zero_workflow_runs_created": true,
+      "zero_tasks_created_by_reads": true,
+      "def12_step_summary": "",
+      "def12_category": "local"
+    }
+  },
+  "def14_migration_synthetic": {
+    "bad_source_rejected": true,
+    "bad_source_msg": "所选目录缺少受支持的主业务数据库。",
+    "cancel_leaves_no_target": true,
+    "gui_no_autodiscovery": true,
+    "gui_wrong_phrase_disabled": true,
+    "gui_no_consent_disabled": true,
+    "gui_exact_phrase_and_consent_enabled": true,
+    "migration_success": false,
+    "migration_state": "failed",
+    "source_sha_unchanged": true,
+    "target_db_exists": false,
+    "target_quick_check": null,
+    "target_enabled_permissions_count": null,
+    "repeat_migration_blocked": true,
+    "repeat_migration_msg": "{'success': False, 'state': 'failed', 'message': '迁移来源没有可恢复的工作空间身份；目标未提交。', 'failure_phase': 'migrate_schema', 'failure_kind': 'MigrationError', 'failure_artifact': 'super-brain.sqlite3', 'failure_ope",
+    "target_unchanged_after_repeat": true
+  },
+  "def12_lifecycle": {
+    "lifecycle_gate": {
+      "dirty_prepare_blocked": true,
+      "dirty_stopped_component": "scenario-insight",
+      "dirty_automation_not_called": false,
+      "dirty_close_blocked": true,
+      "dirty_closers_not_called": false,
+      "clean_prepare_ok": true,
+      "clean_automation_called_once": true,
+      "clean_close_ok": true,
+      "clean_closer_called": true
+    }
+  }
+}

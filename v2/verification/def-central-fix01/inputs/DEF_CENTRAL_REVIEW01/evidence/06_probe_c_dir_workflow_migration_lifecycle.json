@@ -1,0 +1,73 @@
+{
+  "dir_workflow_and_def08_junction": {
+    "def08_real_search_junction_on_6cffd037": {
+      "junction_created": true,
+      "found_names": [],
+      "secret_leaked": false,
+      "doc_a_found": false,
+      "skipped_links": 0,
+      "total_matches": 0
+    },
+    "def14_directory_workflow": {
+      "authorized_snapshot_ok": true,
+      "authorized_target_type": "directory",
+      "authorized_has_identity": true,
+      "list_live_authorized_available": true,
+      "revoked_snapshot_blocked": true,
+      "revoked_reason": "目录身份、登记状态或独立打开授权无法核验。",
+      "list_live_revoked_available": false,
+      "recovered_snapshot_ok": true,
+      "root_replaced_by_junction_created": true,
+      "root_replaced_by_junction_blocked": true,
+      "root_replaced_by_junction_reason": "目录身份、登记状态或独立打开授权无法核验。",
+      "zero_tasks_created_by_reads": true,
+      "def12_step_summary": "",
+      "def12_category": "local"
+    }
+  },
+  "migration_full_success_and_repeat": {
+    "cancel_no_target": true,
+    "preview_artifacts": [
+      "super-brain.sqlite3"
+    ],
+    "preview_assets_ui_text": "super-brain.sqlite3",
+    "preview_summary_ui_text": "V1 数据结构版本：12；待复制资产：1 项，合计 602,112 字节。",
+    "confirm_success": true,
+    "confirm_state": "migrated",
+    "source_sha_unchanged": true,
+    "target_db_exists": true,
+    "target_quick_check": "ok",
+    "migrated_ws_count": 1,
+    "enabled_dir_grants_after_migration": 2,
+    "enabled_perm_grants_after_migration": null,
+    "repeat_migration_blocked": true,
+    "repeat_migration_error": "MigrationError: V2 产品资料已存在；为避免覆盖或合并错误，当前迁移只接受新建档案。",
+    "target_db_unchanged_after_repeat": true
+  },
+  "def12_lifecycle_and_associations": {
+    "lifecycle_gate": {
+      "dirty_prepare_blocked": true,
+      "dirty_stopped_component": "scenario-insight",
+      "dirty_automation_not_called": true,
+      "dirty_close_blocked": true,
+      "dirty_closers_not_called": true,
+      "draft_preserved_dirty": true,
+      "clean_prepare_ok": true,
+      "clean_close_ok": true,
+      "clean_closer_called": true
+    },
+    "workspace_associations": {
+      "favorites_saved_ok": true,
+      "global_fav_kinds": [
+        "route",
+        "workspace"
+      ],
+      "association_option_kinds": [
+        "workspace"
+      ],
+      "route_excluded_from_options": true,
+      "direct_route_association_rejected": "no_fn",
+      "workspace_association_accepted": "no_fn"
+    }
+  }
+}

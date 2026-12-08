@@ -1,0 +1,630 @@
+{
+  "expected": {
+    "branch": "v2-final-batch05-layout-redesign-implement01",
+    "product_commit": "6cffd037a26361293babe69db6530e4969c3015f",
+    "evidence_head": "1bab50fd90efa363e60cf8144b639e768f0d676d",
+    "evidence_tree": "c7da718d5f91ba0b84d6300a86a8ca27f9d32b94",
+    "evidence_parent": "6cffd037a26361293babe69db6530e4969c3015f",
+    "app_tree": "a327906ca06ff0e899db0aeeddd1e961ce31820e",
+    "zip_sha256": "dc54e52d15badacb6b6ed088a8ed374f8bf84368efec3b87a233942e605ac899",
+    "review03_commit": "4ee3dee9a9524366d18ae215c35046e531b4134a"
+  },
+  "actual": {
+    "branch": "v2-final-batch05-layout-redesign-implement01",
+    "head": "1bab50fd90efa363e60cf8144b639e768f0d676d",
+    "head_tree": "c7da718d5f91ba0b84d6300a86a8ca27f9d32b94",
+    "head_parent": "6cffd037a26361293babe69db6530e4969c3015f",
+    "head_app_tree": "a327906ca06ff0e899db0aeeddd1e961ce31820e",
+    "prod_tree": "03ccd5460937884f7d8c2a8ec3674ac10dd1604d",
+    "prod_app_tree": "a327906ca06ff0e899db0aeeddd1e961ce31820e",
+    "is_ancestor_review03": true,
+    "worktree_clean": true,
+    "diff_check_clean": true
+  },
+  "checks": {
+    "branch_match": true,
+    "evidence_head_match": true,
+    "evidence_tree_match": true,
+    "evidence_parent_match": true,
+    "app_tree_match": true,
+    "is_ancestor_review03": true,
+    "target_zip_found_and_crc_ok": true,
+    "worktree_clean": true,
+    "diff_check_clean": true
+  },
+  "commits_since_review03": [
+    {
+      "commit": "0ab61576abcff6be464f42321e61ec3a573eeb2f",
+      "parent": "4ee3dee9a9524366d18ae215c35046e531b4134a",
+      "date": "2026-12-07 15:47:04 +0800",
+      "subject": "DEF-09 derive feature availability from service facts",
+      "files": [
+        "5\t0\tv2/app/domain/favorites.py",
+        "10\t3\tv2/app/domain/ui_feature_commands.py",
+        "412\t72\tv2/app/qml/pages/AllFeaturesPage.qml",
+        "44\t44\tv2/app/qml/pages/FeatureCatalog.js"
+      ]
+    },
+    {
+      "commit": "f6a3af94ec429458d648553a6d43b79f579fc3a1",
+      "parent": "0ab61576abcff6be464f42321e61ec3a573eeb2f",
+      "date": "2026-12-07 15:52:40 +0800",
+      "subject": "Document DEF-09 capability status evidence",
+      "files": [
+        "20\t0\tv2/construction/DEF09_CONTRACT_EXTRACT.md",
+        "27\t0\tv2/construction/DEF09_TEST_CONTRACT_DEPENDENCIES.md",
+        "79\t0\tv2/construction/FINAL_BATCH05_PHASE02_DEF09_REPORT.md",
+        "240\t0\tv2/construction/def09_evidence/build_def09_matrix.py",
+        "8\t0\tv2/construction/def09_evidence/pin_impact.csv",
+        "65\t0\tv2/construction/def09_evidence/run_static_checks.py",
+        "135\t0\tv2/construction/def09_evidence/runtime_probe/StatusProbe.qml",
+        "50\t0\tv2/construction/def09_evidence/runtime_probe/run_all_status_probes.py",
+        "128\t0\tv2/construction/def09_evidence/runtime_probe/run_status_probe.py",
+        "183\t0\tv2/construction/def09_evidence/runtime_probe_results.txt",
+        "44\t0\tv2/construction/def09_evidence/runtime_status_43x3.csv",
+        "212\t0\tv2/construction/def09_evidence/static_validation_results.txt",
+        "44\t0\tv2/construction/def09_evidence/status_mapping_43.csv"
+      ]
+    },
+    {
+      "commit": "f583045f0fdcb8f3d85bebf6d7ee7dd3cc908eab",
+      "parent": "f6a3af94ec429458d648553a6d43b79f579fc3a1",
+      "date": "2026-12-07 16:56:57 +0800",
+      "subject": "Wire DEF-10 plan and approval views",
+      "files": [
+        "4\t0\tv2/app/qml/pages/AutomationPage.qml",
+        "2\t2\tv2/app/qml/pages/FeatureCatalog.js"
+      ]
+    },
+    {
+      "commit": "2c1b714415dd2c9db85e165990e2e55c6da12f07",
+      "parent": "f583045f0fdcb8f3d85bebf6d7ee7dd3cc908eab",
+      "date": "2026-12-07 17:00:36 +0800",
+      "subject": "Record DEF-10 implementation evidence",
+      "files": [
+        "12\t0\tv2/construction/def10_evidence/DEF10_SOURCE_CONTRACT.md",
+        "89\t0\tv2/construction/def10_evidence/FINAL_BATCH05_PHASE02_DEF10_REPORT.md",
+        "7\t0\tv2/construction/def10_evidence/SHA256SUMS.txt",
+        "116\t0\tv2/construction/def10_evidence/def10_route_probe.py",
+        "7\t0\tv2/construction/def10_evidence/def10_route_probe_result.txt",
+        "20\t0\tv2/construction/def10_evidence/generate_pin_impact.py",
+        "10\t0\tv2/construction/def10_evidence/pin_impact.csv",
+        "31\t0\tv2/construction/def10_evidence/source_diff.patch"
+      ]
+    },
+    {
+      "commit": "47734cd5ca8cd8ec450af5ed5d402712563eaab7",
+      "parent": "2c1b714415dd2c9db85e165990e2e55c6da12f07",
+      "date": "2026-12-07 17:01:22 +0800",
+      "subject": "Finalize DEF-10 evidence checksums",
+      "files": [
+        "1\t2\tv2/construction/def10_evidence/FINAL_BATCH05_PHASE02_DEF10_REPORT.md",
+        "1\t1\tv2/construction/def10_evidence/SHA256SUMS.txt"
+      ]
+    },
+    {
+      "commit": "ff1a08c13ad13d33563a3ec2c11375074c077a72",
+      "parent": "47734cd5ca8cd8ec450af5ed5d402712563eaab7",
+      "date": "2026-12-07 17:23:22 +0800",
+      "subject": "fix(v2): decouple window sizing from startup mode",
+      "files": [
+        "0\t1\tv2/app/main.py"
+      ]
+    },
+    {
+      "commit": "a72633c4625d4029c453dcb9b6d4f2e873fe3abf",
+      "parent": "ff1a08c13ad13d33563a3ec2c11375074c077a72",
+      "date": "2026-12-07 17:29:46 +0800",
+      "subject": "docs: archive DEF-11 startup mode fix evidence",
+      "files": [
+        "10\t0\tv2/construction/def11_evidence/DEF09_DEF10_ARCHIVE_VERIFICATION.md",
+        "24\t0\tv2/construction/def11_evidence/DEF11_PIN_IMPACT.csv",
+        "17\t0\tv2/construction/def11_evidence/DEF11_PIN_IMPACT_SUMMARY.json",
+        "22\t0\tv2/construction/def11_evidence/DEF11_SOURCE_CONTRACT.md",
+        "71\t0\tv2/construction/def11_evidence/FINAL_BATCH05_PHASE02_DEF11_REPORT.md",
+        "161\t0\tv2/construction/def11_evidence/GREEN_candidate.json",
+        "11\t0\tv2/construction/def11_evidence/README.md",
+        "159\t0\tv2/construction/def11_evidence/RED_baseline.json",
+        "10\t0\tv2/construction/def11_evidence/SHA256SUMS.txt",
+        "137\t0\tv2/construction/def11_evidence/def11_startup_profile_probe.py",
+        "12\t0\tv2/construction/def11_evidence/source_diff.patch"
+      ]
+    },
+    {
+      "commit": "fdf2429309c28fb23e2ce6d8a1b5a1818c0e2379",
+      "parent": "a72633c4625d4029c453dcb9b6d4f2e873fe3abf",
+      "date": "2026-12-07 17:30:19 +0800",
+      "subject": "docs: pin DEF-11 probe to source commit",
+      "files": [
+        "1\t1\tv2/construction/def11_evidence/SHA256SUMS.txt",
+        "2\t3\tv2/construction/def11_evidence/def11_startup_profile_probe.py"
+      ]
+    },
+    {
+      "commit": "3513ca33d6d90553ab151317a101dbf4a56f1697",
+      "parent": "fdf2429309c28fb23e2ce6d8a1b5a1818c0e2379",
+      "date": "2026-12-07 17:59:59 +0800",
+      "subject": "fix(v2): complete DEF-12 integration details",
+      "files": [
+        "2\t1\tv2/app/domain/workflow_center_lab.py",
+        "2\t0\tv2/app/domain/workspace_associations.py",
+        "1\t0\tv2/app/main.py",
+        "40\t1\tv2/app/qml/pages/CoordinationPage.qml",
+        "5\t0\tv2/app/scenario_insight_bridge.py"
+      ]
+    },
+    {
+      "commit": "042308a8579de430b6023a7ac81e4097a1b60548",
+      "parent": "3513ca33d6d90553ab151317a101dbf4a56f1697",
+      "date": "2026-12-07 18:04:27 +0800",
+      "subject": "docs: archive DEF-12 implementation evidence",
+      "files": [
+        "86\t0\tv2/construction/FINAL_BATCH05_PHASE02_DEF12_REPORT.md",
+        "41\t0\tv2/verification/def12/DEF12_SOURCE_CONTRACT.md",
+        "120\t0\tv2/verification/def12/DEF12_SOURCE_DIFF.patch",
+        "19\t0\tv2/verification/def12/SHA256SUMS",
+        "36\t0\tv2/verification/def12/evidence/DEF12_GREEN_SYNTHETIC_QT.json",
+        "33\t0\tv2/verification/def12/evidence/DEF12_PIN_IMPACT.csv",
+        "10\t0\tv2/verification/def12/evidence/DEF12_PIN_IMPACT_SUMMARY.txt",
+        "10\t0\tv2/verification/def12/evidence/DEF12_RED_BASELINE.txt",
+        "11\t0\tv2/verification/def12/evidence/DEF12_RED_BASELINE_REPLAY.txt",
+        "12\t0\tv2/verification/def12/evidence/DEF12_STATIC_CHECKS.txt",
+        "18\t0\tv2/verification/def12/probes/condition_probe.qml",
+        "220\t0\tv2/verification/def12/probes/def12_green_probe.py",
+        "126\t0\tv2/verification/def12/probes/def12_red_probe.py",
+        "104\t0\tv2/verification/def12/probes/pin_impact_probe.py",
+        "25\t0\tv2/verification/def12/source/DELIVERABLE_A_REQUIREMENTS_TRACEABILITY_MATRIX.csv",
+        "45\t0\tv2/verification/def12/source/DELIVERABLE_B_PRODUCT_COMPLETENESS_LEDGER.csv",
+        "80\t0\tv2/verification/def12/source/DELIVERABLE_C_FORMAL_MODE_SERVICE_WIRING_MATRIX.md",
+        "79\t0\tv2/verification/def12/source/DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md"
+      ]
+    },
+    {
+      "commit": "ec49dc3f3a214e765ec7ad4e696781e9422eb332",
+      "parent": "042308a8579de430b6023a7ac81e4097a1b60548",
+      "date": "2026-12-07 18:50:01 +0800",
+      "subject": "Implement DEF-13 homepage and service status corrections",
+      "files": [
+        "13\t3\tv2/app/qml/pages/AllFeaturesPage.qml",
+        "35\t26\tv2/app/qml/pages/HomePage.qml",
+        "52\t7\tv2/app/qml/pages/SettingsPage.qml"
+      ]
+    },
+    {
+      "commit": "6778dcd634cb0114dc94d28d0f7316cb44daa54f",
+      "parent": "ec49dc3f3a214e765ec7ad4e696781e9422eb332",
+      "date": "2026-12-07 18:55:25 +0800",
+      "subject": "Archive DEF-13 implementation evidence",
+      "files": [
+        "87\t0\tv2/construction/FINAL_BATCH05_PHASE02_DEF13_REPORT.md",
+        "22\t0\tv2/verification/def13/DEF13_SOURCE_CONTRACT.md",
+        "24\t0\tv2/verification/def13/SHA256SUMS.txt",
+        "8\t0\tv2/verification/def13/evidence/DEF13_ARCHIVE_INTEGRITY.txt",
+        "65\t0\tv2/verification/def13/evidence/DEF13_GREEN_HOME_QML.json",
+        "60\t0\tv2/verification/def13/evidence/DEF13_GREEN_SETTINGS_QML.json",
+        "46\t0\tv2/verification/def13/evidence/DEF13_GREEN_SKILL_STATUS_QML.json",
+        "15\t0\tv2/verification/def13/evidence/DEF13_HOME_GREEN_PROBE_TRACE.txt",
+        "15\t0\tv2/verification/def13/evidence/DEF13_HOME_RED_PROBE_TRACE.txt",
+        "136\t0\tv2/verification/def13/evidence/DEF13_PIN_IMPACT.json",
+        "26\t0\tv2/verification/def13/evidence/DEF13_RED_BASELINE.json",
+        "51\t0\tv2/verification/def13/evidence/DEF13_RED_HOME_QML.json",
+        "39\t0\tv2/verification/def13/evidence/DEF13_RED_SKILL_STATUS_QML.json",
+        "213\t0\tv2/verification/def13/evidence/DEF13_SOURCE_DIFF.patch",
+        "20\t0\tv2/verification/def13/probes/def13_all_features_probe.qml",
+        "65\t0\tv2/verification/def13/probes/def13_baseline_probe.py",
+        "207\t0\tv2/verification/def13/probes/def13_home_probe.py",
+        "112\t0\tv2/verification/def13/probes/def13_pin_impact_probe.py",
+        "132\t0\tv2/verification/def13/probes/def13_settings_probe.py",
+        "11\t0\tv2/verification/def13/probes/def13_settings_probe.qml",
+        "109\t0\tv2/verification/def13/probes/def13_skill_status_probe.py",
+        "25\t0\tv2/verification/def13/source/DELIVERABLE_A_REQUIREMENTS_TRACEABILITY_MATRIX.csv",
+        "45\t0\tv2/verification/def13/source/DELIVERABLE_B_PRODUCT_COMPLETENESS_LEDGER.csv",
+        "80\t0\tv2/verification/def13/source/DELIVERABLE_C_FORMAL_MODE_SERVICE_WIRING_MATRIX.md",
+        "79\t0\tv2/verification/def13/source/DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md"
+      ]
+    },
+    {
+      "commit": "6cffd037a26361293babe69db6530e4969c3015f",
+      "parent": "6778dcd634cb0114dc94d28d0f7316cb44daa54f",
+      "date": "2026-12-07 21:04:15 +0800",
+      "subject": "feat(v2): implement DEF-14 usability and package",
+      "files": [
+        "76\t0\tpackaging/windows/v2/Install-V2.ps1",
+        "23\t0\tpackaging/windows/v2/README.md",
+        "66\t0\tpackaging/windows/v2/Uninstall-V2.ps1",
+        "120\t0\tpackaging/windows/v2/build_v2_package.ps1",
+        "83\t53\tv2/app/domain/workflow_center_lab.py",
+        "296\t0\tv2/app/qml/components/ZDDateTimeFilterField.qml",
+        "1\t0\tv2/app/qml/components/qmldir",
+        "58\t6\tv2/app/qml/pages/AutomationPage.qml",
+        "38\t29\tv2/app/qml/pages/FilesPage.qml",
+        "404\t0\tv2/tools/migrate_profile_gui.py"
+      ]
+    },
+    {
+      "commit": "1bab50fd90efa363e60cf8144b639e768f0d676d",
+      "parent": "6cffd037a26361293babe69db6530e4969c3015f",
+      "date": "2026-12-07 21:21:52 +0800",
+      "subject": "Archive DEF-14 implementation evidence",
+      "files": [
+        "58\t0\tv2/construction/DEF_SERIES_CENTRAL_REVIEW_INDEX.md",
+        "80\t0\tv2/construction/FINAL_BATCH05_PHASE02_DEF14_REPORT.md",
+        "19\t0\tv2/verification/def14/DEF14_EVIDENCE_INDEX.md",
+        "35\t0\tv2/verification/def14/DEF14_SOURCE_CONTRACT.md",
+        "31\t0\tv2/verification/def14/SHA256SUMS.txt",
+        "-\t-\tv2/verification/def14/automation-weekday-controls.png",
+        "-\t-\tv2/verification/def14/date-filter-component.png",
+        "528\t0\tv2/verification/def14/evidence/DEF14_CUMULATIVE_PIN_LEDGER.csv",
+        "194\t0\tv2/verification/def14/evidence/DEF14_CUMULATIVE_PIN_SUMMARY.json",
+        "36\t0\tv2/verification/def14/evidence/DEF14_PACKAGE_VERIFICATION.json",
+        "13\t0\tv2/verification/def14/evidence/DEF14_PIN_IMPACT.csv",
+        "35\t0\tv2/verification/def14/evidence/DEF14_PIN_IMPACT_SUMMARY.json",
+        "1414\t0\tv2/verification/def14/evidence/DEF14_SOURCE_DIFF.patch",
+        "5\t0\tv2/verification/def14/evidence/DEF14_SOURCE_INTEGRITY.csv",
+        "-\t-\tv2/verification/def14/files-page-date-1366.png",
+        "-\t-\tv2/verification/def14/files-page-date-900.png",
+        "80\t0\tv2/verification/def14/files-page-date-integration-probe.json",
+        "116\t0\tv2/verification/def14/migration-gui-probe.json",
+        "35\t0\tv2/verification/def14/migration-service-synthetic-probe.json",
+        "-\t-\tv2/verification/def14/migration-wizard-confirmation.png",
+        "-\t-\tv2/verification/def14/migration-wizard-preview.png",
+        "97\t0\tv2/verification/def14/probes/cumulative_pin_impact_probe.py",
+        "337\t0\tv2/verification/def14/probes/files_page_date_integration_probe.py",
+        "208\t0\tv2/verification/def14/probes/migration_gui_probe.py",
+        "112\t0\tv2/verification/def14/probes/migration_service_synthetic_probe.py",
+        "95\t0\tv2/verification/def14/probes/pin_impact_probe.py",
+        "366\t0\tv2/verification/def14/probes/qml_inputs_probe.py",
+        "146\t0\tv2/verification/def14/probes/workflow_directory_probe.py",
+        "154\t0\tv2/verification/def14/qml-input-probe.json",
+        "25\t0\tv2/verification/def14/source/DELIVERABLE_A_REQUIREMENTS_TRACEABILITY_MATRIX.csv",
+        "45\t0\tv2/verification/def14/source/DELIVERABLE_B_PRODUCT_COMPLETENESS_LEDGER.csv",
+        "80\t0\tv2/verification/def14/source/DELIVERABLE_C_FORMAL_MODE_SERVICE_WIRING_MATRIX.md",
+        "79\t0\tv2/verification/def14/source/DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md",
+        "30\t0\tv2/verification/def14/workflow-directory-probe.json"
+      ]
+    }
+  ],
+  "cum_prod_numstat_since_review03": [
+    "76\t0\tpackaging/windows/v2/Install-V2.ps1",
+    "23\t0\tpackaging/windows/v2/README.md",
+    "66\t0\tpackaging/windows/v2/Uninstall-V2.ps1",
+    "120\t0\tpackaging/windows/v2/build_v2_package.ps1",
+    "5\t0\tv2/app/domain/favorites.py",
+    "10\t3\tv2/app/domain/ui_feature_commands.py",
+    "85\t54\tv2/app/domain/workflow_center_lab.py",
+    "2\t0\tv2/app/domain/workspace_associations.py",
+    "1\t1\tv2/app/main.py",
+    "296\t0\tv2/app/qml/components/ZDDateTimeFilterField.qml",
+    "1\t0\tv2/app/qml/components/qmldir",
+    "422\t72\tv2/app/qml/pages/AllFeaturesPage.qml",
+    "62\t6\tv2/app/qml/pages/AutomationPage.qml",
+    "40\t1\tv2/app/qml/pages/CoordinationPage.qml",
+    "44\t44\tv2/app/qml/pages/FeatureCatalog.js",
+    "38\t29\tv2/app/qml/pages/FilesPage.qml",
+    "35\t26\tv2/app/qml/pages/HomePage.qml",
+    "52\t7\tv2/app/qml/pages/SettingsPage.qml",
+    "5\t0\tv2/app/scenario_insight_bridge.py",
+    "20\t0\tv2/construction/DEF09_CONTRACT_EXTRACT.md",
+    "27\t0\tv2/construction/DEF09_TEST_CONTRACT_DEPENDENCIES.md",
+    "79\t0\tv2/construction/FINAL_BATCH05_PHASE02_DEF09_REPORT.md",
+    "86\t0\tv2/construction/FINAL_BATCH05_PHASE02_DEF12_REPORT.md",
+    "87\t0\tv2/construction/FINAL_BATCH05_PHASE02_DEF13_REPORT.md",
+    "240\t0\tv2/construction/def09_evidence/build_def09_matrix.py",
+    "8\t0\tv2/construction/def09_evidence/pin_impact.csv",
+    "65\t0\tv2/construction/def09_evidence/run_static_checks.py",
+    "135\t0\tv2/construction/def09_evidence/runtime_probe/StatusProbe.qml",
+    "50\t0\tv2/construction/def09_evidence/runtime_probe/run_all_status_probes.py",
+    "128\t0\tv2/construction/def09_evidence/runtime_probe/run_status_probe.py",
+    "183\t0\tv2/construction/def09_evidence/runtime_probe_results.txt",
+    "44\t0\tv2/construction/def09_evidence/runtime_status_43x3.csv",
+    "212\t0\tv2/construction/def09_evidence/static_validation_results.txt",
+    "44\t0\tv2/construction/def09_evidence/status_mapping_43.csv",
+    "12\t0\tv2/construction/def10_evidence/DEF10_SOURCE_CONTRACT.md",
+    "88\t0\tv2/construction/def10_evidence/FINAL_BATCH05_PHASE02_DEF10_REPORT.md",
+    "7\t0\tv2/construction/def10_evidence/SHA256SUMS.txt",
+    "116\t0\tv2/construction/def10_evidence/def10_route_probe.py",
+    "7\t0\tv2/construction/def10_evidence/def10_route_probe_result.txt",
+    "20\t0\tv2/construction/def10_evidence/generate_pin_impact.py",
+    "10\t0\tv2/construction/def10_evidence/pin_impact.csv",
+    "31\t0\tv2/construction/def10_evidence/source_diff.patch",
+    "10\t0\tv2/construction/def11_evidence/DEF09_DEF10_ARCHIVE_VERIFICATION.md",
+    "24\t0\tv2/construction/def11_evidence/DEF11_PIN_IMPACT.csv",
+    "17\t0\tv2/construction/def11_evidence/DEF11_PIN_IMPACT_SUMMARY.json",
+    "22\t0\tv2/construction/def11_evidence/DEF11_SOURCE_CONTRACT.md",
+    "71\t0\tv2/construction/def11_evidence/FINAL_BATCH05_PHASE02_DEF11_REPORT.md",
+    "161\t0\tv2/construction/def11_evidence/GREEN_candidate.json",
+    "11\t0\tv2/construction/def11_evidence/README.md",
+    "159\t0\tv2/construction/def11_evidence/RED_baseline.json",
+    "10\t0\tv2/construction/def11_evidence/SHA256SUMS.txt",
+    "136\t0\tv2/construction/def11_evidence/def11_startup_profile_probe.py",
+    "12\t0\tv2/construction/def11_evidence/source_diff.patch",
+    "404\t0\tv2/tools/migrate_profile_gui.py",
+    "41\t0\tv2/verification/def12/DEF12_SOURCE_CONTRACT.md",
+    "120\t0\tv2/verification/def12/DEF12_SOURCE_DIFF.patch",
+    "19\t0\tv2/verification/def12/SHA256SUMS",
+    "36\t0\tv2/verification/def12/evidence/DEF12_GREEN_SYNTHETIC_QT.json",
+    "33\t0\tv2/verification/def12/evidence/DEF12_PIN_IMPACT.csv",
+    "10\t0\tv2/verification/def12/evidence/DEF12_PIN_IMPACT_SUMMARY.txt",
+    "10\t0\tv2/verification/def12/evidence/DEF12_RED_BASELINE.txt",
+    "11\t0\tv2/verification/def12/evidence/DEF12_RED_BASELINE_REPLAY.txt",
+    "12\t0\tv2/verification/def12/evidence/DEF12_STATIC_CHECKS.txt",
+    "18\t0\tv2/verification/def12/probes/condition_probe.qml",
+    "220\t0\tv2/verification/def12/probes/def12_green_probe.py",
+    "126\t0\tv2/verification/def12/probes/def12_red_probe.py",
+    "104\t0\tv2/verification/def12/probes/pin_impact_probe.py",
+    "25\t0\tv2/verification/def12/source/DELIVERABLE_A_REQUIREMENTS_TRACEABILITY_MATRIX.csv",
+    "45\t0\tv2/verification/def12/source/DELIVERABLE_B_PRODUCT_COMPLETENESS_LEDGER.csv",
+    "80\t0\tv2/verification/def12/source/DELIVERABLE_C_FORMAL_MODE_SERVICE_WIRING_MATRIX.md",
+    "79\t0\tv2/verification/def12/source/DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md",
+    "22\t0\tv2/verification/def13/DEF13_SOURCE_CONTRACT.md",
+    "24\t0\tv2/verification/def13/SHA256SUMS.txt",
+    "8\t0\tv2/verification/def13/evidence/DEF13_ARCHIVE_INTEGRITY.txt",
+    "65\t0\tv2/verification/def13/evidence/DEF13_GREEN_HOME_QML.json",
+    "60\t0\tv2/verification/def13/evidence/DEF13_GREEN_SETTINGS_QML.json",
+    "46\t0\tv2/verification/def13/evidence/DEF13_GREEN_SKILL_STATUS_QML.json",
+    "15\t0\tv2/verification/def13/evidence/DEF13_HOME_GREEN_PROBE_TRACE.txt",
+    "15\t0\tv2/verification/def13/evidence/DEF13_HOME_RED_PROBE_TRACE.txt",
+    "136\t0\tv2/verification/def13/evidence/DEF13_PIN_IMPACT.json",
+    "26\t0\tv2/verification/def13/evidence/DEF13_RED_BASELINE.json",
+    "51\t0\tv2/verification/def13/evidence/DEF13_RED_HOME_QML.json",
+    "39\t0\tv2/verification/def13/evidence/DEF13_RED_SKILL_STATUS_QML.json",
+    "213\t0\tv2/verification/def13/evidence/DEF13_SOURCE_DIFF.patch",
+    "20\t0\tv2/verification/def13/probes/def13_all_features_probe.qml",
+    "65\t0\tv2/verification/def13/probes/def13_baseline_probe.py",
+    "207\t0\tv2/verification/def13/probes/def13_home_probe.py",
+    "112\t0\tv2/verification/def13/probes/def13_pin_impact_probe.py",
+    "132\t0\tv2/verification/def13/probes/def13_settings_probe.py",
+    "11\t0\tv2/verification/def13/probes/def13_settings_probe.qml",
+    "109\t0\tv2/verification/def13/probes/def13_skill_status_probe.py",
+    "25\t0\tv2/verification/def13/source/DELIVERABLE_A_REQUIREMENTS_TRACEABILITY_MATRIX.csv",
+    "45\t0\tv2/verification/def13/source/DELIVERABLE_B_PRODUCT_COMPLETENESS_LEDGER.csv",
+    "80\t0\tv2/verification/def13/source/DELIVERABLE_C_FORMAL_MODE_SERVICE_WIRING_MATRIX.md",
+    "79\t0\tv2/verification/def13/source/DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md"
+  ],
+  "target_zip_audit": {
+    "path": "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF14.zip",
+    "name": "FINAL_BATCH05_PHASE02_DEF14.zip",
+    "size": 298323391,
+    "sha256": "dc54e52d15badacb6b6ed088a8ed374f8bf84368efec3b87a233942e605ac899",
+    "crc_ok": true,
+    "entry_count": 38,
+    "entries": [
+      "GIT_RECEIPT.md",
+      "SHA256SUMS.txt",
+      "git/FINAL_BATCH05_PHASE02_DEF14_1bab50fd.bundle",
+      "package/ZhangdengV2-Setup.zip",
+      "v2/construction/DEF_SERIES_CENTRAL_REVIEW_INDEX.md",
+      "v2/construction/FINAL_BATCH05_PHASE02_DEF14_REPORT.md",
+      "v2/verification/def14/DEF14_EVIDENCE_INDEX.md",
+      "v2/verification/def14/DEF14_SOURCE_CONTRACT.md",
+      "v2/verification/def14/SHA256SUMS.txt",
+      "v2/verification/def14/automation-weekday-controls.png",
+      "v2/verification/def14/date-filter-component.png",
+      "v2/verification/def14/evidence/DEF14_CUMULATIVE_PIN_LEDGER.csv",
+      "v2/verification/def14/evidence/DEF14_CUMULATIVE_PIN_SUMMARY.json",
+      "v2/verification/def14/evidence/DEF14_PACKAGE_VERIFICATION.json",
+      "v2/verification/def14/evidence/DEF14_PIN_IMPACT.csv",
+      "v2/verification/def14/evidence/DEF14_PIN_IMPACT_SUMMARY.json",
+      "v2/verification/def14/evidence/DEF14_SOURCE_DIFF.patch",
+      "v2/verification/def14/evidence/DEF14_SOURCE_INTEGRITY.csv",
+      "v2/verification/def14/files-page-date-1366.png",
+      "v2/verification/def14/files-page-date-900.png",
+      "v2/verification/def14/files-page-date-integration-probe.json",
+      "v2/verification/def14/migration-gui-probe.json",
+      "v2/verification/def14/migration-service-synthetic-probe.json",
+      "v2/verification/def14/migration-wizard-confirmation.png",
+      "v2/verification/def14/migration-wizard-preview.png",
+      "v2/verification/def14/probes/cumulative_pin_impact_probe.py",
+      "v2/verification/def14/probes/files_page_date_integration_probe.py",
+      "v2/verification/def14/probes/migration_gui_probe.py",
+      "v2/verification/def14/probes/migration_service_synthetic_probe.py",
+      "v2/verification/def14/probes/pin_impact_probe.py",
+      "v2/verification/def14/probes/qml_inputs_probe.py",
+      "v2/verification/def14/probes/workflow_directory_probe.py",
+      "v2/verification/def14/qml-input-probe.json",
+      "v2/verification/def14/source/DELIVERABLE_A_REQUIREMENTS_TRACEABILITY_MATRIX.csv",
+      "v2/verification/def14/source/DELIVERABLE_B_PRODUCT_COMPLETENESS_LEDGER.csv",
+      "v2/verification/def14/source/DELIVERABLE_C_FORMAL_MODE_SERVICE_WIRING_MATRIX.md",
+      "v2/verification/def14/source/DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md",
+      "v2/verification/def14/workflow-directory-probe.json"
+    ],
+    "sha_checks": {
+      "SHA256SUMS.txt": {
+        "ok": 37,
+        "missing": 0,
+        "mismatch": 0,
+        "bad": []
+      },
+      "v2/verification/def14/SHA256SUMS.txt": {
+        "ok": 31,
+        "missing": 0,
+        "mismatch": 0,
+        "bad": []
+      }
+    },
+    "bundle_verifications": {
+      "git/FINAL_BATCH05_PHASE02_DEF14_1bab50fd.bundle": {
+        "verify_rc": 0,
+        "verify_out": "The bundle contains this ref:\n1bab50fd90efa363e60cf8144b639e768f0d676d refs/heads/v2-final-batch05-layout-redesign-implement01\nThe bundle records a complete history.\nThe bundle uses this hash algorithm: sha1\n<USER_HOME>/AppData/Local/Temp/dcr01_bnd_nnnrni0u/FINAL_BATCH05_PHASE02_DEF14_1bab50fd.bundle is okay",
+        "heads": [
+          "1bab50fd90efa363e60cf8144b639e768f0d676d refs/heads/v2-final-batch05-layout-redesign-implement01"
+        ]
+      }
+    }
+  },
+  "handoff_zips_count": 21,
+  "handoff_zips": [
+    {
+      "path": "D:\\codex\\handoff\\final-batch05-design-proposal-review\\FINAL_BATCH05_DESIGN_PROPOSAL_REVIEW.zip",
+      "name": "FINAL_BATCH05_DESIGN_PROPOSAL_REVIEW.zip",
+      "size": 4118083,
+      "sha256": "559ef2f7c9dc78055758c6615af6d8d35403141b0ee5e1a090068e00f9bad911"
+    },
+    {
+      "path": "D:\\codex\\handoff\\final-batch05-design-revision-review\\FINAL_BATCH05_DESIGN_REVISION_REVIEW.zip",
+      "name": "FINAL_BATCH05_DESIGN_REVISION_REVIEW.zip",
+      "size": 815761,
+      "sha256": "d7bca322dd7e2404dde699af6e74605e5f6752170c463c7ce3d8d44745e74dd0"
+    },
+    {
+      "path": "D:\\codex\\handoff\\final-batch05-full-product-integration-phase02-native01\\FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_NATIVE01.zip",
+      "name": "FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_NATIVE01.zip",
+      "size": 2335422,
+      "sha256": "aed150d482eddab9c7c06133e4f24792eed9dcb7a7d238ad5bb24f0fa8f57ea7"
+    },
+    {
+      "path": "D:\\codex\\handoff\\final-batch05-full-product-integration-phase02-native01-review-fix01\\FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_NATIVE01_REVIEW_FIX01.zip",
+      "name": "FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_NATIVE01_REVIEW_FIX01.zip",
+      "size": 1803683,
+      "sha256": "6fb7d3e95160a56628ca8dff58080c8f340a89728332be8e0b7fcd2dc8373458"
+    },
+    {
+      "path": "D:\\codex\\handoff\\final-batch05-full-product-integration-phase02-native01-review-fix01-go\\FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_NATIVE01_REVIEW_FIX01_GO.zip",
+      "name": "FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_NATIVE01_REVIEW_FIX01_GO.zip",
+      "size": 1845433,
+      "sha256": "b3d62b441b165e93ea78e99ffb1109088cde71b806e26ac2dbcffa74a00dbb25"
+    },
+    {
+      "path": "D:\\codex\\handoff\\final-batch05-layout-redesign-full-native01\\FINAL_BATCH05_LAYOUT_REDESIGN_FULL_NATIVE01.zip",
+      "name": "FINAL_BATCH05_LAYOUT_REDESIGN_FULL_NATIVE01.zip",
+      "size": 36462075,
+      "sha256": "78ed98902bb56c48fa6420ffbcbe49d535d2d03c842b24cbf1185771c2d69d39"
+    },
+    {
+      "path": "D:\\codex\\handoff\\final-batch05-phase02-def12\\FINAL_BATCH05_PHASE02_DEF12.zip",
+      "name": "FINAL_BATCH05_PHASE02_DEF12.zip",
+      "size": 74503,
+      "sha256": "8e7624ca5b321d19a1a06233938001db827ba9d154bde712b6feb5c11f2eceaf"
+    },
+    {
+      "path": "D:\\codex\\handoff\\final-batch05-phase02-def13-20261207\\FINAL_BATCH05_PHASE02_DEF13.zip",
+      "name": "FINAL_BATCH05_PHASE02_DEF13.zip",
+      "size": 65216,
+      "sha256": "508e720442cba27800eed3fa82a81825be4ad6da18d22e326319a389a580cfc9"
+    },
+    {
+      "path": "D:\\codex\\handoff\\final-batch05-phase02-fix02-delivery-20261207\\history\\FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX02_SCOPE_REQUEST.zip",
+      "name": "FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX02_SCOPE_REQUEST.zip",
+      "size": 32780,
+      "sha256": "cabd9b7015c49d11c4bf09839c443861a39e3c4d617ebc9e867bfb0852ca897d"
+    },
+    {
+      "path": "D:\\codex\\handoff\\final-batch05-ux-refinement-native01\\FINAL_BATCH05_UX_REFINEMENT_NATIVE01.zip",
+      "name": "FINAL_BATCH05_UX_REFINEMENT_NATIVE01.zip",
+      "size": 5559660,
+      "sha256": "a4f4aedcdd41b37f7c220e38780c97f91f110b8f53c7310ac0719e201edb7fbd"
+    },
+    {
+      "path": "D:\\codex\\handoff\\FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX01.zip",
+      "name": "FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX01.zip",
+      "size": 592767,
+      "sha256": "9b944184c1e255ba74ce3e79db022cbcf978afb556de9b11e511f7779a11f569"
+    },
+    {
+      "path": "D:\\codex\\handoff\\FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX02.zip",
+      "name": "FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX02.zip",
+      "size": 54760,
+      "sha256": "a9464e79c9a1b70cb7767b3ce2a0ce553144caa10da9d0c2c8025cd78bdca89c"
+    },
+    {
+      "path": "D:\\codex\\handoff\\FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX02_HISTORICAL_RED.zip",
+      "name": "FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX02_HISTORICAL_RED.zip",
+      "size": 90892,
+      "sha256": "4eceb19c66dd507dea0dcd9493754e92b4a481887d844eb076c8a7e9b8e8341d"
+    },
+    {
+      "path": "D:\\codex\\handoff\\FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX02_SCOPE_REQUEST.zip",
+      "name": "FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX02_SCOPE_REQUEST.zip",
+      "size": 32780,
+      "sha256": "cabd9b7015c49d11c4bf09839c443861a39e3c4d617ebc9e867bfb0852ca897d"
+    },
+    {
+      "path": "D:\\codex\\handoff\\FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX03.zip",
+      "name": "FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX03.zip",
+      "size": 191828,
+      "sha256": "4204fc7c59420f1f7140c3f64c1c61f7682e39711a5dabcf23ee801756696d4f"
+    },
+    {
+      "path": "D:\\codex\\handoff\\FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX03_SUPPLEMENT01.zip",
+      "name": "FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_PHASE02_FIX03_SUPPLEMENT01.zip",
+      "size": 306319,
+      "sha256": "cfe82bcfe6404075581820d14103489d55fb22a69a82b5d40dad84337465102c"
+    },
+    {
+      "path": "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF09_f6a3af94.zip",
+      "name": "FINAL_BATCH05_PHASE02_DEF09_f6a3af94.zip",
+      "size": 96791355,
+      "sha256": "3189483bb6b6d1b8bef30be5ec34c884e2174ac66727c67979c22672813dbc9f"
+    },
+    {
+      "path": "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF10.zip",
+      "name": "FINAL_BATCH05_PHASE02_DEF10.zip",
+      "size": 13324,
+      "sha256": "a0f0e72bb1277ce8778bcad243f1d4c40fd70bfa35aa4ac809ec238d4ed92362"
+    },
+    {
+      "path": "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF11.zip",
+      "name": "FINAL_BATCH05_PHASE02_DEF11.zip",
+      "size": 25216,
+      "sha256": "757fcb5d3daf571b8f1083104861e174b807f7931c89ea4a4c58d8e3b4402001"
+    },
+    {
+      "path": "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF14.zip",
+      "name": "FINAL_BATCH05_PHASE02_DEF14.zip",
+      "size": 298323391,
+      "sha256": "dc54e52d15badacb6b6ed088a8ed374f8bf84368efec3b87a233942e605ac899"
+    },
+    {
+      "path": "D:\\codex\\handoff\\v016-layout-redesign-midgate-fix03\\FINAL_BATCH05_LAYOUT_REDESIGN_MIDGATE_FIX03_superseded-complete-index-review.zip",
+      "name": "FINAL_BATCH05_LAYOUT_REDESIGN_MIDGATE_FIX03_superseded-complete-index-review.zip",
+      "size": 5396940,
+      "sha256": "00a3085b39d90b4bc26cd2a4fd7fc2d66d889a74c94c5dbfbe2c2ad43de7bf66"
+    }
+  ],
+  "key_docs": [
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\DEF09_CONTRACT_EXTRACT.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\DEF09_TEST_CONTRACT_DEPENDENCIES.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\def10_evidence\\DEF10_SOURCE_CONTRACT.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\def10_evidence\\FINAL_BATCH05_PHASE02_DEF10_REPORT.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\def11_evidence\\DEF09_DEF10_ARCHIVE_VERIFICATION.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\def11_evidence\\DEF11_SOURCE_CONTRACT.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\def11_evidence\\FINAL_BATCH05_PHASE02_DEF11_REPORT.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\DEF_SERIES_CENTRAL_REVIEW_INDEX.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\FINAL_BATCH05_PHASE02_DEF09_REPORT.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\FINAL_BATCH05_PHASE02_DEF12_REPORT.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\FINAL_BATCH05_PHASE02_DEF13_REPORT.md",
+    "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\FINAL_BATCH05_PHASE02_DEF14_REPORT.md",
+    "D:\\codex\\handoff\\build_FINAL_BATCH05_FULL_PRODUCT_INTEGRATION_FIX01\\audit_reference\\final-batch05-full-product-integration-audit01\\DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md",
+    "D:\\codex\\handoff\\final-batch02-local-closeout-20261129\\final-clean-worktree\\v2\\verification\\V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md",
+    "D:\\codex\\handoff\\final-batch02-local-closeout-20261129\\final-rerun-worktree\\v2\\verification\\V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md",
+    "D:\\codex\\handoff\\final-batch02-local-closeout-20261129\\final-worktree\\v2\\verification\\V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md",
+    "D:\\codex\\handoff\\final-batch02-local-closeout-20261129\\worktree\\v2\\verification\\V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md",
+    "D:\\codex\\handoff\\final-batch05-full-product-integration-audit01\\DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md",
+    "D:\\codex\\handoff\\final-batch05-full-product-integration-phase02-review01\\DELIVERABLE_1_DEF08_TEN_SECURITY_INVARIANTS_MATRIX.md",
+    "D:\\codex\\handoff\\final-batch05-full-product-integration-review01\\DELIVERABLE_F_DEF08_SECURITY_DESIGN_REVIEW.md",
+    "D:\\codex\\handoff\\final-batch05-phase02-def12\\FINAL_BATCH05_PHASE02_DEF12\\FINAL_BATCH05_PHASE02_DEF12_REPORT.md",
+    "D:\\codex\\handoff\\final-batch05-phase02-def12\\FINAL_BATCH05_PHASE02_DEF12\\verification\\DEF12_SOURCE_CONTRACT.md",
+    "D:\\codex\\handoff\\final-batch05-phase02-def12\\FINAL_BATCH05_PHASE02_DEF12\\verification\\source\\DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md",
+    "D:\\codex\\handoff\\final-batch05-phase02-def13-20261207\\FINAL_BATCH05_PHASE02_DEF13\\v2\\construction\\FINAL_BATCH05_PHASE02_DEF13_REPORT.md",
+    "D:\\codex\\handoff\\final-batch05-phase02-def13-20261207\\FINAL_BATCH05_PHASE02_DEF13\\v2\\verification\\def13\\DEF13_SOURCE_CONTRACT.md",
+    "D:\\codex\\handoff\\final-batch05-phase02-def13-20261207\\FINAL_BATCH05_PHASE02_DEF13\\v2\\verification\\def13\\source\\DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md",
+    "D:\\codex\\handoff\\final-batch05-visual-polish-audit01\\E_REMEDIATION_ROADMAP_AND_DESIGN_TRADEOFFS.md",
+    "D:\\codex\\handoff\\final-track-x01-bundle-restore\\v2\\verification\\V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md",
+    "D:\\codex\\handoff\\final-track-x01-bundle-restore-clone-b\\v2\\verification\\V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF09_f6a3af94_package\\reports\\DEF09_CONTRACT_EXTRACT.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF09_f6a3af94_package\\reports\\DEF09_TEST_CONTRACT_DEPENDENCIES.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF09_f6a3af94_package\\reports\\FINAL_BATCH05_PHASE02_DEF09_REPORT.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF10_PACKAGE\\evidence\\DEF10_SOURCE_CONTRACT.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF10_PACKAGE\\evidence\\FINAL_BATCH05_PHASE02_DEF10_REPORT.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF11_STAGING\\evidence\\DEF09_DEF10_ARCHIVE_VERIFICATION.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF11_STAGING\\evidence\\DEF11_SOURCE_CONTRACT.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF11_STAGING\\evidence\\FINAL_BATCH05_PHASE02_DEF11_REPORT.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF14_DELIVERY\\v2\\construction\\DEF_SERIES_CENTRAL_REVIEW_INDEX.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF14_DELIVERY\\v2\\construction\\FINAL_BATCH05_PHASE02_DEF14_REPORT.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF14_DELIVERY\\v2\\verification\\def14\\DEF14_EVIDENCE_INDEX.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF14_DELIVERY\\v2\\verification\\def14\\DEF14_SOURCE_CONTRACT.md",
+    "D:\\codex\\handoff\\FINAL_BATCH05_PHASE02_DEF14_DELIVERY\\v2\\verification\\def14\\source\\DELIVERABLE_I_DEFECTS_IMPACT_AND_REMEDIATION_ROADMAP.md",
+    "D:\\codex\\handoff\\full-fix03-red-source\\v2\\verification\\V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md",
+    "D:\\codex\\handoff\\v016-codex-handoff\\expanded-audit\\FINAL_BATCH05_VISUAL_POLISH_AUDIT01\\E_REMEDIATION_ROADMAP_AND_DESIGN_TRADEOFFS.md"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "migration_grant_carryover": {
+    "confirm_success": true,
+    "source_enabled_counts": {
+      "permission_grants": 0,
+      "file_directory_grants": 2,
+      "file_directories": 1,
+      "application_targets": 0
+    },
+    "target_enabled_counts": {
+      "permission_grants": 0,
+      "file_directory_grants": 2,
+      "file_directories": 1,
+      "application_targets": 0
+    },
+    "target_dir_grant_rows": [
+      [
+        1,
+        1,
+        "file.search",
+        "filesystem.search",
+        1,
+        1,
+        "2026-12-07T14:03:23+00:00",
+        "2026-12-07T14:03:23+00:00"
+      ],
+      [
+        2,
+        1,
+        "file.rename",
+        "filesystem.rename",
+        1,
+        0,
+        "2026-12-07T14:03:23+00:00",
+        "2026-12-07T14:03:23+00:00"
+      ],
+      [
+        3,
+        1,
+        "filesystem.open_directory",
+        "filesystem.open_directory",
+        1,
+        1,
+        "2026-12-07T14:03:23+00:00",
+        "2026-12-07T14:03:23+00:00"
+      ]
+    ],
+    "target_perm_grant_rows": []
+  },
+  "def08_junction_hits": {
+    "junction_created": true,
+    "hits": [],
+    "doc_a_found": false,
+    "secret_leaked": false,
+    "skipped_links": 0,
+    "total_matches": 0
+  },
+  "def12_step_summary_and_assoc": {
+    "step_summary": "",
+    "category": "local",
+    "route_rejected": true,
+    "workspace_accepted": true,
+    "favoriteOptions_count": 1,
+    "favoriteOptions_kinds": [
+      "workspace"
+    ],
+    "assoc_slots_matching_fav": [
+      "associateClipboardPreset",
+      "associateFavorite",
+      "associateShortcut",
+      "disassociateFavorite"
+    ]
+  },
+  "def09_def13_dynamic_refresh": {
+    "files_unauth_auth_revoked": [
+      "authorization",
+      "available",
+      "authorization"
+    ],
+    "diag_idle_failed_recovered": [
+      "partial",
+      "failed",
+      "partial"
+    ],
+    "skill22_prod_demoConn_demoDisconn_unknownSess": [
+      "partial",
+      "demo",
+      "disconnected",
+      "unknown"
+    ]
+  }
+}

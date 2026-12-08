@@ -1,0 +1,233 @@
+diff --git a/v2/app/device_history_bridge.py b/v2/app/device_history_bridge.py
+index d135ddf..5a7bbdb 100644
+--- a/v2/app/device_history_bridge.py
++++ b/v2/app/device_history_bridge.py
+@@ -86,6 +86,8 @@ class DeviceHistoryBridge(QObject):
+         self._health_cases: list[dict] = []
+         self._health_cases_limited = False
+         self._data_fresh = False
++        self._has_snapshot = False
++        self._last_read_error = False
+         self._case_ids: dict[str, tuple[int, int]] = {}
+         self._health_note_drafts: dict[int, str] = {}
+         self._note_ids: dict[str, tuple[int, int, int, str]] = {}
+@@ -124,6 +126,20 @@ class DeviceHistoryBridge(QObject):
+             return self._shutdown_status
+         return self._status
+ 
++    @Property(str, notify=changed)
++    def statusCode(self) -> str:
++        if not self._enabled or self._closed:
++            return "disconnected"
++        if self._loading:
++            return "stale" if self._has_snapshot and not self._data_fresh else "loading"
++        if self._last_read_error:
++            return "read_failed"
++        if self._data_fresh:
++            return "ready"
++        if self._has_snapshot:
++            return "stale"
++        return "not_loaded"
++
+     @Property(str, notify=changed)
+     def sourceLabel(self) -> str:
+         if self._closed:
+@@ -200,6 +216,8 @@ class DeviceHistoryBridge(QObject):
+             self._case_ids = {}
+             self._health_cases_limited = False
+             self._data_fresh = True
++            self._has_snapshot = True
++            self._last_read_error = False
+             self._status = "尚无隔离历史数据库；本次只读浏览没有创建数据库或采样。"
+             self.changed.emit()
+             return
+@@ -425,6 +443,7 @@ class DeviceHistoryBridge(QObject):
+             and self._active_token == self._selected_token
+         )
+         if context_current and error_type:
++            self._last_read_error = True
+             if kind == "snapshot":
+                 self._data_fresh = False
+             if selection_epoch == self._selection_epoch:
+@@ -466,6 +485,8 @@ class DeviceHistoryBridge(QObject):
+         self._note_ids.clear()
+         self._health_cases_limited = bool(snapshot.get("health_cases_limited"))
+         self._data_fresh = True
++        self._has_snapshot = True
++        self._last_read_error = False
+         for row in snapshot.get("health_cases") or []:
+             case_id = int(row.get("id", 0))
+             if case_id <= 0:
+diff --git a/v2/app/domain/data_migration.py b/v2/app/domain/data_migration.py
+index dc1f9bb..28c56d0 100644
+--- a/v2/app/domain/data_migration.py
++++ b/v2/app/domain/data_migration.py
+@@ -599,6 +599,25 @@ class ProfileMigrationService:
+             if marker_exists:
+                 raise MigrationError("暂存库含有意外产品身份标记；目标未提交。")
+             with store.connection:
++                # V1 business records and audit history are retained, but an
++                # imported profile must never carry active execution authority
++                # into the V2 product profile. Keep this normalization in the
++                # same transaction as the target identity and migration ledger.
++                for statement in (
++                    "UPDATE file_directory_grants SET enabled = 0 WHERE enabled <> 0",
++                    "UPDATE file_directories SET enabled = 0 WHERE enabled <> 0",
++                    "UPDATE permission_grants SET enabled = 0 WHERE enabled <> 0",
++                    "UPDATE application_targets SET enabled = 0 WHERE enabled <> 0",
++                    """UPDATE automation_rules
++                       SET enabled = 0, authorized_version = NULL,
++                           authorization_scope_json = NULL, enabled_at_utc = NULL
++                       WHERE enabled <> 0 OR authorized_version IS NOT NULL
++                          OR authorization_scope_json IS NOT NULL OR enabled_at_utc IS NOT NULL""",
++                    """UPDATE workflows
++                       SET enabled = 0, authorized_version = NULL
++                       WHERE enabled <> 0 OR authorized_version IS NOT NULL""",
++                ):
++                    store.connection.execute(statement)
+                 store.connection.execute(
+                     f"CREATE TABLE {_PRODUCT_MARKER}(schema_version INTEGER NOT NULL, workspace_id TEXT NOT NULL UNIQUE)"
+                 )
+diff --git a/v2/app/domain/settings_preferences.py b/v2/app/domain/settings_preferences.py
+index 7d8ce83..cd2c03a 100644
+--- a/v2/app/domain/settings_preferences.py
++++ b/v2/app/domain/settings_preferences.py
+@@ -353,6 +353,10 @@ class SettingsPreferenceService(QObject):
+     def closePaletteShortcut(self) -> str:
+         return self._close_palette_shortcut
+ 
++    @Property(str, notify=shortcutsChanged)
++    def shortcutStatusCode(self) -> str:
++        return self._shortcut_status_code
++
+     @Property(str, notify=shortcutsChanged)
+     def shortcutStatus(self) -> str:
+         return {
+diff --git a/v2/app/qml/components/ZDDateTimeFilterField.qml b/v2/app/qml/components/ZDDateTimeFilterField.qml
+index 07f7f30..138f4a5 100644
+--- a/v2/app/qml/components/ZDDateTimeFilterField.qml
++++ b/v2/app/qml/components/ZDDateTimeFilterField.qml
+@@ -126,6 +126,7 @@ Item {
+ 
+     function clearValue() {
+         dateSelected = false
++        timeText = initialTime
+         lastAcceptedValue = ""
+         validationMessage = ""
+         valueAccepted("")
+diff --git a/v2/app/qml/pages/AllFeaturesPage.qml b/v2/app/qml/pages/AllFeaturesPage.qml
+index 256f44f..2052db7 100644
+--- a/v2/app/qml/pages/AllFeaturesPage.qml
++++ b/v2/app/qml/pages/AllFeaturesPage.qml
+@@ -242,12 +242,12 @@ Item {
+             const connection = bridgeConnectionState(typeof shell === "undefined" ? null : shell,
+                                                      "deviceHistoryEnabled")
+             if (connection !== "ready") return connection
+-            const loading = bridgeBooleanFact(shell, "deviceHistoryLoading")
+-            const fresh = bridgeBooleanFact(shell, "deviceHistoryDataFresh")
+-            if (loading === null || fresh === null) return "unknown"
+-            if (loading || !fresh)
+-                return "unknown"
+-            return "ready"
++            const state = bridgeString(shell, "deviceHistoryStatusCode", "unknown")
++            if (state === "ready") return "ready"
++            if (["not_loaded", "loading", "stale"].indexOf(state) >= 0) return "partial"
++            if (state === "read_failed") return "failed"
++            if (state === "disconnected") return "disconnected"
++            return "unknown"
+         }
+         if (name === "device-report") {
+             const bridge = typeof deviceCore04 === "undefined" ? null : deviceCore04
+diff --git a/v2/app/qml/pages/SettingsPage.qml b/v2/app/qml/pages/SettingsPage.qml
+index f3185aa..fe9a6cd 100644
+--- a/v2/app/qml/pages/SettingsPage.qml
++++ b/v2/app/qml/pages/SettingsPage.qml
+@@ -192,6 +192,8 @@ Item {
+         const state = String(bridge.state || "unknown")
+         if (state === "failed")
+             return "最近一次设备自检或健康报告失败。"
++        if (state === "blocked")
++            return "设备页自检或健康报告当前被阻断，不能视为可用。"
+         if (state === "unknown")
+             return "设备自检状态待核验。"
+         if (state === "running" || state === "cancelling")
+@@ -204,6 +206,7 @@ Item {
+         if (!bridge || bridge.enabled !== true)
+             return Theme.Palette.textSubtle
+         return String(bridge.state || "unknown") === "failed"
++            || String(bridge.state || "unknown") === "blocked"
+             || String(bridge.state || "unknown") === "unknown"
+             ? Theme.Palette.warningStatus : Theme.Palette.infoText
+     }
+diff --git a/v2/app/qml/pages/WorkflowCenterPage.qml b/v2/app/qml/pages/WorkflowCenterPage.qml
+index d0f909b..98f8537 100644
+--- a/v2/app/qml/pages/WorkflowCenterPage.qml
++++ b/v2/app/qml/pages/WorkflowCenterPage.qml
+@@ -117,7 +117,9 @@ Item {
+         return ok
+     }
+     function selectSection(value) {
+-        if (["workflows", "editor", "preview"].indexOf(value) < 0)
++        if (value === "preview")
++            value = "workflows"
++        if (["workflows", "editor"].indexOf(value) < 0)
+             return false
+         selectedSection = value
+         return true
+@@ -378,8 +380,7 @@ Item {
+                         Layout.minimumWidth: 0
+                         Layout.maximumWidth: 420
+                         model: [{id:"workflows",label:"配置列表",compactLabel:"列表"},
+-                                {id:"editor",label:"编辑配置",compactLabel:"编辑"},
+-                                {id:"preview",label:"保存预览",compactLabel:"预览"}]
++                                {id:"editor",label:"编辑配置",compactLabel:"编辑"}]
+                         currentId: root.selectedSection
+                         objectPrefix: "workflowTab_"
+                         onSelected: function(id) { root.selectSection(id) }
+@@ -1136,22 +1137,6 @@ Item {
+                         }
+                     }
+                 }
+-                Item {
+-                    visible: root.selectedSection === "preview"
+-                    Layout.fillWidth: true
+-                    implicitHeight: previewSection.implicitHeight
+-                    ColumnLayout {
+-                        id: previewSection
+-                        anchors.left: parent.left
+-                        anchors.right: parent.right
+-                        StatusNotice {
+-                            objectName: "workflowApprovalUnavailable"
+-                            Layout.fillWidth: true
+-                            warning: true
+-                            text: "审批与执行未开放。保存仅生成停用、未经授权的工作流配置；不能启动或运行步骤。"
+-                        }
+-                    }
+-                }
+             }
+             Item { Layout.preferredHeight: root.selectedSection === "editor" ? 0 : 16 }
+         }
+@@ -1161,7 +1146,7 @@ Item {
+         id: workflowEditorActionBar
+         objectName: "workflowEditorActionBar"
+         fixed: true
+-        visible: root.selectedSection === "editor" || root.selectedSection === "preview"
++        visible: root.selectedSection === "editor"
+         anchors.left: parent.left
+         anchors.right: parent.right
+         anchors.bottom: parent.bottom
+diff --git a/v2/app/shell_bridge.py b/v2/app/shell_bridge.py
+index bcfeff1..28fe791 100644
+--- a/v2/app/shell_bridge.py
++++ b/v2/app/shell_bridge.py
+@@ -326,6 +326,10 @@ class ShellBridge(QObject):
+     def deviceHistoryStatus(self) -> str:
+         return self._device_history.status if self._device_history is not None else "当前会话未启用设备历史。"
+ 
++    @Property(str, notify=deviceHistoryChanged)
++    def deviceHistoryStatusCode(self) -> str:
++        return self._device_history.statusCode if self._device_history is not None else "disconnected"
++
+     @Property(str, notify=deviceHistoryChanged)
+     def deviceHistorySourceLabel(self) -> str:
+         return self._device_history.sourceLabel if self._device_history is not None else "当前模式未启用设备历史"

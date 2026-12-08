@@ -1,0 +1,530 @@
+{
+  "baseline_commit": "1bab50fd90efa363e60cf8144b639e768f0d676d",
+  "manifest_sha256": "fb5a49b909c8ac23bf196bde632c493f133283cd0c03f108f320149923500073",
+  "manifest_runner_sha256_canonical": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+  "approved_scope_count": 29,
+  "approved_node_count": 380,
+  "static_only_scope_count": 5,
+  "static_only_node_count": 1002,
+  "direct_consumers_of_modified_files": {
+    "references": 29,
+    "unique_files": 7,
+    "unique_scopes": 17,
+    "unique_scope_nodes": 246,
+    "approved_references": 29,
+    "static_only_references": 0
+  },
+  "direct_consumers_by_file": {
+    "v2/app/domain/data_migration.py": [
+      {
+        "scope": "final_batch01",
+        "execution": "approved",
+        "nodes": 11,
+        "expected_sha256": "62ec555dd3ad751a1c1a8dcdff208c441ebaba31f83711c64380f9ad71b58501"
+      }
+    ],
+    "v2/app/domain/settings_preferences.py": [
+      {
+        "scope": "product_realuse10",
+        "execution": "approved",
+        "nodes": 13,
+        "expected_sha256": "0495e55001f380d2fdf1b5470f6eeab604b9322cb54ec3f4e800dfd432e6f0cd"
+      },
+      {
+        "scope": "final_batch01",
+        "execution": "approved",
+        "nodes": 11,
+        "expected_sha256": "0495e55001f380d2fdf1b5470f6eeab604b9322cb54ec3f4e800dfd432e6f0cd"
+      }
+    ],
+    "v2/app/device_history_bridge.py": [
+      {
+        "scope": "product_realuse09",
+        "execution": "approved",
+        "nodes": 10,
+        "expected_sha256": "4780450a219f915ea1f49991c652aeea6c94c592d4c2fcd66e73ed833467aa8d"
+      }
+    ],
+    "v2/app/shell_bridge.py": [
+      {
+        "scope": "skill_core01",
+        "execution": "approved",
+        "nodes": 20,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "skill_core02",
+        "execution": "approved",
+        "nodes": 21,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "gui_closure04",
+        "execution": "approved",
+        "nodes": 21,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "function_closure01",
+        "execution": "approved",
+        "nodes": 12,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "function_closure02",
+        "execution": "approved",
+        "nodes": 17,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "function_closure03",
+        "execution": "approved",
+        "nodes": 20,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "function_closure04",
+        "execution": "approved",
+        "nodes": 18,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "function_closure05",
+        "execution": "approved",
+        "nodes": 15,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "product_realuse01",
+        "execution": "approved",
+        "nodes": 7,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "product_realuse04",
+        "execution": "approved",
+        "nodes": 9,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "product_realuse06",
+        "execution": "approved",
+        "nodes": 9,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "product_realuse09",
+        "execution": "approved",
+        "nodes": 10,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "product_realuse10",
+        "execution": "approved",
+        "nodes": 13,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "product_realuse14",
+        "execution": "approved",
+        "nodes": 9,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      },
+      {
+        "scope": "final_batch01",
+        "execution": "approved",
+        "nodes": 11,
+        "expected_sha256": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5"
+      }
+    ],
+    "v2/app/qml/pages/AllFeaturesPage.qml": [
+      {
+        "scope": "gui_closure04",
+        "execution": "approved",
+        "nodes": 21,
+        "expected_sha256": "81143896257659955e974bc0da9daa3e03f9e13f8b1db459f8d592eacc6b5550"
+      }
+    ],
+    "v2/app/qml/pages/WorkflowCenterPage.qml": [
+      {
+        "scope": "gui_closure04",
+        "execution": "approved",
+        "nodes": 21,
+        "expected_sha256": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c"
+      },
+      {
+        "scope": "function_closure02",
+        "execution": "approved",
+        "nodes": 17,
+        "expected_sha256": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c"
+      },
+      {
+        "scope": "function_closure03",
+        "execution": "approved",
+        "nodes": 20,
+        "expected_sha256": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c"
+      },
+      {
+        "scope": "product_realuse12",
+        "execution": "approved",
+        "nodes": 11,
+        "expected_sha256": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c"
+      },
+      {
+        "scope": "product_realuse13",
+        "execution": "approved",
+        "nodes": 23,
+        "expected_sha256": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c"
+      },
+      {
+        "scope": "product_realuse14",
+        "execution": "approved",
+        "nodes": 9,
+        "expected_sha256": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c"
+      }
+    ],
+    "v2/app/qml/components/ZDDateTimeFilterField.qml": [],
+    "v2/app/qml/pages/SettingsPage.qml": [
+      {
+        "scope": "gui_closure04",
+        "execution": "approved",
+        "nodes": 21,
+        "expected_sha256": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c"
+      },
+      {
+        "scope": "product_realuse10",
+        "execution": "approved",
+        "nodes": 13,
+        "expected_sha256": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c"
+      },
+      {
+        "scope": "final_batch01",
+        "execution": "approved",
+        "nodes": 11,
+        "expected_sha256": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c"
+      }
+    ]
+  },
+  "affected_scope_nodes_deduplicated": 246,
+  "whole_manifest_stale_before": {
+    "approved": {
+      "references": 211,
+      "unique_files": 53,
+      "unique_scopes": 25,
+      "unique_scope_nodes": 328,
+      "approved_references": 211,
+      "static_only_references": 0
+    },
+    "static_only_locked": {
+      "references": 11,
+      "unique_files": 11,
+      "unique_scopes": 1,
+      "unique_scope_nodes": 80,
+      "approved_references": 0,
+      "static_only_references": 11
+    }
+  },
+  "whole_manifest_stale_after": {
+    "approved": {
+      "references": 230,
+      "unique_files": 57,
+      "unique_scopes": 25,
+      "unique_scope_nodes": 328,
+      "approved_references": 230,
+      "static_only_references": 0
+    },
+    "static_only_locked": {
+      "references": 11,
+      "unique_files": 11,
+      "unique_scopes": 1,
+      "unique_scope_nodes": 80,
+      "approved_references": 0,
+      "static_only_references": 11
+    }
+  },
+  "newly_stale_references_from_this_diff": {
+    "approved": {
+      "references": 19,
+      "unique_files": 4,
+      "unique_scopes": 15,
+      "unique_scope_nodes": 212,
+      "approved_references": 19,
+      "static_only_references": 0
+    },
+    "static_only_locked": {
+      "references": 0,
+      "unique_files": 0,
+      "unique_scopes": 0,
+      "unique_scope_nodes": 0,
+      "approved_references": 0,
+      "static_only_references": 0
+    }
+  },
+  "modified_file_pin_diffs": [
+    {
+      "scope": "skill_core01",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "skill_core02",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "gui_closure04",
+      "path": "v2/app/qml/pages/AllFeaturesPage.qml",
+      "expected": "81143896257659955e974bc0da9daa3e03f9e13f8b1db459f8d592eacc6b5550",
+      "baseline_actual": "8e759d10435a128400fa16f6e52d42187b3d16a36dca49cc1d91b246d18f4327",
+      "current_actual": "c4bdcd9c0ee2a507ab79341f4f2cb2512fd3a6a2545add8b625504111564badd",
+      "was_already_stale": true,
+      "is_stale_now": true
+    },
+    {
+      "scope": "gui_closure04",
+      "path": "v2/app/qml/pages/SettingsPage.qml",
+      "expected": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c",
+      "baseline_actual": "2f6a715046c03bf970a599cf117a90887d3ca2f393dc965ab0ebc009a5684550",
+      "current_actual": "3cf240af9b8ed0f366d74ce29c72d61a2ed294ca46412e6df895ab9a6c002757",
+      "was_already_stale": true,
+      "is_stale_now": true
+    },
+    {
+      "scope": "gui_closure04",
+      "path": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "baseline_actual": "87aab28b02bbde97b0675104b726b029c8a6e100e3a5a47d8064382a078bee82",
+      "current_actual": "113cfd6b1c6a8fed38862e1d530da7d75c61a08a9d2e031c2e454a569cf05d91",
+      "was_already_stale": true,
+      "is_stale_now": true
+    },
+    {
+      "scope": "gui_closure04",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "function_closure01",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "function_closure02",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "function_closure02",
+      "path": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "baseline_actual": "87aab28b02bbde97b0675104b726b029c8a6e100e3a5a47d8064382a078bee82",
+      "current_actual": "113cfd6b1c6a8fed38862e1d530da7d75c61a08a9d2e031c2e454a569cf05d91",
+      "was_already_stale": true,
+      "is_stale_now": true
+    },
+    {
+      "scope": "function_closure03",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "function_closure03",
+      "path": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "baseline_actual": "87aab28b02bbde97b0675104b726b029c8a6e100e3a5a47d8064382a078bee82",
+      "current_actual": "113cfd6b1c6a8fed38862e1d530da7d75c61a08a9d2e031c2e454a569cf05d91",
+      "was_already_stale": true,
+      "is_stale_now": true
+    },
+    {
+      "scope": "function_closure04",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "function_closure05",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse01",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse04",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse06",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse09",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse09",
+      "path": "v2/app/device_history_bridge.py",
+      "expected": "4780450a219f915ea1f49991c652aeea6c94c592d4c2fcd66e73ed833467aa8d",
+      "baseline_actual": "4780450a219f915ea1f49991c652aeea6c94c592d4c2fcd66e73ed833467aa8d",
+      "current_actual": "b01a016bc3a5603bf9e1183e74f272ac984e84654d204015966b69c9ff820dd5",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse10",
+      "path": "v2/app/domain/settings_preferences.py",
+      "expected": "0495e55001f380d2fdf1b5470f6eeab604b9322cb54ec3f4e800dfd432e6f0cd",
+      "baseline_actual": "0495e55001f380d2fdf1b5470f6eeab604b9322cb54ec3f4e800dfd432e6f0cd",
+      "current_actual": "2e947769ab60f4715c986b4a8343b8b516bffc0d13d5146b13baae3a89305aeb",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse10",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse10",
+      "path": "v2/app/qml/pages/SettingsPage.qml",
+      "expected": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c",
+      "baseline_actual": "2f6a715046c03bf970a599cf117a90887d3ca2f393dc965ab0ebc009a5684550",
+      "current_actual": "3cf240af9b8ed0f366d74ce29c72d61a2ed294ca46412e6df895ab9a6c002757",
+      "was_already_stale": true,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse12",
+      "path": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "baseline_actual": "87aab28b02bbde97b0675104b726b029c8a6e100e3a5a47d8064382a078bee82",
+      "current_actual": "113cfd6b1c6a8fed38862e1d530da7d75c61a08a9d2e031c2e454a569cf05d91",
+      "was_already_stale": true,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse13",
+      "path": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "baseline_actual": "87aab28b02bbde97b0675104b726b029c8a6e100e3a5a47d8064382a078bee82",
+      "current_actual": "113cfd6b1c6a8fed38862e1d530da7d75c61a08a9d2e031c2e454a569cf05d91",
+      "was_already_stale": true,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse14",
+      "path": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "baseline_actual": "87aab28b02bbde97b0675104b726b029c8a6e100e3a5a47d8064382a078bee82",
+      "current_actual": "113cfd6b1c6a8fed38862e1d530da7d75c61a08a9d2e031c2e454a569cf05d91",
+      "was_already_stale": true,
+      "is_stale_now": true
+    },
+    {
+      "scope": "product_realuse14",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "final_batch01",
+      "path": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "baseline_actual": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "current_actual": "dddc5f8cccc6a1b9715ea306d1befd6425c3a383dcdc1e911e6b4b0ed10ccb9f",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "final_batch01",
+      "path": "v2/app/domain/data_migration.py",
+      "expected": "62ec555dd3ad751a1c1a8dcdff208c441ebaba31f83711c64380f9ad71b58501",
+      "baseline_actual": "62ec555dd3ad751a1c1a8dcdff208c441ebaba31f83711c64380f9ad71b58501",
+      "current_actual": "efa68ae24c38ce5890d48d4ab24b6cbcc15dd97e97b0005d12776aacdfec8690",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "final_batch01",
+      "path": "v2/app/domain/settings_preferences.py",
+      "expected": "0495e55001f380d2fdf1b5470f6eeab604b9322cb54ec3f4e800dfd432e6f0cd",
+      "baseline_actual": "0495e55001f380d2fdf1b5470f6eeab604b9322cb54ec3f4e800dfd432e6f0cd",
+      "current_actual": "2e947769ab60f4715c986b4a8343b8b516bffc0d13d5146b13baae3a89305aeb",
+      "was_already_stale": false,
+      "is_stale_now": true
+    },
+    {
+      "scope": "final_batch01",
+      "path": "v2/app/qml/pages/SettingsPage.qml",
+      "expected": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c",
+      "baseline_actual": "2f6a715046c03bf970a599cf117a90887d3ca2f393dc965ab0ebc009a5684550",
+      "current_actual": "3cf240af9b8ed0f366d74ce29c72d61a2ed294ca46412e6df895ab9a6c002757",
+      "was_already_stale": true,
+      "is_stale_now": true
+    }
+  ],
+  "limits": [
+    "Read-only manifest/source hash comparison; no Pin or manifest was modified.",
+    "No formal tests or EE01/static_only scopes were run."
+  ]
+}

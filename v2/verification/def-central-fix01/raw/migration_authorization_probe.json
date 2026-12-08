@@ -1,0 +1,195 @@
+{
+  "probe": "synthetic-only; no user profile or executable used",
+  "qt_import_shim": "only supports importing Qt-decorated JSON validators; no Qt runtime evidence",
+  "temporary_root": "C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{8e180977-ba15-4f32-85ac-45c865578cc9}\\Temp\\ZV2-DEF-CENTRAL-FIX01-MIGRATION-j_67dyhr",
+  "synthetic_source_facts": {
+    "row_counts": {
+      "workspaces": 1,
+      "workspace_items": 0,
+      "file_directories": 2,
+      "file_directory_grants": 6,
+      "application_targets": 2,
+      "permission_grants": 2,
+      "permission_audit": 12,
+      "workflows": 2,
+      "workflow_versions": 2,
+      "workflow_config_events": 2,
+      "automation_rules": 2,
+      "automation_rule_audit": 2
+    },
+    "active_authority_before": {
+      "file_directories": 1,
+      "file_directory_grants": 2,
+      "application_targets": 1,
+      "permission_grants": 1,
+      "automation_rules": 1,
+      "workflows": 1
+    },
+    "historical_counts": {
+      "permission_audit": 12,
+      "workflow_versions": 2,
+      "workflow_config_events": 2,
+      "automation_rule_audit": 2
+    },
+    "profile_types": [
+      "active",
+      "disabled",
+      "mixed grants"
+    ]
+  },
+  "baseline_red": {
+    "source_commit": "6cffd037a26361293babe69db6530e4969c3015f",
+    "migration_success": true,
+    "migration_state": "migrated",
+    "source_sha256_before": "cc4b3cd6aa948d305c7d91315e43d82976620aa859a3250e6e525330e9f3adbe",
+    "source_sha256_after": "cc4b3cd6aa948d305c7d91315e43d82976620aa859a3250e6e525330e9f3adbe",
+    "source_unchanged": true,
+    "active_authority_after": {
+      "file_directories": 1,
+      "file_directory_grants": 2,
+      "application_targets": 1,
+      "permission_grants": 1,
+      "automation_rules": 1,
+      "workflows": 1,
+      "automation_rule_authorization_fields": 1,
+      "workflow_authorized_versions": 1
+    },
+    "business_and_audit_counts_preserved": true
+  },
+  "green": {
+    "migration_result": {
+      "success": true,
+      "state": "migrated",
+      "artifact_count": 1,
+      "message": "迁移已提交；来源保持不变，目标数据库及备份已独立核验。"
+    },
+    "active_authority_after": {
+      "file_directories": 0,
+      "file_directory_grants": 0,
+      "application_targets": 0,
+      "permission_grants": 0,
+      "automation_rules": 0,
+      "workflows": 0,
+      "automation_rule_authorization_fields": 0,
+      "workflow_authorized_versions": 0
+    },
+    "business_and_audit_counts_preserved": true,
+    "row_counts_before": {
+      "workspaces": 1,
+      "workspace_items": 0,
+      "file_directories": 2,
+      "file_directory_grants": 6,
+      "application_targets": 2,
+      "permission_grants": 2,
+      "permission_audit": 12,
+      "workflows": 2,
+      "workflow_versions": 2,
+      "workflow_config_events": 2,
+      "automation_rules": 2,
+      "automation_rule_audit": 2
+    },
+    "row_counts_after": {
+      "workspaces": 1,
+      "workspace_items": 0,
+      "file_directories": 2,
+      "file_directory_grants": 6,
+      "application_targets": 2,
+      "permission_grants": 2,
+      "permission_audit": 12,
+      "workflows": 2,
+      "workflow_versions": 2,
+      "workflow_config_events": 2,
+      "automation_rules": 2,
+      "automation_rule_audit": 2
+    },
+    "sqlite_quick_check": [
+      "ok"
+    ],
+    "file_search_skill_enabled_preserved": 1,
+    "source_sha256_before": "cc4b3cd6aa948d305c7d91315e43d82976620aa859a3250e6e525330e9f3adbe",
+    "source_sha256_after": "cc4b3cd6aa948d305c7d91315e43d82976620aa859a3250e6e525330e9f3adbe",
+    "source_unchanged": true
+  },
+  "real_permission_guards": {
+    "directory_search_denials": [
+      {
+        "directory_id": 1,
+        "denied": true,
+        "reason": "授权目录不存在或已停用"
+      },
+      {
+        "directory_id": 2,
+        "denied": true,
+        "reason": "授权目录不存在或已停用"
+      }
+    ],
+    "application_launch_denial": {
+      "denied": true,
+      "reason": "没有针对该应用路径的有效授权"
+    },
+    "workflow_start_denial": {
+      "denied": true,
+      "reason": "工作流未启用或当前版本尚未由用户确认"
+    },
+    "workflow_run_count_before": 0,
+    "workflow_run_count_after": 0,
+    "automation_runtime_needed": false,
+    "no_program_started": true,
+    "no_filesystem_search_started": true,
+    "no_workflow_worker_started": true
+  },
+  "grant_layer_guard": {
+    "parent_directory_enabled_only_in_disposable_copy": true,
+    "specific_search_grant_still_disabled": true,
+    "denial_reason": "没有该技能对应的有效目录授权"
+  },
+  "repeat_migration": {
+    "blocked_without_overwrite": true,
+    "message": "V2 产品资料已存在；为避免覆盖或合并错误，当前迁移只接受新建档案。"
+  },
+  "transaction_failure_recovery": {
+    "result": {
+      "success": false,
+      "state": "failed",
+      "message": "迁移未完成；来源未修改，临时目标没有接管产品目录。",
+      "failure_phase": "migrate_schema",
+      "failure_kind": "IntegrityError",
+      "failure_artifact": "super-brain.sqlite3",
+      "failure_operation": null,
+      "failure_source_exists": null,
+      "failure_parent_exists": null,
+      "failure_path_length": null,
+      "failure_winerror": null,
+      "failure_code": "SQLITE_CONSTRAINT_TRIGGER"
+    },
+    "rollback_facts": {
+      "owner_before_migration": {
+        "exists": true,
+        "value": "8d14a6e3b8ca4c2c8409f8206f476d9e"
+      },
+      "owner_after_migration_error": {
+        "exists": true,
+        "value": "8d14a6e3b8ca4c2c8409f8206f476d9e"
+      },
+      "active_facts_after_transaction_abort": {
+        "file_directories": 1,
+        "file_directory_grants": 2,
+        "application_targets": 1,
+        "permission_grants": 1,
+        "automation_rules": 1,
+        "workflows": 1,
+        "automation_rule_authorization_fields": 1,
+        "workflow_authorized_versions": 1
+      },
+      "marker_absent": true,
+      "ledger_absent": true,
+      "exception": "IntegrityError"
+    },
+    "source_sha256_unchanged": true,
+    "target_absent": true,
+    "migration_lock_absent": true,
+    "owned_stage_remaining": [],
+    "owned_stage_cleaned": true,
+    "owned_stage_details": []
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "def08_search_junction_6cffd037": {
+    "junction_created": true,
+    "hits": [
+      "doc_a.txt"
+    ],
+    "doc_a_found": true,
+    "secret_leaked": false,
+    "skipped_links": 1,
+    "errors": []
+  },
+  "def12_workflow_step_summary": {
+    "step_summary": "核对工作空间、等待人工审批、按授权启动工作空间、设备状态摘要、未知步骤类型",
+    "category": "combined",
+    "step_count": 5,
+    "supported": false
+  },
+  "def12_coordination_conditions": {
+    "valid_combo": "设备状态：正常状态；供电状态：已接电；任务队列拥挤：否；已配置目标：是",
+    "empty_obj": "未附加条件",
+    "unknown_key": "供电状态：未接电；未识别条件 1 项，需核查",
+    "unknown_val": "设备状态：未知，需核查；供电状态：未知，需核查；任务队列拥挤：未知，需核查",
+    "array": "未识别条件 1 项，需核查",
+    "null": "条件信息无法核实"
+  },
+  "def13_settings_blocked_state": {
+    "diagnosticsStatus_when_blocked": "设备页自检与健康报告服务已接入。",
+    "diagnosticsStatusColor_when_blocked": "PySide6.QtGui.QColor.fromRgbF(0.078431, 0.372549, 0.533333, 1.000000)"
+  }
+}

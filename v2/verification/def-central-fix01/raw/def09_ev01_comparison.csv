@@ -1,0 +1,6 @@
+﻿id,single_changed_fact,normal_input,fault_input,normal_qml_state,fault_qml_state,evidence_source
+shortcut_loaded_vs_corrupt,preferences.shortcutStatusCode,loaded,corrupt,ready,failed,actual SettingsPreferenceService.load() against isolated valid/corrupt files
+shortcut_missing_vs_loaded,preferences.shortcutStatusCode,missing,loaded,ready,ready,actual SettingsPreferenceService.load() against missing and valid isolated files
+device_history_not_loaded_vs_read_failed,shell.deviceHistoryStatusCode,not_loaded,read_failed,partial,failed,actual DeviceHistoryBridge statusCode; failure delivered through worker-finished error path
+device_history_ready_vs_read_failed,shell.deviceHistoryStatusCode,ready,read_failed,ready,failed,actual DeviceHistoryBridge successful completion and worker error completion
+file_task_history_connected_vs_disconnected,FileTaskHistoryBridge connection availability,"{""enabled"": true, ""status"": ""本次临时会话还没有可显示的文件搜索或预览记录。""}","{""enabled"": false, ""status"": ""文件历史仅在显式临时文件实验中可用；当前模式没有读取文件任务记录。""}",ready,disconnected,actual FileTaskHistoryBridge with isolated adapter versus no adapter

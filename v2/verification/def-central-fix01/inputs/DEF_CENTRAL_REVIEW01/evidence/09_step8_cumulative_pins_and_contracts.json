@@ -1,0 +1,727 @@
+{
+  "anchors": {
+    "test_scopes_sha256": "fb5a49b909c8ac23bf196bde632c493f133283cd0c03f108f320149923500073",
+    "approved_nodes_sha256": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268",
+    "approved_nodes_expected": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268",
+    "approved_nodes_match": true,
+    "runner_sha256_raw": "624afeccbeee4b5454bff12c5c8653b0195b4eb429e4f8100fdd4050f397ea2a",
+    "runner_sha256_canonical": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+    "runner_canonical_expected": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+    "runner_canonical_match": true,
+    "safety_plugin_sha256": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d",
+    "safety_plugin_expected": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d",
+    "safety_plugin_match": true
+  },
+  "totals": {
+    "approved_scopes": 29,
+    "approved_nodes": 380,
+    "static_only_scopes": 5,
+    "static_only_nodes": 1002,
+    "v09_occurrences_in_test_scopes": 11,
+    "v09_lines": [
+      "\"@v09/tests/test_contracts.py\": \"e47203db87484c4b3804b6e6b6bf62b72bb6944adb7164dc1e095cebb137616e\",",
+      "\"@v09/tests/test_durable_journal_spike.py\": \"cd028c8804a8fe525ddd0ccd250a92efc6bb984a89c9406ce66c510db8888117\",",
+      "\"@v09/tests/test_golden_contracts.py\": \"35c948caf75b71408d349c92e4a6bc5e806159275a10e2ebff2d070692bbccfd\",",
+      "\"@v09/tests/test_preview_freshness_v07.py\": \"0b3d510a7fdc7b1f2ac559cc432e89fa7af76fb5cc0e81572c376740334e030e\",",
+      "\"@v09/tests/test_preview_guard_v06.py\": \"570b2b5da066f9938fd456b1fe8fcc90a59b7f1d7f7b2791e228eed5bc2ad8dc\",",
+      "\"@v09/tests/test_sandbox_file_spike.py\": \"fd3d92bf13bac34d208dd75615b8e624e1a006621d478f7aaab572ddbc0b09a0\",",
+      "\"@v09/tests/test_source_structure.py\": \"077364437073f03561555e7c9174f0f02170deb8bb83c60686ef512da1e6c1e5\",",
+      "\"@v09/tests/test_v08_sqlite_handle_cleanup.py\": \"8c127bdf847c26946f73d83801d554dc81e5dd7f2bbb827e6d0c238c51558158\",",
+      "\"@v09/tests/test_v09_qml_smoke_static.py\": \"be0ac21edb56891cc13ffa56f3b8d19f0a5ede7aceb61f7a19ff3c7cea23adb3\",",
+      "\"@v09/tests/test_windows_ntfs_v08_gate.py\": \"5161f63513e1f3eb7da0dcd57ac701f4c7b2649f6b4503fbca914eaddfd2a00e\",",
+      "\"@v09/tests/test_windows_v05_static.py\": \"ea720547ab5f5baedfbe7a1a785312492e40d9eb6a890ee4380f867efac09626\""
+    ],
+    "v03b_search_directory_calls": 6,
+    "v03b_calls": [
+      {
+        "line": 154,
+        "text": "report = search_directory("
+      },
+      {
+        "line": 166,
+        "text": "all_matches = search_directory("
+      },
+      {
+        "line": 170,
+        "text": "next_page = search_directory("
+      },
+      {
+        "line": 184,
+        "text": "cancelled = search_directory("
+      },
+      {
+        "line": 190,
+        "text": "bounded = search_directory("
+      },
+      {
+        "line": 206,
+        "text": "report = search_directory("
+      }
+    ]
+  },
+  "pins_at_review03_4ee3dee9": {
+    "mismatched_scope_count": 25,
+    "mismatched_node_count": 328,
+    "unique_mismatched_files": 51,
+    "mismatched_pin_rows": 207,
+    "matched_pin_rows": 320,
+    "v09_pin_count": 0,
+    "v09_pins": [],
+    "mismatched_files_sorted": [
+      "src/super_brain/file_operations.py",
+      "src/super_brain/permissions.py",
+      "src/super_brain/personal_knowledge.py",
+      "src/super_brain/tasking.py",
+      "v2/app/clipboard_read_bridge.py",
+      "v2/app/device_monitor_bridge.py",
+      "v2/app/domain/file_search.py",
+      "v2/app/domain/persistent_app_workspace.py",
+      "v2/app/domain/personal_knowledge_lab.py",
+      "v2/app/domain/scenario_insight_lab.py",
+      "v2/app/domain/ui_feature_commands.py",
+      "v2/app/domain/workflow_center_lab.py",
+      "v2/app/domain/workspace_core.py",
+      "v2/app/file_rename_preview_bridge.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/components/SectionCard.qml",
+      "v2/app/qml/components/Sidebar.qml",
+      "v2/app/qml/components/TopBar.qml",
+      "v2/app/qml/components/ZDButton.qml",
+      "v2/app/qml/components/ZDComboBox.qml",
+      "v2/app/qml/components/ZDDialog.qml",
+      "v2/app/qml/components/ZDIcon.qml",
+      "v2/app/qml/components/ZDNavItem.qml",
+      "v2/app/qml/components/ZDTextField.qml",
+      "v2/app/qml/pages/AllFeaturesPage.qml",
+      "v2/app/qml/pages/AppsPage.qml",
+      "v2/app/qml/pages/AutomationPage.qml",
+      "v2/app/qml/pages/ClipboardPage.qml",
+      "v2/app/qml/pages/CoordinationPage.qml",
+      "v2/app/qml/pages/DeviceHealthPanel.qml",
+      "v2/app/qml/pages/DeviceLivePanel.qml",
+      "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+      "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      "v2/app/qml/pages/FavoritesPage.qml",
+      "v2/app/qml/pages/FeatureCatalog.js",
+      "v2/app/qml/pages/FilesPage.qml",
+      "v2/app/qml/pages/HomePage.qml",
+      "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "v2/app/qml/pages/QuickControlPage.qml",
+      "v2/app/qml/pages/SettingsPage.qml",
+      "v2/app/qml/pages/SkillsCatalogPage.qml",
+      "v2/app/qml/pages/WindowSwitchPage.qml",
+      "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "v2/app/qml/theme/Palette.qml",
+      "v2/app/scenario_insight_bridge.py",
+      "v2/app/workflow_center_bridge.py",
+      "v2/app/workspace_core_bridge.py",
+      "v2/tools/test_runner.py"
+    ],
+    "mismatched_scopes": {
+      "final_batch01": {
+        "node_count": 11,
+        "mismatch_count": 12
+      },
+      "function_closure01": {
+        "node_count": 12,
+        "mismatch_count": 3
+      },
+      "function_closure02": {
+        "node_count": 17,
+        "mismatch_count": 6
+      },
+      "function_closure03": {
+        "node_count": 20,
+        "mismatch_count": 6
+      },
+      "function_closure04": {
+        "node_count": 18,
+        "mismatch_count": 6
+      },
+      "function_closure05": {
+        "node_count": 15,
+        "mismatch_count": 6
+      },
+      "gui_closure04": {
+        "node_count": 21,
+        "mismatch_count": 35
+      },
+      "product_realuse01": {
+        "node_count": 7,
+        "mismatch_count": 6
+      },
+      "product_realuse02": {
+        "node_count": 8,
+        "mismatch_count": 8
+      },
+      "product_realuse02_fix01": {
+        "node_count": 6,
+        "mismatch_count": 3
+      },
+      "product_realuse03": {
+        "node_count": 11,
+        "mismatch_count": 6
+      },
+      "product_realuse04": {
+        "node_count": 9,
+        "mismatch_count": 8
+      },
+      "product_realuse05": {
+        "node_count": 7,
+        "mismatch_count": 8
+      },
+      "product_realuse06": {
+        "node_count": 9,
+        "mismatch_count": 10
+      },
+      "product_realuse07": {
+        "node_count": 17,
+        "mismatch_count": 12
+      },
+      "product_realuse08": {
+        "node_count": 10,
+        "mismatch_count": 8
+      },
+      "product_realuse09": {
+        "node_count": 10,
+        "mismatch_count": 6
+      },
+      "product_realuse10": {
+        "node_count": 13,
+        "mismatch_count": 14
+      },
+      "product_realuse11": {
+        "node_count": 17,
+        "mismatch_count": 3
+      },
+      "product_realuse12": {
+        "node_count": 11,
+        "mismatch_count": 7
+      },
+      "product_realuse13": {
+        "node_count": 23,
+        "mismatch_count": 9
+      },
+      "product_realuse14": {
+        "node_count": 9,
+        "mismatch_count": 11
+      },
+      "skill_core01": {
+        "node_count": 20,
+        "mismatch_count": 5
+      },
+      "skill_core02": {
+        "node_count": 21,
+        "mismatch_count": 4
+      },
+      "skill_visible_fix01": {
+        "node_count": 6,
+        "mismatch_count": 5
+      }
+    }
+  },
+  "pins_at_def14_6cffd037": {
+    "mismatched_scope_count": 25,
+    "mismatched_node_count": 328,
+    "unique_mismatched_files": 53,
+    "mismatched_pin_rows": 211,
+    "matched_pin_rows": 316,
+    "v09_pin_count": 0,
+    "v09_pins": [],
+    "mismatched_files_sorted": [
+      "src/super_brain/file_operations.py",
+      "src/super_brain/permissions.py",
+      "src/super_brain/personal_knowledge.py",
+      "src/super_brain/tasking.py",
+      "v2/app/clipboard_read_bridge.py",
+      "v2/app/device_monitor_bridge.py",
+      "v2/app/domain/favorites.py",
+      "v2/app/domain/file_search.py",
+      "v2/app/domain/persistent_app_workspace.py",
+      "v2/app/domain/personal_knowledge_lab.py",
+      "v2/app/domain/scenario_insight_lab.py",
+      "v2/app/domain/ui_feature_commands.py",
+      "v2/app/domain/workflow_center_lab.py",
+      "v2/app/domain/workspace_associations.py",
+      "v2/app/domain/workspace_core.py",
+      "v2/app/file_rename_preview_bridge.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/components/SectionCard.qml",
+      "v2/app/qml/components/Sidebar.qml",
+      "v2/app/qml/components/TopBar.qml",
+      "v2/app/qml/components/ZDButton.qml",
+      "v2/app/qml/components/ZDComboBox.qml",
+      "v2/app/qml/components/ZDDialog.qml",
+      "v2/app/qml/components/ZDIcon.qml",
+      "v2/app/qml/components/ZDNavItem.qml",
+      "v2/app/qml/components/ZDTextField.qml",
+      "v2/app/qml/pages/AllFeaturesPage.qml",
+      "v2/app/qml/pages/AppsPage.qml",
+      "v2/app/qml/pages/AutomationPage.qml",
+      "v2/app/qml/pages/ClipboardPage.qml",
+      "v2/app/qml/pages/CoordinationPage.qml",
+      "v2/app/qml/pages/DeviceHealthPanel.qml",
+      "v2/app/qml/pages/DeviceLivePanel.qml",
+      "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+      "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      "v2/app/qml/pages/FavoritesPage.qml",
+      "v2/app/qml/pages/FeatureCatalog.js",
+      "v2/app/qml/pages/FilesPage.qml",
+      "v2/app/qml/pages/HomePage.qml",
+      "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "v2/app/qml/pages/QuickControlPage.qml",
+      "v2/app/qml/pages/SettingsPage.qml",
+      "v2/app/qml/pages/SkillsCatalogPage.qml",
+      "v2/app/qml/pages/WindowSwitchPage.qml",
+      "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "v2/app/qml/theme/Palette.qml",
+      "v2/app/scenario_insight_bridge.py",
+      "v2/app/workflow_center_bridge.py",
+      "v2/app/workspace_core_bridge.py",
+      "v2/tools/test_runner.py"
+    ],
+    "mismatched_scopes": {
+      "final_batch01": {
+        "node_count": 11,
+        "mismatch_count": 13
+      },
+      "function_closure01": {
+        "node_count": 12,
+        "mismatch_count": 3
+      },
+      "function_closure02": {
+        "node_count": 17,
+        "mismatch_count": 6
+      },
+      "function_closure03": {
+        "node_count": 20,
+        "mismatch_count": 6
+      },
+      "function_closure04": {
+        "node_count": 18,
+        "mismatch_count": 6
+      },
+      "function_closure05": {
+        "node_count": 15,
+        "mismatch_count": 6
+      },
+      "gui_closure04": {
+        "node_count": 21,
+        "mismatch_count": 35
+      },
+      "product_realuse01": {
+        "node_count": 7,
+        "mismatch_count": 6
+      },
+      "product_realuse02": {
+        "node_count": 8,
+        "mismatch_count": 8
+      },
+      "product_realuse02_fix01": {
+        "node_count": 6,
+        "mismatch_count": 3
+      },
+      "product_realuse03": {
+        "node_count": 11,
+        "mismatch_count": 7
+      },
+      "product_realuse04": {
+        "node_count": 9,
+        "mismatch_count": 8
+      },
+      "product_realuse05": {
+        "node_count": 7,
+        "mismatch_count": 8
+      },
+      "product_realuse06": {
+        "node_count": 9,
+        "mismatch_count": 10
+      },
+      "product_realuse07": {
+        "node_count": 17,
+        "mismatch_count": 12
+      },
+      "product_realuse08": {
+        "node_count": 10,
+        "mismatch_count": 8
+      },
+      "product_realuse09": {
+        "node_count": 10,
+        "mismatch_count": 6
+      },
+      "product_realuse10": {
+        "node_count": 13,
+        "mismatch_count": 16
+      },
+      "product_realuse11": {
+        "node_count": 17,
+        "mismatch_count": 3
+      },
+      "product_realuse12": {
+        "node_count": 11,
+        "mismatch_count": 7
+      },
+      "product_realuse13": {
+        "node_count": 23,
+        "mismatch_count": 9
+      },
+      "product_realuse14": {
+        "node_count": 9,
+        "mismatch_count": 11
+      },
+      "skill_core01": {
+        "node_count": 20,
+        "mismatch_count": 5
+      },
+      "skill_core02": {
+        "node_count": 21,
+        "mismatch_count": 4
+      },
+      "skill_visible_fix01": {
+        "node_count": 6,
+        "mismatch_count": 5
+      }
+    }
+  },
+  "newly_mismatched_since_review03": [
+    [
+      "final_batch01",
+      "v2/app/domain/favorites.py"
+    ],
+    [
+      "product_realuse03",
+      "v2/app/domain/workspace_associations.py"
+    ],
+    [
+      "product_realuse10",
+      "v2/app/domain/favorites.py"
+    ],
+    [
+      "product_realuse10",
+      "v2/app/domain/workspace_associations.py"
+    ]
+  ],
+  "fixed_since_review03": [],
+  "per_def_impact": {
+    "DEF-09": {
+      "files_changed": [
+        "v2/app/domain/favorites.py",
+        "v2/app/domain/ui_feature_commands.py",
+        "v2/app/qml/pages/AllFeaturesPage.qml",
+        "v2/app/qml/pages/FeatureCatalog.js"
+      ],
+      "direct_pin_refs": 7,
+      "scopes_hit": 4,
+      "nodes_hit": 54,
+      "newly_broken_pins": [
+        {
+          "scope": "final_batch01",
+          "file": "v2/app/domain/favorites.py"
+        },
+        {
+          "scope": "product_realuse10",
+          "file": "v2/app/domain/favorites.py"
+        }
+      ]
+    },
+    "DEF-10": {
+      "files_changed": [
+        "v2/app/qml/pages/AutomationPage.qml",
+        "v2/app/qml/pages/FeatureCatalog.js"
+      ],
+      "direct_pin_refs": 9,
+      "scopes_hit": 8,
+      "nodes_hit": 128,
+      "newly_broken_pins": []
+    },
+    "DEF-11": {
+      "files_changed": [
+        "v2/app/main.py"
+      ],
+      "direct_pin_refs": 23,
+      "scopes_hit": 23,
+      "nodes_hit": 316,
+      "newly_broken_pins": []
+    },
+    "DEF-12": {
+      "files_changed": [
+        "v2/app/domain/workflow_center_lab.py",
+        "v2/app/domain/workspace_associations.py",
+        "v2/app/main.py",
+        "v2/app/qml/pages/CoordinationPage.qml",
+        "v2/app/scenario_insight_bridge.py"
+      ],
+      "direct_pin_refs": 32,
+      "scopes_hit": 23,
+      "nodes_hit": 316,
+      "newly_broken_pins": [
+        {
+          "scope": "product_realuse03",
+          "file": "v2/app/domain/workspace_associations.py"
+        },
+        {
+          "scope": "product_realuse10",
+          "file": "v2/app/domain/workspace_associations.py"
+        }
+      ]
+    },
+    "DEF-13": {
+      "files_changed": [
+        "v2/app/qml/pages/AllFeaturesPage.qml",
+        "v2/app/qml/pages/HomePage.qml",
+        "v2/app/qml/pages/SettingsPage.qml"
+      ],
+      "direct_pin_refs": 7,
+      "scopes_hit": 4,
+      "nodes_hit": 54,
+      "newly_broken_pins": []
+    },
+    "DEF-14": {
+      "files_changed": [
+        "packaging/windows/v2/Install-V2.ps1",
+        "packaging/windows/v2/README.md",
+        "packaging/windows/v2/Uninstall-V2.ps1",
+        "packaging/windows/v2/build_v2_package.ps1",
+        "v2/app/domain/workflow_center_lab.py",
+        "v2/app/qml/components/ZDDateTimeFilterField.qml",
+        "v2/app/qml/components/qmldir",
+        "v2/app/qml/pages/AutomationPage.qml",
+        "v2/app/qml/pages/FilesPage.qml",
+        "v2/tools/migrate_profile_gui.py"
+      ],
+      "direct_pin_refs": 12,
+      "scopes_hit": 10,
+      "nodes_hit": 163,
+      "newly_broken_pins": []
+    }
+  },
+  "test_contract_scan_counts": {
+    "DEF-09_old_partial_label": 2,
+    "DEF-09_partial_field": 6,
+    "DEF-10_plan_or_preview_placeholder": 2,
+    "DEF-11_dev_window_size": 2,
+    "DEF-12_step_summary_or_json_or_route_fav": 3,
+    "DEF-13_pocket_all_or_homeRunSummary_or_settings": 11,
+    "DEF-14_date_or_weekday_or_dir_workflow": 3,
+    "LITERAL_SOURCE_SHA256": 10
+  },
+  "test_contract_hits": {
+    "DEF-09_old_partial_label": [
+      {
+        "file": "test_gui_closure01.py",
+        "line": 325,
+        "text": "assert file_status.property(\"text\") == \"页面已接入 · 操作按服务状态核验\""
+      },
+      {
+        "file": "test_gui_closure01.py",
+        "line": 334,
+        "text": "assert file_status.property(\"text\") == \"页面已接入 · 操作按服务状态核验\""
+      }
+    ],
+    "DEF-09_partial_field": [
+      {
+        "file": "test_gui_closure01.py",
+        "line": 352,
+        "text": "\"capability\": \"skills\", \"partial\": True, \"detail\": \"仅隔离实验\","
+      },
+      {
+        "file": "test_gui_closure01.py",
+        "line": 363,
+        "text": "\"capability\": \"\", \"partial\": False, \"detail\": \"Ctrl+K\","
+      },
+      {
+        "file": "test_gui_closure01.py",
+        "line": 368,
+        "text": "\"capability\": \"\", \"partial\": True, \"detail\": \"仅草稿，不保存或运行\","
+      },
+      {
+        "file": "test_product_realuse07.py",
+        "line": 533,
+        "text": "assert session.knowledge.index_status[\"state\"] in {\"incomplete\", \"cancelled\", \"partial\"}"
+      },
+      {
+        "file": "test_product_realuse13.py",
+        "line": 1362,
+        "text": "assert result[\"status\"] == \"partial\", result"
+      },
+      {
+        "file": "test_product_realuse14.py",
+        "line": 426,
+        "text": "assert payload[\"brief\"][\"state\"] in {\"available\", \"partial\", \"unknown\", \"empty\"}"
+      }
+    ],
+    "DEF-10_plan_or_preview_placeholder": [
+      {
+        "file": "test_gui_closure04.py",
+        "line": 454,
+        "text": "(\"plan\", \"automationPlanUnavailable\")):"
+      },
+      {
+        "file": "test_gui_closure04.py",
+        "line": 458,
+        "text": "assert not bool(_find(window, \"automationPlanDisabled\").property(\"enabled\"))"
+      }
+    ],
+    "DEF-11_dev_window_size": [
+      {
+        "file": "test_final_batch01.py",
+        "line": 79,
+        "text": "options = SimpleNamespace(demo_shell=False, dev_window_size=None, **{"
+      },
+      {
+        "file": "test_final_batch01.py",
+        "line": 116,
+        "text": "options = SimpleNamespace(demo_shell=True, dev_window_size=None, **{"
+      }
+    ],
+    "DEF-12_step_summary_or_json_or_route_fav": [
+      {
+        "file": "test_gui_closure04.py",
+        "line": 899,
+        "text": "core, data_dir=core.isolated_root / \"scenario-insight\","
+      },
+      {
+        "file": "test_knowledge_core02_qml_contract.py",
+        "line": 11,
+        "text": "assert \"JSON.parse(JSON.stringify(preview))\" in source"
+      },
+      {
+        "file": "test_product_realuse14.py",
+        "line": 50,
+        "text": "data_dir = tmp_path / \"scenario-insight\""
+      }
+    ],
+    "DEF-13_pocket_all_or_homeRunSummary_or_settings": [
+      {
+        "file": "test_gui_closure04.py",
+        "line": 1669,
+        "text": "(\"homePocketAutomation\", \"automation\", \"homePocketTools\"),"
+      },
+      {
+        "file": "test_gui_closure04.py",
+        "line": 1670,
+        "text": "(\"homePocketTools\", \"all\", None),"
+      },
+      {
+        "file": "test_gui_closure04.py",
+        "line": 1684,
+        "text": "\"homePocketWork\", \"homePocketKnowledge\", \"homePocketAutomation\", \"homePocketTools\","
+      },
+      {
+        "file": "test_gui_closure04.py",
+        "line": 1747,
+        "text": "(\"homePocketTools\", \"all\"),"
+      },
+      {
+        "file": "test_product_integration_qml.py",
+        "line": 258,
+        "text": "self.assertIn(\"尚未接入任务历史\", self.find(\"homeTaskSummary\").property(\"text\"))"
+      },
+      {
+        "file": "test_product_integration_qml.py",
+        "line": 344,
+        "text": "self.assertIn(\"暂无已读取记录\", self.find(\"homeTaskSummary\").property(\"text\"))"
+      },
+      {
+        "file": "test_product_integration_qml.py",
+        "line": 358,
+        "text": "summary = self.find(\"homeTaskSummary\").property(\"text\")"
+      },
+      {
+        "file": "test_product_integration_qml.py",
+        "line": 367,
+        "text": "summary = self.find(\"homeTaskSummary\").property(\"text\")"
+      },
+      {
+        "file": "test_product_integration_qml.py",
+        "line": 380,
+        "text": "summary = self.find(\"homeTaskSummary\").property(\"text\")"
+      },
+      {
+        "file": "test_product_integration_qml.py",
+        "line": 455,
+        "text": "summary = self.find(\"homeTaskSummary\").property(\"text\")"
+      },
+      {
+        "file": "test_product_integration_qml.py",
+        "line": 505,
+        "text": "summary = self.find(\"homeTaskSummary\").property(\"text\")"
+      }
+    ],
+    "DEF-14_date_or_weekday_or_dir_workflow": [
+      {
+        "file": "test_product_realuse06.py",
+        "line": 478,
+        "text": "assert page.findChild(QObject, \"fileSearchModifiedAfterInput\") is not None"
+      },
+      {
+        "file": "test_product_realuse06.py",
+        "line": 479,
+        "text": "assert page.findChild(QObject, \"fileSearchModifiedBeforeInput\") is not None"
+      },
+      {
+        "file": "test_product_realuse11.py",
+        "line": 445,
+        "text": "\"automationScheduleLocalTime\", \"automationScheduleWeekdays\","
+      }
+    ],
+    "LITERAL_SOURCE_SHA256": [
+      {
+        "file": "test_product_realuse01.py",
+        "line": 448,
+        "text": "\"target_sha256\": \"db374c2e6db8c372bd6393be5fad02c7dede91be960f17f4c61d1b5488540907\","
+      },
+      {
+        "file": "test_product_realuse02.py",
+        "line": 35,
+        "text": "FIXED_SHA256 = \"db374c2e6db8c372bd6393be5fad02c7dede91be960f17f4c61d1b5488540907\""
+      },
+      {
+        "file": "test_product_realuse02_fix01.py",
+        "line": 17,
+        "text": "QUICK_EXIT_SHA256 = \"75bec3e7f3d9c557554731d9b189979fbee1083b8511330089b69243bf42128a\""
+      },
+      {
+        "file": "test_product_realuse03.py",
+        "line": 34,
+        "text": "FIXED_SHA256 = \"db374c2e6db8c372bd6393be5fad02c7dede91be960f17f4c61d1b5488540907\""
+      },
+      {
+        "file": "test_product_realuse03.py",
+        "line": 36,
+        "text": "QUICK_EXIT_SHA256 = \"75bec3e7f3d9c557554731d9b189979fbee1083b8511330089b69243bf42128a\""
+      },
+      {
+        "file": "test_product_realuse04.py",
+        "line": 34,
+        "text": "FIXTURE_SHA256 = \"db374c2e6db8c372bd6393be5fad02c7dede91be960f17f4c61d1b5488540907\""
+      },
+      {
+        "file": "test_product_realuse04.py",
+        "line": 36,
+        "text": "QUICK_EXIT_SHA256 = \"75bec3e7f3d9c557554731d9b189979fbee1083b8511330089b69243bf42128a\""
+      },
+      {
+        "file": "test_product_realuse08.py",
+        "line": 35,
+        "text": "SMOKE_SHA256 = \"db374c2e6db8c372bd6393be5fad02c7dede91be960f17f4c61d1b5488540907\""
+      },
+      {
+        "file": "test_product_realuse08.py",
+        "line": 36,
+        "text": "QUICK_EXIT_SHA256 = \"75bec3e7f3d9c557554731d9b189979fbee1083b8511330089b69243bf42128a\""
+      },
+      {
+        "file": "test_skill_core02.py",
+        "line": 22,
+        "text": "PERSONAL_SKILLS_QML_SHA256 = \"c757f26dacde43eeaa71c1d0dc17d33519f4a1fc49e1d2219f65c5d733de8479\""
+      }
+    ]
+  }
+}

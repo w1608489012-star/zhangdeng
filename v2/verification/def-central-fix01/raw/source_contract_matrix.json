@@ -1,0 +1,92 @@
+{
+  "baseline": "6cffd037a26361293babe69db6530e4969c3015f",
+  "migration": {
+    "baseline_authority_normalization_present": false,
+    "candidate_updates_inside_transaction": true,
+    "candidate_preserves_rows_and_audits_by_update_only": true,
+    "authorization_fields_cleared": true,
+    "scope_note": "V2 migration target only; V1 source and schema are unchanged."
+  },
+  "shortcut_status": {
+    "baseline_service_property_missing": true,
+    "candidate_typed_qt_property": true,
+    "candidate_qml_reads_structured_code": true,
+    "baseline_qml_referenced_code": true,
+    "no_display_text_parsing": true
+  },
+  "device_history_status": {
+    "baseline_qml_derived_from_loading_fresh": true,
+    "candidate_qml_uses_structured_code": true,
+    "candidate_service_has_state_code": true,
+    "shell_property_forwards_signal": true,
+    "shell_subscribes_to_bridge_changed": true,
+    "state_distinguishes": [
+      "not_loaded",
+      "loading",
+      "stale",
+      "read_failed",
+      "ready",
+      "disconnected"
+    ]
+  },
+  "workflow_preview": {
+    "baseline_placeholder": true,
+    "candidate_placeholder_removed": true,
+    "baseline_preview_tab": true,
+    "candidate_preview_route_compatibility": true,
+    "candidate_real_save_preview_dialog_kept": true,
+    "candidate_real_manual_run_guard_kept": true,
+    "business_functions_unchanged": {
+      "prepareSavePreview": {
+        "baseline_sha256": "beca81ed13b0153a00c2d36c06b0daf6eefe470e1f059380ce90aa32d69d972b",
+        "candidate_sha256": "beca81ed13b0153a00c2d36c06b0daf6eefe470e1f059380ce90aa32d69d972b",
+        "unchanged": true
+      },
+      "confirmSave": {
+        "baseline_sha256": "279498d4072a392d8e1c300b2cb5515966e584154e6bb477349271c35fa4285a",
+        "candidate_sha256": "279498d4072a392d8e1c300b2cb5515966e584154e6bb477349271c35fa4285a",
+        "unchanged": true
+      },
+      "cancelPreview": {
+        "baseline_sha256": "94a4d79a0b9bdda761a478cae2d1ff5092a26148d546bc7a8a5bb067e0420abb",
+        "candidate_sha256": "94a4d79a0b9bdda761a478cae2d1ff5092a26148d546bc7a8a5bb067e0420abb",
+        "unchanged": true
+      },
+      "prepareExecution": {
+        "baseline_sha256": "973511bd7a61e8a49a274bf1c2e105e45fb6cdfd67ddc6e60a15df50ffc12066",
+        "candidate_sha256": "973511bd7a61e8a49a274bf1c2e105e45fb6cdfd67ddc6e60a15df50ffc12066",
+        "unchanged": true
+      },
+      "confirmExecution": {
+        "baseline_sha256": "fff08c1133ccd526b55133ca5c8b5eb879664f6c091ec80250c3eef9f6491817",
+        "candidate_sha256": "fff08c1133ccd526b55133ca5c8b5eb879664f6c091ec80250c3eef9f6491817",
+        "unchanged": true
+      },
+      "decideApproval": {
+        "baseline_sha256": "a812ea68972570ce2f29cef106ca6347cb49bf1bb3ec4c88b5b3f8bd710a1543",
+        "candidate_sha256": "a812ea68972570ce2f29cef106ca6347cb49bf1bb3ec4c88b5b3f8bd710a1543",
+        "unchanged": true
+      }
+    }
+  },
+  "datetime_filter": {
+    "baseline_clear_time_reset_missing": true,
+    "candidate_clear_resets_time": true
+  },
+  "diagnostics_blocked": {
+    "baseline_blocked_specific_branch_missing": true,
+    "candidate_blocked_text": true,
+    "candidate_blocked_warning_color": true
+  },
+  "candidate_sha256": {
+    "migration": "efa68ae24c38ce5890d48d4ab24b6cbcc15dd97e97b0005d12776aacdfec8690",
+    "preferences": "2e947769ab60f4715c986b4a8343b8b516bffc0d13d5146b13baae3a89305aeb",
+    "device_history": "b01a016bc3a5603bf9e1183e74f272ac984e84654d204015966b69c9ff820dd5",
+    "shell_bridge": "616f9d96b563aacecda313188bb76fefe7a7e4e674ed65bbccbc0d8d4831973c",
+    "all_features": "caf06e3195e4e241e88314d5b9a2d554c3850097e4321f1ae52a64a8b86461b2",
+    "workflow": "113cfd6b1c6a8fed38862e1d530da7d75c61a08a9d2e031c2e454a569cf05d91",
+    "date_filter": "785698efd439d24474dbb18f1822bc2047d0e3b6f296e0b93a6bd184b9bdf0d7",
+    "settings": "3cf240af9b8ed0f366d74ce29c72d61a2ed294ca46412e6df895ab9a6c002757"
+  },
+  "formal_qt6_product_load": "NOT_RUN: installed environment has no PySide6/Qt 6.8.3."
+}

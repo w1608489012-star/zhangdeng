@@ -1,0 +1,57 @@
+{
+  "scope": "real V2 Python service/domain code with a QtCore import shim; no Qt meta-object or formal app assembly claim",
+  "shortcut_status": {
+    "missing_file": "missing",
+    "valid_file_loaded": "loaded",
+    "valid_save_result": true,
+    "after_valid_save": "saved",
+    "corrupt_file": "corrupt",
+    "directory_unavailable": "path_unavailable",
+    "save_failure_result": false,
+    "save_failure_code": "save_failed"
+  },
+  "device_history_status": {
+    "healthy_cold_start": "not_loaded",
+    "left_before_first_load": "not_loaded",
+    "returned_before_first_load": "not_loaded",
+    "first_enter_verified_empty": {
+      "code": "ready",
+      "data_fresh": true,
+      "database_created": false
+    },
+    "refresh_with_previous_snapshot": "stale",
+    "injected_read_failure": "read_failed",
+    "retry_in_progress": "stale",
+    "retry_success": "ready",
+    "inactive_after_loaded_snapshot": "ready",
+    "closed": "disconnected",
+    "service_not_connected": "disconnected"
+  },
+  "file_task_history_status": {
+    "connected_empty": {
+      "enabled": true,
+      "status": "刷新可读取本次临时会话的文件记录；历史浏览不会发起文件任务。",
+      "entries": 0
+    },
+    "connected_after_refresh": {
+      "enabled": true,
+      "status": "本次临时会话还没有可显示的文件搜索或预览记录。",
+      "entries": 0
+    },
+    "after_shutdown": {
+      "enabled": false,
+      "status": "本次临时会话还没有可显示的文件搜索或预览记录。"
+    },
+    "unconnected": {
+      "enabled": false,
+      "status": "文件历史仅在显式临时文件实验中可用；当前模式没有读取文件任务记录。"
+    }
+  },
+  "qml_contract_facts": {
+    "shortcut_property_declared": true,
+    "qml_reads_structured_shortcut_code": true,
+    "historical_fake_shortcut_values_not_modified": true,
+    "actual_QML_six_series_and_metaobject": "not run: installed runtime lacks PySide6/Qt 6.8.3",
+    "formal_demo_isolated_mode_assembly": "not run; no product process launched"
+  }
+}

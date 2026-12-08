@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCase name="qmltestrunner">
+<Environment>
+    <QtVersion>5.15.2</QtVersion>
+    <QtBuild>Qt 5.15.2 (x86_64&#x002D;little_endian&#x002D;llp64 shared (dynamic) release build; by MSVC 2019)</QtBuild>
+    <QTestVersion>5.15.2</QTestVersion>
+</Environment>
+<TestFunction name="DefCentralFix01ExtractedProductionFunctions::initTestCase">
+<Incident type="pass" file="" line="0" />
+    <Duration msecs="0.0204"/>
+</TestFunction>
+<TestFunction name="DefCentralFix01ExtractedProductionFunctions::test_blocked_diagnostics_remain_visible_warning">
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="500">
+    <Description><![CDATA[QVERIFY()]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="501">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="503">
+    <Description><![CDATA[QVERIFY()]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="504">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="506">
+    <Description><![CDATA[QVERIFY()]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="507">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Incident type="pass" file="" line="0" />
+    <Duration msecs="1.2276"/>
+</TestFunction>
+<TestFunction name="DefCentralFix01ExtractedProductionFunctions::test_date_clear_restores_default_time_and_emits_once">
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="467">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="468">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="469">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="470">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="471">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="472">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="479">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="480">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="481">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="482">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="483">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="484">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="485">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Incident type="pass" file="" line="0" />
+    <Duration msecs="0.9013"/>
+</TestFunction>
+<TestFunction name="DefCentralFix01ExtractedProductionFunctions::test_device_history_structured_states_are_distinguished">
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="536">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="538">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="540">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="542">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="545">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="548">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Incident type="pass" file="" line="0" />
+    <Duration msecs="0.5536"/>
+</TestFunction>
+<TestFunction name="DefCentralFix01ExtractedProductionFunctions::test_file_task_history_status_uses_real_bridge_facts">
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="553">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="555">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Incident type="pass" file="" line="0" />
+    <Duration msecs="0.1686"/>
+</TestFunction>
+<TestFunction name="DefCentralFix01ExtractedProductionFunctions::test_shortcut_status_pairs_use_observed_service_states">
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="513">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="515">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="518">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="520">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="523">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="525">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="527">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="529">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="531">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Incident type="pass" file="" line="0" />
+    <Duration msecs="0.1427"/>
+</TestFunction>
+<TestFunction name="DefCentralFix01ExtractedProductionFunctions::test_workflow_legacy_preview_route_and_invalid_route">
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="490">
+    <Description><![CDATA[QVERIFY()]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="491">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="492">
+    <Description><![CDATA[QVERIFY()]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="493">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="494">
+    <Description><![CDATA[QVERIFY()]]></Description>
+</Message>
+<Message type="info" file="D:\codex\zhangdeng&#x002D;final&#x002D;batch05&#x002D;layout&#x002D;redesign&#x002D;implement01\v2\verification\def&#x002D;central&#x002D;fix01\raw\qml_function_probe_qt515\isolated_case\tst_def_central_fix01.qml" line="495">
+    <Description><![CDATA[QCOMPARE(, )]]></Description>
+</Message>
+<Incident type="pass" file="" line="0" />
+    <Duration msecs="0.1205"/>
+</TestFunction>
+<TestFunction name="DefCentralFix01ExtractedProductionFunctions::cleanupTestCase">
+<Incident type="pass" file="" line="0" />
+    <Duration msecs="0.0132"/>
+</TestFunction>
+<Duration msecs="7.2342"/>
+</TestCase>
