@@ -93,7 +93,7 @@ PRODUCT_PROFILE_LAYOUT = {
     "product": ("ZhangdengV2", "profile", "v2_product_profile_meta", 1),
 }
 WORKSPACE_NAME = "本机应用工作空间"
-WORKSPACE_DESCRIPTION = "由掌灯 V2 独立持久化实验模式管理；启动目标仍须重新核验并逐次确认。"
+WORKSPACE_DESCRIPTION = "由掌灯管理的本机应用工作空间；启动目标仍须重新核验并逐次确认。"
 
 
 def _has_reparse_point(path: str | Path) -> bool:

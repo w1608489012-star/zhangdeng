@@ -58,7 +58,9 @@ Item {
                     Label {
                         text: root.lab.liveMode
                             ? "按需查看已登记应用的运行窗口；只有明确确认后才请求切换到所选窗口。"
-                            : "当前仅显示示例窗口；切换操作不会作用于真实桌面。"
+                            : (typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
+                                ? "当前未连接本机窗口服务；不会读取或操作本机窗口。"
+                                : "当前仅显示示例窗口；切换操作不会作用于真实桌面。")
                         color: Theme.Palette.textMuted
                         font.pixelSize: 11
                         wrapMode: Text.Wrap
@@ -72,7 +74,11 @@ Item {
                 Layout.fillWidth: true
                 Layout.columnSpan: pageScroll.availableWidth >= 1040 ? 2 : 1
                 warning: true
-                text: root.lab.modeNotice
+                text: typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
+                    ? (root.lab.enabled && root.lab.liveMode
+                        ? "仅在你点击刷新后核验已登记应用的窗口；每次切换都需明确确认，并核对应用与窗口身份、启动时间、文件身份及前台状态。不启动或关闭应用，也不会持续扫描。"
+                        : "运行窗口切换当前未连接本机服务；不会扫描、恢复或激活窗口。")
+                    : root.lab.modeNotice
             }
 
             SectionCard {
@@ -84,13 +90,17 @@ Item {
                     ? (root.lab.liveMode
                         ? "仅在你点击刷新后读取已登记应用窗口。相同名称可能对应不同窗口；掌灯会按当前选择核对目标。"
                         : "窗口清单只在按下刷新后读取固定示例。相同名称可能对应不同窗口实例。")
-                    : "此功能仅在单独启动的隔离窗口实验中启用。默认模式不会扫描本机窗口。"
+                    : (typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
+                        ? "当前未连接本机窗口服务；不会扫描本机窗口，也不会发送切换请求。"
+                        : "此功能仅在单独启动的隔离窗口实验中启用。默认模式不会扫描本机窗口。")
 
                 RowLayout {
                     Layout.fillWidth: true
                     ZDButton {
                         objectName: "refreshSyntheticWindows"
-                        text: root.lab.liveMode ? "刷新已登记应用窗口" : "刷新合成列表"
+                        text: root.lab.liveMode ? "刷新已登记应用窗口"
+                            : (typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
+                                ? "刷新窗口列表" : "刷新示例列表")
                         enabled: root.lab.enabled && !root.lab.unresolved
                         onClicked: root.lab.refresh()
                     }

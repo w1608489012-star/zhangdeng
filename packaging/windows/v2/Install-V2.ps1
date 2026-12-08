@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 $packageRoot = Split-Path -Parent $PSCommandPath
 $expectedInstall = Join-Path $env:LOCALAPPDATA "Programs/ZhangdengV2"
 $installFull = [IO.Path]::GetFullPath($expectedInstall)

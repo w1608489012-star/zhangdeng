@@ -21,7 +21,7 @@ class AutomationRuleLabAdapter:
         "action": {
             "type": "record_event",
             "title": "本地记录",
-            "note": "隔离规则配置样例；本批不会自动触发或执行。",
+            "note": "规则配置示例；不会自动触发或执行。",
         },
         "concurrency": {"policy": "skip", "cooldown_seconds": 0},
     }

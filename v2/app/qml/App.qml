@@ -1031,7 +1031,7 @@ ApplicationWindow {
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
             text: workspaceExecutionBridge ? window.displayCloseGuardMessage(workspaceExecutionBridge.closePrompt)
-                : "固定测试进程、任务或结果仍需核验。"
+                : "应用启动、任务或运行结果仍需核验。"
             color: Theme.Palette.warningStatus
             wrapMode: Text.Wrap
         }
@@ -1490,7 +1490,7 @@ ApplicationWindow {
             }
             ZDButton {
                 visible: window.automationBridge && window.automationBridge.unresolved
-                text: "只读复核"
+                text: "刷新核对"
                 onClicked: {
                     if (!window.automationBridge.reviewUnresolved())
                         return

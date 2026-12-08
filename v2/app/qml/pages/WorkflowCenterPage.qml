@@ -132,11 +132,31 @@ Item {
             ? labels[key] : "未识别的权限（需核对）"
     }
     function displayWorkflowText(value) {
-        const sessionText = root.productSession ? "本机模式" : "当前临时测试会话"
-        return ProductText.statusMessage(String(value || "")
-            .replace(/隔离工作流配置/g, root.productSession ? "本地工作流配置" : "临时测试工作流配置")
-            .replace(/持久隔离会话/g, sessionText)
-            .replace(/只读核验/g, "刷新核对"))
+        const raw = value === undefined || value === null ? "" : String(value)
+        const historyLabels = {
+            "软删除此配置；V1 版本及配置事件历史保留。": "从当前列表移除此配置；既有版本和配置历史会保留。",
+            "软删除预览已准备；确认前没有数据库写入。": "移除预览已准备；确认前没有写入。",
+            "工作流创建事实已核实；该对象随后被软删除，当前未选择可编辑配置。": "工作流已从当前列表移除；当前没有可编辑的选择。",
+            "工作流软删除已由事务标记及独立 SQLite 事实核实；V1 历史保留。": "工作流已从当前列表移除；已核对版本和配置历史仍保留。",
+            "隔离工作流配置已连接；新配置默认停用且未经授权。": root.productSession
+                ? "本机工作流配置已连接；新配置默认停用且未经授权。"
+                : "当前临时会话中的工作流配置已连接；新配置默认停用且未经授权。",
+            "工作流已接入同一持久隔离会话；工作空间步骤仍需逐项授权及独立审批。": root.productSession
+                ? "工作流已接入本机工作空间；工作空间步骤仍需逐项授权及独立审批。"
+                : "工作流已接入当前临时工作空间；相关步骤仍需逐项授权及独立审批。",
+            "当前仅管理临时测试中的停用、未授权工作流配置。": "当前仅管理停用且未经授权的工作流配置。"
+        }
+        if (Object.prototype.hasOwnProperty.call(historyLabels, raw))
+            return historyLabels[raw]
+        const removedVersion = raw.match(/^版本 (\d+) 的写入已核实；对象随后被软删除。$/)
+        if (removedVersion)
+            return "工作流版本 " + removedVersion[1] + " 的写入已核实；该对象随后已从当前列表移除。"
+        const readCount = raw.match(/^已读取 (\d+) 条隔离工作流配置；全部保持停用。$/)
+        if (readCount)
+            return "已读取 " + readCount[1] + " 项本机工作流配置；全部保持停用。"
+        // Unknown service copy and preview text remain byte-for-byte visible;
+        // do not run broad substitutions over user-defined names or paths.
+        return raw
     }
     function prepareApprovalDecision(approved) {
         var item = root.workflowBridge.pendingApproval
@@ -190,9 +210,12 @@ Item {
                 ? "当前仅查看本机工作流状态；配置编辑尚未启用。"
                 : "当前仅管理临时测试中的停用、未授权工作流配置。")
     }
-    function workflowStatusIsWarning(status) {
-        // This affects warning severity only; list facts come from typed Bridge properties.
-        return /失败|未知|错误|无效|不一致|不可用|需核查|撤销|取消|阻断|未授权|未连接|unresolved|unknown|blocked|revoked|cancelled|failed|disconnected/i.test(String(status || ""))
+    function workflowStatusIsWarning() {
+        const runState = String(root.workflowBridge.currentRunState || "not_started")
+        const warningStates = ["failed", "cancelled", "blocked", "revoked", "stale",
+            "unknown", "execution_unknown", "unavailable"]
+        const knownStates = ["not_started", "queued", "awaiting_approval", "running", "completed"]
+        return warningStates.indexOf(runState) >= 0 || knownStates.indexOf(runState) < 0
     }
     function workflowListReadCount() {
         return root.workflowBridge.listReadSucceeded
@@ -248,7 +271,9 @@ Item {
         const listState = root.workflowListStateKind()
         return !root.workflowBridge.enabled
             || root.workflowBridge.unresolved
-            || root.workflowStatusIsWarning(root.workflowBridge.status)
+            || root.workflowBridge.executionUnresolved
+            || root.workflowBridge.hasEditConflict
+            || root.workflowStatusIsWarning()
             || listState === "unverified" || listState === "mismatch"
     }
     function enterDraftEditor(selectFirstStep) {
@@ -459,12 +484,12 @@ Item {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         warning: true
-                        text: "写入结果尚未核实。禁止重复保存；请使用只读复核恢复。"
+                        text: "写入结果尚未核实。禁止重复保存；请刷新核对后再继续。"
                     }
                     ZDButton {
                         objectName: "reviewWorkflowUnknown"
-                        text: "只读复核"
-                        accessibleLabel: "只读复核工作流写入状态"
+                        text: "刷新核对"
+                        accessibleLabel: "刷新核对工作流写入状态"
                         Layout.minimumWidth: implicitWidth
                         onClicked: root.workflowBridge.reviewUnresolved()
                     }
@@ -585,7 +610,7 @@ Item {
                             }
                             ZDButton { objectName: "editSelectedWorkflow"; text: "继续编辑"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditSelected && !root.workflowBridge.unresolved; onClicked: root.enterDraftEditor(true) }
                             ZDButton { objectName: "copySelectedWorkflow"; text: "复制为草稿"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditSelected && !root.workflowBridge.unresolved && !root.workflowBridge.dirty; onClicked: { if (root.workflowBridge.beginCopySelected()) root.enterDraftEditor(true) } }
-                            ZDButton { objectName: "deleteSelectedWorkflow"; text: "软删除"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditSelected && !root.workflowBridge.dirty && !root.workflowBridge.unresolved; onClicked: root.prepareDelete() }
+                            ZDButton { objectName: "deleteSelectedWorkflow"; text: "移除"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditSelected && !root.workflowBridge.dirty && !root.workflowBridge.unresolved; onClicked: root.prepareDelete() }
                         }
                         Flow {
                             visible: root.workflowBridge.manualRunEnabled && Boolean(root.workflowBridge.selectedDetail)
@@ -1322,7 +1347,7 @@ Item {
             StatusNotice {
                 Layout.fillWidth: true
                 warning: true
-                text: root.workflowBridge.executionPreview ? root.runStateLabel(root.workflowBridge.executionPreview.state)
+                text: root.workflowBridge.executionPreview ? root.displayWorkflowText(root.workflowBridge.executionPreview.state)
                      : "没有操作可确认。"
             }
         }
@@ -1353,7 +1378,7 @@ Item {
         contentItem: ColumnLayout {
             spacing: 8
             Label { objectName: "workflowPreviewName"; Layout.fillWidth: true; text: root.workflowBridge.preview ? "名称：" + root.workflowBridge.preview.name : ""; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
-            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? root.workflowBridge.preview.diff : "版本差异不可用"; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
+            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? root.displayWorkflowText(root.workflowBridge.preview.diff) : "版本差异不可用"; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
             Label {
                 Layout.fillWidth: true
                 visible: Boolean(root.workflowBridge.preview
@@ -1384,7 +1409,7 @@ Item {
                 model: root.workflowBridge.preview ? root.workflowBridge.preview.steps : []
                 delegate: Label { required property var modelData; required property int index; Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type); color: Theme.Palette.textBody; wrapMode: Text.Wrap }
             }
-            StatusNotice { Layout.fillWidth: true; warning: true; text: root.workflowBridge.preview ? root.runStateLabel(root.workflowBridge.preview.state) : "" }
+            StatusNotice { Layout.fillWidth: true; warning: true; text: root.workflowBridge.preview ? root.displayWorkflowText(root.workflowBridge.preview.state) : "" }
         }
         footer: ZDDialogFooter {
             ZDButton { objectName: "cancelWorkflowPreview"; text: "取消"; onClicked: root.cancelPreview() }
@@ -1397,20 +1422,20 @@ Item {
         id: deleteWorkflowDialog
         objectName: "deleteWorkflowConfirmation"
         modal: true
-        title: "确认软删除工作流"
+        title: "确认移除工作流"
         width: Math.min(root.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         standardButtons: Dialog.NoButton
         onRejected: root.cancelDelete()
         onClosed: if (root.intentToken) root.cancelDelete()
         contentItem: ColumnLayout {
-            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "将移除“" + root.workflowBridge.preview.name + "”的当前入口；保留既有版本和配置历史。" : "当前没有可删除的预览。"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
+            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "将从当前列表移除“" + root.workflowBridge.preview.name + "”；既有版本、配置历史和运行记录会保留。" : "当前没有可移除的预览。"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
             StatusNotice { Layout.fillWidth: true; warning: true; text: "此操作不删除运行记录，也不执行工作流。确认前没有写入。" }
         }
         footer: ZDDialogFooter {
             ZDButton { objectName: "cancelWorkflowDelete"; text: "返回"; onClicked: root.cancelDelete() }
             Item { Layout.fillWidth: true }
-            ZDButton { objectName: "confirmWorkflowDelete"; text: "确认软删除"; enabled: Boolean(root.intentToken); onClicked: root.confirmDelete() }
+            ZDButton { objectName: "confirmWorkflowDelete"; text: "确认移除"; enabled: Boolean(root.intentToken); onClicked: root.confirmDelete() }
         }
     }
 }

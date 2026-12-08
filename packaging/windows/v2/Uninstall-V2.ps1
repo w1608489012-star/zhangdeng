@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 $expectedInstall = Join-Path $env:LOCALAPPDATA "Programs/ZhangdengV2"
 $installFull = [IO.Path]::GetFullPath($expectedInstall)
 if (((Split-Path -Leaf $installFull) -ne "ZhangdengV2") -or ($installFull -eq [IO.Path]::GetPathRoot($installFull))) {

@@ -19,9 +19,14 @@ Item {
     }
 
     function sizeFilterKilobytes(value) {
+        if (value === undefined || value === null)
+            return ""
+        const raw = String(value).trim()
+        if (raw.length === 0)
+            return ""
         const bytes = Number(value)
         if (!isFinite(bytes) || bytes < 0)
-            return String(value || "")
+            return raw
         let text = (bytes / 1000).toFixed(3)
         text = text.replace(/0+$/, "").replace(/\.$/, "")
         return text.length ? text : "0"

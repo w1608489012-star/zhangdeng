@@ -68,6 +68,13 @@ Item {
             : "暂无有效读数"
         return name + "：有效 " + valid + "，缺失 " + missing + "；" + valueText
     }
+    function deviceSelfCheckStatusText() {
+        const status = String(root.deviceCore04Bridge.status || "")
+        if (shell.sessionMode === "product"
+                && status === "仅在本次隔离设备实验中启用。自检读取隔离 SQLite 与隔离配置位置；不扫描硬件、不读取个人目录、不联网、不启动程序。")
+            return "尚未开始自检。开始后将只读核对本机数据完整性与运行配置，不扫描硬件或个人文件、不修改系统、不联网。"
+        return ProductText.statusMessage(status)
+    }
 
     ZDDialog {
         id: packageConfirm
@@ -158,11 +165,17 @@ Item {
                 Layout.fillHeight: true
                 title: "本地自检"
                 subtitle: shell.sessionMode === "product"
-                    ? "开始后检查本地数据完整性与运行配置；不扫描硬件或个人文件，不修改系统，也不会联网。"
+                    ? (root.deviceCore04Bridge.enabled
+                        ? "开始后检查本机数据完整性与运行配置；不扫描硬件或个人文件，不修改系统，也不会联网。"
+                        : "当前会话未接入本地自检服务；不会读取设备或数据库事实。")
                     : "显式运行有界的只读检查。检查对象为本次隔离数据、配置位置与随应用部署的文件清单；不扫描硬件或系统，不修复、不联网。"
 
                 Label {
-                    text: root.deviceCore04Bridge.modeNotice
+                    text: shell.sessionMode === "product"
+                        ? (root.deviceCore04Bridge.enabled
+                            ? "本机自检服务已连接。检查仅读取本机数据完整性与运行配置；不扫描硬件或个人文件，不修改系统，也不会联网。"
+                            : "自检服务未连接；没有读取或核验本机设备信息。")
+                        : root.deviceCore04Bridge.modeNotice
                     color: root.deviceCore04Bridge.enabled ? Theme.Palette.infoText : Theme.Palette.warningText
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
@@ -193,7 +206,7 @@ Item {
                 }
                 Label {
                     objectName: "localDeviceDiagnosticsStatus"
-                    text: ProductText.statusMessage(root.deviceCore04Bridge.status)
+                    text: root.deviceSelfCheckStatusText()
                     color: Theme.Palette.textPrimary
                     font.pixelSize: 11
                     wrapMode: Text.Wrap

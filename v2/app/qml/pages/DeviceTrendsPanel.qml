@@ -9,6 +9,33 @@ import "../components/ProductText.js" as ProductText
 Item {
     id: root
     objectName: "deviceTrendsPanel"
+    function historySourceText() {
+        const source = String(shell.deviceHistorySourceLabel || "")
+        return shell.sessionMode === "product" && source === "V2 持久化隔离会话 · 本地记录"
+            ? "本机保存的设备历史记录" : source
+    }
+    function trendSummaryText() {
+        const summary = String(shell.deviceTrendSummary.formatted_text || "")
+        return shell.sessionMode === "product"
+            ? summary.replace(/^历史趋势（基于本地 SQLite 记录）/, "历史趋势（依据本机保存的记录）")
+            : summary
+    }
+    function historyStatusText() {
+        const status = String(shell.deviceHistoryStatus || "")
+        if (shell.sessionMode === "product") {
+            const productLabels = {
+                "尚无隔离历史数据库；本次只读浏览没有创建数据库或采样。":
+                    "尚无本机设备历史记录；此次查看不会创建记录或启动采样。",
+                "正在只读读取本次隔离会话的历史；现有内容（若有）为上次读取结果。":
+                    "正在读取本机保存的设备历史；若本次读取未完成，仍显示上次已核对的内容。",
+                "记录已提交；正在重新读取并核验隔离数据库。":
+                    "记录已保存；正在重新读取并核对本机设备历史。"
+            }
+            if (Object.prototype.hasOwnProperty.call(productLabels, status))
+                return productLabels[status]
+        }
+        return ProductText.statusMessage(status)
+    }
     property int cleanupRetentionDays: 90
     readonly property bool cleanupServiceAvailable:
         typeof deviceMonitor !== "undefined" && deviceMonitor !== null
@@ -50,7 +77,7 @@ Item {
                         font.weight: Font.Bold
                     }
                     Label {
-                        text: shell.deviceHistorySourceLabel
+                        text: root.historySourceText()
                         color: Theme.Palette.textMuted
                         font.pixelSize: 11
                         wrapMode: Text.Wrap
@@ -71,7 +98,7 @@ Item {
                 Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
                 warning: shell.deviceHistoryStatus.indexOf("失败") >= 0
                     || shell.deviceHistoryStatus.indexOf("尚无") >= 0
-                text: ProductText.statusMessage(shell.deviceHistoryStatus)
+                text: root.historyStatusText()
             }
 
             SectionCard {
@@ -370,7 +397,7 @@ Item {
                 title: "解释与数据边界"
                 subtitle: "候选异常不等于硬件故障结论；空档不代表持续采样。"
                 Label {
-                    text: shell.deviceTrendSummary.formatted_text || "刷新历史后显示趋势分析说明。"
+                    text: root.trendSummaryText() || "刷新历史后显示趋势分析说明。"
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap

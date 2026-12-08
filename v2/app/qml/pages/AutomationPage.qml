@@ -59,7 +59,7 @@ Item {
         const type = typeof action === "object" && action !== null ? String(action.type || "") : String(action || "")
         const labels = {
             record_event: "记录本地活动",
-            diagnostic_summary: "生成诊断摘要",
+            diagnostic_summary: root.productSession ? "生成本地诊断摘要" : "生成隔离诊断摘要",
             notification: "显示应用内提醒",
             workspace_confirmation: "创建待确认的工作空间计划",
             start_workflow: "请求运行已授权工作流"
@@ -79,6 +79,14 @@ Item {
         return labels[String(value || "")] || "活动记录"
     }
 
+    function automationStatusText(value) {
+        const text = String(value || "")
+        if (root.productSession
+                && text === "隔离规则服务已接入；所有规则保持禁用，自动化总开关保持关闭。")
+            return "自动化规则服务已连接；所有规则保持停用，自动化总开关保持关闭。"
+        return ProductText.statusMessage(text).replace(/只读复核/g, "刷新核对")
+    }
+
     function actionPreviewText(action) {
         if (!action || typeof action !== "object")
             return actionTypeLabel(action)
@@ -87,6 +95,17 @@ Item {
         if (action.note) parts.push(String(action.note))
         if (action.message) parts.push(String(action.message))
         return parts.join(" · ")
+    }
+
+    function authorizationActionText(detail) {
+        const action = detail && detail.definition ? detail.definition.action : null
+        if (!action)
+            return "动作待核对"
+        if (action.type === "workspace_confirmation")
+            return "仅创建待确认工作空间计划 · " + String(action.workspace_id || "")
+        if (action.type === "start_workflow")
+            return "请求已授权工作流 · " + String(action.workflow_id || "")
+        return root.actionPreviewText(action)
     }
 
     function selectSection(value) {
@@ -214,15 +233,7 @@ Item {
             ruleConfirmDialog.previewSummary = "规则：“" + detail.name + "” · v" + detail.version
                 + "\n触发条件：" + root.scheduleDraftSummary()
                 + "\n本机时区：" + root.automationBridge.scheduleTimezone
-                + "\n动作：" + (detail.definition.action.type === "record_event"
-                    ? detail.definition.action.title + " · " + detail.definition.action.note
-                    : (detail.definition.action.type === "notification"
-                        ? "应用内提醒 · " + detail.definition.action.title + " · " + detail.definition.action.message
-                        : (detail.definition.action.type === "workspace_confirmation"
-                            ? "仅创建待确认工作空间计划 · " + detail.definition.action.workspace_id
-                            : (detail.definition.action.type === "start_workflow"
-                                ? "请求已授权工作流 · " + detail.definition.action.workflow_id
-                                : "隔离历史诊断摘要"))))
+                + "\n动作：" + root.authorizationActionText(detail)
                 + "\n授权后，规则会在本程序运行期间到点自动执行，无需再次点击。"
                 + (root.automationBridge.scheduleOccurrenceWarning
                     ? "\n" + root.automationBridge.scheduleOccurrenceWarning : "")
@@ -293,7 +304,9 @@ Item {
                         ? (root.productSession
                             ? "手动触发仍需逐次预览与确认。应用、文件、工作流及权限操作各自遵循独立授权，不会由此开放其他执行能力。"
                             : "隔离手动执行实验：仅逐次手动触发已授权的本地活动记录或历史摘要。不会启动应用、操作文件或执行工作流。")
-                        : "隔离规则配置已接入。自动化总开关及规则保持关闭；这里只保存受限配置，不调度、不触发、不发送通知、不执行工作流或启动应用。"
+                        : (root.productSession
+                            ? "当前仅开放受限规则配置。保存不会授予运行权限或触发操作；自动执行与手动运行仍分别受授权和确认条件约束。"
+                            : "本次隔离实验仅开放受限规则配置。保存不会授予运行权限或触发操作；不会启动应用、操作文件或执行工作流。")
             }
             SectionCard {
                 objectName: "automationSectionsCard"
@@ -435,7 +448,7 @@ Item {
                             objectName: "automationGlobalGateStatus"
                             Layout.fillWidth: true
                             warning: true
-                            text: "隔离自动化总开关：" + (root.automationBridge.globalEnabled
+                            text: (root.productSession ? "自动化总开关：" : "临时测试自动化总开关：") + (root.automationBridge.globalEnabled
                                 ? (root.automationBridge.scheduleMode
                                     ? "已明确开启；仍须单独授权每条定时规则，授权后到点自动执行。"
                                     : root.automationBridge.manualRunEnabled
@@ -500,6 +513,7 @@ Item {
                             Layout.fillWidth: true
                             StatusNotice {
                                 objectName: "automationManualStatus"
+                                visible: String(root.automationBridge.manualStatus || "").trim().length > 0
                                 Layout.fillWidth: true
                                 warning: root.automationBridge.statusCode !== "completed"
                                 text: ProductText.statusMessage(root.automationBridge.manualStatus)
@@ -529,12 +543,12 @@ Item {
                             objectName: "automationRuleLabStatus"
                             Layout.fillWidth: true
                             warning: root.automationBridge.unresolved || root.automationBridge.dirty
-                            text: ProductText.statusMessage(root.automationBridge.status)
+                            text: root.automationStatusText(root.automationBridge.status)
                         }
                         ZDButton {
                             objectName: "automationReviewUnknown"
                             visible: root.automationBridge.unresolved
-                            text: "只读复核未决结果"
+                            text: "刷新核对未决结果"
                             onClicked: root.automationBridge.reviewUnresolved()
                         }
                     }
@@ -630,15 +644,23 @@ Item {
                             subtitle: root.automationBridge.scheduleMode
                                 ? "掌灯会核对手动、一次性、每日和每周触发条件，并按本地记录处理重复时段、资源状态与授权。"
                                 : root.automationBridge.manualRunEnabled
-                                    ? "仅允许手动触发的本地记录或隔离历史摘要；不开放脚本、通知或外部动作。"
+                                    ? (root.productSession
+                                        ? "仅允许手动触发本地记录或本机历史摘要；不开放脚本、通知或外部动作。"
+                                        : "仅允许手动触发本地记录或隔离历史摘要；不开放脚本、通知或外部动作。")
                                     : "手动触发 → 本地记录；没有自由表达式或可执行脚本。"
                             Label {
                                 Layout.fillWidth: true
                                 text: root.automationBridge.scheduleMode
-                                    ? "仅支持手动、一次性、每日或每周触发；动作限本地记录或临时测试历史摘要。启用前会展示触发条件和动作，并明确告知授权后会在程序运行期间自动执行。不会启动外部程序或操作文件。"
+                                    ? (root.productSession
+                                        ? "仅支持手动、一次性、每日或每周触发；动作限本地记录或本机历史摘要。启用前会展示触发条件和动作，并明确告知授权后会在程序运行期间自动执行。不会启动外部程序或操作文件。"
+                                        : "仅支持手动、一次性、每日或每周触发；动作限本地记录或临时测试历史摘要。启用前会展示触发条件和动作，并明确告知授权后会在程序运行期间自动执行。不会启动外部程序或操作文件。")
                                     : root.automationBridge.manualRunEnabled
-                                        ? "诊断摘要只使用隔离库中的本地历史，不是正式设备诊断。运行需分别授权总开关、规则，并在预览后再次手动确认。"
-                                        : "定义只保存在本次临时测试数据中。单条规则禁用，自动化总开关关闭，不会调度或运行。"
+                                        ? (root.productSession
+                                            ? "诊断摘要只使用本机保存的历史记录，不能代替设备自检。运行需分别授权总开关、规则，并在预览后再次手动确认。"
+                                            : "诊断摘要只使用本次隔离实验中的历史记录，不能代替设备自检。运行需分别授权总开关、规则，并在预览后再次手动确认。")
+                                        : (root.productSession
+                                            ? "当前会话未开放自动调度和手动运行；保存仅更新受限配置，不会触发操作。"
+                                            : "配置只保存在本次隔离实验中。单条规则禁用，自动化总开关关闭，不会调度或运行。")
                                 color: Theme.Palette.textSecondary
                                 wrapMode: Text.Wrap
                             }
@@ -744,11 +766,11 @@ Item {
                             Layout.fillWidth: true
                             model: root.automationBridge.scheduleMode
                                 ? (root.automationBridge.workflowLinkEnabled
-                                    ? ["本地记录", "隔离历史摘要", "应用内提醒", "工作空间待确认计划", "请求已授权工作流"]
-                                    : ["本地记录", "隔离历史摘要", "应用内提醒", "工作空间待确认计划"])
+                                    ? ["本地记录", root.productSession ? "本地诊断摘要" : "隔离历史摘要", "应用内提醒", "工作空间待确认计划", "请求已授权工作流"]
+                                    : ["本地记录", root.productSession ? "本地诊断摘要" : "隔离历史摘要", "应用内提醒", "工作空间待确认计划"])
                                 : (root.automationBridge.workflowLinkEnabled
-                                    ? ["本地记录", "隔离历史摘要", "请求已授权工作流"]
-                                    : ["本地记录", "隔离历史摘要"])
+                                    ? ["本地记录", root.productSession ? "本地诊断摘要" : "隔离历史摘要", "请求已授权工作流"]
+                                    : ["本地记录", root.productSession ? "本地诊断摘要" : "隔离历史摘要"])
                             currentIndex: root.automationBridge.draftActionType === "start_workflow"
                                 ? (root.automationBridge.scheduleMode
                                     ? (root.automationBridge.workflowLinkEnabled ? 4 : -1) : 2)
@@ -839,7 +861,8 @@ Item {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 76
                             placeholderText: root.automationBridge.draftActionType === "notification"
-                                ? "应用内提醒正文；不会调用系统通知" : "仅写入本地隔离活动记录"
+                                ? "应用内提醒正文；不会调用系统通知"
+                                : (root.productSession ? "仅记录本机活动" : "仅写入本次隔离实验的活动记录")
                             text: root.automationBridge.draftActionContent
                             wrapMode: TextEdit.Wrap
                             onTextChanged: if (activeFocus) root.automationBridge.setDraftActionContent(text)
@@ -849,7 +872,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.columnSpan: automationLabEditor.columns
                             warning: root.automationBridge.unresolved
-                            text: ProductText.statusMessage(root.automationBridge.status)
+                            text: root.automationStatusText(root.automationBridge.status)
                         }
                         Flow {
                             Layout.fillWidth: true
@@ -898,7 +921,9 @@ Item {
                                 ? (root.selectedSection === "activity"
                                     ? "活动来源未接入；当前无法读取活动事实，不代表没有活动。"
                                     : "运行历史来源未接入；不能显示模拟运行、失败或完成记录。")
-                                : "只读查看本次临时测试中的运行、事件与本地活动；查看历史不会再次触发。"
+                                : (root.productSession
+                                    ? "只读查看本机运行、事件与活动记录；查看历史不会触发操作。"
+                                    : "只读查看本次隔离实验中的运行、事件与本地活动；查看历史不会再次触发。")
                         }
                         RowLayout {
                             visible: root.automationLabEnabled
@@ -1042,8 +1067,12 @@ Item {
                         + (root.automationBridge.scheduleMode
                             ? "\n此时只保存禁用规则配置；仍需分别明确授权总开关与规则。定时规则获授权后，到点会在本程序运行期间自动执行本地动作。"
                             : root.automationBridge.manualRunEnabled
-                                ? "\n仅保存本次临时测试规则配置，不会自动触发。"
-                                : "\n仅保存本次临时测试配置；总开关关闭、规则禁用，不创建运行、计划或通知。")
+                                ? (root.productSession
+                                    ? "\n仅保存本地规则配置；保存不会自动触发。"
+                                    : "\n仅保存本次隔离实验中的规则配置；不会自动触发。")
+                                : (root.productSession
+                                    ? "\n当前会话未开放自动调度和手动运行；保存仅更新受限配置，不会创建运行、计划或通知。"
+                                    : "\n仅保存本次隔离实验配置；总开关关闭、规则禁用，不创建运行、计划或通知。"))
                         + (root.automationBridge.scheduleMode
                             && root.automationBridge.scheduleOccurrenceWarning
                             ? "\n" + root.automationBridge.scheduleOccurrenceWarning : "")

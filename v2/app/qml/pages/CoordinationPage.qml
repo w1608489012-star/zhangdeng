@@ -428,7 +428,7 @@ Item {
             root.suppressDraftTracking = false
             markDraftDirty(false)
         })
-        scenarioStatus = "正在编辑已保存版本 v" + scenarioVersion + "；保存时会按版本核验。"
+        scenarioStatus = "正在编辑已保存情境卡（第 " + scenarioVersion + " 版）；保存时会按版本核验。"
         selectSection("scenario-editor")
     }
 
@@ -1297,7 +1297,7 @@ Item {
                     columns: root.width >= 1000 ? 2 : 1
                     rowSpacing: 9
                     columnSpacing: 16
-                    Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold; Layout.columnSpan: scenarioEditorGrid.columns }
+                    Label { text: root.scenarioId.length ? "编辑已保存情境卡 · 第 " + root.scenarioVersion + " 版" : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold; Layout.columnSpan: scenarioEditorGrid.columns }
                     ZDTextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; Layout.columnSpan: scenarioEditorGrid.columns; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: { root.scenarioName = text; root.syncDraftDirty() } }
                     ZDTextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; Layout.columnSpan: scenarioEditorGrid.columns; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
                     Label { text: "入口目标"; color: Theme.Palette.textMuted; Layout.columnSpan: scenarioEditorGrid.columns }
