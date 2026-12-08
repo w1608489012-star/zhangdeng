@@ -242,12 +242,12 @@ Item {
             const connection = bridgeConnectionState(typeof shell === "undefined" ? null : shell,
                                                      "deviceHistoryEnabled")
             if (connection !== "ready") return connection
-            const loading = bridgeBooleanFact(shell, "deviceHistoryLoading")
-            const fresh = bridgeBooleanFact(shell, "deviceHistoryDataFresh")
-            if (loading === null || fresh === null) return "unknown"
-            if (loading || !fresh)
-                return "unknown"
-            return "ready"
+            const state = bridgeString(shell, "deviceHistoryStatusCode", "unknown")
+            if (state === "ready") return "ready"
+            if (["not_loaded", "loading", "stale"].indexOf(state) >= 0) return "partial"
+            if (state === "read_failed") return "failed"
+            if (state === "disconnected") return "disconnected"
+            return "unknown"
         }
         if (name === "device-report") {
             const bridge = typeof deviceCore04 === "undefined" ? null : deviceCore04

@@ -327,6 +327,10 @@ class ShellBridge(QObject):
         return self._device_history.status if self._device_history is not None else "当前会话未启用设备历史。"
 
     @Property(str, notify=deviceHistoryChanged)
+    def deviceHistoryStatusCode(self) -> str:
+        return self._device_history.statusCode if self._device_history is not None else "disconnected"
+
+    @Property(str, notify=deviceHistoryChanged)
     def deviceHistorySourceLabel(self) -> str:
         return self._device_history.sourceLabel if self._device_history is not None else "当前模式未启用设备历史"
 

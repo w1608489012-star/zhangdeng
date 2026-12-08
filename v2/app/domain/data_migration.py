@@ -599,6 +599,25 @@ class ProfileMigrationService:
             if marker_exists:
                 raise MigrationError("暂存库含有意外产品身份标记；目标未提交。")
             with store.connection:
+                # V1 business records and audit history are retained, but an
+                # imported profile must never carry active execution authority
+                # into the V2 product profile. Keep this normalization in the
+                # same transaction as the target identity and migration ledger.
+                for statement in (
+                    "UPDATE file_directory_grants SET enabled = 0 WHERE enabled <> 0",
+                    "UPDATE file_directories SET enabled = 0 WHERE enabled <> 0",
+                    "UPDATE permission_grants SET enabled = 0 WHERE enabled <> 0",
+                    "UPDATE application_targets SET enabled = 0 WHERE enabled <> 0",
+                    """UPDATE automation_rules
+                       SET enabled = 0, authorized_version = NULL,
+                           authorization_scope_json = NULL, enabled_at_utc = NULL
+                       WHERE enabled <> 0 OR authorized_version IS NOT NULL
+                          OR authorization_scope_json IS NOT NULL OR enabled_at_utc IS NOT NULL""",
+                    """UPDATE workflows
+                       SET enabled = 0, authorized_version = NULL
+                       WHERE enabled <> 0 OR authorized_version IS NOT NULL""",
+                ):
+                    store.connection.execute(statement)
                 store.connection.execute(
                     f"CREATE TABLE {_PRODUCT_MARKER}(schema_version INTEGER NOT NULL, workspace_id TEXT NOT NULL UNIQUE)"
                 )

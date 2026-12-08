@@ -126,6 +126,7 @@ Item {
 
     function clearValue() {
         dateSelected = false
+        timeText = initialTime
         lastAcceptedValue = ""
         validationMessage = ""
         valueAccepted("")

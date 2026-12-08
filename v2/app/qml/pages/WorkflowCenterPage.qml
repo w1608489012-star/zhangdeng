@@ -117,7 +117,9 @@ Item {
         return ok
     }
     function selectSection(value) {
-        if (["workflows", "editor", "preview"].indexOf(value) < 0)
+        if (value === "preview")
+            value = "workflows"
+        if (["workflows", "editor"].indexOf(value) < 0)
             return false
         selectedSection = value
         return true
@@ -378,8 +380,7 @@ Item {
                         Layout.minimumWidth: 0
                         Layout.maximumWidth: 420
                         model: [{id:"workflows",label:"配置列表",compactLabel:"列表"},
-                                {id:"editor",label:"编辑配置",compactLabel:"编辑"},
-                                {id:"preview",label:"保存预览",compactLabel:"预览"}]
+                                {id:"editor",label:"编辑配置",compactLabel:"编辑"}]
                         currentId: root.selectedSection
                         objectPrefix: "workflowTab_"
                         onSelected: function(id) { root.selectSection(id) }
@@ -1136,22 +1137,6 @@ Item {
                         }
                     }
                 }
-                Item {
-                    visible: root.selectedSection === "preview"
-                    Layout.fillWidth: true
-                    implicitHeight: previewSection.implicitHeight
-                    ColumnLayout {
-                        id: previewSection
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        StatusNotice {
-                            objectName: "workflowApprovalUnavailable"
-                            Layout.fillWidth: true
-                            warning: true
-                            text: "审批与执行未开放。保存仅生成停用、未经授权的工作流配置；不能启动或运行步骤。"
-                        }
-                    }
-                }
             }
             Item { Layout.preferredHeight: root.selectedSection === "editor" ? 0 : 16 }
         }
@@ -1161,7 +1146,7 @@ Item {
         id: workflowEditorActionBar
         objectName: "workflowEditorActionBar"
         fixed: true
-        visible: root.selectedSection === "editor" || root.selectedSection === "preview"
+        visible: root.selectedSection === "editor"
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom

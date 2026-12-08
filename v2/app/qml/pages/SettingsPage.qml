@@ -192,6 +192,8 @@ Item {
         const state = String(bridge.state || "unknown")
         if (state === "failed")
             return "最近一次设备自检或健康报告失败。"
+        if (state === "blocked")
+            return "设备页自检或健康报告当前被阻断，不能视为可用。"
         if (state === "unknown")
             return "设备自检状态待核验。"
         if (state === "running" || state === "cancelling")
@@ -204,6 +206,7 @@ Item {
         if (!bridge || bridge.enabled !== true)
             return Theme.Palette.textSubtle
         return String(bridge.state || "unknown") === "failed"
+            || String(bridge.state || "unknown") === "blocked"
             || String(bridge.state || "unknown") === "unknown"
             ? Theme.Palette.warningStatus : Theme.Palette.infoText
     }

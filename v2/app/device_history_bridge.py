@@ -86,6 +86,8 @@ class DeviceHistoryBridge(QObject):
         self._health_cases: list[dict] = []
         self._health_cases_limited = False
         self._data_fresh = False
+        self._has_snapshot = False
+        self._last_read_error = False
         self._case_ids: dict[str, tuple[int, int]] = {}
         self._health_note_drafts: dict[int, str] = {}
         self._note_ids: dict[str, tuple[int, int, int, str]] = {}
@@ -123,6 +125,20 @@ class DeviceHistoryBridge(QObject):
         if self._closed:
             return self._shutdown_status
         return self._status
+
+    @Property(str, notify=changed)
+    def statusCode(self) -> str:
+        if not self._enabled or self._closed:
+            return "disconnected"
+        if self._loading:
+            return "stale" if self._has_snapshot and not self._data_fresh else "loading"
+        if self._last_read_error:
+            return "read_failed"
+        if self._data_fresh:
+            return "ready"
+        if self._has_snapshot:
+            return "stale"
+        return "not_loaded"
 
     @Property(str, notify=changed)
     def sourceLabel(self) -> str:
@@ -200,6 +216,8 @@ class DeviceHistoryBridge(QObject):
             self._case_ids = {}
             self._health_cases_limited = False
             self._data_fresh = True
+            self._has_snapshot = True
+            self._last_read_error = False
             self._status = "尚无隔离历史数据库；本次只读浏览没有创建数据库或采样。"
             self.changed.emit()
             return
@@ -425,6 +443,7 @@ class DeviceHistoryBridge(QObject):
             and self._active_token == self._selected_token
         )
         if context_current and error_type:
+            self._last_read_error = True
             if kind == "snapshot":
                 self._data_fresh = False
             if selection_epoch == self._selection_epoch:
@@ -466,6 +485,8 @@ class DeviceHistoryBridge(QObject):
         self._note_ids.clear()
         self._health_cases_limited = bool(snapshot.get("health_cases_limited"))
         self._data_fresh = True
+        self._has_snapshot = True
+        self._last_read_error = False
         for row in snapshot.get("health_cases") or []:
             case_id = int(row.get("id", 0))
             if case_id <= 0:

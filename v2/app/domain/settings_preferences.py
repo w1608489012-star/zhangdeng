@@ -354,6 +354,10 @@ class SettingsPreferenceService(QObject):
         return self._close_palette_shortcut
 
     @Property(str, notify=shortcutsChanged)
+    def shortcutStatusCode(self) -> str:
+        return self._shortcut_status_code
+
+    @Property(str, notify=shortcutsChanged)
     def shortcutStatus(self) -> str:
         return {
             "missing": "快捷键文件尚不存在；当前使用应用内默认组合。",
