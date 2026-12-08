@@ -1,0 +1,1171 @@
+Starting the real product-mode Qt 6 composition.
+{
+  "pythonExecutable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "pythonVersion": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "qt": "6.8.3",
+  "pyside6": "6.8.3",
+  "platform": "windows",
+  "profileRoot": "C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{77f9a23e-5339-4409-bd2f-85f8384b7f6b}\\Temp\\zd-product-language-fix02-10a5d0a1fe364acb8608ed3e6ef71f6b",
+  "runId": "10a5d0a1fe364acb8608ed3e6ef71f6b",
+  "sessionModeExpected": "product",
+  "logicalViewportExpected": [
+    1366,
+    768
+  ],
+  "fontFamilies": [
+    "Agency FB",
+    "Algerian",
+    "Arial",
+    "Arial Rounded MT",
+    "Bahnschrift",
+    "Baskerville Old Face",
+    "Bauhaus 93",
+    "Bell MT",
+    "Berlin Sans FB",
+    "Bernard MT",
+    "Blackadder ITC",
+    "Bodoni MT",
+    "Book Antiqua",
+    "Bookman Old Style",
+    "Bookshelf Symbol 7",
+    "Bradley Hand ITC",
+    "Britannic",
+    "Broadway",
+    "Brush Script MT",
+    "Calibri",
+    "Californian FB",
+    "Calisto MT",
+    "Cambria",
+    "Cambria Math",
+    "Candara",
+    "Cascadia Code",
+    "Cascadia Mono",
+    "Castellar",
+    "Centaur",
+    "Century",
+    "Century Gothic",
+    "Century Schoolbook",
+    "Chiller",
+    "Colonna MT",
+    "Comic Sans MS",
+    "Consolas",
+    "Constantia",
+    "Cooper",
+    "Copperplate Gothic",
+    "Corbel",
+    "Courier",
+    "Courier New",
+    "Curlz MT",
+    "DFKai-SB",
+    "DIN Next LT Pro",
+    "DengXian",
+    "Dubai",
+    "Ebrima",
+    "Edwardian Script ITC",
+    "Elephant",
+    "Engravers MT",
+    "Eras ITC",
+    "FFont-Family",
+    "FZCuHeiSongS-B-GB",
+    "FZShuTi",
+    "FZYaoTi",
+    "FangSong",
+    "Felix Titling",
+    "Fixedsys",
+    "Footlight MT",
+    "Forte",
+    "Franklin Gothic",
+    "Franklin Gothic Book",
+    "Freestyle Script",
+    "French Script MT",
+    "Gabriola",
+    "Gadugi",
+    "Garamond",
+    "Georgia",
+    "Gigi",
+    "Gill Sans",
+    "Gill Sans MT",
+    "Gloucester MT",
+    "Goudy Old Style",
+    "Goudy Stout",
+    "Haettenschweiler",
+    "Harlow Solid",
+    "Harrington",
+    "High Tower Text",
+    "Impact",
+    "Imprint MT Shadow",
+    "Informal Roman",
+    "Ink Free",
+    "Javanese Text",
+    "Jokerman",
+    "Juice ITC",
+    "KaiTi",
+    "Kristen ITC",
+    "Kunstler Script",
+    "Leelawadee",
+    "Leelawadee UI",
+    "LiSu",
+    "Lucida Bright",
+    "Lucida Calligraphy",
+    "Lucida Console",
+    "Lucida Fax",
+    "Lucida Handwriting",
+    "Lucida Sans",
+    "Lucida Sans Typewriter",
+    "Lucida Sans Unicode",
+    "MS Gothic",
+    "MS Outlook",
+    "MS PGothic",
+    "MS Reference Sans Serif",
+    "MS Reference Specialty",
+    "MS Sans Serif",
+    "MS Serif",
+    "MS UI Gothic",
+    "MV Boli",
+    "Magneto",
+    "Maiandra GD",
+    "Malgun Gothic",
+    "Marlett",
+    "Matura MT Script Capitals",
+    "Microsoft Himalaya",
+    "Microsoft JhengHei",
+    "Microsoft JhengHei UI",
+    "Microsoft New Tai Lue",
+    "Microsoft PhagsPa",
+    "Microsoft Sans Serif",
+    "Microsoft Tai Le",
+    "Microsoft Uighur",
+    "Microsoft YaHei",
+    "Microsoft YaHei UI",
+    "Microsoft Yi Baiti",
+    "MingLiU",
+    "MingLiU-ExtB",
+    "MingLiU_HKSCS",
+    "MingLiU_HKSCS-ExtB",
+    "MingLiU_MSCS",
+    "MingLiU_MSCS-ExtB",
+    "Mistral",
+    "Modern",
+    "Modern No. 20",
+    "Mongolian Baiti",
+    "Monotype Corsiva",
+    "Myanmar Text",
+    "NSimSun",
+    "Niagara Engraved",
+    "Niagara Solid",
+    "Nirmala Text",
+    "Nirmala UI",
+    "Noto Sans HK",
+    "Noto Sans SC",
+    "Noto Sans TC",
+    "Noto Serif HK",
+    "Noto Serif SC",
+    "Noto Serif TC",
+    "NumberOnly",
+    "OCR A",
+    "Old English Text MT",
+    "Onyx",
+    "PMingLiU",
+    "PMingLiU-ExtB",
+    "Palace Script MT",
+    "Palatino Linotype",
+    "Papyrus",
+    "Parchment",
+    "Perpetua",
+    "Perpetua Titling MT",
+    "Playbill",
+    "Poor Richard",
+    "Pristina",
+    "Rage",
+    "Ravie",
+    "Rockwell",
+    "Roman",
+    "STCaiyun",
+    "STFangsong",
+    "STHupo",
+    "STKaiti",
+    "STLiti",
+    "STSong",
+    "STXihei",
+    "STXingkai",
+    "STXinwei",
+    "STZhongsong",
+    "Sans Serif Collection",
+    "Script",
+    "Script MT",
+    "Segoe Fluent Icons",
+    "Segoe MDL2 Assets",
+    "Segoe Print",
+    "Segoe Script",
+    "Segoe UI",
+    "Segoe UI Emoji",
+    "Segoe UI Historic",
+    "Segoe UI Symbol",
+    "Segoe UI Variable",
+    "Showcard Gothic",
+    "SimHei",
+    "SimSun",
+    "SimSun-ExtB",
+    "SimSun-ExtG",
+    "Sitka",
+    "Small Fonts",
+    "Snap ITC",
+    "Stencil",
+    "Sylfaen",
+    "Symbol",
+    "System",
+    "Tahoma",
+    "Tempus Sans ITC",
+    "Terminal",
+    "Times New Roman",
+    "Trebuchet MS",
+    "Tw Cen MT",
+    "Ubuntu Sans Mono",
+    "Verdana",
+    "Viner Hand ITC",
+    "Vivaldi",
+    "Vladimir Script",
+    "Webdings",
+    "Wide Latin",
+    "Wingdings",
+    "Wingdings 2",
+    "Wingdings 3",
+    "YouYuan",
+    "Yu Gothic",
+    "Yu Gothic UI",
+    "΢ܛ�����w",
+    "�¼����w",
+    "�¼����w-ExtB",
+    "�˿��w",
+    "�����w",
+    "�����w-ExtB",
+    "�����w_HKSCS",
+    "�����w_HKSCS-ExtB",
+    "�����w_MSCS",
+    "�����w_MSCS-ExtB"
+  ],
+  "screenshots": [
+    {
+      "file": "files-light-standard-1366x768.png",
+      "route": "files",
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "38f60cdd3c3c551a1c3cc1cd53c120b190f14159e9e2565814461b3b9e126687",
+      "sizeBytes": 120132
+    },
+    {
+      "file": "workflow-center-light-standard-1366x768.png",
+      "route": "workflow-center",
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "b70e7d5ab6e548843422c568e667e99a17a5b3a7ad750c614fd543d9354b0015",
+      "sizeBytes": 106624
+    },
+    {
+      "file": "automation-light-standard-1366x768.png",
+      "route": "automation",
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "9d7c319989f4dcf4a9efdfeb1644c10cc5bf21261be751a600dba9e908759f35",
+      "sizeBytes": 112891
+    },
+    {
+      "file": "running-windows-light-standard-1366x768.png",
+      "route": "running-windows",
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "daaff5ac178f745b5ce134abe99bb48d46bc7591da912d4dd1f952cebf5dce73",
+      "sizeBytes": 105496
+    },
+    {
+      "file": "workspace-light-standard-1366x768.png",
+      "route": "workspace",
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "3fc9a1748e87b16ec35a1d36e74a66acb9fac6d28a9e4c04da00aca6ee2cb66c",
+      "sizeBytes": 112299
+    },
+    {
+      "file": "device-trends-light-standard-1366x768.png",
+      "route": "device-trends",
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "a2d248481e8740e3cf01091cd67db5e7189271cd300b2993a3195a86094cce03",
+      "sizeBytes": 112756
+    },
+    {
+      "file": "device-self-check-light-standard-1366x768.png",
+      "route": "device-self-check",
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "666760f51c2986e989ba97a36f8eb0fabcfe0e4f7773ce21a352aa1fe43c7cb0",
+      "sizeBytes": 102417
+    },
+    {
+      "file": "coordination-scenario-editor-light-standard-1366x768.png",
+      "route": "coordination-scenario-editor",
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "33fb66f85af724f86fc5a32a5bac3f944df2a78690108a7e3e90c7f4ac12469c",
+      "sizeBytes": 113053
+    },
+    {
+      "file": "files-light-compact-1366x768.png",
+      "route": "files",
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "caabc08e134945db3d3d7b7634dd021a7152d90473962a7ac8c068c93aa177f6",
+      "sizeBytes": 123678
+    },
+    {
+      "file": "workflow-center-light-compact-1366x768.png",
+      "route": "workflow-center",
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "a69db32377a8b0e2a9afab1a746bff6921713d78bbb5b351511bd9c284e331e0",
+      "sizeBytes": 106269
+    },
+    {
+      "file": "automation-light-compact-1366x768.png",
+      "route": "automation",
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "78599f921d89d7001057313cdbe1ab486da8e6906914c435c110aa518efe1215",
+      "sizeBytes": 112922
+    },
+    {
+      "file": "running-windows-light-compact-1366x768.png",
+      "route": "running-windows",
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "37a95b7c080812e7050e2cf0331e64f0f0810afda82c953f9f8dd1b2747f7873",
+      "sizeBytes": 105195
+    },
+    {
+      "file": "workspace-light-compact-1366x768.png",
+      "route": "workspace",
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "9e133f31bb3bf72f17d0350a08b31d6bd8058b94855c321d1a0d5b71595bb23c",
+      "sizeBytes": 124734
+    },
+    {
+      "file": "device-trends-light-compact-1366x768.png",
+      "route": "device-trends",
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "94c7f1006bb65f267418b06c08200cdd9d7916fac2f87ac00d3e03de29a9685d",
+      "sizeBytes": 120756
+    },
+    {
+      "file": "device-self-check-light-compact-1366x768.png",
+      "route": "device-self-check",
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "8e9493ee14c2945deb08efc0ef05c87823b4e4ecf9c59f3028e111faedc54865",
+      "sizeBytes": 102183
+    },
+    {
+      "file": "coordination-scenario-editor-light-compact-1366x768.png",
+      "route": "coordination-scenario-editor",
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#e9f4fb",
+      "imageSha256": "58df546a415631e689cdf553667b52be619e3df7c0d8bff2c18c4a79d6e275ba",
+      "sizeBytes": 112643
+    },
+    {
+      "file": "files-dark-standard-1366x768.png",
+      "route": "files",
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "8e47296f46fe80fca5efcd6f99e94e3c6b45c311f771d2b24224af500b736514",
+      "sizeBytes": 119795
+    },
+    {
+      "file": "workflow-center-dark-standard-1366x768.png",
+      "route": "workflow-center",
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "d0a643e3ea7fb902a704f9a4df8fda6248bf78c6d419f3dda2bde210f43b4b09",
+      "sizeBytes": 107033
+    },
+    {
+      "file": "automation-dark-standard-1366x768.png",
+      "route": "automation",
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "e8c57784a2d50ad15b00b94eba713ba12bec408fe01f85b9ff73a1c550b5af09",
+      "sizeBytes": 113129
+    },
+    {
+      "file": "running-windows-dark-standard-1366x768.png",
+      "route": "running-windows",
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "e7e76efaafe3ab935c3adccc3d696b1d27ee116d76ced0dc4429220345fcffa1",
+      "sizeBytes": 105577
+    },
+    {
+      "file": "workspace-dark-standard-1366x768.png",
+      "route": "workspace",
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "4720453254cca25c82aaf5ebfc960f320ec2260f62f751168c1d7ee78a1beb02",
+      "sizeBytes": 112743
+    },
+    {
+      "file": "device-trends-dark-standard-1366x768.png",
+      "route": "device-trends",
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "42f68fe64c5eb77073cd9ce5e6ec46f55edfbcbf5dc62e2a79381f0d66b37725",
+      "sizeBytes": 112256
+    },
+    {
+      "file": "device-self-check-dark-standard-1366x768.png",
+      "route": "device-self-check",
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "8d91209bc9097fed5648cd8053599e4606ab15cc05c09d671f4600b9a9cc1af2",
+      "sizeBytes": 102219
+    },
+    {
+      "file": "coordination-scenario-editor-dark-standard-1366x768.png",
+      "route": "coordination-scenario-editor",
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "586ef245a8d84c1685550c4313ec9e0f42d2a0448f44d970892773a675743ae7",
+      "sizeBytes": 113479
+    },
+    {
+      "file": "files-dark-compact-1366x768.png",
+      "route": "files",
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "8cdaf1b7fbdf792e9fe05f9ea3a1d3438a129db68bee3786d935d56e25608495",
+      "sizeBytes": 123102
+    },
+    {
+      "file": "workflow-center-dark-compact-1366x768.png",
+      "route": "workflow-center",
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "df37e95cfb1cf8c7cb4c1c8697bf938cc9f51726ffdf6997fa2cf8f1922bd2a2",
+      "sizeBytes": 106491
+    },
+    {
+      "file": "automation-dark-compact-1366x768.png",
+      "route": "automation",
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "790ac68574f672019cb669830aa8ab26c109c3dbd070b494f09703ef9de68605",
+      "sizeBytes": 113174
+    },
+    {
+      "file": "running-windows-dark-compact-1366x768.png",
+      "route": "running-windows",
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "88d012ef75eccecf2367234b0eb21ab23b5f20636fecb41729723d2b018292b7",
+      "sizeBytes": 105300
+    },
+    {
+      "file": "workspace-dark-compact-1366x768.png",
+      "route": "workspace",
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "1c2fdedbbea8126f942565eb26aad63c4a0b00a7f180671bcb42c86ef68a5f37",
+      "sizeBytes": 124902
+    },
+    {
+      "file": "device-trends-dark-compact-1366x768.png",
+      "route": "device-trends",
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "ddcbe7188eaac2e04a9655a02912ea596dccf599e57c832a2af021a1bb23ceb2",
+      "sizeBytes": 120436
+    },
+    {
+      "file": "device-self-check-dark-compact-1366x768.png",
+      "route": "device-self-check",
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "392b989cabd480360f3981ea16c82f9566e1fb71c9f122cbc661d5e6f48de812",
+      "sizeBytes": 102165
+    },
+    {
+      "file": "coordination-scenario-editor-dark-compact-1366x768.png",
+      "route": "coordination-scenario-editor",
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "renderedPixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "windowColor": "#101e30",
+      "imageSha256": "3aec7f1bf9edab059214bbbdacd10942bbe513c1cac8f62bc17dc62c896b36ab",
+      "sizeBytes": 112974
+    }
+  ],
+  "settingsClicks": [
+    {
+      "objectName": "deviceTrendsTab",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 275.75,
+      "height": 48.0,
+      "scenePosition": [
+        654.625,
+        86.0
+      ]
+    },
+    {
+      "objectName": "deviceSelfCheckTab",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 275.75,
+      "height": 48.0,
+      "scenePosition": [
+        1208.125,
+        86.0
+      ]
+    },
+    {
+      "objectName": "densityCompactButton",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 125.0,
+      "height": 28.0,
+      "scenePosition": [
+        1187.5,
+        318.0
+      ],
+      "serviceValue": "density",
+      "expectedServiceValue": "compact"
+    },
+    {
+      "objectName": "deviceTrendsTab",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 275.75,
+      "height": 48.0,
+      "scenePosition": [
+        654.625,
+        86.0
+      ]
+    },
+    {
+      "objectName": "deviceSelfCheckTab",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 275.75,
+      "height": 48.0,
+      "scenePosition": [
+        1208.125,
+        86.0
+      ]
+    },
+    {
+      "objectName": "themeDarkButton",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 122.0,
+      "height": 28.0,
+      "scenePosition": [
+        1190.0,
+        216.0
+      ],
+      "serviceValue": "theme",
+      "expectedServiceValue": "dark"
+    },
+    {
+      "objectName": "densityStandardButton",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 115.0,
+      "height": 32.0,
+      "scenePosition": [
+        1058.5,
+        281.0
+      ],
+      "serviceValue": "density",
+      "expectedServiceValue": "standard"
+    },
+    {
+      "objectName": "deviceTrendsTab",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 275.75,
+      "height": 48.0,
+      "scenePosition": [
+        654.625,
+        86.0
+      ]
+    },
+    {
+      "objectName": "deviceSelfCheckTab",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 275.75,
+      "height": 48.0,
+      "scenePosition": [
+        1208.125,
+        86.0
+      ]
+    },
+    {
+      "objectName": "densityCompactButton",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 125.0,
+      "height": 28.0,
+      "scenePosition": [
+        1187.5,
+        318.0
+      ],
+      "serviceValue": "density",
+      "expectedServiceValue": "compact"
+    },
+    {
+      "objectName": "deviceTrendsTab",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 275.75,
+      "height": 48.0,
+      "scenePosition": [
+        654.625,
+        86.0
+      ]
+    },
+    {
+      "objectName": "deviceSelfCheckTab",
+      "visible": true,
+      "enabled": true,
+      "checked": true,
+      "width": 275.75,
+      "height": 48.0,
+      "scenePosition": [
+        1208.125,
+        86.0
+      ]
+    }
+  ],
+  "limitations": [
+    "Isolated temporary product profile only; no existing user profile was accessed.",
+    "Qt 6.8.3 used the native Windows platform plugin. QtTest drove the real SettingsPage controls programmatically; independent human input and DPI acceptance remain for Grok Bot.",
+    "No operation button, task, workflow, file action, clipboard read, or device check was activated."
+  ],
+  "chineseFontAvailable": true,
+  "actualSessionMode": "product",
+  "actualLogicalViewport": [
+    1366,
+    768
+  ],
+  "temporaryProfileFilesBefore": [
+    "LOCALAPPDATA\\ZhangdengV2\\profile\\scenario-insight\\config.ini",
+    "LOCALAPPDATA\\ZhangdengV2\\profile\\session.lock",
+    "LOCALAPPDATA\\ZhangdengV2\\profile\\workspace.sqlite3"
+  ],
+  "activeSettingsTokens": [
+    {
+      "theme": "light",
+      "density": "standard",
+      "settingsPageTheme": "light",
+      "settingsPageDensity": "standard"
+    },
+    {
+      "theme": "light",
+      "density": "compact",
+      "settingsPageTheme": "light",
+      "settingsPageDensity": "compact"
+    },
+    {
+      "theme": "dark",
+      "density": "standard",
+      "settingsPageTheme": "dark",
+      "settingsPageDensity": "standard"
+    },
+    {
+      "theme": "dark",
+      "density": "compact",
+      "settingsPageTheme": "dark",
+      "settingsPageDensity": "compact"
+    }
+  ],
+  "automationStatusObservations": [
+    {
+      "globalGate": "�Զ����ܿ��أ��ѹر�",
+      "ruleStatus": "�Զ���������������ӣ����й��򱣳�ͣ�ã��Զ����ܿ��ر��ֹرա�",
+      "manualStatusVisible": false,
+      "manualStatusText": ""
+    },
+    {
+      "globalGate": "�Զ����ܿ��أ��ѹر�",
+      "ruleStatus": "�Զ���������������ӣ����й��򱣳�ͣ�ã��Զ����ܿ��ر��ֹرա�",
+      "manualStatusVisible": false,
+      "manualStatusText": ""
+    },
+    {
+      "globalGate": "�Զ����ܿ��أ��ѹر�",
+      "ruleStatus": "�Զ���������������ӣ����й��򱣳�ͣ�ã��Զ����ܿ��ر��ֹرա�",
+      "manualStatusVisible": false,
+      "manualStatusText": ""
+    },
+    {
+      "globalGate": "�Զ����ܿ��أ��ѹر�",
+      "ruleStatus": "�Զ���������������ӣ����й��򱣳�ͣ�ã��Զ����ܿ��ر��ֹرա�",
+      "manualStatusVisible": false,
+      "manualStatusText": ""
+    }
+  ],
+  "windowStatusObservations": [
+    {
+      "notice": "��������ˢ�º�����ѵǼ�Ӧ�õĴ��ڣ�ÿ���л�������ȷȷ�ϣ����˶�Ӧ���봰�����ݡ�����ʱ�䡢�ļ����ݼ�ǰ̨״̬����������ر�Ӧ�ã�Ҳ�������ɨ�衣",
+      "serviceEnabled": true,
+      "liveMode": true,
+      "noticeVisible": true
+    },
+    {
+      "notice": "��������ˢ�º�����ѵǼ�Ӧ�õĴ��ڣ�ÿ���л�������ȷȷ�ϣ����˶�Ӧ���봰�����ݡ�����ʱ�䡢�ļ����ݼ�ǰ̨״̬����������ر�Ӧ�ã�Ҳ�������ɨ�衣",
+      "serviceEnabled": true,
+      "liveMode": true,
+      "noticeVisible": true
+    },
+    {
+      "notice": "��������ˢ�º�����ѵǼ�Ӧ�õĴ��ڣ�ÿ���л�������ȷȷ�ϣ����˶�Ӧ���봰�����ݡ�����ʱ�䡢�ļ����ݼ�ǰ̨״̬����������ر�Ӧ�ã�Ҳ�������ɨ�衣",
+      "serviceEnabled": true,
+      "liveMode": true,
+      "noticeVisible": true
+    },
+    {
+      "notice": "��������ˢ�º�����ѵǼ�Ӧ�õĴ��ڣ�ÿ���л�������ȷȷ�ϣ����˶�Ӧ���봰�����ݡ�����ʱ�䡢�ļ����ݼ�ǰ̨״̬����������ر�Ӧ�ã�Ҳ�������ɨ�衣",
+      "serviceEnabled": true,
+      "liveMode": true,
+      "noticeVisible": true
+    }
+  ],
+  "deviceStatusObservations": [
+    {
+      "route": "device-trends",
+      "sourceStatus": "����ֻ����ȡ���θ���Ự����ʷ���������ݣ����У�Ϊ�ϴζ�ȡ�����",
+      "renderedStatus": "���ڶ�ȡ����������豸��ʷ�������ζ�ȡδ��ɣ�����ʾ�ϴ��Ѻ˶Ե����ݡ�",
+      "sessionMode": "product"
+    },
+    {
+      "route": "device-self-check",
+      "sourceStatus": "���ڱ��θ����豸ʵ�������á��Լ��ȡ���� SQLite ���������λ�ã���ɨ��Ӳ��������ȡ����Ŀ¼��������������������",
+      "renderedStatus": "��δ��ʼ�Լ졣��ʼ��ֻ���˶Ա����������������������ã���ɨ��Ӳ��������ļ������޸�ϵͳ����������",
+      "sessionMode": "product"
+    },
+    {
+      "route": "device-trends",
+      "sourceStatus": "����ֻ����ȡ���θ���Ự����ʷ���������ݣ����У�Ϊ�ϴζ�ȡ�����",
+      "renderedStatus": "���ڶ�ȡ����������豸��ʷ�������ζ�ȡδ��ɣ�����ʾ�ϴ��Ѻ˶Ե����ݡ�",
+      "sessionMode": "product"
+    },
+    {
+      "route": "device-self-check",
+      "sourceStatus": "���ڱ��θ����豸ʵ�������á��Լ��ȡ���� SQLite ���������λ�ã���ɨ��Ӳ��������ȡ����Ŀ¼��������������������",
+      "renderedStatus": "��δ��ʼ�Լ졣��ʼ��ֻ���˶Ա����������������������ã���ɨ��Ӳ��������ļ������޸�ϵͳ����������",
+      "sessionMode": "product"
+    },
+    {
+      "route": "device-trends",
+      "sourceStatus": "����ֻ����ȡ���θ���Ự����ʷ���������ݣ����У�Ϊ�ϴζ�ȡ�����",
+      "renderedStatus": "���ڶ�ȡ����������豸��ʷ�������ζ�ȡδ��ɣ�����ʾ�ϴ��Ѻ˶Ե����ݡ�",
+      "sessionMode": "product"
+    },
+    {
+      "route": "device-self-check",
+      "sourceStatus": "���ڱ��θ����豸ʵ�������á��Լ��ȡ���� SQLite ���������λ�ã���ɨ��Ӳ��������ȡ����Ŀ¼��������������������",
+      "renderedStatus": "��δ��ʼ�Լ졣��ʼ��ֻ���˶Ա����������������������ã���ɨ��Ӳ��������ļ������޸�ϵͳ����������",
+      "sessionMode": "product"
+    },
+    {
+      "route": "device-trends",
+      "sourceStatus": "����ֻ����ȡ���θ���Ự����ʷ���������ݣ����У�Ϊ�ϴζ�ȡ�����",
+      "renderedStatus": "���ڶ�ȡ����������豸��ʷ�������ζ�ȡδ��ɣ�����ʾ�ϴ��Ѻ˶Ե����ݡ�",
+      "sessionMode": "product"
+    },
+    {
+      "route": "device-self-check",
+      "sourceStatus": "���ڱ��θ����豸ʵ�������á��Լ��ȡ���� SQLite ���������λ�ã���ɨ��Ӳ��������ȡ����Ŀ¼��������������������",
+      "renderedStatus": "��δ��ʼ�Լ졣��ʼ��ֻ���˶Ա����������������������ã���ɨ��Ӳ��������ļ������޸�ϵͳ����������",
+      "sessionMode": "product"
+    }
+  ],
+  "coordinationSyntheticLabelChecks": [
+    {
+      "theme": "light",
+      "density": "standard",
+      "selectedSection": "scenario-editor",
+      "syntheticScenarioId": "synthetic-saved-card",
+      "syntheticScenarioVersion": 3,
+      "observedLabel": "�༭�ѱ����龳�� �� �� 3 ��",
+      "serviceWriteInvoked": false
+    },
+    {
+      "theme": "light",
+      "density": "compact",
+      "selectedSection": "scenario-editor",
+      "syntheticScenarioId": "synthetic-saved-card",
+      "syntheticScenarioVersion": 3,
+      "observedLabel": "�༭�ѱ����龳�� �� �� 3 ��",
+      "serviceWriteInvoked": false
+    },
+    {
+      "theme": "dark",
+      "density": "standard",
+      "selectedSection": "scenario-editor",
+      "syntheticScenarioId": "synthetic-saved-card",
+      "syntheticScenarioVersion": 3,
+      "observedLabel": "�༭�ѱ����龳�� �� �� 3 ��",
+      "serviceWriteInvoked": false
+    },
+    {
+      "theme": "dark",
+      "density": "compact",
+      "selectedSection": "scenario-editor",
+      "syntheticScenarioId": "synthetic-saved-card",
+      "syntheticScenarioVersion": 3,
+      "observedLabel": "�༭�ѱ����龳�� �� �� 3 ��",
+      "serviceWriteInvoked": false
+    }
+  ],
+  "temporaryProfileFilesAfter": [
+    "LOCALAPPDATA\\ZhangdengV2\\profile\\preferences.json",
+    "LOCALAPPDATA\\ZhangdengV2\\profile\\scenario-insight\\config.ini",
+    "LOCALAPPDATA\\ZhangdengV2\\profile\\session.lock",
+    "LOCALAPPDATA\\ZhangdengV2\\profile\\workspace.sqlite3"
+  ],
+  "rootCloseRequested": true,
+  "closeState": "requested through normal window-close path",
+  "windowVisibleAfterCloseWait": false,
+  "applicationExitCode": 0
+}

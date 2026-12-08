@@ -1,0 +1,209 @@
+{
+  "python_executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "python": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "platform": "offscreen",
+  "checks": {
+    "qml_components": {
+      "pages/FilesPage.qml": {
+        "status": "Ready",
+        "errors": []
+      },
+      "pages/WorkflowCenterPage.qml": {
+        "status": "Ready",
+        "errors": []
+      },
+      "pages/CoordinationPage.qml": {
+        "status": "Ready",
+        "errors": []
+      },
+      "pages/AutomationPage.qml": {
+        "status": "Ready",
+        "errors": []
+      },
+      "pages/WindowSwitchPage.qml": {
+        "status": "Ready",
+        "errors": []
+      },
+      "pages/DeviceTrendsPanel.qml": {
+        "status": "Ready",
+        "errors": []
+      },
+      "pages/DeviceSelfCheckPanel.qml": {
+        "status": "Ready",
+        "errors": []
+      },
+      "pages/WorkspaceCorePage.qml": {
+        "status": "Ready",
+        "errors": []
+      },
+      "App.qml": {
+        "status": "Ready",
+        "errors": []
+      }
+    },
+    "coordination_version_copy": {
+      "saved_status": "scenarioStatus = \"���ڱ༭�ѱ����龳������ \" + scenarioVersion + \" �棩������ʱ�ᰴ�汾���顣\"",
+      "saved_editor_label": "text: root.scenarioId.length ? \"�༭�ѱ����龳�� �� �� \" + root.scenarioVersion + \" ��\" : \"���龳���ݸ�\"",
+      "obsolete_version_prefix_absent": true
+    },
+    "file_size_filter": {
+      "approved_base_red": {
+        "base_commit": "0a07a182fc42307aaef5266ac7e0058317af8c9c",
+        "empty_minimum_and_maximum_normalized_to": "0",
+        "actual_isolated_search_names": [
+          "00-empty.dat"
+        ]
+      },
+      "qml_helpers": {
+        "empty_kilobytes": "",
+        "undefined_kilobytes": "",
+        "null_kilobytes": "",
+        "explicit_zero_kilobytes": "0",
+        "empty_bytes": "",
+        "explicit_zero_bytes": "0",
+        "one_and_half_kb_bytes": "1500",
+        "whitespace_kilobytes": ""
+      },
+      "real_isolated_search": {
+        "default_unbounded": {
+          "qml_minimum_input_kb": "",
+          "qml_maximum_input_kb": "",
+          "actual_minimum_bytes": null,
+          "actual_maximum_bytes": null,
+          "actual_search_names": [
+            "00-empty.dat",
+            "10-small.dat",
+            "20-medium.dat",
+            "30-large.dat"
+          ],
+          "scanned_entries": 4,
+          "errors": []
+        },
+        "minimum_zero_only": {
+          "qml_minimum_input_kb": "0",
+          "qml_maximum_input_kb": "",
+          "actual_minimum_bytes": 0,
+          "actual_maximum_bytes": null,
+          "actual_search_names": [
+            "00-empty.dat",
+            "10-small.dat",
+            "20-medium.dat",
+            "30-large.dat"
+          ],
+          "scanned_entries": 4,
+          "errors": []
+        },
+        "minimum_1kb": {
+          "qml_minimum_input_kb": "1",
+          "qml_maximum_input_kb": "",
+          "actual_minimum_bytes": 1000,
+          "actual_maximum_bytes": null,
+          "actual_search_names": [
+            "20-medium.dat",
+            "30-large.dat"
+          ],
+          "scanned_entries": 4,
+          "errors": []
+        },
+        "maximum_1_5kb": {
+          "qml_minimum_input_kb": "",
+          "qml_maximum_input_kb": "1.5",
+          "actual_minimum_bytes": null,
+          "actual_maximum_bytes": 1500,
+          "actual_search_names": [
+            "00-empty.dat",
+            "10-small.dat",
+            "20-medium.dat"
+          ],
+          "scanned_entries": 4,
+          "errors": []
+        },
+        "explicit_zero_range": {
+          "qml_minimum_input_kb": "0",
+          "qml_maximum_input_kb": "0",
+          "actual_minimum_bytes": 0,
+          "actual_maximum_bytes": 0,
+          "actual_search_names": [
+            "00-empty.dat"
+          ],
+          "scanned_entries": 4,
+          "errors": []
+        },
+        "clear_after_filter": {
+          "qml_minimum_input_kb": "",
+          "qml_maximum_input_kb": "",
+          "actual_minimum_bytes": null,
+          "actual_maximum_bytes": null,
+          "actual_search_names": [
+            "00-empty.dat",
+            "10-small.dat",
+            "20-medium.dat",
+            "30-large.dat"
+          ],
+          "scanned_entries": 4,
+          "errors": []
+        }
+      },
+      "invalid_value_rejected": true,
+      "synthetic_file_metadata_unchanged": true,
+      "database_or_task_service_used": false,
+      "authorization_boundary": "core search only; no user directories or product profile accessed"
+    },
+    "workflow_structured_warning": {
+      "states": {
+        "completed": false,
+        "failed": true,
+        "unknown": true,
+        "permission_denied": true,
+        "future_state": true
+      },
+      "display_copy_changes_warning_level": false,
+      "unverified_list_warns": true
+    },
+    "workflow_approved_base_red": {
+      "base_commit": "0a07a182fc42307aaef5266ac7e0058317af8c9c",
+      "safety_prose_through_run_state_label": "������˶�",
+      "same_display_slot_copy_change_changes_warning": {
+        "neutral_copy": false,
+        "failure_word_copy": true
+      },
+      "green_safety_prose_preserved": "���治����������Ȩ�ޣ�Ҳ�������������ʵ���������赥����Ȩ�������������ȷȷ�ϡ�",
+      "green_warning_classification_independent_of_copy": true
+    },
+    "workflow_display": {
+      "safety_copy_input": "���治����������Ȩ�ޣ�Ҳ�������������ʵ���������赥����Ȩ�������������ȷȷ�ϡ�",
+      "safety_copy_output": "���治����������Ȩ�ޣ�Ҳ�������������ʵ���������赥����Ȩ�������������ȷȷ�ϡ�",
+      "safety_copy_preserved": true,
+      "soft_remove_status_output": "�������Ѵӵ�ǰ�б��Ƴ����Ѻ˶԰汾��������ʷ�Ա�����",
+      "custom_name_and_path_unchanged": true,
+      "known_service_status_mapped": "�������������������ӣ�������Ĭ��ͣ����δ����Ȩ��",
+      "user_free_version_diff_unchanged": "�汾 4 �� 5"
+    },
+    "local_time": {
+      "cases": {
+        "undefined_epoch_seconds": "ʱ����˶�",
+        "null_epoch_seconds": "ʱ����˶�",
+        "blank_epoch_seconds": "ʱ����˶�",
+        "invalid_epoch_seconds": "ʱ����˶�",
+        "unix_epoch_zero": "1970-01-01 08:00",
+        "valid_utc": "2027-01-01 00:00",
+        "valid_offset": "2027-01-01 00:00",
+        "invalid_calendar": "ʱ����˶�",
+        "invalid_offset": "ʱ����˶�",
+        "missing_zone": "ʱ����˶�"
+      },
+      "zero_contract": "numeric 0 remains a valid Unix epoch value in the generic formatter; field-specific zero-as-unset rules are not generalized",
+      "timezone": "host local time zone; DST boundary separately tested by Node probe",
+      "approved_base_red": {
+        "base_commit": "0a07a182fc42307aaef5266ac7e0058317af8c9c",
+        "empty_null_and_numeric_zero_were_conflated": {
+          "empty_epoch_seconds": "1970-01-01 08:00",
+          "null_epoch_seconds": "1970-01-01 08:00",
+          "zero_epoch_seconds": "1970-01-01 08:00"
+        }
+      }
+    }
+  }
+}

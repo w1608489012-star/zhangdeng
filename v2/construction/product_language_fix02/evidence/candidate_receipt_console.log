@@ -1,0 +1,79 @@
+{
+  "branch": "v2-final-batch05-layout-redesign-implement01",
+  "product_commit": "a1e73ba1510680027ec3ce405a72f8b10fd9513f",
+  "tree": "ec6d09b93be6873a39e8ee894176931c389d5690",
+  "parent": "848417f351ac2ee99bbec265cfe04ffbf01b60fb",
+  "approved_product_baseline": "0a07a182fc42307aaef5266ac7e0058317af8c9c",
+  "approved_product_baseline_app_tree": "5ccf6a3b6c501932fb635fcf978a814a3816d4ad",
+  "parent_app_tree": "5ccf6a3b6c501932fb635fcf978a814a3816d4ad",
+  "app_tree": "281c92c5dd5da1aa6ef1ae7b7c2760a20b781d2b",
+  "changed_files": [
+    {
+      "path": "packaging/windows/v2/Install-V2.ps1",
+      "sha256": "71daf820f4fb30d4e61ed89cec7a643b795fd7f90c7e60e4c9c69882e157a04d",
+      "bytes": 3952
+    },
+    {
+      "path": "packaging/windows/v2/Uninstall-V2.ps1",
+      "sha256": "6cdee76f3c80d28f3f667481fe5d0e2407dfb9e19f7f161611f5d3cc12a23e8c",
+      "bytes": 3525
+    },
+    {
+      "path": "v2/app/domain/automation_rule_lab.py",
+      "sha256": "896e744109f4100c37874ac28e80d5d6fcc4b837d88a60d6dd415c92f7b1e7ed",
+      "bytes": 145188
+    },
+    {
+      "path": "v2/app/domain/persistent_app_workspace.py",
+      "sha256": "c9dcddf6f61897e6006d92a13ade126ed4c028423fe7812219ef281642a21945",
+      "bytes": 21320
+    },
+    {
+      "path": "v2/app/qml/App.qml",
+      "sha256": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65",
+      "bytes": 92994
+    },
+    {
+      "path": "v2/app/qml/components/LocalTime.js",
+      "sha256": "27825a58baa524825b6eacedd6127208ec14c12881613609fd6f3373942117e8",
+      "bytes": 2853
+    },
+    {
+      "path": "v2/app/qml/pages/AutomationPage.qml",
+      "sha256": "78846f20eff623bd68ffc50a974d1125f34c75802fd305889cb8cda07cff01a0",
+      "bytes": 72179
+    },
+    {
+      "path": "v2/app/qml/pages/CoordinationPage.qml",
+      "sha256": "1d263f7f89a9bc79e303acbf5450c98cd50c1ab855007b63881772eeb9cc4a60",
+      "bytes": 83924
+    },
+    {
+      "path": "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+      "sha256": "415651f21a5cafee53539bec496285a5c9e8c241603aaa4a51feda4d63c83a38",
+      "bytes": 19963
+    },
+    {
+      "path": "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      "sha256": "84179e18dbc304127dfa25854074c7a64adfe7ef64114a086d19e262965434e7",
+      "bytes": 22974
+    },
+    {
+      "path": "v2/app/qml/pages/FilesPage.qml",
+      "sha256": "737eadc9d8e23effcd0c35b626ed27553898c5b8ae9beea0e2fb6cf954d9c87d",
+      "bytes": 48253
+    },
+    {
+      "path": "v2/app/qml/pages/WindowSwitchPage.qml",
+      "sha256": "de30bfb41d7cb11d12076910752bb6bfdab5d82daa32cbf120e04ce2dc0ac731",
+      "bytes": 20059
+    },
+    {
+      "path": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "sha256": "fc053e6187ae362ec2216e330b0598cd7d66ac71561244e766077ae7806fed43",
+      "bytes": 89243
+    }
+  ],
+  "changed_file_count": 13,
+  "formal_tests_pins_runner_safety_plugin_v1_schema_changed": false
+}
