@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import "../components"
 import "../theme" as Theme
@@ -27,8 +28,11 @@ Item {
     property var userApplicationBridge: (typeof workspaceUserApplication !== "undefined"
         && workspaceUserApplication !== null) ? workspaceUserApplication : ({
             enabled: false, registeredTargets: [], selectedTargetId: 0,
+            selectedName: "", canRegister: false, unresolved: false,
             status: "当前会话未连接本机应用登记。",
             canAuthorizeStandalone: false,
+            selectExecutable: function(_path) { return false },
+            registerSelected: function() { return false },
             selectRegisteredTarget: function(_targetId) { return false }
         })
     property var directLaunchBridge: (typeof applicationDirectLaunch !== "undefined"
@@ -132,11 +136,48 @@ Item {
                     Layout.fillWidth: true
                     spacing: 8
                     ZDButton {
-                        objectName: "manageRegisteredAppsInWorkspace"
-                        text: "前往工作空间登记或管理授权"
+                        objectName: "chooseAppForRegistration"
+                        text: "选择应用文件…"
+                        enabled: root.userApplicationBridge.enabled
+                            && !root.userApplicationBridge.unresolved
+                        onClicked: appRegistrationFileDialog.open()
+                    }
+                    ZDButton {
+                        objectName: "registerSelectedApplication"
+                        text: "登记所选应用…"
                         highlighted: true
+                        enabled: root.userApplicationBridge.canRegister
+                        onClicked: appRegistrationConfirmation.open()
+                    }
+                    ZDButton {
+                        objectName: "manageRegisteredAppsInWorkspace"
+                        text: "前往工作空间管理目标关联"
                         onClicked: root.navigate("workspace")
                     }
+                }
+
+                Label {
+                    objectName: "appRegistrationSelectionSummary"
+                    Layout.fillWidth: true
+                    text: root.userApplicationBridge.selectedName.length > 0
+                        ? "当前选择：" + root.userApplicationBridge.selectedName
+                        : "逐个选择本机 .exe 文件；不会扫描目录。"
+                    color: Theme.Palette.textBody
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    objectName: "appRegistrationStatus"
+                    Layout.fillWidth: true
+                    text: ProductText.statusMessage(root.userApplicationBridge.status)
+                    color: root.userApplicationBridge.canRegister
+                        ? Theme.Palette.textMuted : Theme.Palette.warningText
+                    wrapMode: Text.Wrap
+                }
+                StatusNotice {
+                    objectName: "appRegistrationSafetyNotice"
+                    Layout.fillWidth: true
+                    warning: true
+                    text: "登记只建立单个应用目标记录，不授予启动权限，也不会启动程序。重复、失效或身份变化的目标由登记服务重新核验。"
                 }
 
                 Repeater {
@@ -189,7 +230,7 @@ Item {
 
                 Label {
                     visible: root.userApplicationBridge.registeredTargets.length === 0
-                    text: "没有已登记的本机应用。需要添加时，请在工作空间页面通过文件选择器逐个选择。"
+                    text: "没有已登记的本机应用。"
                     color: Theme.Palette.textSubtle
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
@@ -927,6 +968,65 @@ Item {
                 color: Theme.Palette.textMuted
                 font.pixelSize: 10
                 wrapMode: Text.Wrap
+            }
+        }
+    }
+
+    FileDialog {
+        id: appRegistrationFileDialog
+        objectName: "appRegistrationFileDialog"
+        title: "选择一个本机 Windows 应用"
+        fileMode: FileDialog.OpenFile
+        nameFilters: ["Windows 应用程序 (*.exe)"]
+        onAccepted: {
+            if (selectedFile && selectedFile.toLocalFile().length > 0)
+                root.userApplicationBridge.selectExecutable(selectedFile.toLocalFile())
+        }
+    }
+
+    ZDDialog {
+        id: appRegistrationConfirmation
+        objectName: "appRegistrationConfirmation"
+        modal: true
+        focus: true
+        title: "登记所选应用？"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        width: Math.min(root.width - 36, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label {
+                objectName: "appRegistrationConfirmationSummary"
+                Layout.fillWidth: true
+                text: "将只登记“" + root.userApplicationBridge.selectedName
+                    + "”这一已核验应用文件，不扫描其他目录。登记不会授予启动权限，也不会启动程序；授权和启动仍须分别确认。"
+                color: Theme.Palette.textBody
+                wrapMode: Text.Wrap
+            }
+            Label {
+                Layout.fillWidth: true
+                text: ProductText.statusMessage(root.userApplicationBridge.status)
+                color: Theme.Palette.warningText
+                wrapMode: Text.Wrap
+            }
+        }
+        footer: RowLayout {
+            ZDButton {
+                objectName: "cancelAppRegistration"
+                text: "返回"
+                onClicked: appRegistrationConfirmation.close()
+            }
+            Item { Layout.fillWidth: true }
+            ZDButton {
+                objectName: "confirmAppRegistration"
+                text: "确认登记"
+                highlighted: true
+                enabled: root.userApplicationBridge.canRegister
+                onClicked: {
+                    if (root.userApplicationBridge.registerSelected())
+                        appRegistrationConfirmation.close()
+                }
             }
         }
     }
