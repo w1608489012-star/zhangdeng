@@ -1,0 +1,551 @@
+{
+  "scope": "disposable synthetic profiles only",
+  "formal_pytest_ee01_static_only": "NOT_RUN",
+  "qt6": "unavailable; formal startup/close UAT ENV-BLOCKED",
+  "synthetic_source": {
+    "main_sha256": "0a0c922476f72248e48ca222e1c482cb0cc73cb30fa01851f90b4dffce947f8d",
+    "private_sha256": "1ab2e7067b5f14613bfccc7ac04eec748cb3d4efdef0f0e9d6eed2dd1b5b4581",
+    "source_tree_sha256_by_relative_path": {
+      "app-data/knowledge/personal-knowledge.sqlite3": "1ab2e7067b5f14613bfccc7ac04eec748cb3d4efdef0f0e9d6eed2dd1b5b4581",
+      "super-brain.sqlite3": "0a0c922476f72248e48ca222e1c482cb0cc73cb30fa01851f90b4dffce947f8d",
+      "synthetic-never-run.exe": "d9c0193beff8db371d7cd381f30147635e82c19017f34d779aab8dc44a578bcc",
+      "����ͬ��ϳ�Ŀ¼/Alpha Beta Ѳ��.txt": "966f47b59d5a4e82a7a602663ed83cb2f650a08f0a3a80a5fa2ccbea8de921ac"
+    },
+    "main_history_and_business_row_counts": {
+      "workspaces": 1,
+      "workspace_items": 0,
+      "file_directories": 3,
+      "file_directory_grants": 9,
+      "application_targets": 3,
+      "permission_grants": 3,
+      "permission_audit": 16,
+      "workflows": 2,
+      "workflow_versions": 2,
+      "workflow_config_events": 2,
+      "workflow_runs": 7,
+      "workflow_run_steps": 14,
+      "workflow_events": 7,
+      "workflow_approvals": 3,
+      "automation_settings": 1,
+      "automation_rules": 2,
+      "automation_rule_audit": 2,
+      "automation_runs": 7,
+      "automation_run_events": 7,
+      "automation_activities": 2,
+      "tasks": 10,
+      "task_events": 10,
+      "file_operation_plans": 2,
+      "file_operation_items": 3,
+      "workspace_runs": 2,
+      "workspace_run_items": 2
+    },
+    "private_flash_notes_logical_sha256": "c6602276512654494b15375f59dc6fbf660311f8a164ac329689e8fefb2beab9",
+    "private_file_rows": 1,
+    "private_consent_recursive": 0,
+    "flash_note_count": 1,
+    "runtime_fixtures": {
+      "automation_fixture_ids": [
+        "auto-queued",
+        "auto-claimed",
+        "auto-running",
+        "auto-awaiting",
+        "auto-awaiting-contradictory",
+        "auto-unknown-history",
+        "auto-completed-history"
+      ],
+      "workflow_fixture_ids": [
+        "wf-queued",
+        "wf-awaiting",
+        "wf-running",
+        "wf-awaiting-anomalous-active",
+        "wf-completed-history",
+        "wf-completed-consumed",
+        "wf-unknown-history"
+      ],
+      "approval_fixture_ids": [
+        "approval-pending",
+        "approval-old-unconsumed",
+        "approval-consumed"
+      ],
+      "automation_preexisting_activity_acknowledged": 0,
+      "task_fixture_ids": [
+        "task-search-awaiting",
+        "task-app-approved",
+        "task-deferred",
+        "task-app-running",
+        "task-completed",
+        "task-workspace-approved",
+        "task-rename-awaiting",
+        "task-file-partial",
+        "task-workspace-partial",
+        "task-pending-started-time"
+      ],
+      "synthetic_application_target_id": 3,
+      "synthetic_executable_path": "C:\\Users\\16084\\.codex\\visualizations\\2026\\11\\16\\01a1e1ee-0bea-70d1-84dc-55df0638f3b0\\.zv2-def-central-fix02-322950fb\\source\\synthetic-never-run.exe"
+    }
+  },
+  "red": {
+    "red_commit": "645514e15f578be6ca5c7c156158759467f010cd",
+    "migration": {
+      "success": true,
+      "state": "migrated",
+      "artifact_count": 2,
+      "message": "Ǩ�����ύ����Դ���ֲ��䣬Ŀ�����ݿ⼰�����Ѷ������顣"
+    },
+    "first_layer_regrant_then_build": {
+      "search_state_after_first_layer_only": "complete",
+      "search_hits_after_first_layer_only": 1,
+      "outcome": {
+        "accepted": true,
+        "state": "complete",
+        "file_count": 1
+      },
+      "body_read_calls": 1,
+      "read_paths": [
+        "C:\\Users\\16084\\.codex\\visualizations\\2026\\11\\16\\01a1e1ee-0bea-70d1-84dc-55df0638f3b0\\.zv2-def-central-fix02-322950fb\\source\\����ͬ��ϳ�Ŀ¼\\Alpha Beta Ѳ��.txt"
+      ],
+      "consent_state": "complete",
+      "cached_file_rows": 1
+    },
+    "reproduces_body_read_without_second_layer_reconsent": true
+  },
+  "green": {
+    "migration": {
+      "success": true,
+      "state": "migrated",
+      "artifact_count": 2,
+      "message": "Ǩ�����ύ����Դ���ֲ��䣬Ŀ�����ݿ⼰�����Ѷ������顣"
+    },
+    "first_layer_regrant_then_build": {
+      "search_state_after_first_layer_only": "not_indexed",
+      "search_hits_after_first_layer_only": 0,
+      "outcome": {
+        "accepted": false,
+        "category": "index_not_authorized",
+        "message": "��Ŀ¼��δ����ͬ���ȡ���ģ�����û�з������ݡ�"
+      },
+      "body_read_calls": 0,
+      "read_paths": [],
+      "consent_state": null,
+      "cached_file_rows": 0
+    },
+    "explicit_second_layer_reconsent_result": {
+      "state": "complete",
+      "file_count": 1,
+      "text_bytes": 62
+    },
+    "private_migration_audit": [
+      {
+        "action": "profile_migration_private_index_consent_revoked",
+        "decision": "revoked",
+        "reason": "ϵͳǨ������̳е�˽��������������ͬ�⣻�����û�����ĳ�Ȩ������",
+        "details_json": "{\"directory_id\": 3, \"indexed_text_chunks_removed\": 0, \"indexed_text_files_removed\": 1, \"origin\": \"profile_migration\", \"previous_state\": \"complete\"}"
+      }
+    ],
+    "migration_authority_audit": [
+      {
+        "action": "file_directory_grant_changed",
+        "decision": "revoked",
+        "reason": "ϵͳǨ��ͣ����Դ�����е�Ŀ¼Ȩ�ޣ������û�����ĳ�Ȩ������",
+        "details_json": "{\"directory_id\": 1, \"enabled\": false, \"origin\": \"profile_migration\", \"previous_enabled\": true}"
+      },
+      {
+        "action": "file_directory_grant_changed",
+        "decision": "revoked",
+        "reason": "ϵͳǨ��ͣ����Դ�����е�Ŀ¼Ȩ�ޣ������û�����ĳ�Ȩ������",
+        "details_json": "{\"directory_id\": 1, \"enabled\": false, \"origin\": \"profile_migration\", \"previous_enabled\": true}"
+      },
+      {
+        "action": "file_directory_grant_changed",
+        "decision": "revoked",
+        "reason": "ϵͳǨ��ͣ����Դ�����е�Ŀ¼Ȩ�ޣ������û�����ĳ�Ȩ������",
+        "details_json": "{\"directory_id\": 3, \"enabled\": false, \"origin\": \"profile_migration\", \"previous_enabled\": true}"
+      },
+      {
+        "action": "file_directory_state_changed",
+        "decision": "revoked",
+        "reason": "ϵͳǨ��ͣ����Դ�����е�Ŀ¼��Ȩ�������û�����ĳ�Ȩ������",
+        "details_json": "{\"directory_id\": 1, \"enabled\": false, \"origin\": \"profile_migration\", \"previous_enabled\": true}"
+      },
+      {
+        "action": "file_directory_state_changed",
+        "decision": "revoked",
+        "reason": "ϵͳǨ��ͣ����Դ�����е�Ŀ¼��Ȩ�������û�����ĳ�Ȩ������",
+        "details_json": "{\"directory_id\": 3, \"enabled\": false, \"origin\": \"profile_migration\", \"previous_enabled\": true}"
+      },
+      {
+        "action": "profile_migration_private_index_consent_revoked",
+        "decision": "revoked",
+        "reason": "ϵͳǨ������̳е�˽��������������ͬ�⣻�����û�����ĳ�Ȩ������",
+        "details_json": "{\"directory_id\": 3, \"indexed_text_chunks_removed\": 0, \"indexed_text_files_removed\": 1, \"origin\": \"profile_migration\", \"previous_state\": \"complete\"}"
+      }
+    ],
+    "active_authority_counts": {
+      "file_directories": 0,
+      "file_directory_grants": 0,
+      "permission_grants": 0,
+      "application_targets": 0,
+      "automation_rules": 0,
+      "workflows": 0
+    },
+    "automation_settings_enabled": 0,
+    "enabled_or_authorized_rule_count": 0,
+    "enabled_or_authorized_workflow_count": 0,
+    "automation_run_states": {
+      "auto-awaiting": "cancelled",
+      "auto-awaiting-contradictory": "unknown",
+      "auto-claimed": "skipped",
+      "auto-completed-history": "completed",
+      "auto-queued": "skipped",
+      "auto-running": "unknown",
+      "auto-unknown-history": "unknown"
+    },
+    "automation_activity_acknowledgements": {
+      "auto-awaiting": null,
+      "auto-awaiting-contradictory": null
+    },
+    "workflow_run_states": {
+      "wf-awaiting": "skipped",
+      "wf-awaiting-anomalous-active": "needs_review",
+      "wf-completed-consumed": "completed",
+      "wf-completed-history": "completed",
+      "wf-queued": "skipped",
+      "wf-running": "needs_review",
+      "wf-unknown-history": "unknown"
+    },
+    "workflow_approval_states": {
+      "approval-consumed": [
+        "approved",
+        "2026-12-08T03:00:00+00:00"
+      ],
+      "approval-old-unconsumed": [
+        "cancelled",
+        null
+      ],
+      "approval-pending": [
+        "cancelled",
+        null
+      ]
+    },
+    "legacy_task_states": {
+      "task-app-approved": {
+        "status": "cancelled",
+        "authorization_decision": "denied",
+        "execution_attempted": false,
+        "result_json": "{\"authorization_transferred\": false, \"origin\": \"profile_migration\", \"outcome\": \"not_started\"}"
+      },
+      "task-app-running": {
+        "status": "failed",
+        "authorization_decision": "approved",
+        "execution_attempted": true,
+        "result_json": "{\"automatic_retry\": false, \"origin\": \"profile_migration\", \"outcome\": \"unknown_needs_review\"}"
+      },
+      "task-completed": {
+        "status": "completed",
+        "authorization_decision": "approved",
+        "execution_attempted": false,
+        "result_json": "{\"legacy\":\"completed\"}"
+      },
+      "task-deferred": {
+        "status": "cancelled",
+        "authorization_decision": "denied",
+        "execution_attempted": false,
+        "result_json": "{\"authorization_transferred\": false, \"origin\": \"profile_migration\", \"outcome\": \"not_started\"}"
+      },
+      "task-file-partial": {
+        "status": "failed",
+        "authorization_decision": "approved",
+        "execution_attempted": false,
+        "result_json": "{\"automatic_retry\": false, \"origin\": \"profile_migration\", \"outcome\": \"unknown_needs_review\"}"
+      },
+      "task-pending-started-time": {
+        "status": "failed",
+        "authorization_decision": "approved",
+        "execution_attempted": false,
+        "result_json": "{\"automatic_retry\": false, \"origin\": \"profile_migration\", \"outcome\": \"unknown_needs_review\"}"
+      },
+      "task-rename-awaiting": {
+        "status": "cancelled",
+        "authorization_decision": "denied",
+        "execution_attempted": false,
+        "result_json": "{\"authorization_transferred\": false, \"origin\": \"profile_migration\", \"outcome\": \"not_started\"}"
+      },
+      "task-search-awaiting": {
+        "status": "cancelled",
+        "authorization_decision": "denied",
+        "execution_attempted": false,
+        "result_json": "{\"authorization_transferred\": false, \"origin\": \"profile_migration\", \"outcome\": \"not_started\"}"
+      },
+      "task-workspace-approved": {
+        "status": "cancelled",
+        "authorization_decision": "denied",
+        "execution_attempted": false,
+        "result_json": "{\"authorization_transferred\": false, \"origin\": \"profile_migration\", \"outcome\": \"not_started\"}"
+      },
+      "task-workspace-partial": {
+        "status": "failed",
+        "authorization_decision": "approved",
+        "execution_attempted": false,
+        "result_json": "{\"automatic_retry\": false, \"origin\": \"profile_migration\", \"outcome\": \"unknown_needs_review\"}"
+      }
+    },
+    "legacy_file_rename_plan_state": "cancelled",
+    "legacy_file_rename_item_state": "not_attempted",
+    "legacy_workspace_run_state": "cancelled",
+    "legacy_workspace_item_state": "not_attempted",
+    "partial_file_plan_state": "partial_failure",
+    "partial_file_succeeded_item_state": "succeeded",
+    "partial_workspace_run_state": "partial_failure",
+    "partial_workspace_completed_item_state": "completed",
+    "workflow_pending_step_counts": {
+      "wf-completed-consumed": 1,
+      "wf-completed-history": 1,
+      "wf-unknown-history": 1
+    },
+    "approval_invalidation_events": 1,
+    "active_workflow_count": 0,
+    "old_approval_rejected_by_service": true,
+    "old_file_task_rejected_by_service": true,
+    "old_app_approval_rejected_after_new_permissions": true,
+    "execution_attempted_after_reauthorization_check": false,
+    "automation_runtime_needed": false,
+    "old_automation_begin_action": null,
+    "flash_note_count_preserved": 1,
+    "source_main_history_and_business_row_counts": {
+      "workspaces": 1,
+      "workspace_items": 0,
+      "file_directories": 3,
+      "file_directory_grants": 9,
+      "application_targets": 3,
+      "permission_grants": 3,
+      "permission_audit": 16,
+      "workflows": 2,
+      "workflow_versions": 2,
+      "workflow_config_events": 2,
+      "workflow_runs": 7,
+      "workflow_run_steps": 14,
+      "workflow_events": 7,
+      "workflow_approvals": 3,
+      "automation_settings": 1,
+      "automation_rules": 2,
+      "automation_rule_audit": 2,
+      "automation_runs": 7,
+      "automation_run_events": 7,
+      "automation_activities": 2,
+      "tasks": 10,
+      "task_events": 10,
+      "file_operation_plans": 2,
+      "file_operation_items": 3,
+      "workspace_runs": 2,
+      "workspace_run_items": 2
+    },
+    "target_main_history_and_business_row_counts_before_reconsent": {
+      "workspaces": 1,
+      "workspace_items": 0,
+      "file_directories": 3,
+      "file_directory_grants": 9,
+      "application_targets": 3,
+      "permission_grants": 3,
+      "permission_audit": 22,
+      "workflows": 2,
+      "workflow_versions": 2,
+      "workflow_config_events": 3,
+      "workflow_runs": 7,
+      "workflow_run_steps": 14,
+      "workflow_events": 12,
+      "workflow_approvals": 3,
+      "automation_settings": 1,
+      "automation_rules": 2,
+      "automation_rule_audit": 3,
+      "automation_runs": 7,
+      "automation_run_events": 12,
+      "automation_activities": 2,
+      "tasks": 10,
+      "task_events": 19,
+      "file_operation_plans": 2,
+      "file_operation_items": 3,
+      "workspace_runs": 2,
+      "workspace_run_items": 2
+    },
+    "main_rows_not_lost": true,
+    "private_facts_before_reconsent": {
+      "flash_note_count": 1,
+      "flash_notes_logical_sha256": "c6602276512654494b15375f59dc6fbf660311f8a164ac329689e8fefb2beab9",
+      "consent_rows": 0,
+      "indexed_text_file_rows": 0
+    },
+    "rollback_archive_private": {
+      "present": true,
+      "flash_note_count": 1,
+      "consent_rows": 1,
+      "indexed_text_file_rows": 1,
+      "purpose": "logical source rollback snapshot; not the active V2 private DB path"
+    },
+    "rollback_archive_main": {
+      "present": true,
+      "purpose": "logical source rollback snapshot; not the active V2 main DB path",
+      "pre_migration_authority_facts": {
+        "file_directories_enabled": 2,
+        "file_directory_grants_enabled": 3,
+        "permission_grants_enabled": 2,
+        "automation_enabled": 1,
+        "workflow_enabled": 1
+      }
+    },
+    "private_flash_notes_preserved_before_reconsent": true,
+    "duplicate_migration": {
+      "success": false,
+      "state": "rejected_before_confirmation",
+      "reason": "V2 ��Ʒ�����Ѵ��ڣ�Ϊ���⸲�ǻ�ϲ����󣬵�ǰǨ��ֻ�����½�������"
+    },
+    "duplicate_migration_rejected_without_overwrite": true,
+    "target_tree_unchanged_by_duplicate_migration": true,
+    "source_main_sha256_before_after": [
+      "0a0c922476f72248e48ca222e1c482cb0cc73cb30fa01851f90b4dffce947f8d",
+      "0a0c922476f72248e48ca222e1c482cb0cc73cb30fa01851f90b4dffce947f8d"
+    ],
+    "source_private_sha256_before_after": [
+      "1ab2e7067b5f14613bfccc7ac04eec748cb3d4efdef0f0e9d6eed2dd1b5b4581",
+      "1ab2e7067b5f14613bfccc7ac04eec748cb3d4efdef0f0e9d6eed2dd1b5b4581"
+    ],
+    "source_tree_sha256_before_after": [
+      {
+        "app-data/knowledge/personal-knowledge.sqlite3": "1ab2e7067b5f14613bfccc7ac04eec748cb3d4efdef0f0e9d6eed2dd1b5b4581",
+        "super-brain.sqlite3": "0a0c922476f72248e48ca222e1c482cb0cc73cb30fa01851f90b4dffce947f8d",
+        "synthetic-never-run.exe": "d9c0193beff8db371d7cd381f30147635e82c19017f34d779aab8dc44a578bcc",
+        "����ͬ��ϳ�Ŀ¼/Alpha Beta Ѳ��.txt": "966f47b59d5a4e82a7a602663ed83cb2f650a08f0a3a80a5fa2ccbea8de921ac"
+      },
+      {
+        "app-data/knowledge/personal-knowledge.sqlite3": "1ab2e7067b5f14613bfccc7ac04eec748cb3d4efdef0f0e9d6eed2dd1b5b4581",
+        "super-brain.sqlite3": "0a0c922476f72248e48ca222e1c482cb0cc73cb30fa01851f90b4dffce947f8d",
+        "synthetic-never-run.exe": "d9c0193beff8db371d7cd381f30147635e82c19017f34d779aab8dc44a578bcc",
+        "����ͬ��ϳ�Ŀ¼/Alpha Beta Ѳ��.txt": "966f47b59d5a4e82a7a602663ed83cb2f650a08f0a3a80a5fa2ccbea8de921ac"
+      }
+    ],
+    "source_hashes_unchanged": true
+  },
+  "atomic_failure_cases": [
+    {
+      "failure_point": "private_cache_cleanup",
+      "result": {
+        "success": false,
+        "state": "failed",
+        "message": "�ݴ�˽��������Ȩ��һ��ʧ�ܣ���Դδ�޸ģ�Ŀ��δ������",
+        "failure_phase": "normalize_private_authorizations",
+        "failure_kind": "MigrationError",
+        "failure_artifact": "app-data/knowledge/personal-knowledge.sqlite3",
+        "failure_operation": null,
+        "failure_source_exists": null,
+        "failure_parent_exists": null,
+        "failure_path_length": null,
+        "failure_winerror": null,
+        "failure_code": ""
+      },
+      "target_absent": true,
+      "source_hashes_unchanged": true,
+      "stages_remaining": [],
+      "lock_absent": true
+    },
+    {
+      "failure_point": "main_authority_normalization",
+      "result": {
+        "success": false,
+        "state": "failed",
+        "message": "Ǩ��δ��ɣ���Դδ�޸ģ���ʱĿ��û�нӹܲ�ƷĿ¼��",
+        "failure_phase": "migrate_schema",
+        "failure_kind": "IntegrityError",
+        "failure_artifact": "app-data/knowledge/personal-knowledge.sqlite3",
+        "failure_operation": null,
+        "failure_source_exists": null,
+        "failure_parent_exists": null,
+        "failure_path_length": null,
+        "failure_winerror": null,
+        "failure_code": "SQLITE_CONSTRAINT_TRIGGER"
+      },
+      "target_absent": true,
+      "source_hashes_unchanged": true,
+      "stages_remaining": [],
+      "lock_absent": true
+    },
+    {
+      "failure_point": "private_authorization_audit",
+      "result": {
+        "success": false,
+        "state": "failed",
+        "message": "˽������Ǩ�Ƴ�Ȩ���δ��д�룻Ŀ��δ������",
+        "failure_phase": "record_private_migration_audit",
+        "failure_kind": "MigrationError",
+        "failure_artifact": "app-data/knowledge/personal-knowledge.sqlite3",
+        "failure_operation": null,
+        "failure_source_exists": null,
+        "failure_parent_exists": null,
+        "failure_path_length": null,
+        "failure_winerror": null,
+        "failure_code": ""
+      },
+      "target_absent": true,
+      "source_hashes_unchanged": true,
+      "stages_remaining": [],
+      "lock_absent": true
+    },
+    {
+      "failure_point": "before_publish_asset_validation",
+      "result": {
+        "success": false,
+        "state": "failed",
+        "message": "Ǩ��δ��ɣ���Դδ�޸ģ���ʱĿ��û�нӹܲ�ƷĿ¼��",
+        "failure_phase": "validate_assets",
+        "failure_kind": "RuntimeError",
+        "failure_artifact": "app-data/knowledge/personal-knowledge.sqlite3",
+        "failure_operation": null,
+        "failure_source_exists": null,
+        "failure_parent_exists": null,
+        "failure_path_length": null,
+        "failure_winerror": null,
+        "failure_code": ""
+      },
+      "target_absent": true,
+      "source_hashes_unchanged": true,
+      "stages_remaining": [],
+      "lock_absent": true
+    }
+  ],
+  "old_private_schema_compatibility": {
+    "user_version": 1,
+    "flash_notes_preserved": true,
+    "consents_remaining": 0,
+    "body_cache_remaining": 0,
+    "normalization": {
+      "consents": [
+        {
+          "directory_id": 1,
+          "previous_state": "complete",
+          "indexed_text_files": 1,
+          "indexed_text_chunks": 0
+        }
+      ],
+      "indexed_text_files_removed": 1,
+      "indexed_text_chunks_removed": 0,
+      "orphan_cache_rows_removed": 0,
+      "flash_notes_digest": "75adba0cc88483700f60409f36e9fc1e02ec5558c0f5f1a05f4cebf36f5f12be",
+      "schema_unchanged": true,
+      "user_version": 1
+    }
+  },
+  "legacy_private_full_migration": {
+    "result": {
+      "success": true,
+      "state": "migrated",
+      "artifact_count": 2,
+      "message": "Ǩ�����ύ����Դ���ֲ��䣬Ŀ�����ݿ⼰�����Ѷ������顣"
+    },
+    "target_facts": {
+      "user_version": 1,
+      "notes": 1,
+      "consents": 0,
+      "cache": 0
+    },
+    "source_hashes_unchanged": true
+  },
+  "overall": "PASS"
+}

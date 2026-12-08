@@ -1,0 +1,11 @@
+{
+  "branch": "v2-final-batch05-layout-redesign-implement01",
+  "product_commit": "9d6f9efadc4e5e02592fdd4b50505859f713f877",
+  "product_tree": "93db55106f6ba692559bb86539a89f0a1d5e1c0b",
+  "product_parent": "07e9a3c1a7242b524f3456ef1440547df6f031bb",
+  "product_app_tree": "17f51e248a34fc5b26f5dee6d63010f41efd964a",
+  "app_file_sha256": "d25f0bb6f1e111d4881fd067305c29440e5a07e6d5add283b5a3d84231bbf2f5",
+  "report_path": "v2/construction/FINAL_BATCH05_PHASE02_DEF_CENTRAL_FIX02_REPORT.md",
+  "formal_pytest_ee01_static_only": "NOT_RUN",
+  "def_08": "PARTIAL"
+}

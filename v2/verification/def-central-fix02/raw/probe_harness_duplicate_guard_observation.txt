@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-final-batch05-layout-redesign-implement01\v2\verification\def-central-fix02\probes\migration_closure_probe.py", line 792, in <module>
+    main()
+  File "D:\codex\zhangdeng-final-batch05-layout-redesign-implement01\v2\verification\def-central-fix02\probes\migration_closure_probe.py", line 407, in main
+    main_impl(base, evidence_dir)
+  File "D:\codex\zhangdeng-final-batch05-layout-redesign-implement01\v2\verification\def-central-fix02\probes\migration_closure_probe.py", line 473, in main_impl
+    duplicate_service, duplicate_result = run_migration(
+                                          ^^^^^^^^^^^^^^
+  File "D:\codex\zhangdeng-final-batch05-layout-redesign-implement01\v2\verification\def-central-fix02\probes\migration_closure_probe.py", line 392, in run_migration
+    preview = service.preview(source_root)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\data_migration.py", line 219, in preview
+    raise MigrationError("V2 ��Ʒ�����Ѵ��ڣ�Ϊ���⸲�ǻ�ϲ����󣬵�ǰǨ��ֻ�����½�������")
+domain.data_migration.MigrationError: V2 ��Ʒ�����Ѵ��ڣ�Ϊ���⸲�ǻ�ϲ����󣬵�ǰǨ��ֻ�����½�������

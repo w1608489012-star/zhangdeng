@@ -1,0 +1,67 @@
+{
+  "comparison_baseline_commit": "07e9a3c1a7242b524f3456ef1440547df6f031bb",
+  "candidate_worktree_head_before_product_commit": "07e9a3c1a7242b524f3456ef1440547df6f031bb",
+  "manifest_sha256": "fb5a49b909c8ac23bf196bde632c493f133283cd0c03f108f320149923500073",
+  "manifest_runner_sha256_canonical": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+  "approved_scope_count": 29,
+  "approved_node_count": 380,
+  "static_only_scope_count": 5,
+  "static_only_node_count": 1002,
+  "stale_before": {
+    "approved": {
+      "references": 230,
+      "unique_files": 57,
+      "unique_scopes": 25,
+      "unique_scope_nodes": 328
+    },
+    "static_only": {
+      "references": 11,
+      "unique_files": 11,
+      "unique_scopes": 1,
+      "unique_scope_nodes": 80
+    }
+  },
+  "stale_candidate": {
+    "approved": {
+      "references": 230,
+      "unique_files": 57,
+      "unique_scopes": 25,
+      "unique_scope_nodes": 328
+    },
+    "static_only": {
+      "references": 11,
+      "unique_files": 11,
+      "unique_scopes": 1,
+      "unique_scope_nodes": 80
+    }
+  },
+  "newly_stale_from_this_round": {
+    "approved": {
+      "references": 0,
+      "unique_files": 0,
+      "unique_scopes": 0,
+      "unique_scope_nodes": 0
+    },
+    "static_only": {
+      "references": 0,
+      "unique_files": 0,
+      "unique_scopes": 0,
+      "unique_scope_nodes": 0
+    }
+  },
+  "direct_modified_file_references": [
+    {
+      "scope": "final_batch01",
+      "path": "v2/app/domain/data_migration.py",
+      "nodes": 11,
+      "execution": "approved",
+      "expected_sha256": "62ec555dd3ad751a1c1a8dcdff208c441ebaba31f83711c64380f9ad71b58501",
+      "baseline_sha256": "efa68ae24c38ce5890d48d4ab24b6cbcc15dd97e97b0005d12776aacdfec8690",
+      "candidate_sha256": "d25f0bb6f1e111d4881fd067305c29440e5a07e6d5add283b5a3d84231bbf2f5"
+    }
+  ],
+  "limits": [
+    "Read-only hash comparison only; no manifest, Pin, runner, or test was changed.",
+    "Formal pytest, EE01, and all static_only scopes were not run."
+  ]
+}
