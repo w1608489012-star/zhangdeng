@@ -117,6 +117,7 @@ ApplicationWindow {
     property string automationCloseIntentToken: ""
     property string pendingFavoriteRoute: ""
     property string pendingFavoriteToken: ""
+    property var pendingWorkspaceClipboardPreset: null
     property string pendingCoordinationRoute: ""
     property bool pendingCoordinationClose: false
     property var pendingCoordinationTarget: null
@@ -227,6 +228,9 @@ ApplicationWindow {
     }
 
     function continueWorkspaceDraftEditing() {
+        if (pendingWorkspaceClipboardPreset
+                && pendingWorkspaceRoute === "clipboard")
+            pendingWorkspaceClipboardPreset = null
         pendingWorkspaceRoute = ""
         pendingWorkspaceClose = false
         pendingWorkspaceQuickCommandTarget = null
@@ -549,8 +553,11 @@ ApplicationWindow {
                 favoritesStore.refreshTargets()
             return false
         }
-        if (item.kind !== "route" && !favoritesStore.selectTarget(token))
+        if (item.kind !== "route" && !favoritesStore.selectTarget(token)) {
+            pendingFavoriteToken = ""
+            pendingFavoriteRoute = ""
             return false
+        }
         pendingFavoriteToken = ""
         pendingFavoriteRoute = ""
         return true
@@ -574,6 +581,45 @@ ApplicationWindow {
         }
         if (before === route && shell.currentPage === route)
             return finishPendingFavoriteTarget()
+        return true
+    }
+
+    function finishPendingWorkspaceClipboardPreset() {
+        const pending = pendingWorkspaceClipboardPreset
+        if (!pending || shell.currentPage !== "clipboard")
+            return false
+        const verified = (typeof workspaceAssociations !== "undefined" && workspaceAssociations)
+            ? workspaceAssociations.prepareClipboardPreset(
+                String(pending.preset_id), String(pending.workspace_id)) : null
+        const page = pageLoader.item
+        if (!verified || !verified.success || !page || !page.applyAssociatedPreset) {
+            pendingWorkspaceClipboardPreset = null
+            return false
+        }
+        pendingWorkspaceClipboardPreset = null
+        return Boolean(page.applyAssociatedPreset(
+            String(verified.preset_id), String(verified.name), verified.operations))
+    }
+
+    function openWorkspaceClipboardPreset(presetId, workspaceId) {
+        if (typeof workspaceAssociations === "undefined" || !workspaceAssociations)
+            return false
+        const prepared = workspaceAssociations.prepareClipboardPreset(
+            String(presetId), String(workspaceId))
+        if (!prepared || !prepared.success)
+            return false
+        pendingWorkspaceClipboardPreset = {
+            preset_id: String(prepared.preset_id),
+            workspace_id: String(prepared.workspace_id)
+        }
+        const before = shell.currentPage
+        if (!requestNavigate("clipboard")) {
+            if (!hasDeferredNavigation("clipboard"))
+                pendingWorkspaceClipboardPreset = null
+            return false
+        }
+        if (before === "clipboard" && shell.currentPage === "clipboard")
+            return finishPendingWorkspaceClipboardPreset()
         return true
     }
 
@@ -773,6 +819,10 @@ ApplicationWindow {
                 Qt.callLater(window.syncDevicePageLifecycle)
             }
             Qt.callLater(window.finishPendingFavoriteTarget)
+            Qt.callLater(window.finishPendingWorkspaceClipboardPreset)
+            if (window.pendingWorkspaceClipboardPreset
+                    && shell.currentPage !== "workspace" && shell.currentPage !== "clipboard")
+                window.pendingWorkspaceClipboardPreset = null
         }
     }
 
@@ -1706,6 +1756,7 @@ ApplicationWindow {
                             appExecution.setPageActive(currentPage === "apps")
                         window.syncWindowPageLifecycle()
                         Qt.callLater(window.finishPendingCoordinationTarget)
+                        Qt.callLater(window.finishPendingWorkspaceClipboardPreset)
                     }
                 }
             }
@@ -1725,7 +1776,14 @@ ApplicationWindow {
         }
     }
     Component { id: syntheticWorkspacePage; WorkspacePage {} }
-    Component { id: coreWorkspacePage; WorkspaceCorePage {} }
+    Component { id: coreWorkspacePage; WorkspaceCorePage {
+        onOpenAssociatedFavorite: function(route, kind, token) {
+            window.openFavoriteTarget(route, kind, token)
+        }
+        onApplyAssociatedClipboardPreset: function(presetId, workspaceId) {
+            window.openWorkspaceClipboardPreset(presetId, workspaceId)
+        }
+    } }
     Component { id: filesComponent; FilesPage {} }
     Component { id: settingsComponent; SettingsPage {} }
     Component { id: deviceComponent; DevicePage {} }

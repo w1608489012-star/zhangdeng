@@ -18,6 +18,39 @@ Item {
     readonly property var bridge: typeof clipboardReader !== "undefined" ? clipboardReader : null
     readonly property var knowledgeBridge: typeof personalKnowledge !== "undefined" ? personalKnowledge : null
 
+    function applyAssociatedPreset(presetId, presetName, operations) {
+        if (!bridge || !bridge.enabled || !bridge.transformEnabled) {
+            statusText = "剪贴板转换服务不可用；预设没有应用，也没有读取剪贴板。"
+            return false
+        }
+        if (clearConfirmationToken.length > 0 || transformPreviewToken.length > 0) {
+            statusText = "当前有待处理的剪贴板操作；先处理或取消后再应用预设。"
+            return false
+        }
+        if (!operations || typeof operations === "string"
+                || typeof operations.length !== "number"
+                || !Number.isInteger(operations.length) || operations.length === 0) {
+            statusText = "预设内容无法核验；没有应用任何转换项。"
+            return false
+        }
+        const allowed = {}
+        for (const option of bridge.operationOptions || [])
+            allowed[String(option.id)] = true
+        const selected = []
+        for (let index = 0; index < operations.length; index++) {
+            const operation = String(operations[index])
+            if (!allowed[operation] || selected.indexOf(operation) >= 0) {
+                statusText = "预设包含无效或重复的转换项；没有应用。"
+                return false
+            }
+            selected.push(operation)
+        }
+        selectedTransformOperations = selected
+        statusText = "已填入“" + String(presetName || presetId)
+            + "”的转换选项；尚未读取或更改剪贴板。请主动读取后再单独预览。"
+        return true
+    }
+
     function importSnapshotToPrivateNote() {
         if (!bridge || !knowledgeBridge || !knowledgeBridge.enabled || !snapshotToken
                 || transformPreviewToken.length > 0 || clearConfirmationToken.length > 0) {

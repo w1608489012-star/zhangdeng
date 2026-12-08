@@ -9,6 +9,8 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "workspaceCorePage"
+    signal openAssociatedFavorite(string route, string kind, string token)
+    signal applyAssociatedClipboardPreset(string presetId, string workspaceId)
     readonly property bool productSession: typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
     property string historyWorkspaceId: ""
     property string executionConfirmToken: ""
@@ -45,7 +47,8 @@ Item {
         ? windowSwitchLab : ({ liveMode: false, workspaceRows: [], status: "", refreshWorkspaceRuntime: function() {} })
     property var associationBridge: (typeof workspaceAssociations !== "undefined" && workspaceAssociations !== null)
         ? workspaceAssociations : ({ enabled: false, status: "当前模式未接入工作空间关联保存。",
-             associations: [], favoriteOptions: [], shortcutOptions: [],
+             associations: [], favoriteOptions: [], shortcutOptions: [], selectedWorkspaceId: "",
+             prepareClipboardPreset: function() { return {success: false} },
              associateFavorite: function() { return false }, disassociateFavorite: function() { return false },
              associateClipboardPreset: function() { return false }, removeClipboardPreset: function() { return false },
              associateShortcut: function() { return false }, removeShortcut: function() { return false } })
@@ -732,6 +735,27 @@ Item {
                                         ? Theme.Palette.textBody : Theme.Palette.warningStatus
                                     font.pixelSize: 11
                                     wrapMode: Text.Wrap
+                                }
+                                ZDButton {
+                                    objectName: "openWorkspaceAssociation_" + modelData.kind
+                                        + "_" + modelData.reference_id
+                                    visible: modelData.kind === "favorite"
+                                    text: "打开收藏"
+                                    enabled: modelData.available
+                                        && String(modelData.favorite_token || "").length > 0
+                                    onClicked: root.openAssociatedFavorite(
+                                        modelData.favorite_route,
+                                        modelData.reference_kind,
+                                        modelData.favorite_token)
+                                }
+                                ZDButton {
+                                    objectName: "useWorkspaceClipboardPreset_" + modelData.reference_id
+                                    visible: modelData.kind === "clipboard_preset"
+                                    text: "使用预设"
+                                    enabled: modelData.available && root.associationBridge.enabled
+                                    onClicked: root.applyAssociatedClipboardPreset(
+                                        modelData.reference_id,
+                                        root.associationBridge.selectedWorkspaceId)
                                 }
                                 ZDButton {
                                     objectName: "removeWorkspaceAssociation_" + modelData.kind

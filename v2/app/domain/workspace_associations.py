@@ -302,19 +302,25 @@ class WorkspaceAssociationBridge(QObject):
             favorite_entries = {}
         for item in data["favorites"]:
             favorite = favorite_entries.get((item["kind"], item["target_id"]))
-            available = favorite is not None
-            if favorite is not None:
-                available = bool(self.favorites._resolve(favorite)[0])
+            presentation = self.favorites._present(favorite) if favorite is not None else {}
+            available = bool(presentation.get("available") and presentation.get("token"))
             rows.append({"kind": "favorite", "identity": f"{item['kind']}:{item['target_id']}",
                          "reference_kind": item["kind"], "reference_id": item["target_id"],
                          "label": (favorite["label"] if favorite else "收藏对象已移除") +
-                         ("" if available else " · 当前失效"), "available": available})
+                         ("" if available else " · 当前失效"), "available": available,
+                         "favorite_route": str(presentation.get("route", "")),
+                         "favorite_token": str(presentation.get("token", ""))})
         for item in data["clipboard_presets"]:
-            label_map = {row["id"]: row["label"] for row in self.clipboard.operationOptions} if self.clipboard else {}
+            options = list(self.clipboard.operationOptions) if self.clipboard else []
+            label_map = {str(row["id"]): str(row["label"]) for row in options}
             details = "、".join(label_map.get(op, op) for op in item["operations"])
+            available = bool(
+                self.clipboard and self.clipboard.enabled and self.clipboard.transformEnabled
+                and item["operations"] and all(op in label_map for op in item["operations"])
+            )
             rows.append({"kind": "clipboard_preset", "identity": item["preset_id"],
                          "reference_id": item["preset_id"],
-                         "label": f"{item['name']} · {details}", "available": True})
+                         "label": f"{item['name']} · {details}", "available": available})
         navigator = self.command_navigation
         command_service = getattr(navigator, "commands", None)
         if command_service is not None:
@@ -334,6 +340,50 @@ class WorkspaceAssociationBridge(QObject):
     @Property(str, notify=changed)
     def selectedWorkspaceId(self) -> str:
         return str(self.core.selectedId) if self.core else ""
+
+    @Slot(str, str, result="QVariantMap")
+    def prepareClipboardPreset(self, preset_id: str, expected_workspace_id: str) -> dict[str, Any]:
+        """Return a validated operation preset, never clipboard text or an action token."""
+        workspace_id = str(expected_workspace_id or "")
+        if (not self.enabled or not self.clipboard or not self.clipboard.enabled
+                or not self.clipboard.transformEnabled or not workspace_id
+                or not self.core or str(self.core.selectedId) != workspace_id):
+            self._status = "剪贴板预设或工作空间当前不可用；没有读取剪贴板。"
+            self.changed.emit()
+            return {"success": False, "message": self._status}
+        try:
+            snapshot = self.core.editor.repository.get_workspace(workspace_id)
+            selected_id = str(self.core.editor.selected_workspace_id or "")
+            data, status = self.store.load(workspace_id)
+        except Exception:
+            snapshot, selected_id, data, status = None, "", self.store.empty(), "unreadable"
+        if snapshot is None or selected_id != workspace_id or status not in {"missing", "loaded"}:
+            self._status = "工作空间身份或关联记录无法核验；没有应用预设。"
+            self.changed.emit()
+            return {"success": False, "message": self._status}
+        preset = next((row for row in data["clipboard_presets"]
+                       if row.get("preset_id") == str(preset_id)), None)
+        normalized = self.store._preset(preset) if preset is not None else None
+        if normalized is None:
+            self._status = "该预设已移除或无法核验；没有应用预设。"
+            self.changed.emit()
+            return {"success": False, "message": self._status}
+        available_operations = {
+            str(row.get("id", "")) for row in self.clipboard.operationOptions
+            if isinstance(row, dict)
+        }
+        operations = list(normalized["operations"])
+        if not operations or any(operation not in available_operations for operation in operations):
+            self._status = "该预设包含当前不支持的转换项；没有应用预设。"
+            self.changed.emit()
+            return {"success": False, "message": self._status}
+        self._status = "已核验工作空间预设；只会填入转换选项，不会读取或写入剪贴板。"
+        self.changed.emit()
+        return {
+            "success": True, "workspace_id": workspace_id,
+            "preset_id": normalized["preset_id"], "name": normalized["name"],
+            "operations": operations, "message": self._status,
+        }
 
     def _mutate(self, section: str, item: dict[str, Any], *, remove=False) -> bool:
         if not self.enabled or not self.core.selectedId or section not in {
