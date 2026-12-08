@@ -1,0 +1,1717 @@
+{
+  "method": "read-only manifest reconciliation; no test runner verify/run and no tests executed",
+  "approved_scope_count": 29,
+  "approved_node_count": 380,
+  "approved_node_counts_by_scope": {
+    "efficiency_smoke": 15,
+    "skill_core01": 20,
+    "skill_core02": 21,
+    "skill_visible_fix01": 6,
+    "gui_closure01": 12,
+    "gui_closure02": 15,
+    "gui_closure03": 10,
+    "gui_closure04": 21,
+    "function_closure01": 12,
+    "function_closure02": 17,
+    "function_closure03": 20,
+    "function_closure04": 18,
+    "function_closure05": 15,
+    "product_realuse01": 7,
+    "product_realuse02": 8,
+    "product_realuse02_fix01": 6,
+    "product_realuse03": 11,
+    "product_realuse04": 9,
+    "product_realuse05": 7,
+    "product_realuse06": 9,
+    "product_realuse07": 17,
+    "product_realuse08": 10,
+    "product_realuse09": 10,
+    "product_realuse10": 13,
+    "product_realuse11": 17,
+    "product_realuse12": 11,
+    "product_realuse13": 23,
+    "product_realuse14": 9,
+    "final_batch01": 11
+  },
+  "mismatched_scope_count": 25,
+  "mismatched_node_count": 328,
+  "unique_mismatched_file_count": 59,
+  "mismatched_reference_count": 222,
+  "mismatched_scopes": {
+    "skill_core01": [
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/domain/workspace_core.py",
+      "v2/app/main.py",
+      "v2/app/shell_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "skill_core02": [
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/main.py",
+      "v2/app/shell_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "skill_visible_fix01": [
+      "src/super_brain/file_operations.py",
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/domain/workspace_core.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "gui_closure04": [
+      "v2/app/clipboard_read_bridge.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/components/SectionCard.qml",
+      "v2/app/qml/components/Sidebar.qml",
+      "v2/app/qml/components/TopBar.qml",
+      "v2/app/qml/components/ZDButton.qml",
+      "v2/app/qml/components/ZDComboBox.qml",
+      "v2/app/qml/components/ZDDialog.qml",
+      "v2/app/qml/components/ZDIcon.qml",
+      "v2/app/qml/components/ZDNavItem.qml",
+      "v2/app/qml/components/ZDTextField.qml",
+      "v2/app/qml/pages/AllFeaturesPage.qml",
+      "v2/app/qml/pages/AppsPage.qml",
+      "v2/app/qml/pages/AutomationPage.qml",
+      "v2/app/qml/pages/ClipboardPage.qml",
+      "v2/app/qml/pages/CoordinationPage.qml",
+      "v2/app/qml/pages/DeviceHealthPanel.qml",
+      "v2/app/qml/pages/DeviceLivePanel.qml",
+      "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+      "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      "v2/app/qml/pages/FavoritesPage.qml",
+      "v2/app/qml/pages/FeatureCatalog.js",
+      "v2/app/qml/pages/FilesPage.qml",
+      "v2/app/qml/pages/HomePage.qml",
+      "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "v2/app/qml/pages/QuickControlPage.qml",
+      "v2/app/qml/pages/SettingsPage.qml",
+      "v2/app/qml/pages/SkillsCatalogPage.qml",
+      "v2/app/qml/pages/WindowSwitchPage.qml",
+      "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "v2/app/qml/theme/Palette.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/skill_catalog_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "function_closure01": [
+      "v2/app/domain/automation_rule_lab.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/AutomationPage.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "function_closure02": [
+      "v2/app/domain/workflow_center_lab.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/workflow_center_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "function_closure03": [
+      "src/super_brain/tasking.py",
+      "v2/app/domain/workflow_center_lab.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/workflow_center_bridge.py"
+    ],
+    "function_closure04": [
+      "src/super_brain/tasking.py",
+      "v2/app/domain/automation_rule_lab.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/pages/AutomationPage.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "function_closure05": [
+      "src/super_brain/tasking.py",
+      "v2/app/domain/automation_rule_lab.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/pages/AutomationPage.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse01": [
+      "v2/app/domain/workspace_core.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse02": [
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/domain/workspace_core.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/AppsPage.qml",
+      "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse02_fix01": [
+      "src/super_brain/tasking.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse03": [
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/domain/workspace_associations.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse04": [
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/domain/persistent_app_workspace.py",
+      "v2/app/domain/workspace_core.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse05": [
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/domain/persistent_app_workspace.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/WindowSwitchPage.qml",
+      "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse06": [
+      "src/super_brain/file_operations.py",
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/domain/file_search.py",
+      "v2/app/domain/persistent_app_workspace.py",
+      "v2/app/file_rename_preview_bridge.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/FilesPage.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse07": [
+      "src/super_brain/file_operations.py",
+      "src/super_brain/permissions.py",
+      "src/super_brain/personal_knowledge.py",
+      "v2/app/clipboard_read_bridge.py",
+      "v2/app/domain/file_search.py",
+      "v2/app/domain/persistent_app_workspace.py",
+      "v2/app/domain/personal_knowledge_lab.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/ClipboardPage.qml",
+      "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse08": [
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/domain/persistent_app_workspace.py",
+      "v2/app/domain/workspace_core.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse09": [
+      "v2/app/device_history_bridge.py",
+      "v2/app/device_monitor_bridge.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/DeviceLivePanel.qml",
+      "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+      "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      "v2/app/shell_bridge.py"
+    ],
+    "product_realuse10": [
+      "v2/app/clipboard_read_bridge.py",
+      "v2/app/device_monitor_bridge.py",
+      "v2/app/domain/command_navigation.py",
+      "v2/app/domain/favorites.py",
+      "v2/app/domain/file_search.py",
+      "v2/app/domain/settings_preferences.py",
+      "v2/app/domain/ui_feature_commands.py",
+      "v2/app/domain/workspace_associations.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/pages/AppsPage.qml",
+      "v2/app/qml/pages/ClipboardPage.qml",
+      "v2/app/qml/pages/FavoritesPage.qml",
+      "v2/app/qml/pages/FeatureCatalog.js",
+      "v2/app/qml/pages/HomePage.qml",
+      "v2/app/qml/pages/QuickControlPage.qml",
+      "v2/app/qml/pages/SettingsPage.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ],
+    "product_realuse11": [
+      "v2/app/domain/automation_rule_lab.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/AutomationPage.qml"
+    ],
+    "product_realuse12": [
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/domain/automation_rule_lab.py",
+      "v2/app/domain/workflow_center_lab.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "v2/app/workflow_center_bridge.py"
+    ],
+    "product_realuse13": [
+      "src/super_brain/permissions.py",
+      "src/super_brain/tasking.py",
+      "v2/app/device_monitor_bridge.py",
+      "v2/app/domain/automation_rule_lab.py",
+      "v2/app/domain/workflow_center_lab.py",
+      "v2/app/main.py",
+      "v2/app/qml/pages/AutomationPage.qml",
+      "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "v2/app/workflow_center_bridge.py"
+    ],
+    "product_realuse14": [
+      "src/super_brain/tasking.py",
+      "v2/app/domain/scenario_insight_lab.py",
+      "v2/app/file_rename_preview_bridge.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/pages/CoordinationPage.qml",
+      "v2/app/qml/pages/FeatureCatalog.js",
+      "v2/app/qml/pages/HomePage.qml",
+      "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "v2/app/scenario_insight_bridge.py",
+      "v2/app/shell_bridge.py"
+    ],
+    "final_batch01": [
+      "src/super_brain/personal_knowledge.py",
+      "src/super_brain/tasking.py",
+      "v2/app/clipboard_read_bridge.py",
+      "v2/app/domain/data_migration.py",
+      "v2/app/domain/favorites.py",
+      "v2/app/domain/persistent_app_workspace.py",
+      "v2/app/domain/personal_knowledge_lab.py",
+      "v2/app/domain/settings_preferences.py",
+      "v2/app/main.py",
+      "v2/app/qml/App.qml",
+      "v2/app/qml/pages/ClipboardPage.qml",
+      "v2/app/qml/pages/SettingsPage.qml",
+      "v2/app/qml/pages/SkillsCatalogPage.qml",
+      "v2/app/shell_bridge.py",
+      "v2/app/skill_catalog_bridge.py",
+      "v2/app/workspace_core_bridge.py"
+    ]
+  },
+  "mismatched_references": [
+    {
+      "scope": "skill_core01",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "skill_core01",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "skill_core01",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "skill_core01",
+      "source": "v2/app/domain/workspace_core.py",
+      "expected": "0f024319c8943c1c0d0f99408037f25695eea86c8023ceaab432a1ee59489dbc",
+      "actual": "4a7c9ea795058d6d8255be559af04c561c6042644e054502aba6a114be2df30b"
+    },
+    {
+      "scope": "skill_core01",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "skill_core01",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "skill_core02",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "skill_core02",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "skill_core02",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "skill_core02",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "skill_core02",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "skill_visible_fix01",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "skill_visible_fix01",
+      "source": "v2/app/domain/workspace_core.py",
+      "expected": "0f024319c8943c1c0d0f99408037f25695eea86c8023ceaab432a1ee59489dbc",
+      "actual": "4a7c9ea795058d6d8255be559af04c561c6042644e054502aba6a114be2df30b"
+    },
+    {
+      "scope": "skill_visible_fix01",
+      "source": "src/super_brain/file_operations.py",
+      "expected": "8efd4bf1cb26ee6f6b5f5f812a3e2114667a17d7cc11cb37a845863697c8fc82",
+      "actual": "150f57487522e94af660405a2cfca0a3f02a495b600740f0e364eb92844bad2f"
+    },
+    {
+      "scope": "skill_visible_fix01",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "skill_visible_fix01",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/clipboard_read_bridge.py",
+      "expected": "3c83a4b2da4d0fc8ada69940df604f01fa6da7f18fbbc787ad9304b9f9acc055",
+      "actual": "9c165a70e56e012d1f7270df8190bb3763365416854ede9c91692d9e105caa5a"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/skill_catalog_bridge.py",
+      "expected": "13584e2f5ae954ec8ba2d7eb966217d10dd08f4ddf7f01637c77e929c59e54be",
+      "actual": "afb358d2592421a8d54f2f59391ded00d94280fc1976962a996c360299a4d314"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/App.qml",
+      "expected": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+      "actual": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/components/SectionCard.qml",
+      "expected": "a14c0e4ae6b2830012cabe23fe0a24bd12c3c1376c9f80146cda36e66dbc3dfb",
+      "actual": "80a4d0fe2c82d759236e87ff4ec40e3b908d72d5d34ca3730b6a0187346d8440"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/components/Sidebar.qml",
+      "expected": "1347b5f3636775ed02d26c4262c2c70d410f7bc2a204492600f20aa140f2cd92",
+      "actual": "0dad483496f23e0abaf4e567a89e5c8ccffb4cd0a635b9e15fa53cd36ec9db81"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/components/TopBar.qml",
+      "expected": "e82f8ad0ab9c5f77b953efb341bd8f111d5c53329c5623ba9770bc36d7683136",
+      "actual": "696c187e48d0463a7f66640c6cc2a4409c111842cef1e811e3035e71c97348dd"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/components/ZDButton.qml",
+      "expected": "a51090adfb243a9b209b84af5833c2436d77eea1fc3857eff382e7ca73b210a8",
+      "actual": "86816881c3184261d9cbd8c39dbe3620d6988cdf4d098dd48a09efee30229d1f"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/components/ZDComboBox.qml",
+      "expected": "7d2ea29ab223f7e06a7a1c1dc30734b14214f6b7486802b14523ad0d8d70ccc9",
+      "actual": "21bb484896b1b10425d5055c4fcefeed94dbd91669431f3ca51fcb557e24fad7"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/components/ZDDialog.qml",
+      "expected": "6e19bac0a82baab5bc06fd3d841c8443189e5f07c15bb74e5995632f14a69638",
+      "actual": "09a0fe389e61ae3e0fdaabf9396f5cd5a4e29f42820d2f63a8c07b67e22761cd"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/components/ZDIcon.qml",
+      "expected": "5ca3f4c000c8aeba9167e3c59ba214c245755f95685a992e2a6f19b888d41505",
+      "actual": "0ee250f2cce6e3fdf679baccb195695c395e42a70b88f418b54a266d1f1c8985"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/components/ZDNavItem.qml",
+      "expected": "232b5ce1e4ab6a06a80312672e10534379cf387a4cdb57b84052a1132aa0aea8",
+      "actual": "2e6378538ded012e9978d648680be365b6b65feb5389c66a76476815270dbdd8"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/components/ZDTextField.qml",
+      "expected": "27776e056e8b5544788dfad6e06d44b4cee82244c1acf2828548bb05cbd92af5",
+      "actual": "1bd4c91c30d3f2b9cde58e43acf4a9fea5178ee0f99c2a1d50d8e0931654c13b"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/AllFeaturesPage.qml",
+      "expected": "81143896257659955e974bc0da9daa3e03f9e13f8b1db459f8d592eacc6b5550",
+      "actual": "bef4f51df1ac707e6dd45ceb3c819acde16ca575d5ccf55907646cac0bcdad03"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/AppsPage.qml",
+      "expected": "86a6125483b253291283f873995079f55f0cc62f85119e9b8bb43afb5dcc6541",
+      "actual": "771811b1f854a70d57ed8e81a8df5465b9bbbd036c359bcb4dc9ab9d02789153"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/AutomationPage.qml",
+      "expected": "c62c02b4b14f924f96b239e37ae6e874f9462261d54d395bbd62f678e9585c30",
+      "actual": "78846f20eff623bd68ffc50a974d1125f34c75802fd305889cb8cda07cff01a0"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/ClipboardPage.qml",
+      "expected": "257da4de0846b026c31d69309d76756b5ef073cd54129f18fa4088325eb49f43",
+      "actual": "b86eb0e7f0dd28501640b2eb3ee5cfae4b1d54226cea6f6d5d2fe42a887fc7bd"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/CoordinationPage.qml",
+      "expected": "4a74715f460e5fceb23c5532e798973a9d986b2a68897b7d3cdfafdea8f4e5da",
+      "actual": "1d263f7f89a9bc79e303acbf5450c98cd50c1ab855007b63881772eeb9cc4a60"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/DeviceHealthPanel.qml",
+      "expected": "a2ca549a05a4f0bdf691be43c430076aa41a12188aa2935bfd9b250b8dcd9685",
+      "actual": "844f9a2d863d973da35f9ee0748fdc3405f7f7599ef6b0a280a5b39d2f3e5976"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/DeviceLivePanel.qml",
+      "expected": "c13b74b912d247330fe1796ed4ae2ec1d3b745bf210041d8d22f55f6d21aacd8",
+      "actual": "926f5290365839d1aca6ddfc8054015b0074bea79626fd645b5ed9a7b490f2a7"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+      "expected": "803b914f3f13ec6da82d6f6d02057cc6b3b544308e77b950c0a0026c11f54303",
+      "actual": "415651f21a5cafee53539bec496285a5c9e8c241603aaa4a51feda4d63c83a38"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      "expected": "ea2f08e147078253e5eccf92e8a998c9c38f6c46d76fb7bbe68442854cb01250",
+      "actual": "84179e18dbc304127dfa25854074c7a64adfe7ef64114a086d19e262965434e7"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/FavoritesPage.qml",
+      "expected": "5b6ed0b42cdd93e8b3da7e0da233ab391bc351835247217a9de8af8e3892e12b",
+      "actual": "1e59f8b655bb3881b23c5c35a0fb152604c51da500a0dc1680a1ee8c6d2bca08"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/FeatureCatalog.js",
+      "expected": "d835a78c324f48e4bb73f55f564bd23f2c5c120a6c1a3b5ba47ff2dc6d3332c0",
+      "actual": "2e280ac67481ec36667ec9d848e14d37f1d63a04dc549d7471419f6e91cbf1ef"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/FilesPage.qml",
+      "expected": "8e9a160d216f41b3d1647f98c231acf5757a850f0a8661d50378d8e184874cf2",
+      "actual": "737eadc9d8e23effcd0c35b626ed27553898c5b8ae9beea0e2fb6cf954d9c87d"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/HomePage.qml",
+      "expected": "c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba",
+      "actual": "cd95774eb8ae081b8532a483eff3b20ba2014a4340167d0a435e5055d8afc5a6"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "expected": "5ac89c8c52cabcdb7bd2c2d262d9f4de76a726aa90083c6cc4859a29085d5015",
+      "actual": "fee1ee28acfaad271bf355d7c0f73bf1972a426fe29e252465177d014ca0da1a"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "expected": "c757f26dacde43eeaa71c1d0dc17d33519f4a1fc49e1d2219f65c5d733de8479",
+      "actual": "7f03d1a2730bd79657c381b006be31c21dc137774e8481cba67cba6c639e9ec7"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/QuickControlPage.qml",
+      "expected": "728a95aee3985542778d003737a2193ddf033a63e1ca3e4d18cc60cd04c83517",
+      "actual": "16e19fb5052a697f8108665de15d72b779d7cee08a716c9c5f20bab0ff92db3a"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/SettingsPage.qml",
+      "expected": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c",
+      "actual": "f966e21b4d05f5f079e8778e53a0a1e21b7bb4caf3d920b6fc9580f9077f0eb7"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/SkillsCatalogPage.qml",
+      "expected": "467193c0f73474153fdd593154375571e07d9e68ec3532e3fb37486bf2aa845f",
+      "actual": "5d3c675c69b033230f353c72daba629fa1d6e766fca08d9abfc42277d0565b01"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/WindowSwitchPage.qml",
+      "expected": "08e9d0e092bb66f503f7900a4f34ebde8d682030ecb2e5d03862b75edb03e04e",
+      "actual": "de30bfb41d7cb11d12076910752bb6bfdab5d82daa32cbf120e04ce2dc0ac731"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "actual": "fc053e6187ae362ec2216e330b0598cd7d66ac71561244e766077ae7806fed43"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "expected": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+      "actual": "2a284d4f698fcae45009fc30ab3e58a136974c3ce2c849416d88cef455b14d9b"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/qml/theme/Palette.qml",
+      "expected": "10beed1899273ba4441ad47fa52f04c9ddf477cb1e5aa744194ded203afca2d8",
+      "actual": "857ad92488e6ae3e771a7782840a131232c84468aa41a136c2c2c1d715755a75"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "gui_closure04",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "function_closure01",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "function_closure01",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "function_closure01",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "function_closure01",
+      "source": "v2/app/domain/automation_rule_lab.py",
+      "expected": "6bcd71d6f4aa97fdcf0bd0a11385c758cbcb0c5e454357150d4e58c582ca7cd3",
+      "actual": "896e744109f4100c37874ac28e80d5d6fcc4b837d88a60d6dd415c92f7b1e7ed"
+    },
+    {
+      "scope": "function_closure01",
+      "source": "v2/app/qml/pages/AutomationPage.qml",
+      "expected": "c62c02b4b14f924f96b239e37ae6e874f9462261d54d395bbd62f678e9585c30",
+      "actual": "78846f20eff623bd68ffc50a974d1125f34c75802fd305889cb8cda07cff01a0"
+    },
+    {
+      "scope": "function_closure02",
+      "source": "v2/app/domain/workflow_center_lab.py",
+      "expected": "4e085bd8e8eddc8fb6cf8514b7e76442d07dd5af6413a2270d9d873794d7e227",
+      "actual": "8eeb677622bc9e3a4be64194d602665c922bc455ff38a091ec4f39c87f01a1b0"
+    },
+    {
+      "scope": "function_closure02",
+      "source": "v2/app/workflow_center_bridge.py",
+      "expected": "c0b38ebf0694f2493e253c01ae303ad6d5c5940eafca66dbd952063df34de4d5",
+      "actual": "4472971a25a74f318379d0481ffc0e787ebe755d82e2919cc24b643d11b01d4f"
+    },
+    {
+      "scope": "function_closure02",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "function_closure02",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "function_closure02",
+      "source": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "actual": "fc053e6187ae362ec2216e330b0598cd7d66ac71561244e766077ae7806fed43"
+    },
+    {
+      "scope": "function_closure02",
+      "source": "v2/app/qml/App.qml",
+      "expected": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+      "actual": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65"
+    },
+    {
+      "scope": "function_closure02",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "function_closure03",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "function_closure03",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "function_closure03",
+      "source": "v2/app/workflow_center_bridge.py",
+      "expected": "c0b38ebf0694f2493e253c01ae303ad6d5c5940eafca66dbd952063df34de4d5",
+      "actual": "4472971a25a74f318379d0481ffc0e787ebe755d82e2919cc24b643d11b01d4f"
+    },
+    {
+      "scope": "function_closure03",
+      "source": "v2/app/domain/workflow_center_lab.py",
+      "expected": "4e085bd8e8eddc8fb6cf8514b7e76442d07dd5af6413a2270d9d873794d7e227",
+      "actual": "8eeb677622bc9e3a4be64194d602665c922bc455ff38a091ec4f39c87f01a1b0"
+    },
+    {
+      "scope": "function_closure03",
+      "source": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "actual": "fc053e6187ae362ec2216e330b0598cd7d66ac71561244e766077ae7806fed43"
+    },
+    {
+      "scope": "function_closure03",
+      "source": "v2/app/qml/App.qml",
+      "expected": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+      "actual": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65"
+    },
+    {
+      "scope": "function_closure03",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "function_closure04",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "function_closure04",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "function_closure04",
+      "source": "v2/app/qml/pages/AutomationPage.qml",
+      "expected": "c62c02b4b14f924f96b239e37ae6e874f9462261d54d395bbd62f678e9585c30",
+      "actual": "78846f20eff623bd68ffc50a974d1125f34c75802fd305889cb8cda07cff01a0"
+    },
+    {
+      "scope": "function_closure04",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "function_closure04",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "function_closure04",
+      "source": "v2/app/qml/App.qml",
+      "expected": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+      "actual": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65"
+    },
+    {
+      "scope": "function_closure04",
+      "source": "v2/app/domain/automation_rule_lab.py",
+      "expected": "6bcd71d6f4aa97fdcf0bd0a11385c758cbcb0c5e454357150d4e58c582ca7cd3",
+      "actual": "896e744109f4100c37874ac28e80d5d6fcc4b837d88a60d6dd415c92f7b1e7ed"
+    },
+    {
+      "scope": "function_closure05",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "function_closure05",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "function_closure05",
+      "source": "v2/app/domain/automation_rule_lab.py",
+      "expected": "6bcd71d6f4aa97fdcf0bd0a11385c758cbcb0c5e454357150d4e58c582ca7cd3",
+      "actual": "896e744109f4100c37874ac28e80d5d6fcc4b837d88a60d6dd415c92f7b1e7ed"
+    },
+    {
+      "scope": "function_closure05",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "function_closure05",
+      "source": "v2/app/qml/pages/AutomationPage.qml",
+      "expected": "c62c02b4b14f924f96b239e37ae6e874f9462261d54d395bbd62f678e9585c30",
+      "actual": "78846f20eff623bd68ffc50a974d1125f34c75802fd305889cb8cda07cff01a0"
+    },
+    {
+      "scope": "function_closure05",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "function_closure05",
+      "source": "v2/app/qml/App.qml",
+      "expected": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+      "actual": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65"
+    },
+    {
+      "scope": "product_realuse01",
+      "source": "v2/app/domain/workspace_core.py",
+      "expected": "0f024319c8943c1c0d0f99408037f25695eea86c8023ceaab432a1ee59489dbc",
+      "actual": "4a7c9ea795058d6d8255be559af04c561c6042644e054502aba6a114be2df30b"
+    },
+    {
+      "scope": "product_realuse01",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse01",
+      "source": "v2/app/qml/App.qml",
+      "expected": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+      "actual": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65"
+    },
+    {
+      "scope": "product_realuse01",
+      "source": "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "expected": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+      "actual": "2a284d4f698fcae45009fc30ab3e58a136974c3ce2c849416d88cef455b14d9b"
+    },
+    {
+      "scope": "product_realuse01",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "product_realuse01",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "product_realuse02",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse02",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "product_realuse02",
+      "source": "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "expected": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+      "actual": "2a284d4f698fcae45009fc30ab3e58a136974c3ce2c849416d88cef455b14d9b"
+    },
+    {
+      "scope": "product_realuse02",
+      "source": "v2/app/domain/workspace_core.py",
+      "expected": "0f024319c8943c1c0d0f99408037f25695eea86c8023ceaab432a1ee59489dbc",
+      "actual": "4a7c9ea795058d6d8255be559af04c561c6042644e054502aba6a114be2df30b"
+    },
+    {
+      "scope": "product_realuse02",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "product_realuse02",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "product_realuse02",
+      "source": "v2/app/qml/pages/AppsPage.qml",
+      "expected": "86a6125483b253291283f873995079f55f0cc62f85119e9b8bb43afb5dcc6541",
+      "actual": "771811b1f854a70d57ed8e81a8df5465b9bbbd036c359bcb4dc9ab9d02789153"
+    },
+    {
+      "scope": "product_realuse02_fix01",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "product_realuse02_fix01",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "product_realuse03",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "product_realuse03",
+      "source": "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "expected": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+      "actual": "2a284d4f698fcae45009fc30ab3e58a136974c3ce2c849416d88cef455b14d9b"
+    },
+    {
+      "scope": "product_realuse03",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "product_realuse03",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "product_realuse03",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse03",
+      "source": "v2/app/domain/workspace_associations.py",
+      "expected": "f8d295d56a822547ab5b7e57a9490fc657b04a20074030c1397809a7ace8b7f8",
+      "actual": "3f2a04fa88158c61aeefcc30e3b6d1a58f4a06e3e5a81e44bdf1a39d75b571e1"
+    },
+    {
+      "scope": "product_realuse04",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse04",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "product_realuse04",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "product_realuse04",
+      "source": "v2/app/domain/persistent_app_workspace.py",
+      "expected": "81535957219593354c6c3d75a6a555e2140abb57460c07a56f7be67b19287919",
+      "actual": "c9dcddf6f61897e6006d92a13ade126ed4c028423fe7812219ef281642a21945"
+    },
+    {
+      "scope": "product_realuse04",
+      "source": "v2/app/domain/workspace_core.py",
+      "expected": "0f024319c8943c1c0d0f99408037f25695eea86c8023ceaab432a1ee59489dbc",
+      "actual": "4a7c9ea795058d6d8255be559af04c561c6042644e054502aba6a114be2df30b"
+    },
+    {
+      "scope": "product_realuse04",
+      "source": "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "expected": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+      "actual": "2a284d4f698fcae45009fc30ab3e58a136974c3ce2c849416d88cef455b14d9b"
+    },
+    {
+      "scope": "product_realuse04",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "product_realuse04",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "product_realuse05",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse05",
+      "source": "v2/app/qml/pages/WindowSwitchPage.qml",
+      "expected": "08e9d0e092bb66f503f7900a4f34ebde8d682030ecb2e5d03862b75edb03e04e",
+      "actual": "de30bfb41d7cb11d12076910752bb6bfdab5d82daa32cbf120e04ce2dc0ac731"
+    },
+    {
+      "scope": "product_realuse05",
+      "source": "v2/app/qml/pages/WorkspaceCorePage.qml",
+      "expected": "9f69f6ad0b85f2634f8108bdf17164b6265238c1f0aa83ea1048ec27926641b3",
+      "actual": "2a284d4f698fcae45009fc30ab3e58a136974c3ce2c849416d88cef455b14d9b"
+    },
+    {
+      "scope": "product_realuse05",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "product_realuse05",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "product_realuse05",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "product_realuse05",
+      "source": "v2/app/domain/persistent_app_workspace.py",
+      "expected": "81535957219593354c6c3d75a6a555e2140abb57460c07a56f7be67b19287919",
+      "actual": "c9dcddf6f61897e6006d92a13ade126ed4c028423fe7812219ef281642a21945"
+    },
+    {
+      "scope": "product_realuse06",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "product_realuse06",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "product_realuse06",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "product_realuse06",
+      "source": "v2/app/file_rename_preview_bridge.py",
+      "expected": "29e75836b976312df162d765ebe07827f7c36324d95d51db680661a72d6458e1",
+      "actual": "7362eb81357a131a9cdda0de773c5588b56b563040a77afa2afe4f972554a95a"
+    },
+    {
+      "scope": "product_realuse06",
+      "source": "src/super_brain/file_operations.py",
+      "expected": "8efd4bf1cb26ee6f6b5f5f812a3e2114667a17d7cc11cb37a845863697c8fc82",
+      "actual": "150f57487522e94af660405a2cfca0a3f02a495b600740f0e364eb92844bad2f"
+    },
+    {
+      "scope": "product_realuse06",
+      "source": "v2/app/domain/persistent_app_workspace.py",
+      "expected": "81535957219593354c6c3d75a6a555e2140abb57460c07a56f7be67b19287919",
+      "actual": "c9dcddf6f61897e6006d92a13ade126ed4c028423fe7812219ef281642a21945"
+    },
+    {
+      "scope": "product_realuse06",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "product_realuse06",
+      "source": "v2/app/domain/file_search.py",
+      "expected": "db301d4646d841b5457543f0632b49fced9ed84973b7c91a440c56a66ec87ad2",
+      "actual": "872a537def24750ff673478c8a0349689ad0918d4264d7fd9071e7f70704a0d1"
+    },
+    {
+      "scope": "product_realuse06",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse06",
+      "source": "v2/app/qml/pages/FilesPage.qml",
+      "expected": "8e9a160d216f41b3d1647f98c231acf5757a850f0a8661d50378d8e184874cf2",
+      "actual": "737eadc9d8e23effcd0c35b626ed27553898c5b8ae9beea0e2fb6cf954d9c87d"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "v2/app/domain/personal_knowledge_lab.py",
+      "expected": "cb994f8e789a7c1a2fdf1b89642608d5cdd4286d2ff03f44680076a437e9da35",
+      "actual": "e1e09b4eff3990607417954241d25b64a28e05e4f2eb6b271c399d7c346b2b37"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "v2/app/domain/file_search.py",
+      "expected": "db301d4646d841b5457543f0632b49fced9ed84973b7c91a440c56a66ec87ad2",
+      "actual": "872a537def24750ff673478c8a0349689ad0918d4264d7fd9071e7f70704a0d1"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "v2/app/domain/persistent_app_workspace.py",
+      "expected": "81535957219593354c6c3d75a6a555e2140abb57460c07a56f7be67b19287919",
+      "actual": "c9dcddf6f61897e6006d92a13ade126ed4c028423fe7812219ef281642a21945"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "src/super_brain/personal_knowledge.py",
+      "expected": "b00079a5802e98b347175f062cd076e2fcded1be0a606ffbe5b516e47106b54f",
+      "actual": "cec5bfa17e8c0fd568bead4e1a63f8957aee8d6ac8253236d50ea977f5244a69"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "src/super_brain/file_operations.py",
+      "expected": "8efd4bf1cb26ee6f6b5f5f812a3e2114667a17d7cc11cb37a845863697c8fc82",
+      "actual": "150f57487522e94af660405a2cfca0a3f02a495b600740f0e364eb92844bad2f"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "expected": "5ac89c8c52cabcdb7bd2c2d262d9f4de76a726aa90083c6cc4859a29085d5015",
+      "actual": "fee1ee28acfaad271bf355d7c0f73bf1972a426fe29e252465177d014ca0da1a"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "v2/app/clipboard_read_bridge.py",
+      "expected": "3c83a4b2da4d0fc8ada69940df604f01fa6da7f18fbbc787ad9304b9f9acc055",
+      "actual": "9c165a70e56e012d1f7270df8190bb3763365416854ede9c91692d9e105caa5a"
+    },
+    {
+      "scope": "product_realuse07",
+      "source": "v2/app/qml/pages/ClipboardPage.qml",
+      "expected": "257da4de0846b026c31d69309d76756b5ef073cd54129f18fa4088325eb49f43",
+      "actual": "b86eb0e7f0dd28501640b2eb3ee5cfae4b1d54226cea6f6d5d2fe42a887fc7bd"
+    },
+    {
+      "scope": "product_realuse08",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse08",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "product_realuse08",
+      "source": "v2/app/domain/workspace_core.py",
+      "expected": "0f024319c8943c1c0d0f99408037f25695eea86c8023ceaab432a1ee59489dbc",
+      "actual": "4a7c9ea795058d6d8255be559af04c561c6042644e054502aba6a114be2df30b"
+    },
+    {
+      "scope": "product_realuse08",
+      "source": "v2/app/domain/persistent_app_workspace.py",
+      "expected": "81535957219593354c6c3d75a6a555e2140abb57460c07a56f7be67b19287919",
+      "actual": "c9dcddf6f61897e6006d92a13ade126ed4c028423fe7812219ef281642a21945"
+    },
+    {
+      "scope": "product_realuse08",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "product_realuse08",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "product_realuse08",
+      "source": "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "expected": "c757f26dacde43eeaa71c1d0dc17d33519f4a1fc49e1d2219f65c5d733de8479",
+      "actual": "7f03d1a2730bd79657c381b006be31c21dc137774e8481cba67cba6c639e9ec7"
+    },
+    {
+      "scope": "product_realuse09",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse09",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "product_realuse09",
+      "source": "v2/app/device_monitor_bridge.py",
+      "expected": "4e279159bba97a00648ee689e699a55d007772774ba3b49a87a27d509a29a95e",
+      "actual": "28a891a00b4dd09fe44e75079f2114033a0f9147d4a8c6a7eb1a4427900b7fb1"
+    },
+    {
+      "scope": "product_realuse09",
+      "source": "v2/app/device_history_bridge.py",
+      "expected": "4780450a219f915ea1f49991c652aeea6c94c592d4c2fcd66e73ed833467aa8d",
+      "actual": "b01a016bc3a5603bf9e1183e74f272ac984e84654d204015966b69c9ff820dd5"
+    },
+    {
+      "scope": "product_realuse09",
+      "source": "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+      "expected": "803b914f3f13ec6da82d6f6d02057cc6b3b544308e77b950c0a0026c11f54303",
+      "actual": "415651f21a5cafee53539bec496285a5c9e8c241603aaa4a51feda4d63c83a38"
+    },
+    {
+      "scope": "product_realuse09",
+      "source": "v2/app/qml/pages/DeviceLivePanel.qml",
+      "expected": "c13b74b912d247330fe1796ed4ae2ec1d3b745bf210041d8d22f55f6d21aacd8",
+      "actual": "926f5290365839d1aca6ddfc8054015b0074bea79626fd645b5ed9a7b490f2a7"
+    },
+    {
+      "scope": "product_realuse09",
+      "source": "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      "expected": "ea2f08e147078253e5eccf92e8a998c9c38f6c46d76fb7bbe68442854cb01250",
+      "actual": "84179e18dbc304127dfa25854074c7a64adfe7ef64114a086d19e262965434e7"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/domain/settings_preferences.py",
+      "expected": "0495e55001f380d2fdf1b5470f6eeab604b9322cb54ec3f4e800dfd432e6f0cd",
+      "actual": "743a3995961516573b457477d492fa3efd246b7ea49e1593cad084727b6dba2a"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/domain/favorites.py",
+      "expected": "0e4d39cb6035feabe4918c50535baacd7fb59c5d3fa15a9cd307d7bf9031b80b",
+      "actual": "7df960e9bad823203a460325b2828644e2571738662d9078bb0456092088f52a"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/clipboard_read_bridge.py",
+      "expected": "3c83a4b2da4d0fc8ada69940df604f01fa6da7f18fbbc787ad9304b9f9acc055",
+      "actual": "9c165a70e56e012d1f7270df8190bb3763365416854ede9c91692d9e105caa5a"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/domain/command_navigation.py",
+      "expected": "a95ba2a74d108089ce73835914897640f246b3c50fd8be4d02af9893d018b1d6",
+      "actual": "ba5b1866a37b84e9d869c45686ba7d8df6ce970f2cd509b00309f598cbb58b67"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/qml/App.qml",
+      "expected": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+      "actual": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/qml/pages/SettingsPage.qml",
+      "expected": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c",
+      "actual": "f966e21b4d05f5f079e8778e53a0a1e21b7bb4caf3d920b6fc9580f9077f0eb7"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/qml/pages/FavoritesPage.qml",
+      "expected": "5b6ed0b42cdd93e8b3da7e0da233ab391bc351835247217a9de8af8e3892e12b",
+      "actual": "1e59f8b655bb3881b23c5c35a0fb152604c51da500a0dc1680a1ee8c6d2bca08"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/qml/pages/ClipboardPage.qml",
+      "expected": "257da4de0846b026c31d69309d76756b5ef073cd54129f18fa4088325eb49f43",
+      "actual": "b86eb0e7f0dd28501640b2eb3ee5cfae4b1d54226cea6f6d5d2fe42a887fc7bd"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/qml/pages/FeatureCatalog.js",
+      "expected": "d835a78c324f48e4bb73f55f564bd23f2c5c120a6c1a3b5ba47ff2dc6d3332c0",
+      "actual": "2e280ac67481ec36667ec9d848e14d37f1d63a04dc549d7471419f6e91cbf1ef"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/qml/pages/HomePage.qml",
+      "expected": "c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba",
+      "actual": "cd95774eb8ae081b8532a483eff3b20ba2014a4340167d0a435e5055d8afc5a6"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/qml/pages/QuickControlPage.qml",
+      "expected": "728a95aee3985542778d003737a2193ddf033a63e1ca3e4d18cc60cd04c83517",
+      "actual": "16e19fb5052a697f8108665de15d72b779d7cee08a716c9c5f20bab0ff92db3a"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/device_monitor_bridge.py",
+      "expected": "4e279159bba97a00648ee689e699a55d007772774ba3b49a87a27d509a29a95e",
+      "actual": "28a891a00b4dd09fe44e75079f2114033a0f9147d4a8c6a7eb1a4427900b7fb1"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/domain/ui_feature_commands.py",
+      "expected": "84d3f95924dfa45d1c4666605dbbca4cb0978630acad2bac56e93958837baf59",
+      "actual": "91e4ef194d59bd8b2613da78e02e860620da1b4e26cb5cd6052549f1299a61e6"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/domain/file_search.py",
+      "expected": "db301d4646d841b5457543f0632b49fced9ed84973b7c91a440c56a66ec87ad2",
+      "actual": "872a537def24750ff673478c8a0349689ad0918d4264d7fd9071e7f70704a0d1"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/qml/pages/AppsPage.qml",
+      "expected": "86a6125483b253291283f873995079f55f0cc62f85119e9b8bb43afb5dcc6541",
+      "actual": "771811b1f854a70d57ed8e81a8df5465b9bbbd036c359bcb4dc9ab9d02789153"
+    },
+    {
+      "scope": "product_realuse10",
+      "source": "v2/app/domain/workspace_associations.py",
+      "expected": "f8d295d56a822547ab5b7e57a9490fc657b04a20074030c1397809a7ace8b7f8",
+      "actual": "3f2a04fa88158c61aeefcc30e3b6d1a58f4a06e3e5a81e44bdf1a39d75b571e1"
+    },
+    {
+      "scope": "product_realuse11",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse11",
+      "source": "v2/app/domain/automation_rule_lab.py",
+      "expected": "6bcd71d6f4aa97fdcf0bd0a11385c758cbcb0c5e454357150d4e58c582ca7cd3",
+      "actual": "896e744109f4100c37874ac28e80d5d6fcc4b837d88a60d6dd415c92f7b1e7ed"
+    },
+    {
+      "scope": "product_realuse11",
+      "source": "v2/app/qml/pages/AutomationPage.qml",
+      "expected": "c62c02b4b14f924f96b239e37ae6e874f9462261d54d395bbd62f678e9585c30",
+      "actual": "78846f20eff623bd68ffc50a974d1125f34c75802fd305889cb8cda07cff01a0"
+    },
+    {
+      "scope": "product_realuse12",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse12",
+      "source": "v2/app/domain/workflow_center_lab.py",
+      "expected": "4e085bd8e8eddc8fb6cf8514b7e76442d07dd5af6413a2270d9d873794d7e227",
+      "actual": "8eeb677622bc9e3a4be64194d602665c922bc455ff38a091ec4f39c87f01a1b0"
+    },
+    {
+      "scope": "product_realuse12",
+      "source": "v2/app/workflow_center_bridge.py",
+      "expected": "c0b38ebf0694f2493e253c01ae303ad6d5c5940eafca66dbd952063df34de4d5",
+      "actual": "4472971a25a74f318379d0481ffc0e787ebe755d82e2919cc24b643d11b01d4f"
+    },
+    {
+      "scope": "product_realuse12",
+      "source": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "actual": "fc053e6187ae362ec2216e330b0598cd7d66ac71561244e766077ae7806fed43"
+    },
+    {
+      "scope": "product_realuse12",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "product_realuse12",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "product_realuse12",
+      "source": "v2/app/domain/automation_rule_lab.py",
+      "expected": "6bcd71d6f4aa97fdcf0bd0a11385c758cbcb0c5e454357150d4e58c582ca7cd3",
+      "actual": "896e744109f4100c37874ac28e80d5d6fcc4b837d88a60d6dd415c92f7b1e7ed"
+    },
+    {
+      "scope": "product_realuse13",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse13",
+      "source": "v2/app/qml/pages/AutomationPage.qml",
+      "expected": "c62c02b4b14f924f96b239e37ae6e874f9462261d54d395bbd62f678e9585c30",
+      "actual": "78846f20eff623bd68ffc50a974d1125f34c75802fd305889cb8cda07cff01a0"
+    },
+    {
+      "scope": "product_realuse13",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "product_realuse13",
+      "source": "src/super_brain/permissions.py",
+      "expected": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "actual": "cbf5d3514b95ad621609f78f1204d18dfeba42a869f89328bc5988f97cb5deae"
+    },
+    {
+      "scope": "product_realuse13",
+      "source": "v2/app/domain/automation_rule_lab.py",
+      "expected": "6bcd71d6f4aa97fdcf0bd0a11385c758cbcb0c5e454357150d4e58c582ca7cd3",
+      "actual": "896e744109f4100c37874ac28e80d5d6fcc4b837d88a60d6dd415c92f7b1e7ed"
+    },
+    {
+      "scope": "product_realuse13",
+      "source": "v2/app/domain/workflow_center_lab.py",
+      "expected": "4e085bd8e8eddc8fb6cf8514b7e76442d07dd5af6413a2270d9d873794d7e227",
+      "actual": "8eeb677622bc9e3a4be64194d602665c922bc455ff38a091ec4f39c87f01a1b0"
+    },
+    {
+      "scope": "product_realuse13",
+      "source": "v2/app/workflow_center_bridge.py",
+      "expected": "c0b38ebf0694f2493e253c01ae303ad6d5c5940eafca66dbd952063df34de4d5",
+      "actual": "4472971a25a74f318379d0481ffc0e787ebe755d82e2919cc24b643d11b01d4f"
+    },
+    {
+      "scope": "product_realuse13",
+      "source": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "actual": "fc053e6187ae362ec2216e330b0598cd7d66ac71561244e766077ae7806fed43"
+    },
+    {
+      "scope": "product_realuse13",
+      "source": "v2/app/device_monitor_bridge.py",
+      "expected": "4e279159bba97a00648ee689e699a55d007772774ba3b49a87a27d509a29a95e",
+      "actual": "28a891a00b4dd09fe44e75079f2114033a0f9147d4a8c6a7eb1a4427900b7fb1"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "v2/app/scenario_insight_bridge.py",
+      "expected": "1544b40099440b12782bac677f8eb80c8d0f2b2711aa27c12343094b7fe9d397",
+      "actual": "b955d6690347e9d61088002a2efcf5e39b24a74eb6611c1c1e5fc0366ea35ebc"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "v2/app/domain/scenario_insight_lab.py",
+      "expected": "2e83121d3ec5785b4df77b08fb09fcb0730535b0e6d2b1cd7dd7afc69943d5c5",
+      "actual": "ae66d9289e1fa0a926c24dbbc78275701bda22aa1635c973ac8c92d22dee04d2"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "v2/app/qml/App.qml",
+      "expected": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+      "actual": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "v2/app/qml/pages/CoordinationPage.qml",
+      "expected": "4a74715f460e5fceb23c5532e798973a9d986b2a68897b7d3cdfafdea8f4e5da",
+      "actual": "1d263f7f89a9bc79e303acbf5450c98cd50c1ab855007b63881772eeb9cc4a60"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "v2/app/qml/pages/WorkflowCenterPage.qml",
+      "expected": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "actual": "fc053e6187ae362ec2216e330b0598cd7d66ac71561244e766077ae7806fed43"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "v2/app/qml/pages/HomePage.qml",
+      "expected": "c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba",
+      "actual": "cd95774eb8ae081b8532a483eff3b20ba2014a4340167d0a435e5055d8afc5a6"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "v2/app/qml/pages/FeatureCatalog.js",
+      "expected": "d835a78c324f48e4bb73f55f564bd23f2c5c120a6c1a3b5ba47ff2dc6d3332c0",
+      "actual": "2e280ac67481ec36667ec9d848e14d37f1d63a04dc549d7471419f6e91cbf1ef"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "v2/app/file_rename_preview_bridge.py",
+      "expected": "29e75836b976312df162d765ebe07827f7c36324d95d51db680661a72d6458e1",
+      "actual": "7362eb81357a131a9cdda0de773c5588b56b563040a77afa2afe4f972554a95a"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "product_realuse14",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/main.py",
+      "expected": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "actual": "0a0d3a85e3dcbb5ba918d707266b85c4d7b41b30cd10be99e417cca5dbb0298c"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/shell_bridge.py",
+      "expected": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "actual": "5a453feb6222257ba1111ed95c7065042f5f09e2a7723a75ffe4460c7b0130a7"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/workspace_core_bridge.py",
+      "expected": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
+      "actual": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/clipboard_read_bridge.py",
+      "expected": "3c83a4b2da4d0fc8ada69940df604f01fa6da7f18fbbc787ad9304b9f9acc055",
+      "actual": "9c165a70e56e012d1f7270df8190bb3763365416854ede9c91692d9e105caa5a"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/skill_catalog_bridge.py",
+      "expected": "13584e2f5ae954ec8ba2d7eb966217d10dd08f4ddf7f01637c77e929c59e54be",
+      "actual": "afb358d2592421a8d54f2f59391ded00d94280fc1976962a996c360299a4d314"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/domain/persistent_app_workspace.py",
+      "expected": "81535957219593354c6c3d75a6a555e2140abb57460c07a56f7be67b19287919",
+      "actual": "c9dcddf6f61897e6006d92a13ade126ed4c028423fe7812219ef281642a21945"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/domain/data_migration.py",
+      "expected": "62ec555dd3ad751a1c1a8dcdff208c441ebaba31f83711c64380f9ad71b58501",
+      "actual": "d25f0bb6f1e111d4881fd067305c29440e5a07e6d5add283b5a3d84231bbf2f5"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/domain/settings_preferences.py",
+      "expected": "0495e55001f380d2fdf1b5470f6eeab604b9322cb54ec3f4e800dfd432e6f0cd",
+      "actual": "743a3995961516573b457477d492fa3efd246b7ea49e1593cad084727b6dba2a"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/domain/favorites.py",
+      "expected": "0e4d39cb6035feabe4918c50535baacd7fb59c5d3fa15a9cd307d7bf9031b80b",
+      "actual": "7df960e9bad823203a460325b2828644e2571738662d9078bb0456092088f52a"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/domain/personal_knowledge_lab.py",
+      "expected": "cb994f8e789a7c1a2fdf1b89642608d5cdd4286d2ff03f44680076a437e9da35",
+      "actual": "e1e09b4eff3990607417954241d25b64a28e05e4f2eb6b271c399d7c346b2b37"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/qml/App.qml",
+      "expected": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+      "actual": "628b1332491234419142f47752ed4702adaa4e204db9af80089f6a5538415a65"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/qml/pages/ClipboardPage.qml",
+      "expected": "257da4de0846b026c31d69309d76756b5ef073cd54129f18fa4088325eb49f43",
+      "actual": "b86eb0e7f0dd28501640b2eb3ee5cfae4b1d54226cea6f6d5d2fe42a887fc7bd"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/qml/pages/SettingsPage.qml",
+      "expected": "0bbab6a07cf7cb0d3b7a038d6777713a96d73258c88023a7a37a456d4bcbcd1c",
+      "actual": "f966e21b4d05f5f079e8778e53a0a1e21b7bb4caf3d920b6fc9580f9077f0eb7"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "v2/app/qml/pages/SkillsCatalogPage.qml",
+      "expected": "467193c0f73474153fdd593154375571e07d9e68ec3532e3fb37486bf2aa845f",
+      "actual": "5d3c675c69b033230f353c72daba629fa1d6e766fca08d9abfc42277d0565b01"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "src/super_brain/tasking.py",
+      "expected": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "actual": "c83ce228572a947a988cd7592eab5248ab15d47be493f6ecfd23d81fcf0e5cb1"
+    },
+    {
+      "scope": "final_batch01",
+      "source": "src/super_brain/personal_knowledge.py",
+      "expected": "b00079a5802e98b347175f062cd076e2fcded1be0a606ffbe5b516e47106b54f",
+      "actual": "cec5bfa17e8c0fd568bead4e1a63f8957aee8d6ac8253236d50ea977f5244a69"
+    }
+  ],
+  "external_v09_reference_count_not_checked": 11,
+  "external_v09_references_not_checked": [
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_contracts.py",
+      "expected": "e47203db87484c4b3804b6e6b6bf62b72bb6944adb7164dc1e095cebb137616e"
+    },
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_durable_journal_spike.py",
+      "expected": "cd028c8804a8fe525ddd0ccd250a92efc6bb984a89c9406ce66c510db8888117"
+    },
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_golden_contracts.py",
+      "expected": "35c948caf75b71408d349c92e4a6bc5e806159275a10e2ebff2d070692bbccfd"
+    },
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_preview_freshness_v07.py",
+      "expected": "0b3d510a7fdc7b1f2ac559cc432e89fa7af76fb5cc0e81572c376740334e030e"
+    },
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_preview_guard_v06.py",
+      "expected": "570b2b5da066f9938fd456b1fe8fcc90a59b7f1d7f7b2791e228eed5bc2ad8dc"
+    },
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_sandbox_file_spike.py",
+      "expected": "fd3d92bf13bac34d208dd75615b8e624e1a006621d478f7aaab572ddbc0b09a0"
+    },
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_source_structure.py",
+      "expected": "077364437073f03561555e7c9174f0f02170deb8bb83c60686ef512da1e6c1e5"
+    },
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_v08_sqlite_handle_cleanup.py",
+      "expected": "8c127bdf847c26946f73d83801d554dc81e5dd7f2bbb827e6d0c238c51558158"
+    },
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_v09_qml_smoke_static.py",
+      "expected": "be0ac21edb56891cc13ffa56f3b8d19f0a5ede7aceb61f7a19ff3c7cea23adb3"
+    },
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_windows_ntfs_v08_gate.py",
+      "expected": "5161f63513e1f3eb7da0dcd57ac701f4c7b2649f6b4503fbca914eaddfd2a00e"
+    },
+    {
+      "scope": "v09_safe",
+      "source": "@v09/tests/test_windows_v05_static.py",
+      "expected": "ea720547ab5f5baedfbe7a1a785312492e40d9eb6a890ee4380f867efac09626"
+    }
+  ],
+  "missing_source_reference_count": 0,
+  "missing_source_references": [],
+  "static_only_scope_count_locked": 5,
+  "static_only_node_count_locked": 1002,
+  "runner_sha256_canonical_manifest": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+  "runner_sha256_canonical_actual": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+  "runner_canonical_matches_manifest": true,
+  "runner_raw_sha256": "624afeccbeee4b5454bff12c5c8653b0195b4eb429e4f8100fdd4050f397ea2a",
+  "test_scopes_sha256": "fb5a49b909c8ac23bf196bde632c493f133283cd0c03f108f320149923500073",
+  "approved_nodes_sha256": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268",
+  "safety_plugin_sha256": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d"
+}

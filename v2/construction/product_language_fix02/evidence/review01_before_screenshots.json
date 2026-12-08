@@ -1,0 +1,50 @@
+[
+  {
+    "file": "04_workspace_light.png",
+    "source_sha256": "2dfcd6c0401e1fbef190cc530dc5bfe0d696b55045ecb03ea2fbf9165d79d85a",
+    "copied_sha256": "2dfcd6c0401e1fbef190cc530dc5bfe0d696b55045ecb03ea2fbf9165d79d85a",
+    "identical": true
+  },
+  {
+    "file": "05_files_light.png",
+    "source_sha256": "2e405c5bbe1a9e51a81a5978275ba4b5d3780083863888b57aaa38b725ca97f0",
+    "copied_sha256": "2e405c5bbe1a9e51a81a5978275ba4b5d3780083863888b57aaa38b725ca97f0",
+    "identical": true
+  },
+  {
+    "file": "07_device_light.png",
+    "source_sha256": "5e56435b35dcfb3f4be146a4f9d727316f33231833cc8831e14e1044046a0226",
+    "copied_sha256": "5e56435b35dcfb3f4be146a4f9d727316f33231833cc8831e14e1044046a0226",
+    "identical": true
+  },
+  {
+    "file": "08_automation_light.png",
+    "source_sha256": "eb1110bddb309f1d0744650a9080c514e51d6aa0690d0e60d55b014a18835d39",
+    "copied_sha256": "eb1110bddb309f1d0744650a9080c514e51d6aa0690d0e60d55b014a18835d39",
+    "identical": true
+  },
+  {
+    "file": "09_workflow_center_light.png",
+    "source_sha256": "2f5da5309a69638f508286f2d2f52ff0769660a23cdef57ca52b6f696c5c0f75",
+    "copied_sha256": "2f5da5309a69638f508286f2d2f52ff0769660a23cdef57ca52b6f696c5c0f75",
+    "identical": true
+  },
+  {
+    "file": "10_workflow_center_dark.png",
+    "source_sha256": "2f5da5309a69638f508286f2d2f52ff0769660a23cdef57ca52b6f696c5c0f75",
+    "copied_sha256": "2f5da5309a69638f508286f2d2f52ff0769660a23cdef57ca52b6f696c5c0f75",
+    "identical": true
+  },
+  {
+    "file": "11_coordination_light.png",
+    "source_sha256": "1e8025a18a969c4eb234ce5b770f44968fe9637a4e1056205fea928023f34fba",
+    "copied_sha256": "1e8025a18a969c4eb234ce5b770f44968fe9637a4e1056205fea928023f34fba",
+    "identical": true
+  },
+  {
+    "file": "21_workflow_save_preview_bug_light.png",
+    "source_sha256": "5931f2d98148c3f08c3079462c150c6d395b2209625a9764242e192a4f0125dc",
+    "copied_sha256": "5931f2d98148c3f08c3079462c150c6d395b2209625a9764242e192a4f0125dc",
+    "identical": true
+  }
+]

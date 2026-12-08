@@ -1,0 +1,47 @@
+{
+  "base_commit": "0a07a182fc42307aaef5266ac7e0058317af8c9c",
+  "purpose": "RED reproduction only; historical scripts are parsed, never executed",
+  "powershell_executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+  "files": {
+    "packaging/windows/v2/Install-V2.ps1": {
+      "baseline_bytes_sha256": "b503057b794e7aa6626dc01a19e2c94dddcd521905022cadad201e3f3331491b",
+      "baseline_has_utf8_bom": false,
+      "lines": [
+        13,
+        19,
+        38,
+        32
+      ],
+      "errorIds": [
+        "UnexpectedToken",
+        "UnexpectedToken",
+        "UnexpectedToken",
+        "MissingEndCurlyBrace"
+      ],
+      "parserErrors": 4
+    },
+    "packaging/windows/v2/Uninstall-V2.ps1": {
+      "baseline_bytes_sha256": "c972a43e986ecd9f50a5a12f50ff0e39a0c6daa14fff99cad3c541c53f30cfc9",
+      "baseline_has_utf8_bom": false,
+      "lines": [
+        8,
+        63,
+        66
+      ],
+      "errorIds": [
+        "UnexpectedToken",
+        "UnexpectedToken",
+        "TerminatorExpectedAtEndOfString"
+      ],
+      "parserErrors": 3
+    }
+  },
+  "red_expected": {
+    "packaging/windows/v2/Install-V2.ps1": 4,
+    "packaging/windows/v2/Uninstall-V2.ps1": 3
+  },
+  "red_observed": {
+    "packaging/windows/v2/Install-V2.ps1": 4,
+    "packaging/windows/v2/Uninstall-V2.ps1": 3
+  }
+}

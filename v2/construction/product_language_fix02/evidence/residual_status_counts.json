@@ -1,0 +1,47 @@
+{
+  "PLA_rows": 22,
+  "PLA_original_verdict_counts": {
+    "PASS": 10,
+    "PARTIAL": 7,
+    "FAIL": 5,
+    "UNVERIFIED": 0
+  },
+  "PLS_rows": 6,
+  "PLS_original_verdict_counts": {
+    "PASS": 5,
+    "PARTIAL": 0,
+    "FAIL": 1,
+    "UNVERIFIED": 0
+  },
+  "DEF09_rows": 75,
+  "DEF09_review01_counts": {
+    "PASS": 20,
+    "PARTIAL": 8,
+    "FAIL": 4,
+    "UNVERIFIED": 43
+  },
+  "DEF09_executive_summary_counts": {
+    "PASS": 21,
+    "PARTIAL": 10,
+    "FAIL": 3,
+    "UNVERIFIED": 41
+  },
+  "DEF09_count_discrepancy": {
+    "source": "REVIEW01 executive summary reports 21/10/3/41; counting the 75 row-level records in DELIVERABLE_07 yields 20/8/4/43.",
+    "disposition": "Preserved both source values; did not infer or rewrite historical verdicts."
+  },
+  "DEF09_fix02_directly_related_rows": [
+    "v2/app/qml/pages/WorkspaceCorePage.qml",
+    "v2/app/qml/pages/CoordinationPage.qml",
+    "v2/app/qml/pages/WorkflowCenterPage.qml",
+    "v2/app/qml/pages/AutomationPage.qml",
+    "v2/app/qml/pages/FilesPage.qml",
+    "v2/app/qml/App.qml",
+    "v2/app/qml/pages/WindowSwitchPage.qml",
+    "v2/app/qml/pages/DeviceTrendsPanel.qml",
+    "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+    "v2/app/domain/automation_rule_lab.py",
+    "v2/app/domain/persistent_app_workspace.py"
+  ],
+  "scope_note": "Dispositions are implementation and scoped evidence states only; no audit-wide closure or independent review is claimed."
+}

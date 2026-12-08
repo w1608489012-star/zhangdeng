@@ -1,0 +1,7 @@
+﻿id,review01_verdict,fix02_disposition,fix02_evidence
+PLS-001,PASS,INHERITED_PASS; NARROW_RECHECK,Official Qt 6.8.3 product session and normal close path observed; full prior A/B close-guard evidence inherited.
+PLS-002,PASS,INHERITED_PASS; NARROW_RECHECK,App wording change compiled and normal product close path exited cleanly; prior guarded-close evidence inherited.
+PLS-003,PASS,INHERITED_PASS; NOT REPEATED,Migration security logic was not changed; prior REVIEW01 evidence retained.
+PLS-004,PASS,INHERITED_PASS; NOT REPEATED,File rename capability status logic was not changed; prior REVIEW01 evidence retained.
+PLS-005,FAIL,DIRECT_FIX_VERIFIED_REVIEW_PENDING,Original prose-loss and regex-coupling defects corrected; structured state cases and prose invariance passed. Actual authorization/execution was not invoked.
+PLS-006,PASS,INHERITED_PASS; QT6 COMPILE RECHECK,Affected QML components compile under official Qt 6.8.3; prior 26-route zero-warning result inherited.

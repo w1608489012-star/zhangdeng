@@ -1,0 +1,12 @@
+{
+  "timezone": "America/New_York",
+  "beforeSpringForward": "2026-03-08 01:30",
+  "afterSpringForward": "2026-03-08 03:30",
+  "invalidWithoutZone": "时间待核对",
+  "zeroEpoch": "1969-12-31 19:00",
+  "expected": {
+    "beforeSpringForward": "2026-03-08 01:30",
+    "afterSpringForward": "2026-03-08 03:30",
+    "invalidWithoutZone": "时间待核对"
+  }
+}
