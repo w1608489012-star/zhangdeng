@@ -390,6 +390,10 @@ class ProfileMigrationService:
         failure_source_exists: bool | None = None
         failure_parent_exists: bool | None = None
         failure_path_length: int | None = None
+        private_normalization: dict[str, object] = {
+            "consents": [], "indexed_text_files_removed": 0,
+            "indexed_text_chunks_removed": 0, "orphan_cache_rows_removed": 0,
+        }
         stage_owner = uuid.uuid4().hex
         try:
             lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -495,10 +499,18 @@ class ProfileMigrationService:
                      "sample_interval_seconds": int(config_record["sample_interval_seconds"])},
                     separators=(",", ":"),
                 ), encoding="utf-8")
+            private_stage = stage / _PRIVATE_DB
+            if private_stage.exists():
+                phase = "normalize_private_authorizations"
+                private_normalization = self._normalize_private_authorizations(private_stage)
             phase = "migrate_schema"
             self._migrate_and_verify_main(
                 stage / _MAIN_DB, str(main_record["sha256"]),
                 int(main_record["version"]),
+            )
+            phase = "record_private_migration_audit"
+            self._record_private_migration_audit(
+                stage / _MAIN_DB, private_normalization,
             )
             phase = "validate_assets"
             self._validate_copied_assets(stage)
@@ -583,8 +595,12 @@ class ProfileMigrationService:
         if source_path not in sys.path:
             sys.path.insert(0, source_path)
         from super_brain.storage import LocalStore, SCHEMA_VERSION
+        from super_brain.workflow import WorkflowService, _event_tx
+        from super_brain.automation_rules import _transition_run_tx
 
         store = LocalStore(path)
+        workflow_service = WorkflowService(store)
+        running_workflow_ids: list[str] = []
         try:
             if int(store.schema_version) != int(SCHEMA_VERSION):
                 raise MigrationError("暂存库版本迁移未达到当前 V1 schema。")
@@ -603,9 +619,8 @@ class ProfileMigrationService:
                 # imported profile must never carry active execution authority
                 # into the V2 product profile. Keep this normalization in the
                 # same transaction as the target identity and migration ledger.
+                self._revoke_migrated_file_authorizations_tx(store)
                 for statement in (
-                    "UPDATE file_directory_grants SET enabled = 0 WHERE enabled <> 0",
-                    "UPDATE file_directories SET enabled = 0 WHERE enabled <> 0",
                     "UPDATE permission_grants SET enabled = 0 WHERE enabled <> 0",
                     "UPDATE application_targets SET enabled = 0 WHERE enabled <> 0",
                     """UPDATE automation_rules
@@ -613,11 +628,117 @@ class ProfileMigrationService:
                            authorization_scope_json = NULL, enabled_at_utc = NULL
                        WHERE enabled <> 0 OR authorized_version IS NOT NULL
                           OR authorization_scope_json IS NOT NULL OR enabled_at_utc IS NOT NULL""",
-                    """UPDATE workflows
-                       SET enabled = 0, authorized_version = NULL
-                       WHERE enabled <> 0 OR authorized_version IS NOT NULL""",
                 ):
                     store.connection.execute(statement)
+
+                self._normalize_automation_state_tx(store, _transition_run_tx)
+                self._normalize_pending_task_authority_tx(store)
+
+                now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                workflow_rows = store.connection.execute(
+                    """SELECT workflow_id,version,enabled,authorized_version FROM workflows
+                       WHERE enabled <> 0 OR authorized_version IS NOT NULL
+                       ORDER BY workflow_id"""
+                ).fetchall()
+                for workflow in workflow_rows:
+                    store.connection.execute(
+                        """INSERT INTO workflow_config_events
+                           (workflow_id,workflow_version,event_name,occurred_at_utc,details_json)
+                           VALUES (?,?,?,?,?)""",
+                        (str(workflow["workflow_id"]), int(workflow["version"]),
+                         "profile_migration_authorization_invalidated", now,
+                         json.dumps({"origin": "profile_migration",
+                                     "reason": "迁移不会继承工作流运行授权。",
+                                     "previous_enabled": bool(workflow["enabled"]),
+                                     "previous_authorized_version": workflow["authorized_version"]},
+                                    ensure_ascii=False, sort_keys=True)),
+                    )
+                store.connection.execute(
+                    """UPDATE workflows SET enabled=0,authorized_version=NULL
+                       WHERE enabled<>0 OR authorized_version IS NOT NULL"""
+                )
+
+                active_workflows = store.connection.execute(
+                    """SELECT * FROM workflow_runs
+                       WHERE state IN ('queued','awaiting_approval')
+                       ORDER BY created_at_utc,run_id"""
+                ).fetchall()
+                for run in active_workflows:
+                    active_step = store.connection.execute(
+                        """SELECT 1 FROM workflow_run_steps WHERE run_id=?
+                           AND state IN ('claimed','running') LIMIT 1""",
+                        (str(run["run_id"]),),
+                    ).fetchone()
+                    if active_step is not None:
+                        # A contradictory queued/approval run with an active
+                        # step may have crossed an external action boundary.
+                        # Route it through the established UNKNOWN recovery.
+                        store.connection.execute(
+                            "UPDATE workflow_runs SET state='running',owner_worker_id=NULL "
+                            "WHERE run_id=? AND state IN ('queued','awaiting_approval')",
+                            (str(run["run_id"]),),
+                        )
+                        continue
+                    workflow_service._stop_run_for_authorization_tx(
+                        run, "profile_migration_authorization_not_transferred",
+                        event_name="profile_migration_run_not_resumed",
+                    )
+
+                # A running workflow may have crossed an external action
+                # boundary. Its V1 worker identity cannot be transferred to
+                # the new profile; established recovery retains UNKNOWN.
+                running = store.connection.execute(
+                    """SELECT run_id FROM workflow_runs WHERE state='running'
+                       ORDER BY created_at_utc,run_id"""
+                ).fetchall()
+                running_workflow_ids = [str(row["run_id"]) for row in running]
+                if running_workflow_ids:
+                    store.connection.executemany(
+                        "UPDATE workflow_runs SET owner_worker_id=NULL WHERE run_id=? AND state='running'",
+                        ((run_id,) for run_id in running_workflow_ids),
+                    )
+                    for run_id in running_workflow_ids:
+                        store.connection.execute(
+                            """UPDATE workflow_run_steps SET state='cancelled',ended_at_utc=?,
+                                   failure_reason='profile_migration_pending_approval_not_transferred',
+                                   verification_status='not_required'
+                               WHERE run_id=? AND state='awaiting_approval'""", (now, run_id),
+                        )
+                        has_active_step = store.connection.execute(
+                            """SELECT 1 FROM workflow_run_steps WHERE run_id=?
+                               AND state IN ('claimed','running') LIMIT 1""", (run_id,),
+                        ).fetchone()
+                        if has_active_step is None:
+                            store.connection.execute(
+                                """UPDATE workflow_run_steps SET state='skipped',ended_at_utc=?,
+                                       failure_reason='profile_migration_run_not_resumed'
+                                   WHERE run_id=? AND state='pending'""", (now, run_id),
+                            )
+
+                # Invalidate unconsumed approvals even when attached to a
+                # historical run. Consumed approvals remain immutable history.
+                stale_approvals = store.connection.execute(
+                    """SELECT DISTINCT a.run_id,r.state FROM workflow_approvals AS a
+                       JOIN workflow_runs AS r ON r.run_id=a.run_id
+                       WHERE a.status IN ('pending','approved') AND a.consumed_at_utc IS NULL
+                       ORDER BY a.run_id"""
+                ).fetchall()
+                for approval_run in stale_approvals:
+                    run_id = str(approval_run["run_id"])
+                    cursor = store.connection.execute(
+                        """UPDATE workflow_approvals SET status='cancelled',decided_at_utc=?,
+                               decided_by='system',decision_reason='profile_migration_authorization_not_transferred'
+                           WHERE run_id=? AND status IN ('pending','approved')
+                             AND consumed_at_utc IS NULL""", (now, run_id),
+                    )
+                    if cursor.rowcount:
+                        _event_tx(
+                            store.connection, run_id, str(approval_run["state"]),
+                            "profile_migration_approval_invalidated",
+                            previous_state=str(approval_run["state"]),
+                            details={"reason": "profile_migration_authorization_not_transferred",
+                                     "unconsumed_approval_invalidated": True},
+                        )
                 store.connection.execute(
                     f"CREATE TABLE {_PRODUCT_MARKER}(schema_version INTEGER NOT NULL, workspace_id TEXT NOT NULL UNIQUE)"
                 )
@@ -635,10 +756,449 @@ class ProfileMigrationService:
                     (source_digest, int(source_schema_version), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                      int(SCHEMA_VERSION)),
                 )
+            if running_workflow_ids:
+                recovered = set(workflow_service.recover_abandoned())
+                if not set(running_workflow_ids).issubset(recovered):
+                    raise MigrationError("迁移中的未决工作流未能安全转为待核查状态；目标未提交。")
+                for run_id in running_workflow_ids:
+                    result = store.connection.execute(
+                        "SELECT state,failure_reason FROM workflow_runs WHERE run_id=?", (run_id,),
+                    ).fetchone()
+                    if (result is None or result["state"] != "needs_review"
+                            or result["failure_reason"] != "worker_owner_missing"):
+                        raise MigrationError("迁移中的运行结果未保持未知待核查；目标未提交。")
             checks = tuple(str(row[0]) for row in store.connection.execute("PRAGMA quick_check").fetchall())
             if checks != ("ok",):
                 raise MigrationError("暂存主数据库完整性检查失败；目标未提交。")
             store.connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        finally:
+            store.close()
+
+    @staticmethod
+    def _revoke_migrated_file_authorizations_tx(store) -> None:
+        """Disable imported directory grants and record truthful system changes."""
+        connection = store.connection
+        timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        active_grants = connection.execute(
+            """SELECT directory_id,skill_id,permission FROM file_directory_grants
+               WHERE enabled<>0 ORDER BY directory_id,skill_id,permission"""
+        ).fetchall()
+        for grant in active_grants:
+            directory_id = int(grant["directory_id"])
+            skill_id = str(grant["skill_id"])
+            permission = str(grant["permission"])
+            connection.execute(
+                "UPDATE file_directory_grants SET enabled=0,updated_at_utc=? "
+                "WHERE directory_id=? AND skill_id=? AND permission=? AND enabled<>0",
+                (timestamp, directory_id, skill_id, permission),
+            )
+            store._insert_permission_audit(
+                task_id=None, skill_id=skill_id, permission=permission, target_id=None,
+                action="file_directory_grant_changed", decision="revoked",
+                reason="系统迁移停用来源档案中的目录权限；并非用户发起的撤权操作。",
+                occurred_at_utc=timestamp,
+                details={"directory_id": directory_id, "previous_enabled": True,
+                         "enabled": False, "origin": "profile_migration"},
+            )
+
+        active_directories = connection.execute(
+            "SELECT id FROM file_directories WHERE enabled<>0 ORDER BY id"
+        ).fetchall()
+        for directory in active_directories:
+            directory_id = int(directory["id"])
+            connection.execute(
+                "UPDATE file_directories SET enabled=0,updated_at_utc=? WHERE id=? AND enabled<>0",
+                (timestamp, directory_id),
+            )
+            store._insert_permission_audit(
+                task_id=None, skill_id="file.rename", permission="filesystem.directory",
+                target_id=None, action="file_directory_state_changed", decision="revoked",
+                reason="系统迁移停用来源档案中的目录授权；并非用户发起的撤权操作。",
+                occurred_at_utc=timestamp,
+                details={"directory_id": directory_id, "previous_enabled": True,
+                         "enabled": False, "origin": "profile_migration"},
+            )
+
+    @staticmethod
+    def _normalize_automation_state_tx(store, transition_run_tx) -> None:
+        """Disable imported automation without guessing whether an action ran."""
+        connection = store.connection
+        settings = connection.execute(
+            "SELECT enabled FROM automation_settings WHERE singleton_id=1"
+        ).fetchone()
+        if settings is None:
+            raise MigrationError("迁移来源自动化总开关状态缺失；目标未提交。")
+        was_enabled = bool(settings["enabled"])
+        timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        connection.execute(
+            "UPDATE automation_settings SET enabled=0,updated_at_utc=? WHERE singleton_id=1",
+            (timestamp,),
+        )
+        if was_enabled:
+            connection.execute(
+                """INSERT INTO automation_rule_audit
+                   (rule_id,rule_version,event_name,action_type,authorization_scope_json,
+                    occurred_at_utc,details_json)
+                   VALUES ('system',1,'profile_migration_automation_disabled',NULL,NULL,?,?)""",
+                (timestamp, json.dumps({"origin": "profile_migration",
+                                        "reason": "自动化运行许可不随档案迁移。",
+                                        "user_confirmed": False}, ensure_ascii=False, sort_keys=True)),
+            )
+        runs = connection.execute(
+            """SELECT run_id,state,action_started_at_utc,
+                      COALESCE(action_type_v8,action_type) AS action_type FROM automation_runs
+               WHERE state IN ('queued','claimed','running','awaiting_confirmation')
+               ORDER BY triggered_at_utc,run_id"""
+        ).fetchall()
+        for run in runs:
+            run_id = str(run["run_id"])
+            previous = str(run["state"])
+            action_started = run["action_started_at_utc"] is not None
+            if ((previous == "queued" and not action_started)
+                    or (previous == "claimed" and not action_started)):
+                target = "skipped"
+                reason = "profile_migration_not_started_not_resumed"
+                event = "profile_migration_unstarted_run_skipped"
+                details = {"origin": "profile_migration", "action_started": False,
+                           "external_result": "not_started"}
+            elif (previous == "awaiting_confirmation"
+                  and str(run["action_type"]) == "workspace_confirmation"
+                  and not action_started):
+                # This state is only a workspace confirmation request. Preserve
+                # its activity without marking it acknowledged by the user.
+                target = "cancelled"
+                reason = "profile_migration_confirmation_not_transferred"
+                event = "profile_migration_confirmation_cancelled"
+                details = {"origin": "profile_migration", "action_started": action_started,
+                           "external_operation_started": False,
+                           "external_result": "not_started", "activity_preserved": True}
+            else:
+                target = "unknown"
+                reason = "profile_migration_result_requires_review"
+                event = "profile_migration_result_unknown"
+                details = {"origin": "profile_migration", "action_started": action_started,
+                           "external_result": "unknown", "automatic_retry": False}
+            transition_run_tx(
+                connection, run_id, target, event, details,
+                failure_reason=reason, ended_at_utc=timestamp,
+            )
+
+    @staticmethod
+    def _normalize_pending_task_authority_tx(store) -> None:
+        """Invalidate unstarted task approvals; retain attempted work as unknown."""
+        connection = store.connection
+        timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        rows = connection.execute(
+            """SELECT task_id,skill_id,status,authorization_decision,started_at_utc,
+                      execution_attempted_at_utc,result_json
+                 FROM tasks WHERE status IN ('pending','awaiting_authorization','deferred','running')
+                 ORDER BY created_at_utc,task_id"""
+        ).fetchall()
+        for task in rows:
+            task_id = str(task["task_id"])
+            previous = str(task["status"])
+            plan = connection.execute(
+                "SELECT state FROM file_operation_plans WHERE task_id=?", (task_id,),
+            ).fetchone()
+            workspace_run = connection.execute(
+                "SELECT state FROM workspace_runs WHERE task_id=?", (task_id,),
+            ).fetchone()
+            file_item_started = connection.execute(
+                """SELECT 1 FROM file_operation_items WHERE task_id=?
+                   AND state IN ('running','succeeded','failed','unknown','safe_to_retry','needs_manual')
+                   LIMIT 1""",
+                (task_id,),
+            ).fetchone() is not None
+            workspace_item_started = connection.execute(
+                """SELECT 1 FROM workspace_run_items AS i JOIN workspace_runs AS r ON r.run_id=i.run_id
+                     WHERE r.task_id=? AND i.state IN ('running','completed','failed','unknown') LIMIT 1""", (task_id,),
+            ).fetchone() is not None
+            execution_started = (
+                previous == "running" or task["started_at_utc"] is not None
+                or task["execution_attempted_at_utc"] is not None
+                or task["result_json"] is not None
+                or (plan is not None and str(plan["state"]) in {"running", "needs_recovery_review",
+                                                                  "needs_manual_intervention", "completed",
+                                                                  "partial_failure", "failed"})
+                or (workspace_run is not None and str(workspace_run["state"]) in {
+                    "running", "completed", "partial_failure", "failed"})
+                or file_item_started or workspace_item_started
+            )
+            if execution_started:
+                reason = "迁移时任务已进入或可能进入执行区间；结果未知，需人工核查，不会自动重试。"
+                result = {"outcome": "unknown_needs_review", "origin": "profile_migration",
+                          "automatic_retry": False}
+                connection.execute(
+                    """UPDATE tasks SET status='failed',ended_at_utc=?,failure_reason=?,result_json=?
+                         WHERE task_id=?""",
+                    (timestamp, reason, json.dumps(result, ensure_ascii=False, sort_keys=True), task_id),
+                )
+                if plan is not None and str(plan["state"]) in {
+                        "awaiting_authorization", "pending", "running"}:
+                    connection.execute(
+                        """UPDATE file_operation_plans SET state='needs_recovery_review',ended_at_utc=?,
+                               summary_json=? WHERE task_id=?""",
+                        (timestamp, json.dumps(result | {"detail": reason}, ensure_ascii=False, sort_keys=True),
+                         task_id),
+                    )
+                    connection.execute(
+                        """UPDATE file_operation_items SET state='unknown',result_json=?
+                             WHERE task_id=? AND state='running'""",
+                        (json.dumps({"reason": reason}, ensure_ascii=False), task_id),
+                    )
+                    connection.execute(
+                        """UPDATE file_operation_items SET state='not_attempted',result_json=?
+                             WHERE task_id=? AND state='pending'""",
+                        (json.dumps({"reason": "该项在迁移前未开始；不会自动重试。"}, ensure_ascii=False),
+                         task_id),
+                    )
+                if workspace_run is not None and str(workspace_run["state"]) in {
+                        "awaiting_authorization", "pending", "running"}:
+                    connection.execute(
+                        """UPDATE workspace_runs SET state='failed',ended_at_utc=?,summary_json=?
+                             WHERE task_id=?""",
+                        (timestamp, json.dumps(result | {"detail": reason}, ensure_ascii=False, sort_keys=True),
+                         task_id),
+                    )
+                    connection.execute(
+                        """UPDATE workspace_run_items SET state='unknown',result_category='unknown',
+                               result_detail=? WHERE run_id=(SELECT run_id FROM workspace_runs WHERE task_id=?)
+                               AND state='running'""", (reason, task_id),
+                    )
+                    connection.execute(
+                        """UPDATE workspace_run_items SET state='not_attempted',
+                               result_category='profile_migration_not_started',result_detail=?
+                             WHERE run_id=(SELECT run_id FROM workspace_runs WHERE task_id=?) AND state='ready'""",
+                        ("该项目在迁移前未开始；不会自动重试。", task_id),
+                    )
+                event = "profile_migration_task_result_unknown"
+                details = {"origin": "profile_migration", "previous_status": previous,
+                           "previous_authorization_decision": str(task["authorization_decision"]),
+                           "execution_attempted": task["execution_attempted_at_utc"] is not None,
+                           "related_operation_started": True, "automatic_retry": False,
+                           "outcome": "unknown_needs_review"}
+            else:
+                reason = "未完成任务的旧授权不会随档案迁移；任务未执行且不会自动恢复。"
+                result = {"outcome": "not_started", "origin": "profile_migration",
+                          "authorization_transferred": False}
+                connection.execute(
+                    """UPDATE tasks SET status='cancelled',authorization_decision='denied',
+                           ended_at_utc=?,failure_reason=?,result_json=? WHERE task_id=?""",
+                    (timestamp, reason, json.dumps(result, ensure_ascii=False, sort_keys=True), task_id),
+                )
+                if plan is not None and str(plan["state"]) in {"awaiting_authorization", "pending"}:
+                    connection.execute(
+                        """UPDATE file_operation_plans SET state='cancelled',ended_at_utc=?,summary_json=?
+                             WHERE task_id=?""",
+                        (timestamp, json.dumps(result | {"detail": reason}, ensure_ascii=False, sort_keys=True),
+                         task_id),
+                    )
+                    connection.execute(
+                        """UPDATE file_operation_items SET state='not_attempted',result_json=?
+                             WHERE task_id=? AND state='pending'""",
+                        (json.dumps({"reason": reason}, ensure_ascii=False), task_id),
+                    )
+                if workspace_run is not None and str(workspace_run["state"]) in {
+                        "awaiting_authorization", "pending"}:
+                    connection.execute(
+                        """UPDATE workspace_runs SET state='cancelled',ended_at_utc=?,summary_json=?
+                             WHERE task_id=?""",
+                        (timestamp, json.dumps(result | {"detail": reason}, ensure_ascii=False, sort_keys=True),
+                         task_id),
+                    )
+                    connection.execute(
+                        """UPDATE workspace_run_items SET state='not_attempted',
+                               result_category='profile_migration_not_started',result_detail=?
+                             WHERE run_id=(SELECT run_id FROM workspace_runs WHERE task_id=?) AND state='ready'""",
+                        ("该项目未执行；旧授权不会随档案迁移。", task_id),
+                    )
+                event = "profile_migration_unstarted_task_invalidated"
+                details = {"origin": "profile_migration", "previous_status": previous,
+                           "previous_authorization_decision": str(task["authorization_decision"]),
+                           "execution_attempted": False, "authorization_transferred": False,
+                           "user_cancelled": False}
+            store._insert_task_event(task_id, previous,
+                                    "failed" if execution_started else "cancelled",
+                                    event, timestamp, details)
+
+    @staticmethod
+    def _normalize_private_authorizations(path: Path) -> dict[str, object]:
+        """Clear only inherited private indexing consent and its body caches."""
+        if not path.is_file() or path.is_symlink() or _has_reparse_point(path):
+            raise MigrationError("暂存私人资料库不是普通文件；目标未发布。")
+        connection = None
+        try:
+            connection = sqlite3.connect(path, timeout=2.0)
+            connection.row_factory = sqlite3.Row
+            if tuple(str(row[0]) for row in connection.execute("PRAGMA quick_check").fetchall()) != ("ok",):
+                raise MigrationError("暂存私人资料库完整性检查失败；目标未发布。")
+            table_rows = connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+            ).fetchall()
+            tables = {str(row["name"]) for row in table_rows}
+            if not {"flash_notes", "indexed_text_files"}.issubset(tables):
+                raise MigrationError("暂存私人资料库结构不受支持；目标未发布。")
+            cache_tables = [name for name in ("indexed_text_chunks", "indexed_text_files") if name in tables]
+            known = {"flash_notes", "directory_index_consents", "indexed_text_files", "indexed_text_chunks"}
+            for table in tables - known:
+                safe_table = table.replace('"', '""')
+                references = connection.execute(f'PRAGMA foreign_key_list("{safe_table}")').fetchall()
+                if any(str(row["table"]) in {"directory_index_consents", "indexed_text_files"}
+                       for row in references):
+                    raise MigrationError("暂存私人资料库含未支持的正文缓存关联；目标未发布。")
+                normalized = table.casefold()
+                if any(token in normalized for token in ("indexed_text", "search_cache", "search_snippet")):
+                    raise MigrationError("暂存私人资料库含未支持的索引缓存表；目标未发布。")
+
+            schema_before = tuple(tuple(row) for row in connection.execute(
+                "SELECT type,name,tbl_name,sql FROM sqlite_master "
+                "WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name,tbl_name"
+            ).fetchall())
+            user_version = int(connection.execute("PRAGMA user_version").fetchone()[0])
+            notes_digest = _logical_sqlite_digest(connection, {"flash_notes"})
+            consent_rows = []
+            if "directory_index_consents" in tables:
+                columns = {str(row["name"]) for row in connection.execute(
+                    'PRAGMA table_info("directory_index_consents")'
+                ).fetchall()}
+                if "directory_id" not in columns:
+                    raise MigrationError("暂存私人资料同意记录缺少目录身份；目标未发布。")
+                state_expr = "state" if "state" in columns else "'' AS state"
+                consent_rows = connection.execute(
+                    f"SELECT directory_id,{state_expr} FROM directory_index_consents ORDER BY directory_id"
+                ).fetchall()
+            consent_facts: list[dict[str, object]] = []
+            for row in consent_rows:
+                directory_id = row["directory_id"]
+                if type(directory_id) is not int or directory_id <= 0:
+                    raise MigrationError("暂存私人资料同意记录的目录身份无效；目标未发布。")
+                fact: dict[str, object] = {
+                    "directory_id": directory_id, "previous_state": str(row["state"] or ""),
+                    "indexed_text_files": 0, "indexed_text_chunks": 0,
+                }
+                for table in cache_tables:
+                    columns = {str(value["name"]) for value in connection.execute(
+                        f'PRAGMA table_info("{table}")'
+                    ).fetchall()}
+                    if "directory_id" in columns:
+                        fact[table] = int(connection.execute(
+                            f'SELECT COUNT(*) FROM "{table}" WHERE directory_id=?', (directory_id,),
+                        ).fetchone()[0])
+                consent_facts.append(fact)
+            consent_ids = tuple(int(item["directory_id"]) for item in consent_facts)
+            orphan_cache_rows = 0
+            for table in cache_tables:
+                columns = {str(row["name"]) for row in connection.execute(
+                    f'PRAGMA table_info("{table}")'
+                ).fetchall()}
+                if "directory_id" in columns:
+                    if consent_ids:
+                        placeholders = ",".join("?" for _ in consent_ids)
+                        orphan_cache_rows += int(connection.execute(
+                            f'SELECT COUNT(*) FROM "{table}" WHERE directory_id NOT IN ({placeholders})',
+                            consent_ids,
+                        ).fetchone()[0])
+                    else:
+                        orphan_cache_rows += int(connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0])
+                else:
+                    orphan_cache_rows += int(connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0])
+
+            file_rows = int(connection.execute("SELECT COUNT(*) FROM indexed_text_files").fetchone()[0])
+            chunk_rows = (int(connection.execute("SELECT COUNT(*) FROM indexed_text_chunks").fetchone()[0])
+                          if "indexed_text_chunks" in tables else 0)
+            connection.execute("BEGIN IMMEDIATE")
+            for table in cache_tables:
+                safe_table = table.replace('"', '""')
+                connection.execute(f'DELETE FROM "{safe_table}"')
+            if "directory_index_consents" in tables:
+                connection.execute("DELETE FROM directory_index_consents")
+            if _logical_sqlite_digest(connection, {"flash_notes"}) != notes_digest:
+                raise MigrationError("撤销索引期间私人闪记发生非预期变化；目标未发布。")
+            schema_after = tuple(tuple(row) for row in connection.execute(
+                "SELECT type,name,tbl_name,sql FROM sqlite_master "
+                "WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name,tbl_name"
+            ).fetchall())
+            if schema_after != schema_before or int(connection.execute("PRAGMA user_version").fetchone()[0]) != user_version:
+                raise MigrationError("私人资料归一化意外改变数据库结构；目标未发布。")
+            if tuple(str(row[0]) for row in connection.execute("PRAGMA quick_check").fetchall()) != ("ok",):
+                raise MigrationError("私人资料归一化后完整性检查失败；目标未发布。")
+            connection.commit()
+            residual_consents = (int(connection.execute("SELECT COUNT(*) FROM directory_index_consents").fetchone()[0])
+                                 if "directory_index_consents" in tables else 0)
+            residual_files = int(connection.execute("SELECT COUNT(*) FROM indexed_text_files").fetchone()[0])
+            residual_chunks = (int(connection.execute("SELECT COUNT(*) FROM indexed_text_chunks").fetchone()[0])
+                               if "indexed_text_chunks" in tables else 0)
+            if residual_consents or residual_files or residual_chunks:
+                raise MigrationError("私人资料正文授权或缓存未完全撤销；目标未发布。")
+            return {"consents": consent_facts,
+                    "indexed_text_files_removed": file_rows,
+                    "indexed_text_chunks_removed": chunk_rows,
+                    "orphan_cache_rows_removed": orphan_cache_rows,
+                    "flash_notes_digest": notes_digest,
+                    "schema_unchanged": True,
+                    "user_version": user_version}
+        except MigrationError:
+            if connection is not None and connection.in_transaction:
+                connection.rollback()
+            raise
+        except Exception:
+            if connection is not None and connection.in_transaction:
+                connection.rollback()
+            raise MigrationError("暂存私人资料授权归一化失败；来源未修改，目标未发布。") from None
+        finally:
+            if connection is not None:
+                connection.close()
+
+    def _record_private_migration_audit(self, path: Path, normalization: dict[str, object]) -> None:
+        consents = normalization.get("consents", [])
+        if not isinstance(consents, list):
+            raise MigrationError("私人资料迁移撤权事实不完整；目标未发布。")
+        orphan_cache_rows = int(normalization.get("orphan_cache_rows_removed", 0))
+        if not consents and not orphan_cache_rows:
+            return
+        import sys
+        repository_source = str((self.repository_root / "src").resolve(strict=True))
+        if repository_source not in sys.path:
+            sys.path.insert(0, repository_source)
+        from super_brain.storage import LocalStore
+        store = LocalStore(path)
+        try:
+            timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            with store.connection:
+                for consent in consents:
+                    if not isinstance(consent, dict):
+                        raise MigrationError("私人资料撤权记录格式无效；目标未发布。")
+                    store._insert_permission_audit(
+                        task_id=None, skill_id="personal_knowledge.indexing",
+                        permission="personal_knowledge.body_index", target_id=None,
+                        action="profile_migration_private_index_consent_revoked",
+                        decision="revoked",
+                        reason="系统迁移清除继承的私人资料正文索引同意；并非用户发起的撤权操作。",
+                        occurred_at_utc=timestamp,
+                        details={"directory_id": int(consent["directory_id"]),
+                                 "previous_state": str(consent.get("previous_state", "")),
+                                 "origin": "profile_migration",
+                                 "indexed_text_files_removed": int(consent.get("indexed_text_files", 0)),
+                                 "indexed_text_chunks_removed": int(consent.get("indexed_text_chunks", 0))},
+                    )
+                if orphan_cache_rows:
+                    store._insert_permission_audit(
+                        task_id=None, skill_id="personal_knowledge.indexing",
+                        permission="personal_knowledge.body_index", target_id=None,
+                        action="profile_migration_private_index_cache_cleared",
+                        decision="cleared",
+                        reason="系统迁移清理没有有效同意记录对应的遗留正文索引；并非用户操作。",
+                        occurred_at_utc=timestamp,
+                        details={"origin": "profile_migration",
+                                 "orphan_cache_rows_removed": orphan_cache_rows},
+                    )
+            if tuple(str(row[0]) for row in store.connection.execute("PRAGMA quick_check").fetchall()) != ("ok",):
+                raise MigrationError("私人资料迁移审计写入后主数据库校验失败；目标未发布。")
+            store.connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        except MigrationError:
+            raise
+        except Exception:
+            raise MigrationError("私人资料迁移撤权审计未能写入；目标未发布。") from None
         finally:
             store.close()
 
