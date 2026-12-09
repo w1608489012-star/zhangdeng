@@ -1,0 +1,139 @@
+{
+  "cases": [
+    {
+      "assertion_failures": [
+        "receipt_state_not_succeeded",
+        "published_target_content_mismatch",
+        "cross_volume_copy_hash_readback_not_observed"
+      ],
+      "audit_actions": [
+        {
+          "action": "plan_created",
+          "decision": "planned"
+        },
+        {
+          "action": "plan_reviewed",
+          "decision": "reviewed"
+        },
+        {
+          "action": "final_confirmation_recorded",
+          "decision": "ready"
+        },
+        {
+          "action": "execution_ticket_claimed",
+          "decision": "running"
+        },
+        {
+          "action": "operation_started",
+          "decision": "running"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "creating_directory"
+        },
+        {
+          "action": "target_directory_created",
+          "decision": "confirmed"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "copying"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "temp_created"
+        },
+        {
+          "action": "operation_finished",
+          "decision": "unknown"
+        },
+        {
+          "action": "unstarted_items_settled",
+          "decision": "not_attempted"
+        },
+        {
+          "action": "plan_execution_finished",
+          "decision": "unknown"
+        }
+      ],
+      "case": "cross-volume",
+      "cross_volume_source_retained": true,
+      "database": {
+        "foreign_key_violations": 0,
+        "indexes": 2,
+        "integrity": [
+          "ok"
+        ],
+        "tables": 7,
+        "triggers": 4
+      },
+      "default_execution_gate_closed": true,
+      "destination_root": "E:\\codex\\handoff\\file-organize-execution01-isolation\\volume-e\\20261209T073033Z-cbcb9e21\\cross-volume-destination",
+      "execution_read_calls": {
+        "by_handle_label": {
+          "file-object": 114688
+        },
+        "bytes": 114688,
+        "calls": 1
+      },
+      "item_row": {
+        "bytes_copied": 114688,
+        "destination_sha256": null,
+        "phase": "terminal",
+        "side_effect_code": "temp_data_written",
+        "source_sha256": null,
+        "state": "unknown"
+      },
+      "one_time_ticket_replay_rejected": true,
+      "operation_errors": [
+        {
+          "exception_type": "FileOrganizationWindowsError",
+          "handle_diagnostics": null,
+          "message": "operation ledger is uncertain; no further file action was attempted",
+          "ntstatus": null,
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_store.py\", line 452, in transaction\n    connection.execute(\"BEGIN IMMEDIATE\")\nsqlite3.OperationalError: database is locked\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_windows.py\", line 1036, in copy_cross_volume\n    report(\"temp_data_written\")\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_windows.py\", line 993, in report\n    progress_callback(event, result)\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_executor.py\", line 384, in <lambda>\n    progress_callback=lambda code, facts: self._record_operation_progress(\n                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_executor.py\", line 665, in _record_operation_progress\n    with self.store.transaction() as db:\n  File \"C:\\Users\\16084\\anaconda3\\Lib\\contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_store.py\", line 454, in transaction\n    raise FileOrganizationStoreError(\"could not begin sidecar transaction\") from exc\nv2.app.domain.file_organization_store.FileOrganizationStoreError: could not begin sidecar transaction\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\verification\\file_organization_execution01\\probe_controlled_execution.py\", line 121, in capture_operation_error\n    original_run_item(*args, **kwargs)\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_executor.py\", line 375, in _run_item\n    operation_result = self.fs.copy_cross_volume(\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_windows.py\", line 1104, in copy_cross_volume\n    raise FileOrganizationWindowsError(\nv2.app.domain.file_organization_windows.FileOrganizationWindowsError: operation ledger is uncertain; no further file action was attempted\n",
+          "winerror": null
+        }
+      ],
+      "operation_mode": "cross_volume_copy_keep_source",
+      "plan_row": {
+        "claimed_at_utc": "2026-12-09T07:30:33.793Z",
+        "state": "unknown"
+      },
+      "planned_read_file_body_calls": 0,
+      "preflight": {
+        "checked_items": 1,
+        "digest_sha256": "d476e63baf64dc279353443e98f056d26042f576b798b79c64f72d7f82a91506",
+        "file_contents_read": false,
+        "filesystem_changed": false,
+        "plan_id": "c188ecf7-61de-4472-babb-2fdaa123a33c",
+        "source": "metadata_only",
+        "state": "planned"
+      },
+      "profile_id": "synthetic:file-organize-execution01:20261209T073033Z-cbcb9e21:cross-volume",
+      "receipt": {
+        "completed_items": 0,
+        "failed_items": 1,
+        "not_attempted_items": 0,
+        "plan_id": "c188ecf7-61de-4472-babb-2fdaa123a33c",
+        "state": "unknown",
+        "status": "至少一项结果尚未确认；已停止后续操作，不会自动重试。"
+      },
+      "sidecar": "D:\\codex\\handoff\\file-organize-execution01-isolation\\profile\\20261209T073033Z-cbcb9e21\\cross-volume\\file_organize_v1.sqlite3",
+      "source_before_sha256": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1",
+      "source_exists_after": true,
+      "source_root": "D:\\codex\\handoff\\file-organize-execution01-isolation\\volume-d\\20261209T073033Z-cbcb9e21\\cross-volume-source",
+      "source_sha256_after": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1",
+      "target_exists_after": false,
+      "target_sha256_after": null
+    }
+  ],
+  "environment": {
+    "os": "nt",
+    "pyside6": "6.8.3",
+    "python": "3.12.4",
+    "qt": "6.8.3"
+  },
+  "result": "FAIL",
+  "run_id": "20261209T073033Z-cbcb9e21"
+}

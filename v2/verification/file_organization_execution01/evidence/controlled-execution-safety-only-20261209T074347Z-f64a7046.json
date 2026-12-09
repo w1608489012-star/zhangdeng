@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "case": "destination_changed_after_confirmation",
+      "existing_target_sha256_after": "14d6ba2a70f0c82da9333bba07d4171985b46cb719b9458d8e58bf7a0a72650c",
+      "existing_target_sha256_before": "14d6ba2a70f0c82da9333bba07d4171985b46cb719b9458d8e58bf7a0a72650c",
+      "item": {
+        "side_effect_code": "none",
+        "state": "planned"
+      },
+      "plan_state": "invalidated",
+      "receipt_state": "rejected_preflight",
+      "rejection": {
+        "exception_type": "FileOrganizationPlanError",
+        "message": "原规划中的目标分类目录已变化；请重新规划"
+      },
+      "source_exists": true,
+      "source_sha256_after": "67c602c2a80136b0b9b401b0703a38fef18ab8e1157a645834ca1a81196c72b1",
+      "source_sha256_before": "67c602c2a80136b0b9b401b0703a38fef18ab8e1157a645834ca1a81196c72b1"
+    },
+    {
+      "case": "source_grant_revoked_before_final_confirmation",
+      "plan_state": "invalidated",
+      "rejected": true,
+      "source_exists": true,
+      "source_sha256_after": "67c602c2a80136b0b9b401b0703a38fef18ab8e1157a645834ca1a81196c72b1",
+      "source_sha256_before": "67c602c2a80136b0b9b401b0703a38fef18ab8e1157a645834ca1a81196c72b1",
+      "ticket_not_issued": true
+    }
+  ],
+  "environment": {
+    "os": "nt",
+    "pyside6": "6.8.3",
+    "python": "3.12.4",
+    "qt": "6.8.3"
+  },
+  "result": "PASS",
+  "run_id": "20261209T074347Z-f64a7046"
+}

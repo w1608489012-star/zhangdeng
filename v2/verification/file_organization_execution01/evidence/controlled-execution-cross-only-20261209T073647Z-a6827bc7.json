@@ -1,0 +1,170 @@
+{
+  "cases": [
+    {
+      "assertion_failures": [
+        "receipt_state_not_succeeded"
+      ],
+      "audit_actions": [
+        {
+          "action": "plan_created",
+          "decision": "planned"
+        },
+        {
+          "action": "plan_reviewed",
+          "decision": "reviewed"
+        },
+        {
+          "action": "final_confirmation_recorded",
+          "decision": "ready"
+        },
+        {
+          "action": "execution_ticket_claimed",
+          "decision": "running"
+        },
+        {
+          "action": "operation_started",
+          "decision": "running"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "creating_directory"
+        },
+        {
+          "action": "target_directory_created",
+          "decision": "confirmed"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "creating_temp"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "copying"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "temp_created"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "temp_data_written"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "flushing_temp"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "temp_flushed"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "verifying_temp"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "temp_verified"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "publishing"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "cross_volume_copy_published_source_retained"
+        },
+        {
+          "action": "operation_finished",
+          "decision": "unknown"
+        },
+        {
+          "action": "unstarted_items_settled",
+          "decision": "not_attempted"
+        },
+        {
+          "action": "plan_execution_finished",
+          "decision": "unknown"
+        }
+      ],
+      "case": "cross-volume",
+      "cross_volume_source_retained": true,
+      "database": {
+        "foreign_key_violations": 0,
+        "indexes": 2,
+        "integrity": [
+          "ok"
+        ],
+        "tables": 7,
+        "triggers": 4
+      },
+      "default_execution_gate_closed": true,
+      "destination_root": "E:\\codex\\handoff\\file-organize-execution01-isolation\\volume-e\\20261209T073647Z-a6827bc7\\cross-volume-destination",
+      "execution_read_calls": {
+        "by_handle_label": {
+          "file-object": 114688,
+          "operation-temp-file": 114688
+        },
+        "bytes": 229376,
+        "calls": 4
+      },
+      "item_row": {
+        "bytes_copied": 114688,
+        "destination_sha256": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1",
+        "phase": "terminal",
+        "side_effect_code": "cross_volume_copy_published_source_retained",
+        "source_sha256": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1",
+        "state": "unknown"
+      },
+      "one_time_ticket_replay_rejected": true,
+      "operation_errors": [
+        {
+          "exception_type": "FileOrganizationWindowsError",
+          "handle_diagnostics": null,
+          "message": "copy may have been published; no cleanup attempted",
+          "ntstatus": null,
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_windows.py\", line 1079, in copy_cross_volume\n    block = self._read(dest, chunk_size)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\verification\\file_organization_execution01\\probe_controlled_execution.py\", line 134, in count_execution_read\n    block = original_read(handle, size)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_windows.py\", line 893, in _read\n    raise FileOrganizationWindowsError(\"file read failed\", winerror=ctypes.get_last_error(),\nv2.app.domain.file_organization_windows.FileOrganizationWindowsError: file read failed\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\verification\\file_organization_execution01\\probe_controlled_execution.py\", line 121, in capture_operation_error\n    original_run_item(*args, **kwargs)\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_executor.py\", line 375, in _run_item\n    operation_result = self.fs.copy_cross_volume(\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\app\\domain\\file_organization_windows.py\", line 1116, in copy_cross_volume\n    raise FileOrganizationWindowsError(\nv2.app.domain.file_organization_windows.FileOrganizationWindowsError: copy may have been published; no cleanup attempted\n",
+          "winerror": null
+        }
+      ],
+      "operation_mode": "cross_volume_copy_keep_source",
+      "plan_row": {
+        "claimed_at_utc": "2026-12-09T07:36:47.351Z",
+        "state": "unknown"
+      },
+      "planned_read_file_body_calls": 0,
+      "preflight": {
+        "checked_items": 1,
+        "digest_sha256": "2c0531c355d3e2210990769a36354e537a0a3b4365de37b3195f9a7ab1694018",
+        "file_contents_read": false,
+        "filesystem_changed": false,
+        "plan_id": "76ef0d28-97f0-4039-8097-376ed26db9da",
+        "source": "metadata_only",
+        "state": "planned"
+      },
+      "profile_id": "synthetic:file-organize-execution01:20261209T073647Z-a6827bc7:cross-volume",
+      "receipt": {
+        "completed_items": 0,
+        "failed_items": 1,
+        "not_attempted_items": 0,
+        "plan_id": "76ef0d28-97f0-4039-8097-376ed26db9da",
+        "state": "unknown",
+        "status": "至少一项结果尚未确认；已停止后续操作，不会自动重试。"
+      },
+      "sidecar": "D:\\codex\\handoff\\file-organize-execution01-isolation\\profile\\20261209T073647Z-a6827bc7\\cross-volume\\file_organize_v1.sqlite3",
+      "source_before_sha256": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1",
+      "source_exists_after": true,
+      "source_root": "D:\\codex\\handoff\\file-organize-execution01-isolation\\volume-d\\20261209T073647Z-a6827bc7\\cross-volume-source",
+      "source_sha256_after": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1",
+      "target_exists_after": true,
+      "target_sha256_after": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1"
+    }
+  ],
+  "environment": {
+    "os": "nt",
+    "pyside6": "6.8.3",
+    "python": "3.12.4",
+    "qt": "6.8.3"
+  },
+  "result": "FAIL",
+  "run_id": "20261209T073647Z-a6827bc7"
+}

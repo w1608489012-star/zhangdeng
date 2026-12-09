@@ -1,0 +1,293 @@
+{
+  "run_id": "20261209T072641Z-rename-diff-71d10c48",
+  "base": "D:\\codex\\handoff\\file-organize-execution01-isolation\\volume-d\\20261209T072641Z-rename-diff-71d10c48",
+  "native_api": "NtSetInformationFile(FileRenameInformation=10), no overwrite, relative leaf name",
+  "cases": [
+    {
+      "label": "v2_source_v2_parent",
+      "source_native": true,
+      "parent_native": true,
+      "native_share": 7,
+      "source_before_sha256": "29a4e21cead6ffba8e29bc1fd7c804c40263428bc0dea662f7784b25d386d31b",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='60380500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='5f380500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000b80200000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "29a4e21cead6ffba8e29bc1fd7c804c40263428bc0dea662f7784b25d386d31b"
+    },
+    {
+      "label": "win32_source_v2_parent",
+      "source_native": false,
+      "parent_native": true,
+      "native_share": 7,
+      "source_before_sha256": "c32a0bffdc00ba04535912f8e5b4d995f3036786a8fe4de4535ed11320e15ec9",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='64380500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='63380500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000200300000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "c32a0bffdc00ba04535912f8e5b4d995f3036786a8fe4de4535ed11320e15ec9"
+    },
+    {
+      "label": "v2_source_win32_parent",
+      "source_native": true,
+      "parent_native": false,
+      "native_share": 7,
+      "source_before_sha256": "86ffac7dde0a77d1025b8432ccee832f5f6eb3e59323b7f94316b237cf0d565a",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='68380500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='67380500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000b40300000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "86ffac7dde0a77d1025b8432ccee832f5f6eb3e59323b7f94316b237cf0d565a"
+    },
+    {
+      "label": "v2_source_share_read",
+      "source_native": true,
+      "parent_native": true,
+      "native_share": 1,
+      "source_before_sha256": "3c1069e881b2205fc9e535f4dbfc60eaaf4af28ab11871cfbc8ac28fe9262b4f",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='6c380500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='6b380500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000480300000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "3c1069e881b2205fc9e535f4dbfc60eaaf4af28ab11871cfbc8ac28fe9262b4f"
+    },
+    {
+      "label": "win32_source_win32_parent",
+      "source_native": false,
+      "parent_native": false,
+      "native_share": 7,
+      "source_before_sha256": "c8bda97b1057dcb92c60b1813917de097405821541f5ee3c55469e93318d021a",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='70380500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='6f380500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "00000000000000003c0300000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "c8bda97b1057dcb92c60b1813917de097405821541f5ee3c55469e93318d021a"
+    }
+  ],
+  "v1_existing_helper": {
+    "source_before_sha256": "1b052eb99727150fd52fa9f5754294f0fd37ed5e47df851025b0f8b38180696a",
+    "result": "OSError: [WinError 6] \u53e5\u67c4\u65e0\u6548\u3002",
+    "source_exists_after": true,
+    "target_exists_after": false,
+    "source_sha256_after": "1b052eb99727150fd52fa9f5754294f0fd37ed5e47df851025b0f8b38180696a",
+    "target_sha256_after": null
+  },
+  "same_directory_null_root": {
+    "native_status": {
+      "ntstatus": 0,
+      "iosb_status": 0,
+      "iosb_information": 0,
+      "source_type": 1,
+      "parent_type": null,
+      "root_field_matches_parent": true,
+      "root_offset": 8,
+      "name_length_offset": 16,
+      "name_offset": 20,
+      "buffer_prefix_hex": "0000000000000000000000000000000016000000"
+    },
+    "source_exists_after": false,
+    "target_exists_after": true,
+    "source_sha256_after": null,
+    "target_sha256_after": "2770e9c08dc6cdb582b32009a857c6851276078099512fb51384250a18e5c8bb"
+  },
+  "set_file_information_by_handle_diagnostic": {
+    "api_result": {
+      "api": "SetFileInformationByHandle(FileRenameInfo=3)",
+      "success": false,
+      "winerror": 87,
+      "source_type": 1,
+      "parent_type": 1,
+      "root_field_matches_parent": true,
+      "root_offset": 8,
+      "name_length_offset": 16,
+      "name_offset": 20,
+      "buffer_prefix_hex": "00000000000000003c0300000000000016000000"
+    },
+    "source_exists_after": true,
+    "target_exists_after": false,
+    "source_sha256_after": "577d71bbb96ece95aa8454eb585cd805aff96385d78c547ccab59ea82d87a21e",
+    "target_sha256_after": null
+  },
+  "minimal_win32_cross_directory_no_other_handles": {
+    "source_before_sha256": "a1893df75f93a56c067335d7e1b962c1a1a4726de2f04bbcd48f310d9a49c028",
+    "api_result": {
+      "ntstatus": 3221225480,
+      "iosb_status": 0,
+      "iosb_information": 0,
+      "source_type": 1,
+      "parent_type": 1,
+      "root_field_matches_parent": true,
+      "root_offset": 8,
+      "name_length_offset": 16,
+      "name_offset": 20,
+      "buffer_prefix_hex": "00000000000000008c0100000000000016000000"
+    },
+    "source_exists_after": true,
+    "target_exists_after": false,
+    "source_sha256_after": "a1893df75f93a56c067335d7e1b962c1a1a4726de2f04bbcd48f310d9a49c028",
+    "target_sha256_after": null
+  },
+  "open_reparse_flag_matrix": [
+    {
+      "label": "both_without_open_reparse",
+      "source_native": false,
+      "parent_native": false,
+      "native_share": 7,
+      "source_before_sha256": "013b14fe7f5c3187d4a9d396615eaf6e7c3e554a1536b40c6268cd6513767c05",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='7f380500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='7e380500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "00000000000000003c0300000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "013b14fe7f5c3187d4a9d396615eaf6e7c3e554a1536b40c6268cd6513767c05"
+    },
+    {
+      "label": "source_without_open_reparse",
+      "source_native": false,
+      "parent_native": false,
+      "native_share": 7,
+      "source_before_sha256": "fd604c095d6538ac338237b4f77cd2612bdf2fd5ab8275c8cb04f024a5aff40f",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='83380500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='82380500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000840200000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "fd604c095d6538ac338237b4f77cd2612bdf2fd5ab8275c8cb04f024a5aff40f"
+    },
+    {
+      "label": "parent_without_open_reparse",
+      "source_native": false,
+      "parent_native": false,
+      "native_share": 7,
+      "source_before_sha256": "9cb3b86a6e4b471f1b2f6f68d3bce9483306d1861c3a22d000718137e54361de",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='87380500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='86380500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000140300000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "9cb3b86a6e4b471f1b2f6f68d3bce9483306d1861c3a22d000718137e54361de"
+    }
+  ],
+  "class65_independent_diagnostic": {
+    "source_before_sha256": "a41de7931c07c672c97616b4bfb68ff204ff137a1becfbeca7e54c3d42673d54",
+    "api_result": {
+      "ntstatus": 3221225480,
+      "iosb_status": 0,
+      "iosb_information": 0,
+      "root_offset": 8,
+      "filename_length_offset": 16,
+      "filename_offset": 20,
+      "root_field_matches_parent": true
+    },
+    "source_exists_after": true,
+    "target_exists_after": false,
+    "source_sha256_after": "a41de7931c07c672c97616b4bfb68ff204ff137a1becfbeca7e54c3d42673d54",
+    "target_sha256_after": null
+  },
+  "limits": [
+    "synthetic files only",
+    "no original UNKNOWN plan retried",
+    "no directory cleanup"
+  ]
+}

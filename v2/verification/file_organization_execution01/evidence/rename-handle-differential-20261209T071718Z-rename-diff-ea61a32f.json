@@ -1,0 +1,137 @@
+{
+  "run_id": "20261209T071718Z-rename-diff-ea61a32f",
+  "base": "D:\\codex\\handoff\\file-organize-execution01-isolation\\volume-d\\20261209T071718Z-rename-diff-ea61a32f",
+  "native_api": "NtSetInformationFile(FileRenameInformation=10), no overwrite, relative leaf name",
+  "cases": [
+    {
+      "label": "v2_source_v2_parent",
+      "source_native": true,
+      "parent_native": true,
+      "native_share": 7,
+      "source_before_sha256": "29a4e21cead6ffba8e29bc1fd7c804c40263428bc0dea662f7784b25d386d31b",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='ac370500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='ab370500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000700200000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "29a4e21cead6ffba8e29bc1fd7c804c40263428bc0dea662f7784b25d386d31b"
+    },
+    {
+      "label": "win32_source_v2_parent",
+      "source_native": false,
+      "parent_native": true,
+      "native_share": 7,
+      "source_before_sha256": "c32a0bffdc00ba04535912f8e5b4d995f3036786a8fe4de4535ed11320e15ec9",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='b0370500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='af370500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000e80200000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "c32a0bffdc00ba04535912f8e5b4d995f3036786a8fe4de4535ed11320e15ec9"
+    },
+    {
+      "label": "v2_source_win32_parent",
+      "source_native": true,
+      "parent_native": false,
+      "native_share": 7,
+      "source_before_sha256": "86ffac7dde0a77d1025b8432ccee832f5f6eb3e59323b7f94316b237cf0d565a",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='b4370500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='b3370500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000bc0300000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "86ffac7dde0a77d1025b8432ccee832f5f6eb3e59323b7f94316b237cf0d565a"
+    },
+    {
+      "label": "v2_source_share_read",
+      "source_native": true,
+      "parent_native": true,
+      "native_share": 1,
+      "source_before_sha256": "3c1069e881b2205fc9e535f4dbfc60eaaf4af28ab11871cfbc8ac28fe9262b4f",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='b8370500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='b7370500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000dc0200000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "3c1069e881b2205fc9e535f4dbfc60eaaf4af28ab11871cfbc8ac28fe9262b4f"
+    },
+    {
+      "label": "win32_source_win32_parent",
+      "source_native": false,
+      "parent_native": false,
+      "native_share": 7,
+      "source_before_sha256": "c8bda97b1057dcb92c60b1813917de097405821541f5ee3c55469e93318d021a",
+      "source_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='bc370500000001000000000000000000')",
+      "parent_identity_before": "FileIdentity(volume_serial_hex='8a4ede434ede27a9', file_id_hex='bb370500000001000000000000000000')",
+      "native_status": {
+        "ntstatus": 3221225480,
+        "iosb_status": 0,
+        "iosb_information": 0,
+        "source_type": 1,
+        "parent_type": 1,
+        "root_field_matches_parent": true,
+        "root_offset": 8,
+        "name_length_offset": 16,
+        "name_offset": 20,
+        "buffer_prefix_hex": "0000000000000000700200000000000016000000"
+      },
+      "source_exists_after": true,
+      "target_exists_after": false,
+      "target_sha256": null,
+      "source_sha256_after": "c8bda97b1057dcb92c60b1813917de097405821541f5ee3c55469e93318d021a"
+    }
+  ],
+  "limits": [
+    "synthetic files only",
+    "no original UNKNOWN plan retried",
+    "no directory cleanup"
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "cases": [
+    {
+      "assertion_failures": [],
+      "audit_actions": [
+        {
+          "action": "plan_created",
+          "decision": "planned"
+        },
+        {
+          "action": "plan_reviewed",
+          "decision": "reviewed"
+        },
+        {
+          "action": "final_confirmation_recorded",
+          "decision": "ready"
+        },
+        {
+          "action": "execution_ticket_claimed",
+          "decision": "running"
+        },
+        {
+          "action": "operation_started",
+          "decision": "running"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "creating_directory"
+        },
+        {
+          "action": "target_directory_created",
+          "decision": "confirmed"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "creating_temp"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "copying"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "temp_created"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "temp_data_written"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "flushing_temp"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "temp_flushed"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "verifying_temp"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "temp_verified"
+        },
+        {
+          "action": "operation_phase",
+          "decision": "publishing"
+        },
+        {
+          "action": "file_operation_progress",
+          "decision": "cross_volume_copy_published_source_retained"
+        },
+        {
+          "action": "operation_finished",
+          "decision": "succeeded_copy_source_retained"
+        },
+        {
+          "action": "unstarted_items_settled",
+          "decision": "not_attempted"
+        },
+        {
+          "action": "plan_execution_finished",
+          "decision": "succeeded"
+        }
+      ],
+      "case": "cross-volume",
+      "cross_volume_source_retained": true,
+      "database": {
+        "foreign_key_violations": 0,
+        "indexes": 2,
+        "integrity": [
+          "ok"
+        ],
+        "tables": 7,
+        "triggers": 4
+      },
+      "default_execution_gate_closed": true,
+      "destination_root": "E:\\codex\\handoff\\file-organize-execution01-isolation\\volume-e\\20261209T073730Z-3e49e01f\\cross-volume-destination",
+      "execution_read_calls": {
+        "by_handle_label": {
+          "file-object": 229376,
+          "operation-temp-file": 114688
+        },
+        "bytes": 344064,
+        "calls": 6
+      },
+      "item_row": {
+        "bytes_copied": 114688,
+        "destination_sha256": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1",
+        "phase": "terminal",
+        "side_effect_code": "cross_volume_copy_published_source_retained",
+        "source_sha256": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1",
+        "state": "succeeded_copy_source_retained"
+      },
+      "one_time_ticket_replay_rejected": true,
+      "operation_errors": [],
+      "operation_mode": "cross_volume_copy_keep_source",
+      "plan_row": {
+        "claimed_at_utc": "2026-12-09T07:37:30.449Z",
+        "state": "succeeded"
+      },
+      "planned_read_file_body_calls": 0,
+      "preflight": {
+        "checked_items": 1,
+        "digest_sha256": "d77303b5ecb3bb4a6ebac77a1585734f5a53e391a9597250c5b3a1104c4213f5",
+        "file_contents_read": false,
+        "filesystem_changed": false,
+        "plan_id": "b5a35142-1569-4659-997c-40e042bfba47",
+        "source": "metadata_only",
+        "state": "planned"
+      },
+      "profile_id": "synthetic:file-organize-execution01:20261209T073730Z-3e49e01f:cross-volume",
+      "receipt": {
+        "completed_items": 1,
+        "failed_items": 0,
+        "not_attempted_items": 0,
+        "plan_id": "b5a35142-1569-4659-997c-40e042bfba47",
+        "state": "succeeded",
+        "status": "已按逐项核验结果完成；跨卷项目保留原文件。"
+      },
+      "sidecar": "D:\\codex\\handoff\\file-organize-execution01-isolation\\profile\\20261209T073730Z-3e49e01f\\cross-volume\\file_organize_v1.sqlite3",
+      "source_before_sha256": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1",
+      "source_exists_after": true,
+      "source_root": "D:\\codex\\handoff\\file-organize-execution01-isolation\\volume-d\\20261209T073730Z-3e49e01f\\cross-volume-source",
+      "source_sha256_after": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1",
+      "target_exists_after": true,
+      "target_sha256_after": "b1942b9f65dd846be67e4a84981c9a5fb4630d8c2af60a429e3f6fd9232dc0f1"
+    }
+  ],
+  "environment": {
+    "os": "nt",
+    "pyside6": "6.8.3",
+    "python": "3.12.4",
+    "qt": "6.8.3"
+  },
+  "result": "PASS",
+  "run_id": "20261209T073730Z-3e49e01f"
+}
