@@ -1,3 +1,0 @@
-      1 [main] sh (1492) <BUNDLED_GIT_RUNTIME>\usr\bin\sh.exe: *** fatal error - NtCreateDirectoryObject(\BaseNamedObjects\msys-2.0S5-534e4dcf7692c70c): 0xC0000022
-error: waitpid for git credential-manager get failed: No child processes
-fatal: could not read Username for 'https://github.com': terminal prompts disabled

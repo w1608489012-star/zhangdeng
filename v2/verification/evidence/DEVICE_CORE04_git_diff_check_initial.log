@@ -1,7 +1,0 @@
-Command: git diff --cached --check <empty tree> over DEVICE-CORE04 submission file list
-Exit code: 2
-Findings before correction:
-v2/app/device_core04_bridge.py: new blank line at EOF
-v2/app/main.py: new blank line at EOF
-v2/construction/DEVICE_CORE04_REPORT.md: trailing Markdown spaces on metadata lines and extra blank line at EOF
-Correction: stripped line-ending whitespace and extra EOF blank lines; final diff-check log records the clean rerun.

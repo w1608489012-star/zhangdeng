@@ -1,9 +1,0 @@
-test_newer_unregistered_file_tasks_do_not_hide_older_scoped_history (test_file_task_history.FileTaskHistoryAdapterTests.test_newer_unregistered_file_tasks_do_not_hide_older_scoped_history) ... ok
-test_more_than_twenty_owned_records_sets_has_more_after_scope_filter (test_file_task_history.FileTaskHistoryAdapterTests.test_more_than_twenty_owned_records_sets_has_more_after_scope_filter) ... ok
-test_exactly_twenty_owned_records_do_not_set_has_more (test_file_task_history.FileTaskHistoryAdapterTests.test_exactly_twenty_owned_records_do_not_set_has_more) ... ok
-test_unregistered_file_tasks_are_not_counted_as_more_history (test_file_task_history.FileTaskHistoryAdapterTests.test_unregistered_file_tasks_are_not_counted_as_more_history) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 3.939s
-
-OK

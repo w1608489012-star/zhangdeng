@@ -1,5 +1,0 @@
-
-17 tests collected in 0.29s
-ERROR: not found: <REPO_ROOT>\v2\app\tests\test_function_closure03.py::test_live_worker_lock_conflict_stays_queued_and_is_never_reported_as_success
-(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/test_function_closure03.py>])
-

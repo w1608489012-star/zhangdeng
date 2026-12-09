@@ -1,7 +1,0 @@
-test_explicit_file_lab_initializes_history_bridge_without_execution_slots (test_file_task_history.FileTaskHistoryAdapterTests.test_explicit_file_lab_initializes_history_bridge_without_execution_slots) ... ok
-
-----------------------------------------------------------------------
-Ran 1 test in 2.229s
-
-OK
-exit_code=0

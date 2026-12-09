@@ -1,7 +1,0 @@
-test_empty_history_detail_does_not_assign_undefined_to_text (test_file_task_history_qml.FileTaskHistoryQmlTests.test_empty_history_detail_does_not_assign_undefined_to_text) ... ok
-
-----------------------------------------------------------------------
-Ran 1 test in 0.838s
-
-OK
-EXIT_CODE=0

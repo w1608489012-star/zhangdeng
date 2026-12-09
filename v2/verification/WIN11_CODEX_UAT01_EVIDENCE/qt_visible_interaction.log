@@ -1,3 +1,0 @@
-Qt visible GUI and interaction: NOT_RUN
-Reason: computer-use initialization failed before launching the application (node_repl and mcp__cua_repl both reported kernel assets path missing; reset/retry produced the same OS error 3).
-Scope: no visible Qt window was launched; no mouse, keyboard, focus, resize, DPI, open/close, or T01-T09 evidence was collected.

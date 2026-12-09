@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261126T061403196059Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "PRESENT_NOT_VERIFIED",
+  "action": "verify",
+  "scope": "product_realuse05",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 7,
+  "durations_seconds": {
+    "collection": 0.859
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse05.py::test_window_management_capability_requires_realuse04_persistent_session",
+      "v2/app/tests/test_product_realuse05.py::test_live_window_adapter_does_not_enumerate_until_explicit_refresh",
+      "v2/app/tests/test_product_realuse05.py::test_two_persistent_apps_remain_running_across_workspace_service_reopen",
+      "v2/app/tests/test_product_realuse05.py::test_window_search_workspace_identity_preview_and_v1_switch_are_real",
+      "v2/app/tests/test_product_realuse05.py::test_closed_window_invalidates_old_preview_without_creating_task",
+      "v2/app/tests/test_product_realuse05.py::test_unknown_live_switch_is_locked_and_has_no_synthetic_success_audit",
+      "v2/app/tests/test_product_realuse05.py::test_workspace_runtime_status_is_bound_to_full_registered_target_identity"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_product_realuse05.py": "a97d95740be4f9e25b253c7de8aa5216f8785281514079000f209406184673a2",
+      "v2/app/evidence/knowledge_core02_children/product_realuse05_window.py": "449b80a473e5b05e9a716c05a3eab91e6c2c1b79dcee0d7f675b8ba4f0c663ae",
+      "v2/tools/test_runner.py": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62",
+      "v2/app/main.py": "5d5c428b326fc0db364924240a9eaa3c66acef60ef377852bd998cccf59ced2d",
+      "v2/app/window_switch_bridge.py": "43b8b927ec54ca4f4638e9559a08fd63571776084de0ad0111726706f618719c",
+      "v2/app/domain/window_switch_lab.py": "8b94f2f6379f747b4ecfac5764196c9f739f09b9b1bc3796497f2dbd1c67dbf6",
+      "v2/app/domain/registered_application_windows.py": "04c566efc4c896eb563d1146753e63a66087df288d7ebab6b2028f18a1bc4210",
+      "v2/app/domain/user_application_workspace_lab.py": "61bc51aadeb8bdc7742042aa508e6a9cee5375a65a0730782b1f844692468631",
+      "v2/app/qml/pages/WindowSwitchPage.qml": "674ad4240ccdb7497de3de6e59bbce4ba33e1fd5b1f52035bdc8e02f4e19ed4b",
+      "v2/app/qml/pages/WorkspaceCorePage.qml": "e413a266824f1ff93d9f9dd8c23cdfdc7ed2fdd4807311c995df13f9df14a901",
+      "v2/app/workspace_core_bridge.py": "8820530a2d978797853901f9cff210ad2e5564beaf2d3dc19013a2e0f425e645",
+      "src/super_brain/window_service.py": "cd7af1bdd662cac970ca1a4828bf81dce5c66d5c907b769463208b0d16eef842",
+      "src/super_brain/windowing.py": "a7b35ffca726d66767682419bb51afc45a96063a607a3a0681c7118791c1b11f",
+      "src/super_brain/permissions.py": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "v2/app/domain/persistent_app_workspace.py": "152f354142c7449fe0e475246724c11af4b714997de92b7d9ab8990ad7d14885"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261126T061403196059Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

@@ -1,3 +1,0 @@
-src_python_files=63 baseline_python_files=63 differing=0
-tests_python_files=53 baseline_python_files=53 differing=0
-V1_FREEZE=PASS; no V1 src/ or root tests/ Python changes against verified product-base snapshot

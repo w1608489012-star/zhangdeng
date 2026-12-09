@@ -1,4 +1,0 @@
-..............s.....                                                     [100%]
-=========================== short test summary info ===========================
-SKIPPED [1] ..\skill-core01-work-20261121\v2\app\tests\test_skill_core01.py:464: the current Windows account cannot create test symlinks
-19 passed, 1 skipped in 11.81s

@@ -1,7 +1,0 @@
-Traceback (most recent call last):
-  File "<string>", line 13, in <module>
-  File "<ABS_PATH>", line 217, in test_red_ap02_03_second_connection_path_swap_is_blocked_before_v1_read
-    assert mutation_rejected
-           ^^^^^^^^^^^^^^^^^
-AssertionError
-EXPECTED_RED: guard-disabled control fails at the security assertion

@@ -1,4 +1,0 @@
-command: python -m pytest -q v2/app/tests --tb=short
-environment: existing .venv-win11-uat Python 3.12.4 / PySide6 6.8.3; QT_QPA_PLATFORM=offscreen (programmatic only)
-result: 334 passed, 6 skipped in 158.09s
-exit=0

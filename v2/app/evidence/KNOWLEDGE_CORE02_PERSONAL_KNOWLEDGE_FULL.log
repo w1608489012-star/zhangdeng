@@ -1,8 +1,0 @@
-.................s...........PK01_02 clear lifecycle: confirm_submit_ms=15.480 close_guard_ms=0.013 final_close_ms=0.028 worker_drained=True store_closed=True
-..PERF file_index synthetic_files=6 source_bytes=270 build_ms=618.542 search_ms=188.908 indexed_count=4 state=incomplete
-...PERF file_index_cancel synthetic_files=6 request_ms=0.006 worker_drain_after_release_ms=76.362 result=incomplete
-.PERF synthetic_rows=500 body_bytes_per_row=65536 total_body_bytes=32768000 worker_search_ms=83.82 python_tracemalloc_peak_bytes=32975839
-.PK01_03 measurement: notes=500 body_bytes=32768000 prepare_ms=131.014 prepare_heartbeat_delay_ms=131.043 confirm_submit_ms=19.301 confirm_heartbeat_delay_ms=19.373 worker_total_clear_ms=439.837 owner_thread=32664 returned=500
-.
-36 passed, 1 skipped in 11.48s
-EXIT_CODE=0

@@ -1,1 +1,0 @@
-Intermediate targeted test attempt: 23 passed, 1 skipped, 1 failed because the new mode test omitted required keyword-only plan_lab=False when calling resolve_session_mode. This was a test invocation error, not an application failure. The test was corrected and rerun: 24 passed, 1 skipped, exit 0 (KNOWLEDGE_CORE01_GREEN_TARGETED.log).

@@ -1,2 +1,0 @@
-Command: Python 3.12 -m compileall -q v2/app
-Exit code: 0

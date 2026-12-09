@@ -1,8 +1,0 @@
-V03B DIAGNOSTIC01 static and boundary checks
-UTC=2026-11-17T10:16:00Z
-python -B -m compileall -q v2/app: exit=0
-Git diff --check: exit=0
-Git cached diff --check after staging all report/evidence files: exit=0
-Protected path changes (src, tests, v2/app/domain, v2/app/qml): none
-Source blob=ede31e80300b7c4e62bc92016a5c2e67aee431c0; V03B test blob=ad7904a349e5156cd197039a69c3c3195646dbe5
-Diagnostic observer syntax/runtime: executed successfully against 38-test unittest trace run

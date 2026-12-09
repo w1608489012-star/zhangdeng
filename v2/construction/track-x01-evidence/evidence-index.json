@@ -1,0 +1,89 @@
+{
+  "files": [
+    {
+      "rel": "ee01-20261126T052133753853Z-run.log",
+      "bytes": 9465,
+      "sha256": "15DC2A375B0EB5C875F9C7709D90BD11D513BAEAED551CB044B98C8CC64F959F"
+    },
+    {
+      "rel": "ee01-20261126T052212981876Z-run.log",
+      "bytes": 6276,
+      "sha256": "6DCBFFF1DF64731955294F10320634DC89B9E258C69606EB81F751D49F231162"
+    },
+    {
+      "rel": "ee01-20261126T052641433735Z-run.log",
+      "bytes": 3539,
+      "sha256": "9BE3256FC6AAB640304040701A7925DBED26BF6B1C31D6F28F21CFB51987B6A0"
+    },
+    {
+      "rel": "ee01-20261126T052837347011Z-run.log",
+      "bytes": 4397,
+      "sha256": "2BC8FCA5EBFEBA1AB0E75A20877193B71264233B8CE875DA7FBFDC68020F94AB"
+    },
+    {
+      "rel": "ee01-20261126T052910166292Z-run.log",
+      "bytes": 100,
+      "sha256": "6904B8D8FEE67ABC1E3278E7D810A5082258BA2097FBDA6CDB7A654182DD419F"
+    },
+    {
+      "rel": "ee01-20261126T052910166292Z-summary.json",
+      "bytes": 5539,
+      "sha256": "950CE6972B57B1CCA10F4E2C69E85F6D9E6F6DB1082DDA0D2FBD0B35FE525519"
+    },
+    {
+      "rel": "hwnd_cross_process_diag.json",
+      "bytes": 30601,
+      "sha256": "212C3D48B04718AECD8DBDA7B48FE4F7B85D0FC0D590BAF1FE11BA3F77BF69BF"
+    },
+    {
+      "rel": "hwnd_cross_process_diag.py",
+      "bytes": 32951,
+      "sha256": "AB458931DF0572C55E4322D930BBB74837ECB6643E284D40F021B72CE9E49272"
+    },
+    {
+      "rel": "realuse05-ee01-after-pid-fix.json",
+      "bytes": 925,
+      "sha256": "3CBFD69C7ED06E7347114359D480F5D7FD54A4F5E3736567322CD1F8345D756F"
+    },
+    {
+      "rel": "realuse05-ee01-final-pass.json",
+      "bytes": 579,
+      "sha256": "6C7FE903ADC1463E8FCB618C1065AEADA07B834B235837CBDB7EC9B8D127D985"
+    },
+    {
+      "rel": "v03b-trace-all.jsonl",
+      "bytes": 95946,
+      "sha256": "D4E9A706DDEA628EE240D9116425854A8B62A6718FCF083AE8D8C7523C928572"
+    },
+    {
+      "rel": "v03b-trace-concurrent.jsonl",
+      "bytes": 4104,
+      "sha256": "811A800595717C0E994ED2358140722D431099197A48A6261CE19488AB6C874E"
+    },
+    {
+      "rel": "v03b-trace-rename-rules.jsonl",
+      "bytes": 10302,
+      "sha256": "70B68C02997F0431583C9828B76208C976D23B5AB251E83DFF048820DE16085E"
+    },
+    {
+      "rel": "v03b-unittest-matrix.json",
+      "bytes": 418,
+      "sha256": "46376B7DC3D1BFACB0AD7EA10BA983C5920412A8C0621E074518EA44DDC979BC"
+    },
+    {
+      "rel": "v03b_rootdirectory_contrast.json",
+      "bytes": 1801,
+      "sha256": "76D4AAA46B986F8F56D1F5C592C3CBDD0B57B95FE21A6CE449B8C2BEC9016DEC"
+    },
+    {
+      "rel": "v03b_rootdirectory_contrast.py",
+      "bytes": 8467,
+      "sha256": "E81FDF301A3DF6AF6D1BA68A1096425719B806D400136E704C7DF49EC195CF3E"
+    },
+    {
+      "rel": "venv_python_launcher_pid_probe.json",
+      "bytes": 868,
+      "sha256": "6E8EDCDD559BF9A8BC76FE29BC6621AF096AE2FF5CF267E7777AF1E1E3A01B3B"
+    }
+  ]
+}
