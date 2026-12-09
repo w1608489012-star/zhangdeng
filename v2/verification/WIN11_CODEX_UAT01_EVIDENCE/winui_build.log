@@ -1,5 +1,0 @@
-Command: dotnet build winui3_net10/ZhangdengArchLab.csproj -p:Platform=x64
-Status: NOT_RUN
-Reason: dotnet executable unavailable: CommandNotFoundException
-The term 'dotnet' is not recognized as a name of a cmdlet, function, script file, or executable program.
-Check the spelling of the name, or if a path was included, verify that the path is correct and try again.

@@ -1,7 +1,0 @@
-command 1: git ls-remote https://github.com/w1608489012-star/zhangdeng.git refs/heads/v2-app-core03
-result: exit=128
-failure: Could not resolve host: github.com (before this turn's network permission grant)
-command 2: same read-only command after network permission grant
-result: exit=128
-failure: Git credential-manager could not start in this managed Windows session (NtCreateDirectoryObject access denied); terminal prompt disabled, no username available
-secrets: none printed

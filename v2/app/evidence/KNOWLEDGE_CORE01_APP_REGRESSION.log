@@ -1,7 +1,0 @@
-.............s...s...................................................... [ 69%]
-................................                                         [100%]
-=========================== short test summary info ===========================
-SKIPPED [1] v2\app\tests\test_app_core01.py:346: Windows policy rejected synthetic hard-link fixture: PermissionError
-SKIPPED [1] v2\app\tests\test_app_core01.py:477: Windows policy rejected synthetic symlink fixture: OSError
-102 passed, 2 skipped in 52.92s
-EXIT_CODE: 0

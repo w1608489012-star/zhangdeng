@@ -1,6 +1,0 @@
-COMMAND: & 'D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe' -m compileall -q v2/app
-EXIT_CODE=0
-COMMAND: git diff --check
-EXIT_CODE=0
-COMMAND: git diff --cached --check
-EXIT_CODE=0

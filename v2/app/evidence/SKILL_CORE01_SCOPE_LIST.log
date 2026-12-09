@@ -1,2 +1,0 @@
-{"baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4", "scopes": [{"scope": "app_security", "mode": "static_only", "nodes": 104}, {"scope": "efficiency_smoke", "mode": "approved", "nodes": 15}, {"scope": "knowledge", "mode": "static_only", "nodes": 62}, {"scope": "skill_core01", "mode": "approved", "nodes": 20}, {"scope": "v09_safe", "mode": "static_only", "nodes": 80}, {"scope": "v1_safe", "mode": "static_only", "nodes": 277}, {"scope": "v2_full", "mode": "static_only", "nodes": 479}]}
-Runner process exit code: 0

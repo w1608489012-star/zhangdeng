@@ -1,8 +1,0 @@
-test_900_by_650_scroll_view_contains_history_region (tests.test_workspace_history_qml.WorkspaceHistoryQmlTests.test_900_by_650_scroll_view_contains_history_region) ... ok
-
-----------------------------------------------------------------------
-Ran 1 test in 0.696s
-
-OK
-SCROLL_PROBE QQuickItem QQuickFlickable ['contentWidth', 'contentHeight', 'contentX', 'contentY', 'contentItem', 'topMargin', 'bottomMargin', 'originY', 'leftMargin', 'rightMargin', 'originX', 'horizontalVelocity', 'verticalVelocity', 'boundsBehavior', 'boundsMovement', 'rebound', 'maximumFlickVelocity', 'flickDeceleration', 'moving', 'movingHorizontally', 'movingVertically', 'flicking', 'flickingHorizontally', 'flickingVertically', 'dragging', 'draggingHorizontally', 'draggingVertically', 'flickableDirection', 'interactive', 'pressDelay', 'atXEnd', 'atYEnd', 'atXBeginning', 'atYBeginning', 'visibleArea', 'pixelAligned', 'synchronousDrag', 'horizontalOvershoot', 'verticalOvershoot', 'flickableData', 'flickableChildren']
-EXIT_CODE=0

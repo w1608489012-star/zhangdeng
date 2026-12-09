@@ -1,2 +1,0 @@
-COMMAND=python -m compileall -q v2/app
-EXIT_CODE=0

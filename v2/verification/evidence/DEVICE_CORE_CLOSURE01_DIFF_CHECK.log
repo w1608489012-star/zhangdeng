@@ -1,3 +1,0 @@
-COMMAND=git diff --check (temporary minimal diff harness; remote task HEAD baseline)
-SCOPE=本批 V2 变更路径；不代表原生 clone/fetch
-EXIT_CODE=0

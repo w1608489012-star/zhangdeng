@@ -1,5 +1,0 @@
-Related V1 test runner setup note
-
-The first selected V1 invocation omitted the V1 source import root and stopped during test collection with 10 import errors.
-The runner was corrected to include the V1 src directory; the final selected regression result is 144 passed, 1 skipped.
-This was a runner configuration error, not a V1 application failure. No V1 source or tests were modified.

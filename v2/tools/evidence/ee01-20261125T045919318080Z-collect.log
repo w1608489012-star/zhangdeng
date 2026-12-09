@@ -1,5 +1,0 @@
-v2/app/tests/test_product_realuse12.py::test_workflow_lab_composes_only_with_explicit_persistent_workspace_session
-v2/app/tests/test_product_realuse12.py::test_cross_module_runner_requires_explicit_opt_in_and_launcher
-v2/app/tests/test_product_realuse12.py::test_workflow_adapter_exposes_bound_approval_resolution
-
-3 tests collected in 0.01s

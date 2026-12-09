@@ -1,4 +1,0 @@
-compileall: PASS (exit 0)
-taskbook changed-source git diff --check: PASS (exit 0)
-new/updated task artifacts trailing-whitespace scan: PASS
-full local worktree git diff --check has only unrelated baseline overlay warnings recorded in 13-static-checks.log

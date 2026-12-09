@@ -1,5 +1,0 @@
-COMMAND: main.py --dev-isolated-db --dev-file-lab (QGuiApplication.exec replaced with immediate return for offscreen startup probe)
-ENV: PYTHONUTF8=0 PYTHONIOENCODING=utf-8 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
-SOURCE: clean detached worktree at 87b467708e1c9ee1d507fd1ad66fc0b68173258a
-filelab_app_init_exit=0
-EXIT_CODE=0

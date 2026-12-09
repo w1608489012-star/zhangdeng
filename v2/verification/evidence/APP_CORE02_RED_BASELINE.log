@@ -1,5 +1,0 @@
-external_sentinel_not_read=FAIL
-confirmation_preview_has_token=FAIL
-unregistered_target_keeps_global_audit_watermark=FAIL
-baseline_red_count=3
-baseline_exit=1

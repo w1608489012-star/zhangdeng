@@ -1,5 +1,0 @@
-COMMAND: explicit UTF-8 whitespace check (repository .git metadata unavailable)
-FILES_CHECKED: 13
-TRAILING_WHITESPACE_LINES: 0
-MISSING_FINAL_NEWLINE: 0
-RESULT: PASS

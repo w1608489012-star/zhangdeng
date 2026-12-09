@@ -568,6 +568,7 @@ class FileOrganizationExecutor:
                             changed_identity = True
                         elif target_identity is None and str(item["operation_mode"]) == "same_volume_move":
                             changed_identity = target_entry.identity != source_file_id
+                            target_present = not changed_identity
                         elif (target_identity is None and str(item["state"]) not in {
                                 "skipped_conflict", "skipped_by_user"}):
                             changed_identity = True

@@ -1,5 +1,0 @@
-Native Git remote verification for FILE_HISTORY01-FIX02 closure
-Command: git fetch --no-tags origin refs/heads/v2-file-history01-fix02:refs/remotes/origin/v2-file-history01-fix02
-Exit code: 128
-Result: BLOCKED
-Error: fatal: unable to access 'https://github.com/w1608489012-star/zhangdeng.git/': Could not resolve host: github.com

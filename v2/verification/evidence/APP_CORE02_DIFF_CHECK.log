@@ -1,7 +1,0 @@
-command=git -c core.autocrlf=false diff --no-index --check
-checked_candidate_paths=31
-modified_source_files_compared_with_verified_remote_base=6
-new_or_other_changed_files_checked_against_empty_file=25
-whitespace_errors=0
-result=PASS
-note=The final check includes this log and the scope log. Exit code 1 means files differ in --no-index mode; no whitespace diagnostic was emitted for any checked path.

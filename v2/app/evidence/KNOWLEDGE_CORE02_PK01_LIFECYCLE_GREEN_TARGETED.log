@@ -1,5 +1,0 @@
-.....PK01_02 clear lifecycle: confirm_submit_ms=14.084 close_guard_ms=0.015 final_close_ms=0.031 worker_drained=True store_closed=True
-...PK01_03 measurement: notes=500 body_bytes=32768000 prepare_ms=106.449 prepare_heartbeat_delay_ms=106.476 confirm_submit_ms=21.810 confirm_heartbeat_delay_ms=21.879 worker_total_clear_ms=455.347 owner_thread=23864 returned=500
-.
-9 passed, 26 deselected in 4.95s
-EXIT_CODE=0

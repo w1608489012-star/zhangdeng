@@ -1,4 +1,0 @@
-compileall over the API-aligned remote-base snapshot: PASS
-Command: existing Python 3.12.4 / PySide6 6.8.3 venv, python -m compileall -q v2/app
-Snapshot root: constructed from GitHub API tree 83a4e78bbc81e1727c3168aeb9a9e14c232ffbf3 plus DEVICE-CORE02 source commit e82a128a805131e39d22a5ad0f3f9f92af2bdd62
-Exit code: 0

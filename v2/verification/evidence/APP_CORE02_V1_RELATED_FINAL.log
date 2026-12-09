@@ -1,4 +1,0 @@
-command: python -m pytest -q tests/test_v02.py tests/test_v03a.py tests/test_v03c.py tests/test_v04a.py tests/test_v04c.py tests/test_v05a.py tests/test_v05a_fix01_win32_abi.py tests/test_g6b_win01_fix02_monitor_poll.py tests/test_sb005b_quick_commands.py tests/test_sb005c_fix01.py tests/test_sb005c_text.py tests/test_sb005d_diagnostics.py tests/test_sb005e_navigation.py --tb=short
-environment: existing .venv-win11-uat Python 3.12.4 / PySide6 6.8.3; only tests with fake/isolated launchers
-result: 245 passed, 5 skipped in 36.41s
-exit=0

@@ -1,7 +1,0 @@
-test_home_file_entry_reflects_file_lab_mode_and_actual_bridge_state (test_product_integration_qml.ProductIntegrationQmlTests.test_home_file_entry_reflects_file_lab_mode_and_actual_bridge_state) ... ok
-
-----------------------------------------------------------------------
-Ran 1 test in 3.242s
-
-OK
-EXIT_CODE=0

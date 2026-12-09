@@ -1,9 +1,0 @@
-V03B DIAGNOSTIC01 native API contract review
-UTC=2026-11-17T10:10:00Z
-At src/super_brain/file_operations.py:788 the V1 function rejects any source/destination pair whose parents differ; the tested rename cases are same-directory.
-At src/super_brain/file_operations.py:1003 the same-directory path sets FILE_RENAME_INFORMATION.RootDirectory to the opened parent handle while supplying a simple relative name.
-Microsoft FILE_RENAME_INFORMATION documentation states RootDirectory is NULL when the file is not being moved to a different directory; it also documents relative-name form using a target-directory handle: https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/ns-ntifs-_file_rename_information
-Microsoft documents FileRenameInformation class 10 and the DELETE access requirement for NtSetInformationFile: https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-ntsetinformationfile
-Finding: the current same-directory call violates the documented RootDirectory contract. This is a confirmed V1 API-contract defect independent of AppContainer.
-Causality limit: current evidence does not prove this contract violation is the sole reason the kernel returned STATUS_INVALID_HANDLE in this AppContainer. All eight tests are classified UNRESOLVED for root-cause attribution until an eligible standard-user desktop comparison is run.
-The current file_operations.py and tests/test_v03b.py Git blobs exactly match those at historical product SHA 642ce369793429629a29170f8dd5978396dc5760. Other src/tests files differ from that historical tree, so its full-suite result is historical context only, not current acceptance.

@@ -1,2 +1,0 @@
-Command: python -m py_compile qt_quick_pyside6/gui_smoke_v09.py
-Exit code: 0

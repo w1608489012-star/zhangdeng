@@ -1,1 +1,0 @@
-Transpile state.ts + main.ts: PASS; browser-only harness generated; no Rust/Tauri runtime

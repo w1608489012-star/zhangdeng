@@ -1,9 +1,0 @@
-.............s...s...................................................... [ 69%]
-................................                                         [100%]
-=========================== short test summary info ===========================
-SKIPPED [1] [SYNTHETIC_TEMP] Windows policy rejected synthetic hard-link fixture: PermissionError
-SKIPPED [1] [SYNTHETIC_TEMP] Windows policy rejected synthetic symlink fixture: OSError
-102 passed, 2 skipped in 58.06s
-
-
-

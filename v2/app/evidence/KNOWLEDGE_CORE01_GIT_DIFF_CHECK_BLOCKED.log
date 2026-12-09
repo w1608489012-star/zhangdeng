@@ -1,3 +1,0 @@
-COMMAND: git diff --check
-RESULT: BLOCKED
-REASON: this isolated source snapshot has no .git metadata; Git reported “Not a git repository”. No native diff check was claimed. See KNOWLEDGE_CORE01_WHITESPACE_CHECK.log for the explicit-file equivalent.

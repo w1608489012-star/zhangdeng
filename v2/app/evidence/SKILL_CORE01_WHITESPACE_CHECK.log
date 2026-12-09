@@ -1,5 +1,0 @@
-SKILL-CORE01 TEXT CHECK
-
-Custom UTF-8/trailing-whitespace scan covered 17 changed Python, QML, JSON and coverage-ledger files.
-Result: PASS, 0 invalid UTF-8 and 0 trailing-whitespace lines.
-Native `git diff --check`: BLOCKED because the supplied source export has no `.git` metadata.

@@ -1,4 +1,0 @@
-......s..                                                                [100%]
-=========================== short test summary info ===========================
-SKIPPED [1] v2\app\tests\test_product_realuse06.py:407: Windows symlink creation is unavailable without changing system policy
-8 passed, 1 skipped in 5.68s

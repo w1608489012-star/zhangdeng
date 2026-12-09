@@ -1,4 +1,0 @@
-Whitespace/merge scan: 14 scoped source/test files
-PASS: no trailing whitespace or merge markers
-compileall: PASS
-git diff --check (tracked scoped files): PASS

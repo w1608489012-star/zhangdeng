@@ -1,2 +1,0 @@
-Command: existing .venv-win11-uat Python -m compileall -q v2/app
-Exit code: 0
