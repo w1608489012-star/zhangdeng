@@ -254,13 +254,13 @@ class SettingsCenterWindow:
 
     def _render_entry(self, entry: SettingEntry, category_title: str) -> None:
         assert self._row_frame is not None
-        row = ttk.Frame(self._row_frame, padding=(12, 10), style="S1.Surface.TFrame")
-        row.pack(fill="x", pady=(0, 8))
+        row = ttk.Frame(self._row_frame, padding=(14, 12), style="S1.Surface.TFrame")
+        row.pack(fill="x", pady=(0, 10))
         row.columnconfigure(0, weight=1)
         ttk.Label(row, text=entry.title, style="S1.RowTitle.TLabel").grid(row=0, column=0, sticky="w")
         ttk.Label(row, text=category_title, style="S1.SurfaceMuted.TLabel").grid(row=0, column=1, sticky="e", padx=(8, 0))
-        ttk.Label(row, text=entry.description, style="S1.Surface.TLabel", wraplength=560, justify="left").grid(
-            row=1, column=0, columnspan=2, sticky="w", pady=(3, 4),
+        ttk.Label(row, text=entry.description, style="S1.SurfaceMuted.TLabel", wraplength=560, justify="left").grid(
+            row=1, column=0, columnspan=2, sticky="w", pady=(5, 7),
         )
         status = self._status_for(entry.entry_id, entry)
         ttk.Label(row, text=status, style="S1.SurfaceMuted.TLabel", wraplength=520).grid(row=2, column=0, sticky="w")
