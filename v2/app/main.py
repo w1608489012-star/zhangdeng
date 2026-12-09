@@ -1,0 +1,256 @@
+"""Start the SHELL01 Qt Quick application in a visible desktop session."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+import argparse
+import re
+
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQuickControls2 import QQuickStyle
+from PySide6.QtQml import QQmlApplicationEngine
+
+from shell_bridge import SessionMode, ShellBridge
+from command_nav_bridge import CommandNavigationBridge
+from plan_preview_bridge import PlanPreviewBridge
+from workspace_history_bridge import WorkspaceHistoryBridge
+from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge
+from file_search_bridge import FileSearchBridge
+from file_rename_preview_bridge import FileRenamePreviewBridge
+from file_task_history_bridge import FileTaskHistoryBridge
+from deferred_device_shutdown import DeferredDeviceShutdown
+
+
+def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False, device_lab: bool = False) -> SessionMode:
+    """Describe the actual services selected by the application entry flags."""
+    if (plan_lab or file_lab or device_lab) and not isolated_db:
+        raise ValueError("lab modes require the isolated workspace database")
+    if sum((bool(plan_lab), bool(file_lab), bool(device_lab))) > 1:
+        raise ValueError("plan-lab, file-lab and device-lab modes are mutually exclusive")
+    if device_lab:
+        return "isolated_devicelab"
+    if file_lab:
+        return "isolated_filelab"
+    if plan_lab:
+        return "isolated_planlab"
+    if isolated_db:
+        return "isolated_workspace"
+    return "demo"
+
+
+def parse_window_size(value: str) -> tuple[int, int]:
+    """Parse an optional logical Qt window size for controlled visible checks."""
+    match = re.fullmatch(r"\s*(\d+)\s*[xX×]\s*(\d+)\s*", value)
+    if not match:
+        raise argparse.ArgumentTypeError("窗口尺寸格式应为 WIDTHxHEIGHT")
+    width, height = (int(part) for part in match.groups())
+    if width < 640 or height < 480:
+        raise argparse.ArgumentTypeError("窗口尺寸不能小于 640x480")
+    return width, height
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="掌灯 V2 Qt Quick shell", add_help=False)
+    parser.add_argument(
+        "--dev-isolated-db",
+        action="store_true",
+        help="open the workspace page against a fresh temporary V1 LocalStore database",
+    )
+    parser.add_argument(
+        "--dev-plan-lab",
+        action="store_true",
+        help="add synthetic ready/blocked plan targets; requires --dev-isolated-db",
+    )
+    parser.add_argument(
+        "--dev-file-lab",
+        action="store_true",
+        help="enable synthetic isolated file search; requires --dev-isolated-db and excludes --dev-plan-lab",
+    )
+    parser.add_argument(
+        "--dev-device-lab",
+        action="store_true",
+        help="enable explicit local read-only device monitoring in a temporary database; requires --dev-isolated-db and excludes other labs",
+    )
+    parser.add_argument(
+        "--dev-window-size",
+        type=parse_window_size,
+        metavar="WIDTHxHEIGHT",
+        help="set the Qt logical window size for a visible isolated check (for example 900x650)",
+    )
+    options, qt_args = parser.parse_known_args(sys.argv[1:])
+    if options.dev_plan_lab and not options.dev_isolated_db:
+        parser.error("--dev-plan-lab requires --dev-isolated-db")
+    if options.dev_file_lab and not options.dev_isolated_db:
+        parser.error("--dev-file-lab requires --dev-isolated-db")
+    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab))) > 1:
+        parser.error("--dev-file-lab, --dev-plan-lab and --dev-device-lab are mutually exclusive")
+    session_mode = resolve_session_mode(
+        isolated_db=options.dev_isolated_db,
+        plan_lab=options.dev_plan_lab,
+        file_lab=options.dev_file_lab,
+        device_lab=options.dev_device_lab,
+    )
+    QQuickStyle.setStyle("Basic")
+    app = QGuiApplication([sys.argv[0], *qt_args])
+    app.setQuitOnLastWindowClosed(False)
+    engine = QQmlApplicationEngine()
+    bridge = ShellBridge(session_mode=session_mode)
+    workspace_core = (
+        create_isolated_bridge(
+            Path(__file__).resolve().parents[2],
+            include_plan_fixture=options.dev_plan_lab,
+            include_file_fixture=options.dev_file_lab,
+        )
+        if options.dev_isolated_db
+        else WorkspaceCoreBridge()
+    )
+    from device_monitor_bridge import DeviceMonitorBridge
+    from device_history_bridge import DeviceHistoryBridge
+
+    device_monitor = DeviceMonitorBridge(
+        enabled=options.dev_device_lab,
+        database_path=workspace_core.isolated_database_path if options.dev_device_lab else None,
+    )
+    bridge.attach_device_monitor(device_monitor)
+    device_history = DeviceHistoryBridge(
+        enabled=options.dev_device_lab,
+        database_path=workspace_core.isolated_database_path if options.dev_device_lab else None,
+    )
+    bridge.attach_device_history(device_history)
+    if options.dev_device_lab:
+        from device_core04_bridge import DeviceCore04Bridge
+        from domain.device_core04 import DeviceCore04Adapter
+
+        device_core04 = DeviceCore04Bridge(DeviceCore04Adapter(
+            isolated_root=workspace_core.isolated_root,
+            database_path=workspace_core.isolated_database_path,
+        ))
+    else:
+        from device_core04_bridge import DeviceCore04Bridge
+        device_core04 = DeviceCore04Bridge(None)
+    plan_adapter = None
+    history_adapter = None
+    if options.dev_isolated_db and options.dev_plan_lab:
+        from domain.plan_preview import PlanPreviewAdapter
+        from domain.workspace_history import WorkspaceHistoryAdapter
+
+        plan_adapter = PlanPreviewAdapter(
+            workspace_core.editor.repository.workspace_service,
+            workspace_core.editor.repository,
+            workspace_core.editor,
+        )
+        history_adapter = WorkspaceHistoryAdapter(workspace_core.tasks.store)
+    workspace_history = WorkspaceHistoryBridge(history_adapter)
+    plan_preview = PlanPreviewBridge(plan_adapter)
+    workspace_coordinator = None
+    if plan_adapter is not None:
+        from domain.workspace_coordination import WorkspaceCoordinator
+
+        workspace_coordinator = WorkspaceCoordinator(
+            workspace_core.editor,
+            plan_adapter,
+            workspace_history,
+            plan_view_changed=plan_preview.notify_changed,
+            workspace_status_changed=workspace_core.changed.emit,
+        )
+        workspace_core.set_coordinator(workspace_coordinator)
+        plan_preview.set_coordinator(workspace_coordinator)
+
+    navigator = None
+    if options.dev_isolated_db:
+        from super_brain.quick_commands import QuickCommandService
+        from domain.command_navigation import CommandNavigation
+
+        navigator = CommandNavigation(
+            QuickCommandService(workspace_core.tasks),
+            workspace_core.editor.repository,
+            workspace_core.editor,
+            workspace_coordinator=workspace_coordinator,
+        )
+    command_nav = CommandNavigationBridge(navigator, workspace_core, bridge)
+    file_search_adapter = None
+    file_rename_adapter = None
+    file_task_history_adapter = None
+    if options.dev_file_lab:
+        from domain.file_search import FileSearchAdapter
+        from domain.file_rename_preview import FileRenamePreviewAdapter
+        from domain.file_task_history import FileTaskHistoryAdapter
+
+        file_search_adapter = FileSearchAdapter(
+            workspace_core.tasks,
+            workspace_core.tasks.store,
+            isolated_root=workspace_core.isolated_root,
+            database_path=workspace_core.isolated_database_path,
+        )
+        workspace_core.register_resource_closer(file_search_adapter.close)
+        file_rename_adapter = FileRenamePreviewAdapter(
+            workspace_core.tasks, workspace_core.tasks.store, file_search_adapter,
+            isolated_root=workspace_core.isolated_root,
+        )
+        workspace_core.register_resource_closer(file_rename_adapter.close)
+        file_task_history_adapter = FileTaskHistoryAdapter(
+            workspace_core.tasks.store, file_search_adapter,
+            isolated_root=workspace_core.isolated_root,
+        )
+        workspace_core.register_resource_closer(file_task_history_adapter.close)
+    file_search = FileSearchBridge(file_search_adapter, bridge)
+    file_rename_preview = FileRenamePreviewBridge(file_rename_adapter, file_search, bridge)
+    file_task_history = FileTaskHistoryBridge(file_task_history_adapter, file_search)
+    engine.rootContext().setContextProperty("shell", bridge)
+    engine.rootContext().setContextProperty("workspaceCore", workspace_core)
+    engine.rootContext().setContextProperty("commandNav", command_nav)
+    engine.rootContext().setContextProperty("planPreview", plan_preview)
+    engine.rootContext().setContextProperty("workspaceHistory", workspace_history)
+    engine.rootContext().setContextProperty("fileSearch", file_search)
+    engine.rootContext().setContextProperty("fileRenamePreview", file_rename_preview)
+    engine.rootContext().setContextProperty("fileTaskHistory", file_task_history)
+    engine.rootContext().setContextProperty("deviceCore04", device_core04)
+    qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
+    def close_resources() -> None:
+        device_monitor.pauseMonitoring()
+        device_monitor.shutdown()
+        plan_preview.shutdown()
+        file_rename_preview.shutdown()
+        file_search.shutdown()
+        file_task_history.shutdown()
+        workspace_core.close()
+
+    shutdown = DeferredDeviceShutdown(
+        app,
+        history_bridge=device_history,
+        device_core04_bridge=device_core04,
+        close_resources=close_resources,
+        pause_sampling=device_monitor.pauseMonitoring,
+        parent=app,
+    )
+    shutdown.waitingTooLong.connect(
+        lambda: print("V2 仍在等待只读任务退出；隔离数据库及临时目录保持打开。", file=sys.stderr)
+    )
+    app.lastWindowClosed.connect(shutdown.request_shutdown)
+    try:
+        engine.load(QUrl.fromLocalFile(str(qml_path)))
+        if not engine.rootObjects():
+            print(f"QML load failed: {qml_path}", file=sys.stderr)
+            return 2
+        if options.dev_window_size is not None:
+            root = engine.rootObjects()[0]
+            resize = getattr(root, "resize", None)
+            if resize is None:
+                print("QML root does not expose a resizable window", file=sys.stderr)
+                return 3
+            resize(*options.dev_window_size)
+        return app.exec()
+    finally:
+        if not shutdown.complete:
+            device_monitor.pauseMonitoring()
+            if not shutdown.wait_bounded_and_close(250):
+                print(
+                    "V2 关闭等待超过有限收尾窗口；未关闭工作线程依赖的临时数据库或目录。",
+                    file=sys.stderr,
+                )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

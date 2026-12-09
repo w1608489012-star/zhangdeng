@@ -1,0 +1,305 @@
+"""Narrow Qt bridge for the isolated V1-backed workspace configuration mode."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from PySide6.QtCore import Property, QObject, Signal, Slot
+
+from domain.workspace_core import WorkspaceEditor, WorkspaceRepository
+
+
+class WorkspaceCoreBridge(QObject):
+    changed = Signal()
+
+    def __init__(
+        self, editor: WorkspaceEditor | None = None, *, tasks=None,
+        coordinator=None, parent=None,
+    ):
+        super().__init__(parent)
+        self.editor = editor
+        self.tasks = tasks
+        self.coordinator = coordinator
+
+    @Property(bool, notify=changed)
+    def enabled(self) -> bool:
+        return self.editor is not None
+
+    @Property("QVariantList", notify=changed)
+    def workspaces(self) -> list[dict[str, object]]:
+        if self.editor is None:
+            return []
+        return [row.to_dict() for row in self.editor.workspaces]
+
+    @Property(str, notify=changed)
+    def selectedId(self) -> str:
+        if self.editor is None:
+            return ""
+        return self.editor.selected_workspace_id or ""
+
+    @Property(str, notify=changed)
+    def draftName(self) -> str:
+        return self.editor.draft_name if self.editor else ""
+
+    @Property(str, notify=changed)
+    def draftDescription(self) -> str:
+        return self.editor.draft_description if self.editor else ""
+
+    @Property(str, notify=changed)
+    def savedName(self) -> str:
+        return self.editor.saved_name if self.editor else ""
+
+    @Property(str, notify=changed)
+    def savedDescription(self) -> str:
+        return self.editor.saved_description if self.editor else ""
+
+    @Property(int, notify=changed)
+    def version(self) -> int:
+        return self.editor.version if self.editor else 0
+
+    @Property(bool, notify=changed)
+    def selectedEnabled(self) -> bool:
+        return bool(self.editor and self.editor.saved and self.editor.saved.enabled)
+
+    @Property(bool, notify=changed)
+    def dirty(self) -> bool:
+        return bool(self.editor and self.editor.dirty)
+
+    @Property(bool, notify=changed)
+    def stale(self) -> bool:
+        return bool(self.editor and self.editor.stale)
+
+    @Property("QVariantList", notify=changed)
+    def items(self) -> list[dict[str, object]]:
+        if self.editor is None:
+            return []
+        return [item.to_dict() for item in self.editor.selected_items]
+
+    @Property(str, notify=changed)
+    def status(self) -> str:
+        return self.editor.status if self.editor else "默认合成模式；V1 服务与数据库未初始化。"
+
+    @Slot(str)
+    def selectWorkspace(self, workspace_id: str) -> None:
+        if self.editor is not None:
+            if self.coordinator is not None:
+                self.coordinator.select_workspace(workspace_id)
+            else:
+                self.editor.select_workspace(workspace_id)
+            self.changed.emit()
+
+    def set_coordinator(self, coordinator) -> None:
+        if coordinator is not None and coordinator.editor is not self.editor:
+            raise ValueError("WorkspaceCoreBridge and WorkspaceCoordinator must share WorkspaceEditor")
+        self.coordinator = coordinator
+
+    @Slot(str)
+    def editName(self, value: str) -> None:
+        if self.editor is not None:
+            self.editor.edit_name(value)
+            self.changed.emit()
+
+    @Slot(str)
+    def editDescription(self, value: str) -> None:
+        if self.editor is not None:
+            self.editor.edit_description(value)
+            self.changed.emit()
+
+    @Slot()
+    def refreshWorkspaces(self) -> None:
+        if self.editor is not None:
+            self.editor.refresh_workspaces()
+            self.changed.emit()
+
+    @Slot()
+    def saveWorkspace(self) -> None:
+        if self.editor is not None:
+            self.editor.save()
+            self.changed.emit()
+
+    @Slot()
+    def reloadSelected(self) -> None:
+        if self.editor is not None:
+            self.editor.reload_selected()
+            self.changed.emit()
+
+    @Slot()
+    def discardAndReload(self) -> None:
+        if self.editor is not None:
+            self.editor.discard_and_reload()
+            self.changed.emit()
+
+    def set_navigation_status(self, message: str) -> None:
+        if self.editor is not None:
+            self.editor.status = message
+            self.changed.emit()
+
+    def close(self) -> None:
+        """Close resources attached by the isolated-mode factory, if any."""
+        resource = getattr(self, "_isolated_resource", None)
+        if resource is not None:
+            resource.close()
+            self._isolated_resource = None
+
+    @property
+    def isolated_root(self):
+        """Python-only root shared by synthetic fixtures in the isolated session."""
+        resource = getattr(self, "_isolated_resource", None)
+        return resource.root if resource is not None else None
+
+    @property
+    def isolated_database_path(self):
+        """Python-only SQLite path; never exposed as a Qt/QML property."""
+        resource = getattr(self, "_isolated_resource", None)
+        return resource.database_path if resource is not None else None
+
+    @property
+    def isolated_file_fixture_root(self):
+        """Synthetic search fixture root, available only in explicit file-lab mode."""
+        resource = getattr(self, "_isolated_resource", None)
+        return resource.file_fixture_root if resource is not None else None
+
+    def register_resource_closer(self, callback) -> None:
+        resource = getattr(self, "_isolated_resource", None)
+        if resource is None:
+            raise RuntimeError("background resources require an isolated session owner")
+        resource.register_closer(callback)
+
+
+class _IsolatedResource:
+    def __init__(self, store, tasks, temporary_directory, database_path, file_fixture_root=None):
+        self.store = store
+        self.tasks = tasks
+        self.temporary_directory = temporary_directory
+        self.root = Path(temporary_directory.name)
+        self.database_path = Path(database_path)
+        self.file_fixture_root = Path(file_fixture_root) if file_fixture_root is not None else None
+        self._closers = []
+        self.closed = False
+
+    def register_closer(self, callback) -> None:
+        if self.closed:
+            raise RuntimeError("isolated resources are already closed")
+        if callback not in self._closers:
+            self._closers.append(callback)
+
+    def close(self) -> None:
+        if self.closed:
+            return
+        # Worker owners must finish before the store or temporary root can go away.
+        for callback in reversed(self._closers):
+            callback()
+        self.closed = True
+        try:
+            self.store.close()
+        finally:
+            self.temporary_directory.cleanup()
+
+
+def create_isolated_bridge(
+    repository_root, *, include_plan_fixture: bool = False, include_file_fixture: bool = False,
+) -> WorkspaceCoreBridge:
+    """Create a brand-new V1 LocalStore in a temporary folder with synthetic rows."""
+    import sys
+    import tempfile
+    from pathlib import Path
+
+    source = str(Path(repository_root) / "src")
+    if source not in sys.path:
+        sys.path.insert(0, source)
+
+    from super_brain.automation import WorkspaceService
+    from super_brain.storage import LocalStore
+    from super_brain.tasking import TaskService
+
+    temporary_directory = tempfile.TemporaryDirectory(prefix="zhangdeng-v2-workspace-core01-")
+    store = None
+    try:
+        store = LocalStore(Path(temporary_directory.name) / "isolated-test.sqlite3")
+        tasks = TaskService(store, sample_interval_seconds=10)
+        service = WorkspaceService(tasks)
+        service.create_workspace("合成研究工作空间", "仅用于 V2 隔离配置验收。", [])
+        service.create_workspace("合成只读样例", "无可执行目标；名称与说明可编辑。", [])
+        plan_workspace_id = None
+        if include_plan_fixture:
+            fixture_root = Path(temporary_directory.name) / "synthetic-plan-targets"
+            fixture_root.mkdir()
+            ready_path = fixture_root / "Synthetic Ready Target.exe"
+            blocked_path = fixture_root / "Synthetic Blocked Target.exe"
+            ready_path.write_bytes(b"synthetic non-runnable plan preview fixture\n")
+            blocked_path.write_bytes(b"synthetic blocked plan preview fixture\n")
+            ready_id = tasks.register_application(str(ready_path))
+            blocked_id = tasks.register_application(str(blocked_path))
+            tasks.set_application_enabled(blocked_id, False)
+            plan_workspace_id = service.create_workspace(
+                "合成启动前计划样例",
+                "两个合成目标；一个 V1 预检 ready，一个 disabled/blocked。",
+                [("application", ready_id), ("application", blocked_id)],
+            )
+        file_fixture_root = None
+        if include_file_fixture:
+            file_fixture_root = Path(temporary_directory.name) / "synthetic-file-search"
+            recursive_root = file_fixture_root / "recursive-search"
+            nested_root = recursive_root / "子目录"
+            nested_root.mkdir(parents=True)
+            (recursive_root / "合成报告-00.txt").write_bytes(b"synthetic metadata only 00\n")
+            (recursive_root / "合成报告-01.md").write_bytes(b"synthetic metadata only 01\n")
+            (recursive_root / "report-fixture.txt").write_bytes(b"synthetic keyboard fixture\n")
+            (recursive_root / "unrelated-notes.csv").write_bytes(b"synthetic metadata only 02\n")
+            (nested_root / "深层报告-02.txt").write_bytes(b"synthetic metadata only 03\n")
+            for index in range(24):
+                (nested_root / f"分页样例-{index:02d}.txt").write_bytes(
+                    f"synthetic metadata only {index:02d}\n".encode("ascii")
+                )
+            flat_root = file_fixture_root / "flat-search"
+            flat_root.mkdir(parents=True)
+            (flat_root / "当前层报告.txt").write_bytes(b"synthetic flat fixture\n")
+            (flat_root / "子目录不可见").mkdir()
+            (flat_root / "子目录不可见" / "不应递归.txt").write_bytes(b"synthetic nested fixture\n")
+            disabled_root = file_fixture_root / "disabled-search"
+            disabled_root.mkdir(parents=True)
+            (disabled_root / "停用样例.txt").write_bytes(b"synthetic disabled fixture\n")
+            revoked_root = file_fixture_root / "revoked-search"
+            revoked_root.mkdir(parents=True)
+            (revoked_root / "撤权样例.txt").write_bytes(b"synthetic revoked fixture\n")
+            rename_root = file_fixture_root / "rename-preview"
+            rename_root.mkdir(parents=True)
+            (rename_root / "alpha.txt").write_bytes(b"synthetic rename preview fixture alpha\n")
+            (rename_root / "beta.md").write_bytes(b"synthetic rename preview fixture beta\n")
+            (rename_root / "collision-source.txt").write_bytes(b"synthetic rename collision fixture\n")
+            (rename_root / "new-alpha.txt").write_bytes(b"synthetic existing rename target\n")
+            rename_nested = rename_root / "nested-not-searched"
+            rename_nested.mkdir()
+            (rename_nested / "nested-fixture.txt").write_bytes(b"synthetic nonrecursive fixture\n")
+            for directory_path, recursive in (
+                (recursive_root, True), (flat_root, False),
+                (disabled_root, True), (revoked_root, True),
+            ):
+                directory_id = tasks.register_file_directory(
+                    str(directory_path), allow_search=True, allow_rename=False,
+                    allow_open_directory=False, recursive=recursive,
+                )
+                if directory_path == disabled_root:
+                    tasks.set_file_directory_enabled(directory_id, False)
+                elif directory_path == revoked_root:
+                    tasks.set_file_directory_grant(
+                        directory_id, "file.search", "filesystem.search", False,
+                    )
+            tasks.register_file_directory(
+                str(rename_root), allow_search=True, allow_rename=True,
+                allow_open_directory=False, recursive=False,
+            )
+        editor = WorkspaceEditor(WorkspaceRepository(store, service))
+        if plan_workspace_id is not None:
+            editor.select_workspace(plan_workspace_id)
+        bridge = WorkspaceCoreBridge(editor, tasks=tasks)
+        database_path = Path(temporary_directory.name) / "isolated-test.sqlite3"
+        bridge._isolated_resource = _IsolatedResource(
+            store, tasks, temporary_directory, database_path, file_fixture_root,
+        )
+        return bridge
+    except Exception:
+        if store is not None:
+            store.close()
+        temporary_directory.cleanup()
+        raise

@@ -1,0 +1,506 @@
+
+=================================== ERRORS ====================================
+____________ ERROR collecting tests/test_compare_noai_baseline.py _____________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_compare_noai_baseline.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_compare_noai_baseline.py:9: in <module>
+    from tools import compare_noai_baseline
+E   ModuleNotFoundError: No module named 'tools'
+____________ ERROR collecting tests/test_g6b_win01_fix01_layout.py ____________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_g6b_win01_fix01_layout.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_g6b_win01_fix01_layout.py:7: in <module>
+    import super_brain.app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+_________ ERROR collecting tests/test_g6b_win01_fix02_monitor_poll.py _________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_g6b_win01_fix02_monitor_poll.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_g6b_win01_fix02_monitor_poll.py:8: in <module>
+    import super_brain.app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+__________________ ERROR collecting tests/test_lifecycle.py ___________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_lifecycle.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_lifecycle.py:10: in <module>
+    from super_brain.config import MonitorConfig
+E   ModuleNotFoundError: No module named 'super_brain'
+_______________ ERROR collecting tests/test_noai_retirement.py ________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_noai_retirement.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_noai_retirement.py:6: in <module>
+    from super_brain import app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+____________________ ERROR collecting tests/test_rules.py _____________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_rules.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_rules.py:10: in <module>
+    from super_brain.config import MonitorConfig
+E   ModuleNotFoundError: No module named 'super_brain'
+___________ ERROR collecting tests/test_sb004a_fix01_independent.py ___________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb004a_fix01_independent.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb004a_fix01_independent.py:9: in <module>
+    from super_brain.storage import LocalStore
+E   ModuleNotFoundError: No module named 'super_brain'
+_________ ERROR collecting tests/test_sb004a_fix01_worker_recovery.py _________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb004a_fix01_worker_recovery.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb004a_fix01_worker_recovery.py:10: in <module>
+    from super_brain.automation import WorkspaceService
+E   ModuleNotFoundError: No module named 'super_brain'
+____________ ERROR collecting tests/test_sb005b_quick_commands.py _____________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb005b_quick_commands.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_sb005b_quick_commands.py:13: in <module>
+    from super_brain.app import SuperBrainApp
+E   ModuleNotFoundError: No module named 'super_brain'
+_________________ ERROR collecting tests/test_sb005c_fix01.py _________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb005c_fix01.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb005c_fix01.py:7: in <module>
+    from super_brain.automation_gui import AutomationCenterWindow
+E   ModuleNotFoundError: No module named 'super_brain'
+_________________ ERROR collecting tests/test_sb005c_text.py __________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb005c_text.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb005c_text.py:8: in <module>
+    from super_brain.automation import ClipboardTaskService
+E   ModuleNotFoundError: No module named 'super_brain'
+______________ ERROR collecting tests/test_sb005d_diagnostics.py ______________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb005d_diagnostics.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_sb005d_diagnostics.py:18: in <module>
+    from super_brain.config import write_default_config
+E   ModuleNotFoundError: No module named 'super_brain'
+______________ ERROR collecting tests/test_sb005e_navigation.py _______________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb005e_navigation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb005e_navigation.py:11: in <module>
+    from super_brain import PRODUCT_NAME, VERSION_LABEL, WINDOW_TITLE, __version__
+E   ModuleNotFoundError: No module named 'super_brain'
+_______________ ERROR collecting tests/test_sb006a_scenarios.py _______________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb006a_scenarios.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_sb006a_scenarios.py:13: in <module>
+    from super_brain.config import write_default_config
+E   ModuleNotFoundError: No module named 'super_brain'
+________________ ERROR collecting tests/test_sb006b_advice.py _________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb006b_advice.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_sb006b_advice.py:13: in <module>
+    from super_brain.config import write_default_config
+E   ModuleNotFoundError: No module named 'super_brain'
+_________________ ERROR collecting tests/test_sb006b_fix01.py _________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb006b_fix01.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_sb006b_fix01.py:12: in <module>
+    from super_brain.app import SuperBrainApp
+E   ModuleNotFoundError: No module named 'super_brain'
+_________________ ERROR collecting tests/test_sb006b_fix02.py _________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb006b_fix02.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_sb006b_fix02.py:9: in <module>
+    from super_brain.automation import WorkspaceService
+E   ModuleNotFoundError: No module named 'super_brain'
+_________________ ERROR collecting tests/test_sb006b_fix03.py _________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb006b_fix03.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_sb006b_fix03.py:9: in <module>
+    from super_brain.app import SuperBrainApp
+E   ModuleNotFoundError: No module named 'super_brain'
+__________________ ERROR collecting tests/test_sb006c_g1.py ___________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb006c_g1.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb006c_g1.py:12: in <module>
+    from super_brain.app import SuperBrainApp
+E   ModuleNotFoundError: No module named 'super_brain'
+__________________ ERROR collecting tests/test_sb007a_g2.py ___________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb007a_g2.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_sb007a_g2.py:15: in <module>
+    from super_brain.app import SuperBrainApp
+E   ModuleNotFoundError: No module named 'super_brain'
+_________ ERROR collecting tests/test_sb007b_g3_personal_knowledge.py _________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb007b_g3_personal_knowledge.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb007b_g3_personal_knowledge.py:13: in <module>
+    from super_brain.file_operations import (
+E   ModuleNotFoundError: No module named 'super_brain'
+______ ERROR collecting tests/test_sb007c_g4_personal_skill_templates.py ______
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb007c_g4_personal_skill_templates.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb007c_g4_personal_skill_templates.py:12: in <module>
+    from super_brain.automation import WorkspaceService
+E   ModuleNotFoundError: No module named 'super_brain'
+_______________ ERROR collecting tests/test_sb008b_g6a_prep.py ________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb008b_g6a_prep.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb008b_g6a_prep.py:12: in <module>
+    from tools import windows_preflight
+E   ModuleNotFoundError: No module named 'tools'
+_________________ ERROR collecting tests/test_sb009a_ui01.py __________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb009a_ui01.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb009a_ui01.py:9: in <module>
+    from super_brain.control_center import (
+E   ModuleNotFoundError: No module named 'super_brain'
+_________________ ERROR collecting tests/test_sb009b_ui02.py __________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb009b_ui02.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb009b_ui02.py:10: in <module>
+    from super_brain import BRAND_NAME, WINDOW_TITLE, VERSION_LABEL
+E   ModuleNotFoundError: No module named 'super_brain'
+_________________ ERROR collecting tests/test_sb009c_ui03.py __________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb009c_ui03.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_sb009c_ui03.py:11: in <module>
+    from super_brain.app import SuperBrainApp
+E   ModuleNotFoundError: No module named 'super_brain'
+_____ ERROR collecting tests/test_sb010c_aic03_proactive_coordination.py ______
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_sb010c_aic03_proactive_coordination.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_sb010c_aic03_proactive_coordination.py:13: in <module>
+    from super_brain.automation import WorkspaceService
+E   ModuleNotFoundError: No module named 'super_brain'
+___________________ ERROR collecting tests/test_shutdown.py ___________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_shutdown.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_shutdown.py:9: in <module>
+    from super_brain.app import SuperBrainApp
+E   ModuleNotFoundError: No module named 'super_brain'
+_______________ ERROR collecting tests/test_single_instance.py ________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_single_instance.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_single_instance.py:13: in <module>
+    from super_brain.models import AnomalyEvent
+E   ModuleNotFoundError: No module named 'super_brain'
+____________ ERROR collecting tests/test_ui_close01_regressions.py ____________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_ui_close01_regressions.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_ui_close01_regressions.py:13: in <module>
+    import super_brain.app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+______________ ERROR collecting tests/test_ui_v21_integrate01.py ______________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_ui_v21_integrate01.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_ui_v21_integrate01.py:11: in <module>
+    from super_brain import app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v02.py ______________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_v02.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_v02.py:12: in <module>
+    from super_brain.device_profile import DeviceProfileService, TARGET_MODEL_KEY
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v03a.py _____________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_v03a.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_v03a.py:16: in <module>
+    from super_brain.applications import ApplicationRegistry
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v03b.py _____________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_v03b.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_v03b.py:17: in <module>
+    from super_brain.file_operations import (
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v03c.py _____________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_v03c.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_v03c.py:17: in <module>
+    from super_brain.automation import (
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v04a.py _____________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_v04a.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_v04a.py:16: in <module>
+    from super_brain.automation import WorkspaceService
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v04c.py _____________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_v04c.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_v04c.py:15: in <module>
+    from super_brain.coordination import (
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v05a.py _____________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_v05a.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_v05a.py:14: in <module>
+    from super_brain.automation import WorkspaceService
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________ ERROR collecting tests/test_v05a_fix01_win32_abi.py _____________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_v05a_fix01_win32_abi.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_v05a_fix01_win32_abi.py:8: in <module>
+    from super_brain.windowing import WindowsWindowBackend
+E   ModuleNotFoundError: No module named 'super_brain'
+___________________ ERROR collecting tests/test_workflow.py ___________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_workflow.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_workflow.py:17: in <module>
+    from super_brain.automation import WorkspaceService
+E   ModuleNotFoundError: No module named 'super_brain'
+__________ ERROR collecting tests/test_zd_dpi_clarity01_manifest.py ___________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_zd_dpi_clarity01_manifest.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_zd_dpi_clarity01_manifest.py:9: in <module>
+    from tools.verify_windows_manifest import validate_manifest
+E   ModuleNotFoundError: No module named 'tools'
+_______ ERROR collecting tests/test_zd_final_uat_file_window_layout.py ________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_zd_final_uat_file_window_layout.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_zd_final_uat_file_window_layout.py:8: in <module>
+    from super_brain.app import SuperBrainApp
+E   ModuleNotFoundError: No module named 'super_brain'
+________ ERROR collecting tests/test_zd_history_windows_path_alias.py _________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_zd_history_windows_path_alias.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_zd_history_windows_path_alias.py:11: in <module>
+    import super_brain.windowing as windowing
+E   ModuleNotFoundError: No module named 'super_brain'
+__________ ERROR collecting tests/test_zd_ui_issue37_review_fix01.py __________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_zd_ui_issue37_review_fix01.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_zd_ui_issue37_review_fix01.py:11: in <module>
+    from super_brain import app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+___________ ERROR collecting tests/test_zd_ui_mmlr01_home_loop01.py ___________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_zd_ui_mmlr01_home_loop01.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_zd_ui_mmlr01_home_loop01.py:10: in <module>
+    from super_brain import app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+________________ ERROR collecting tests/test_zd_ui_s1_theme.py ________________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_zd_ui_s1_theme.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_zd_ui_s1_theme.py:8: in <module>
+    import super_brain.settings_gui as settings_gui_module
+E   ModuleNotFoundError: No module named 'super_brain'
+________ ERROR collecting tests/test_zd_ui_unify01_workspace_pilot.py _________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_zd_ui_unify01_workspace_pilot.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_zd_ui_unify01_workspace_pilot.py:10: in <module>
+    from super_brain import app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+_________ ERROR collecting tests/test_zd_ui_unify02_device_family.py __________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_zd_ui_unify02_device_family.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_zd_ui_unify02_device_family.py:9: in <module>
+    from super_brain import app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+___________ ERROR collecting tests/test_zd_ui_unify03_all_pages.py ____________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_zd_ui_unify03_all_pages.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\device-core02-worktree\tests\test_zd_ui_unify03_all_pages.py:9: in <module>
+    from super_brain.navigation_gui import FeatureNavigationCenter
+E   ModuleNotFoundError: No module named 'super_brain'
+_________ ERROR collecting tests/test_zd_ux_fix01_visual_hierarchy.py _________
+ImportError while importing test module 'D:\codex\device-core03-worktree\tests\test_zd_ux_fix01_visual_hierarchy.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\test_zd_ux_fix01_visual_hierarchy.py:11: in <module>
+    from super_brain import app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+=========================== short test summary info ===========================
+ERROR tests/test_compare_noai_baseline.py
+ERROR tests/test_g6b_win01_fix01_layout.py
+ERROR tests/test_g6b_win01_fix02_monitor_poll.py
+ERROR tests/test_lifecycle.py
+ERROR tests/test_noai_retirement.py
+ERROR tests/test_rules.py
+ERROR tests/test_sb004a_fix01_independent.py
+ERROR tests/test_sb004a_fix01_worker_recovery.py
+ERROR tests/test_sb005b_quick_commands.py
+ERROR tests/test_sb005c_fix01.py
+ERROR tests/test_sb005c_text.py
+ERROR tests/test_sb005d_diagnostics.py
+ERROR tests/test_sb005e_navigation.py
+ERROR tests/test_sb006a_scenarios.py
+ERROR tests/test_sb006b_advice.py
+ERROR tests/test_sb006b_fix01.py
+ERROR tests/test_sb006b_fix02.py
+ERROR tests/test_sb006b_fix03.py
+ERROR tests/test_sb006c_g1.py
+ERROR tests/test_sb007a_g2.py
+ERROR tests/test_sb007b_g3_personal_knowledge.py
+ERROR tests/test_sb007c_g4_personal_skill_templates.py
+ERROR tests/test_sb008b_g6a_prep.py
+ERROR tests/test_sb009a_ui01.py
+ERROR tests/test_sb009b_ui02.py
+ERROR tests/test_sb009c_ui03.py
+ERROR tests/test_sb010c_aic03_proactive_coordination.py
+ERROR tests/test_shutdown.py
+ERROR tests/test_single_instance.py
+ERROR tests/test_ui_close01_regressions.py
+ERROR tests/test_ui_v21_integrate01.py
+ERROR tests/test_v02.py
+ERROR tests/test_v03a.py
+ERROR tests/test_v03b.py
+ERROR tests/test_v03c.py
+ERROR tests/test_v04a.py
+ERROR tests/test_v04c.py
+ERROR tests/test_v05a.py
+ERROR tests/test_v05a_fix01_win32_abi.py
+ERROR tests/test_workflow.py
+ERROR tests/test_zd_dpi_clarity01_manifest.py
+ERROR tests/test_zd_final_uat_file_window_layout.py
+ERROR tests/test_zd_history_windows_path_alias.py
+ERROR tests/test_zd_ui_issue37_review_fix01.py
+ERROR tests/test_zd_ui_mmlr01_home_loop01.py
+ERROR tests/test_zd_ui_s1_theme.py
+ERROR tests/test_zd_ui_unify01_workspace_pilot.py
+ERROR tests/test_zd_ui_unify02_device_family.py
+ERROR tests/test_zd_ui_unify03_all_pages.py
+ERROR tests/test_zd_ux_fix01_visual_hierarchy.py
+!!!!!!!!!!!!!!!!!! Interrupted: 50 errors during collection !!!!!!!!!!!!!!!!!!!
+50 errors in 3.16s
+EXIT_CODE=2

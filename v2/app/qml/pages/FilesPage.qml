@@ -1,0 +1,636 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "../components"
+import "../theme" as Theme
+
+Item {
+    id: root
+    objectName: "filesPage"
+
+    ScrollView {
+        id: scroll
+        objectName: "fileSearchScrollView"
+        anchors.fill: parent
+        clip: true
+        contentWidth: availableWidth
+        ScrollBar.vertical: ScrollBar {
+            objectName: "fileSearchVerticalScrollBar"
+            policy: ScrollBar.AsNeeded
+        }
+
+        ColumnLayout {
+            id: pageColumn
+            objectName: "fileSearchPageColumn"
+            width: scroll.availableWidth
+            spacing: 14
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                Layout.topMargin: 20
+                spacing: 12
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Label {
+                        text: "本地文件搜索"
+                        color: Theme.Palette.textPrimary
+                        font.pixelSize: 23
+                        font.weight: Font.Bold
+                    }
+                    Label {
+                        text: fileSearch.enabled
+                            ? "仅读取合成目录中的文件名与基本信息；重命名预览权限与搜索授权分开核对。"
+                            : "此模式尚未接入搜索；不会扫描任何目录。"
+                        color: Theme.Palette.textMuted
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                }
+                Rectangle {
+                    radius: 9
+                    color: Theme.Palette.surfaceWarning
+                    implicitWidth: modeLabel.implicitWidth + 18
+                    implicitHeight: modeLabel.implicitHeight + 12
+                    Label {
+                        id: modeLabel
+                        anchors.centerIn: parent
+                        text: fileSearch.enabled ? "临时文件实验" : "功能演示"
+                        color: Theme.Palette.warningMuted
+                        font.pixelSize: 10
+                    }
+                }
+            }
+
+            StatusNotice {
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                text: fileSearch.enabled
+                    ? "搜索只读取文件名和元数据。只有标明可预览的合成目录，才能显式生成重命名预览；预览和取消会写入本次临时数据库。不会确认执行、读取正文或修改文件。"
+                    : fileSearch.status
+            }
+
+            SectionCard {
+                objectName: "fileSearchControls"
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                Layout.bottomMargin: 24
+                title: "选择搜索范围"
+                subtitle: fileSearch.enabled
+                    ? "授权状态会在搜索前及扫描时再次核对。"
+                    : "只有明确启用隔离实验后才会创建合成目录。"
+
+                Label { text: "合成目录"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                RowLayout {
+                    Layout.fillWidth: true
+                    ComboBox {
+                        id: directorySelector
+                        objectName: "fileSearchDirectorySelector"
+                        Layout.fillWidth: true
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                        model: fileSearch.directories
+                        textRole: "label"
+                        currentIndex: Math.max(0, fileSearch.selectedDirectoryIndex - 1)
+                        delegate: ItemDelegate {
+                            required property var modelData
+                            required property int index
+                            width: directorySelector.width
+                            text: modelData.label + " · " + modelData.scope_label
+                                + " · " + modelData.authorization_status
+                                + (modelData.rename_preview_enabled ? " · 可生成重命名预览" : " · 仅搜索")
+                            highlighted: directorySelector.highlightedIndex === index
+                        }
+                        onActivated: function(index) {
+                            if (fileSearch.directories.length > index)
+                                fileSearch.selectDirectory(fileSearch.directories[index].selection_index)
+                        }
+                    }
+                    Button {
+                        objectName: "fileSearchRefreshButton"
+                        text: "刷新授权"
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                        onClicked: fileSearch.refreshDirectories()
+                    }
+                }
+
+                Label {
+                    objectName: "fileSearchScopeNotice"
+                    text: fileSearch.enabled
+                        ? "范围：" + fileSearch.selectedAuthorizationStatus
+                            + (fileSearch.selectedScope.length > 0 ? " · " + fileSearch.selectedScope : "")
+                        : "默认模式没有连接文件目录服务。"
+                    color: fileSearch.canSearch ? Theme.Palette.successText : Theme.Palette.warningText
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: width >= 620 ? 2 : 1
+                    columnSpacing: 12
+                    rowSpacing: 8
+                    Label { text: "文件名关键词（可留空）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "扩展名（可选，逗号分隔）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    TextField {
+                        id: keywordInput
+                        objectName: "fileSearchKeywordInput"
+                        Layout.fillWidth: true
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                        text: fileSearch.keyword
+                        placeholderText: "例如：报告"
+                        selectByMouse: true
+                        onTextEdited: fileSearch.updateKeyword(text)
+                        Keys.onReturnPressed: fileSearch.search()
+                        Keys.onEnterPressed: fileSearch.search()
+                    }
+                    TextField {
+                        id: extensionInput
+                        objectName: "fileSearchExtensionInput"
+                        Layout.fillWidth: true
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                        text: fileSearch.extensionFilter
+                        placeholderText: "例如：.txt,.md"
+                        selectByMouse: true
+                        onTextEdited: fileSearch.updateExtensionFilter(text)
+                        Keys.onReturnPressed: fileSearch.search()
+                        Keys.onEnterPressed: fileSearch.search()
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 9
+                    Button {
+                        objectName: "fileSearchButton"
+                        text: fileSearch.busy ? "正在搜索…" : "搜索文件（只读）"
+                        highlighted: true
+                        enabled: fileSearch.canSearch
+                        onClicked: fileSearch.search()
+                    }
+                    Button {
+                        objectName: "fileSearchCancelButton"
+                        text: "请求取消"
+                        enabled: fileSearch.canCancel
+                        onClicked: fileSearch.cancel()
+                    }
+                    Button {
+                        objectName: "fileSearchPreviousPage"
+                        text: "上一页"
+                        enabled: fileSearch.canPreviousPage
+                        onClicked: fileSearch.previousPage()
+                    }
+                    Button {
+                        objectName: "fileSearchNextPage"
+                        text: "下一页"
+                        enabled: fileSearch.canNextPage
+                        onClicked: fileSearch.nextPage()
+                    }
+                    Item { Layout.fillWidth: true }
+                    Label {
+                        objectName: "fileSearchPageLabel"
+                        text: fileSearch.enabled && fileSearch.totalMatches > 0
+                            ? "第 " + fileSearch.page + " 页 · 每页最多 " + fileSearch.pageSize + " 项"
+                            : ""
+                        color: Theme.Palette.textSubtle
+                        font.pixelSize: 10
+                    }
+                }
+
+                Label {
+                    objectName: "fileSearchStatus"
+                    text: fileSearch.status
+                    color: fileSearch.lifecycle === "failed" || fileSearch.lifecycle === "permission_denied"
+                        ? Theme.Palette.warningText : Theme.Palette.textMuted
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                Label {
+                    objectName: "fileSearchMetrics"
+                    visible: fileSearch.totalMatches > 0 || fileSearch.scannedEntries > 0
+                        || fileSearch.skippedLinks > 0 || fileSearch.errorCount > 0 || fileSearch.truncated
+                    text: "匹配 " + fileSearch.totalMatches
+                        + " · 扫描 " + fileSearch.scannedEntries
+                        + " · 跳过链接 " + fileSearch.skippedLinks
+                        + " · 受限项 " + fileSearch.errorCount
+                        + (fileSearch.truncated ? " · 已达到扫描上限" : "")
+                    color: Theme.Palette.dataSecondary
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                Label {
+                    visible: fileSearch.truncated
+                    text: "扫描触及 V1 资源上限；上方匹配数仅适用于当前受限扫描。"
+                    color: Theme.Palette.warningText
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+            }
+
+            SectionCard {
+                objectName: "fileSearchResultsCard"
+                visible: fileSearch.enabled && (fileSearch.results.length > 0
+                    || fileSearch.lifecycle === "completed")
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                Layout.bottomMargin: 24
+                Layout.preferredHeight: fileSearch.results.length > 0 ? 450 : 190
+                title: "搜索结果"
+                subtitle: "只显示文件名和基本信息；不会打开或修改文件。"
+
+                Label {
+                    objectName: "fileSearchNoResults"
+                    visible: fileSearch.results.length === 0
+                    text: fileSearch.errorCount > 0 || fileSearch.truncated
+                        ? "扫描受限；目前没有显示匹配项，不能确认未检查范围的结果。"
+                        : "当前授权范围内没有匹配项；这不代表其它目录没有匹配。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                ListView {
+                    id: resultsView
+                    objectName: "fileSearchResults"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 300
+                    height: 300
+                    model: fileSearch.results
+                    interactive: true
+                    clip: true
+                    spacing: 6
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    delegate: Rectangle {
+                        required property var modelData
+                        required property int index
+                        width: resultsView.width
+                        implicitHeight: Math.max(58, resultColumn.implicitHeight + 18)
+                        radius: 9
+                        color: Theme.Palette.surfaceSoft
+                        border.color: Theme.Palette.borderSubtle
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 9
+                            spacing: 10
+                            ColumnLayout {
+                                id: resultColumn
+                                Layout.fillWidth: true
+                                spacing: 3
+                                Label {
+                                    text: modelData.name
+                                    color: Theme.Palette.textPrimary
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
+                                Label {
+                                    text: modelData.relative_path + " · " + modelData.extension
+                                    color: Theme.Palette.dataSecondary
+                                    font.pixelSize: 10
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
+                                Label {
+                                    text: modelData.size_bytes + " 字节 · " + modelData.modified_at
+                                    color: Theme.Palette.textSubtle
+                                    font.pixelSize: 9
+                                    Layout.fillWidth: true
+                                }
+                            }
+                            CheckBox {
+                                objectName: "fileRenameSelection_" + index
+                                visible: fileSearch.selectedRenameEnabled && modelData.selectable
+                                enabled: fileRenamePreview.enabled
+                                checked: modelData.selected
+                                text: "选择预览"
+                                onToggled: fileRenamePreview.toggleResultSelection(modelData.selection_key, checked)
+                            }
+                        }
+                    }
+                }
+            }
+
+            SectionCard {
+                objectName: "fileRenamePreviewCard"
+                visible: fileSearch.enabled
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                Layout.bottomMargin: 24
+                title: "安全重命名预览"
+                subtitle: "只使用当前搜索页的合成文件结果。选择项目和修改规则不会创建任务。"
+
+                Label {
+                    text: "预览权限独立于搜索授权；每次生成前都会由 V1 复核目录和文件身份。"
+                    color: Theme.Palette.textMuted
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: "规则"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    ComboBox {
+                        id: renameRuleSelector
+                        objectName: "fileRenameRuleSelector"
+                        model: ["前缀", "后缀", "替换"]
+                        currentIndex: fileRenamePreview.ruleMode === "suffix" ? 1
+                            : fileRenamePreview.ruleMode === "replace" ? 2 : 0
+                        onActivated: function(index) { root.applyRenameRule() }
+                    }
+                    TextField {
+                        id: renameValueInput
+                        objectName: "fileRenameRuleValue"
+                        Layout.fillWidth: true
+                        text: fileRenamePreview.ruleValue
+                        placeholderText: renameRuleSelector.currentIndex === 2 ? "查找内容" : "规则内容"
+                        maximumLength: 80
+                        selectByMouse: true
+                        onEditingFinished: root.applyRenameRule()
+                    }
+                    TextField {
+                        id: renameReplacementInput
+                        objectName: "fileRenameReplacementValue"
+                        visible: renameRuleSelector.currentIndex === 2
+                        Layout.fillWidth: true
+                        text: fileRenamePreview.replacementValue
+                        placeholderText: "替换为"
+                        maximumLength: 80
+                        selectByMouse: true
+                        onEditingFinished: root.applyRenameRule()
+                    }
+                }
+
+                Label {
+                    objectName: "fileRenameSelectionCount"
+                    text: "已选择 " + fileRenamePreview.selectedCount + " 项 · 最多 20 项"
+                    color: Theme.Palette.dataSecondary
+                    font.pixelSize: 10
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Button {
+                        objectName: "fileRenameGenerateButton"
+                        text: "生成重命名预览"
+                        highlighted: true
+                        enabled: fileRenamePreview.canGenerate
+                        onClicked: fileRenamePreview.generatePreview()
+                    }
+                    Button {
+                        objectName: "fileRenameCancelButton"
+                        text: "取消并核验"
+                        enabled: fileRenamePreview.canCancel
+                        onClicked: fileRenamePreview.cancelPreview()
+                    }
+                    Item { Layout.fillWidth: true }
+                    Label {
+                        objectName: "fileRenameCancellationVerified"
+                        visible: fileRenamePreview.lifecycle === "cancelled"
+                            && fileRenamePreview.cancellationVerified
+                        text: fileRenamePreview.cancellationVerified ? "最近取消已核验" : ""
+                        color: Theme.Palette.successText
+                        font.pixelSize: 10
+                    }
+                }
+
+                Label {
+                    objectName: "fileRenamePreviewSummary"
+                    visible: fileRenamePreview.hasCurrentPlan
+                        || fileRenamePreview.hasUnresolvedPlan
+                        || ["conflict", "failed", "permission_denied"].indexOf(fileRenamePreview.lifecycle) >= 0
+                    text: fileRenamePreview.hasCurrentPlan
+                        ? "当前临时计划版本 " + fileRenamePreview.planVersion
+                            + " · " + (fileRenamePreview.conflictCountKnown
+                                ? "冲突 " + fileRenamePreview.conflictCount + " 项"
+                                : "冲突数量未核验")
+                            + (fileRenamePreview.conflictCountKnown
+                                ? " · 未纳入 " + fileRenamePreview.omittedCount + " 项" : "")
+                        : fileRenamePreview.hasUnresolvedPlan
+                            ? "当前计划记录未核验 · 已阻止新预览"
+                            : "本次未生成计划 · 冲突数量未核验"
+                    color: fileRenamePreview.hasUnresolvedPlan
+                        || ["conflict", "failed", "permission_denied"].indexOf(fileRenamePreview.lifecycle) >= 0
+                        ? Theme.Palette.warningText : Theme.Palette.dataSecondary
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                Label {
+                    objectName: "fileRenamePreviewHistory"
+                    visible: fileRenamePreview.historicalPlanVersion > 0
+                    text: "历史计划版本 " + fileRenamePreview.historicalPlanVersion + " · 取消并核验"
+                        + (fileRenamePreview.historicalConflictCountKnown
+                            ? " · 冲突 " + fileRenamePreview.historicalConflictCount + " 项"
+                                + " · 未纳入 " + fileRenamePreview.historicalOmittedCount + " 项"
+                            : " · 逐项数量未核验")
+                    color: Theme.Palette.dataSecondary
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                Label {
+                    objectName: "fileRenamePreviewStatus"
+                    text: fileRenamePreview.status
+                    color: fileRenamePreview.lifecycle === "unknown"
+                        || fileRenamePreview.lifecycle === "permission_denied"
+                        || fileRenamePreview.lifecycle === "conflict"
+                        ? Theme.Palette.warningText : Theme.Palette.textMuted
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                ListView {
+                    objectName: "fileRenamePreviewItems"
+                    visible: fileRenamePreview.hasCurrentPlan && fileRenamePreview.items.length > 0
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(240, contentHeight)
+                    model: fileRenamePreview.items
+                    clip: true
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: ListView.view.width
+                        implicitHeight: previewItemColumn.implicitHeight + 14
+                        color: Theme.Palette.surfaceSoft
+                        radius: 7
+                        ColumnLayout {
+                            id: previewItemColumn
+                            anchors.fill: parent
+                            anchors.margins: 7
+                            Label {
+                                text: modelData.source_name + "  →  " + modelData.destination_name
+                                color: Theme.Palette.textPrimary
+                                font.pixelSize: 10
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: modelData.precheck_status
+                                color: Theme.Palette.successText
+                                font.pixelSize: 9
+                            }
+                        }
+                    }
+                }
+            }
+
+            SectionCard {
+                objectName: "fileTaskHistoryCard"
+                visible: fileTaskHistory.enabled
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                Layout.bottomMargin: 24
+                title: "本次临时会话的文件历史"
+                subtitle: "只读取搜索、预览与取消记录；历史事实不代表当前授权，也不提供文件操作。"
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Button {
+                        objectName: "fileTaskHistoryRefreshButton"
+                        text: "刷新历史"
+                        enabled: fileTaskHistory.canRefresh
+                        onClicked: fileTaskHistory.refresh()
+                    }
+                    Item { Layout.fillWidth: true }
+                    Label {
+                        objectName: "fileTaskHistoryLimitNotice"
+                        visible: fileTaskHistory.hasMore
+                        text: "仅显示最近 20 条"
+                        color: Theme.Palette.dataSecondary
+                        font.pixelSize: 10
+                    }
+                }
+
+                Label {
+                    objectName: "fileTaskHistoryStatus"
+                    text: fileTaskHistory.status
+                    color: Theme.Palette.textMuted
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                ListView {
+                    id: fileHistoryList
+                    objectName: "fileTaskHistoryEntries"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: contentHeight > 0 ? Math.min(260, contentHeight) : 0
+                    model: fileTaskHistory.entries
+                    clip: true
+                    spacing: 6
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+                    delegate: Button {
+                        required property var modelData
+                        required property int index
+                        objectName: "fileTaskHistoryEntry_" + index
+                        width: fileHistoryList.width
+                        implicitHeight: 68
+                        activeFocusOnTab: true
+                        onClicked: fileTaskHistory.selectEntry(modelData.selection_key)
+                        contentItem: ColumnLayout {
+                            spacing: 3
+                            Label {
+                                text: modelData.kind + " · " + modelData.occurred_at
+                                    + " · " + modelData.task_status
+                                color: Theme.Palette.textPrimary
+                                font.pixelSize: 10
+                                font.weight: Font.DemiBold
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: modelData.directory_label + " · " + modelData.verification_label
+                                    + " · " + modelData.summary
+                                color: modelData.verification === "verified"
+                                    ? Theme.Palette.dataSecondary : Theme.Palette.warningText
+                                font.pixelSize: 9
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    objectName: "fileTaskHistoryDetail"
+                    visible: Object.keys(fileTaskHistory.selectedDetail).length > 0
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Label {
+                        objectName: "fileTaskHistoryDetailHeading"
+                        text: fileTaskHistory.selectedDetail.kind + " · "
+                            + fileTaskHistory.selectedDetail.task_status + " · "
+                            + fileTaskHistory.selectedDetail.verification_label
+                        color: Theme.Palette.textPrimary
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label {
+                        objectName: "fileTaskHistoryDetailSummary"
+                        text: fileTaskHistory.selectedDetail.directory_label + " · "
+                            + fileTaskHistory.selectedDetail.summary
+                        color: Theme.Palette.dataSecondary
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label {
+                        objectName: "fileTaskHistoryDetailCounts"
+                        text: (fileTaskHistory.selectedDetail.kind === "文件搜索"
+                            ? "匹配结果 " : "预览条目 ")
+                            + fileTaskHistory.selectedDetail.item_count
+                            + " · 计划 " + fileTaskHistory.selectedDetail.plan_status
+                            + " · 任务事件 " + fileTaskHistory.selectedDetail.event_count
+                            + " · 权限记录 " + fileTaskHistory.selectedDetail.audit_count
+                        color: Theme.Palette.textSubtle
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label {
+                        objectName: "fileTaskHistoryDetailNotice"
+                        text: String(fileTaskHistory.selectedDetail.history_notice || "")
+                        color: Theme.Palette.warningText
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Button {
+                        objectName: "fileTaskHistoryClearSelectionButton"
+                        text: "收起详情"
+                        activeFocusOnTab: true
+                        onClicked: fileTaskHistory.clearSelection()
+                    }
+                }
+            }
+        }
+    }
+
+    function applyRenameRule() {
+        var mode = renameRuleSelector.currentIndex === 1 ? "suffix"
+            : renameRuleSelector.currentIndex === 2 ? "replace" : "prefix"
+        fileRenamePreview.setRule(mode, renameValueInput.text, renameReplacementInput.text)
+    }
+}
+

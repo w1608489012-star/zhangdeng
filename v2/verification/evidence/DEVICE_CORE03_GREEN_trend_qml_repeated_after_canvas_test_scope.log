@@ -1,0 +1,40 @@
+RUN=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; Canvas rasterization suppressed only for test
+.                                                                        [100%]
+1 passed in 0.96s
+RUN_1_EXIT_CODE=0
+RUN=2 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; Canvas rasterization suppressed only for test
+.                                                                        [100%]
+1 passed in 1.02s
+RUN_2_EXIT_CODE=0
+RUN=3 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; Canvas rasterization suppressed only for test
+.                                                                        [100%]
+1 passed in 1.00s
+RUN_3_EXIT_CODE=0
+RUN=4 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; Canvas rasterization suppressed only for test
+.                                                                        [100%]
+1 passed in 0.97s
+RUN_4_EXIT_CODE=0
+RUN=5 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; Canvas rasterization suppressed only for test
+.                                                                        [100%]
+1 passed in 0.95s
+RUN_5_EXIT_CODE=0
+RUN=6 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; Canvas rasterization suppressed only for test
+.                                                                        [100%]
+1 passed in 0.98s
+RUN_6_EXIT_CODE=0
+RUN=7 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; Canvas rasterization suppressed only for test
+.                                                                        [100%]
+1 passed in 0.90s
+RUN_7_EXIT_CODE=0
+RUN=8 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; Canvas rasterization suppressed only for test
+.                                                                        [100%]
+1 passed in 0.99s
+RUN_8_EXIT_CODE=0
+RUN=9 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; Canvas rasterization suppressed only for test
+.                                                                        [100%]
+1 passed in 0.92s
+RUN_9_EXIT_CODE=0
+RUN=10 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; Canvas rasterization suppressed only for test
+.                                                                        [100%]
+1 passed in 0.93s
+RUN_10_EXIT_CODE=0

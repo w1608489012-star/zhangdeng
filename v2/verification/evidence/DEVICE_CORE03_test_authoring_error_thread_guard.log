@@ -1,0 +1,10 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ DeviceCore03RedTests.test_repeated_history_refreshes_dispatch_once_and_finish_cleanly _
+v2\app\tests\test_device_core03.py:293: in test_repeated_history_refreshes_dispatch_once_and_finish_cleanly
+    deadline = time.monotonic() + 5
+E   NameError: name 'time' is not defined. Did you forget to import 'time'
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_repeated_history_refreshes_dispatch_once_and_finish_cleanly
+1 failed in 0.58s
+EXIT_CODE=1

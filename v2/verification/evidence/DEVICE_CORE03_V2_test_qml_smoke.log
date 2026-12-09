@@ -1,0 +1,15 @@
+
+=================================== ERRORS ====================================
+___ ERROR collecting device-core03-worktree/v2/app/tests/test_qml_smoke.py ____
+ImportError while importing test module 'D:\codex\device-core03-worktree\v2\app\tests\test_qml_smoke.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\16084\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+..\..\device-core02-remote-stage\v2\app\tests\test_qml_smoke.py:15: in <module>
+    from shell_bridge import ShellBridge
+E   ModuleNotFoundError: No module named 'shell_bridge'
+=========================== short test summary info ===========================
+ERROR ..\..\device-core03-worktree\v2\app\tests\test_qml_smoke.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.40s

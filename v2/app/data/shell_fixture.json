@@ -1,0 +1,20 @@
+{
+  "fixture_version": "SHELL01-1",
+  "notice": "仅合成示例；不会启动程序、访问本机文件或写入数据库。",
+  "workspaces": [
+    {
+      "id": "synthetic-research",
+      "name": "演示｜研究与资料整理",
+      "description": "用于收集资料与打开研究目录（合成演示）",
+      "targets": [
+        "示例文本编辑器 · 未执行",
+        "示例资料目录 · 未访问"
+      ]
+    }
+  ],
+  "home": {
+    "device_status": "尚未接入设备采样",
+    "run_status": "尚未接入任务执行",
+    "recent_status": "暂无已采样记录"
+  }
+}

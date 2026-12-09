@@ -1,0 +1,7 @@
+DEVICE-CORE03 async worker lifecycle RED reproduction
+
+Test: test_history_completion_is_not_published_before_worker_thread_stops
+Failure: QML completion notification was observable while the history worker was still active.
+Result: 1 failed, exit code 1.
+
+The initial QThread-based lifecycle path later also produced an intermittent Qt native abort in offscreen tests. The final implementation uses a dedicated single-thread QThreadPool and the final full V2 suite passed. This is programmatic test evidence, not visible GUI evidence.

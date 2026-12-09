@@ -1,0 +1,1 @@
+{"dataset":"synthetic temporary SQLite","sample_count":12000,"display_points":1000,"display_point_limit":1000,"series_limited":true,"service_reported_read_ms":255.6417000014335,"measured_load_snapshot_ms":256.5070999553427,"process_peak_working_set_bytes":29585408,"process_cpu_delta_seconds":29.8906,"application_window_or_rendering":"not run; programmatic read only"}

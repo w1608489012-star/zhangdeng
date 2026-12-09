@@ -1,0 +1,7 @@
+DEVICE-CORE03 coverage matrix integrity check
+File: v2/verification/V2_COVERAGE01_43_UI_MATRIX.md
+UI rows: 43
+Stable IDs: 43
+Unique stable IDs: 43
+Duplicate IDs: 0
+Long-term construction order and source references remain in V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md.

@@ -1,0 +1,36 @@
+........F...                                                             [100%]
+================================== FAILURES ===================================
+_ DeviceHistoryTests.test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read _
+
+self = <test_device_core02.DeviceHistoryTests testMethod=test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read>
+
+    def test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read(self):
+        with tempfile.TemporaryDirectory(prefix="zd-device-core02-bridge-") as temp:
+            path = Path(temp) / "isolated.sqlite3"
+            store = LocalStore(path)
+            store.record_sample(_sample(0))
+            store.close()
+            bridge = DeviceHistoryBridge(enabled=True, database_path=path, synthetic_fixture=True)
+            try:
+                started = time.perf_counter()
+                bridge.refresh()
+                elapsed = time.perf_counter() - started
+                self.assertTrue(bridge.loading)
+                self.assertLess(elapsed, 1.0)
+                deadline = time.monotonic() + 8
+                while bridge.loading and time.monotonic() < deadline:
+                    QTest.qWait(5)
+                    QCoreApplication.processEvents()
+                self.assertFalse(bridge.loading)
+                self.assertEqual(bridge.trendSummary["sample_count"], 1)
+                self.assertIn("ˢ�����", bridge.status)
+                self.assertEqual(bridge.sourceLabel, "�ϳɲ��Լо�")
+            finally:
+                bridge.shutdown()
+>               self.assertIsNotNone(bridge._thread)
+E               AssertionError: unexpectedly None
+
+D:\codex\device-core02-remote-stage\v2\app\tests\test_device_core02.py:347: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_device_core02.py::DeviceHistoryTests::test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read
+1 failed, 11 passed in 2.07s

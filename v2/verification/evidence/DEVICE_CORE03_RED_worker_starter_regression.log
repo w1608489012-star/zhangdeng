@@ -1,0 +1,17 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ DeviceCore03RedTests.test_history_worker_starter_exists_and_closes_without_restarting _
+
+self = <test_device_core03.DeviceCore03RedTests testMethod=test_history_worker_starter_exists_and_closes_without_restarting>
+
+    def test_history_worker_starter_exists_and_closes_without_restarting(self):
+        bridge = DeviceHistoryBridge(enabled=True, database_path=self.database)
+        try:
+>           self.assertTrue(callable(getattr(bridge, "_start_worker", None)),
+                            "history refresh needs its dedicated worker starter")
+E                           AssertionError: False is not true : history refresh needs its dedicated worker starter
+
+..\..\device-core03-worktree\v2\app\tests\test_device_core03.py:313: AssertionError
+=========================== short test summary info ===========================
+FAILED ..\..\device-core03-worktree\v2\app\tests\test_device_core03.py::DeviceCore03RedTests::test_history_worker_starter_exists_and_closes_without_restarting
+1 failed in 0.61s

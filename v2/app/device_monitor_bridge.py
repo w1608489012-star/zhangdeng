@@ -1,0 +1,540 @@
+"""Qt bridge for explicit, foreground-only V1-backed device monitoring."""
+from __future__ import annotations
+
+import time
+from datetime import datetime
+from pathlib import Path
+
+from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
+
+
+def _default_sampler_factory():
+    from super_brain.sampler import create_system_sampler
+
+    return create_system_sampler()
+
+
+class DeviceMonitorBridge(QObject):
+    changed = Signal()
+
+    def __init__(
+        self,
+        *,
+        enabled: bool,
+        database_path: Path | None,
+        sampler_factory=None,
+        sample_interval_seconds: int = 10,
+        timer_interval_ms: int | None = None,
+        parent=None,
+    ) -> None:
+        super().__init__(parent)
+        self._enabled = bool(enabled)
+        self._database_path = Path(database_path) if database_path is not None else None
+        if self._enabled and self._database_path is None:
+            raise ValueError("设备实验模式必须绑定临时隔离数据库")
+        self._sampler_factory = sampler_factory or _default_sampler_factory
+        self._sample_interval_seconds = int(sample_interval_seconds)
+        if self._sample_interval_seconds < 1:
+            raise ValueError("采样间隔必须为正整数秒")
+        self._timer = QTimer(self)
+        self._timer.setInterval(
+            int(timer_interval_ms) if timer_interval_ms is not None
+            else self._sample_interval_seconds * 1000
+        )
+        self._timer.timeout.connect(self._on_timeout)
+        self._session = None
+        self._state = "idle"
+        self._status = ""
+        self._profile_status = "尚未刷新设备档案。"
+        self._profile_facts: list[dict[str, str]] = []
+        self._health_operation_status = "仅在设备隔离实验中记录用户明确提交的内容；不会诊断或操作系统。"
+        self._last_created_case_id: int | None = None
+        self._last_sample_time = ""
+        self._cpu_text = "等待采样"
+        self._frequency_text = "等待采样"
+        self._memory_text = "等待采样"
+        self._memory_total_text = "等待采样"
+        self._power_text = "等待采样"
+        self._unavailable_summary = "尚无采样。"
+        self._sample_count = 0
+        self._last_sample_duration_ms = 0.0
+        self._sample_in_progress = False
+        self._closed = False
+        if not self._enabled:
+            self._status = "当前模式不会读取设备数据；需要显式启动隔离设备实验。"
+        else:
+            self._status = "设备实验已准备；尚未采样。点击“开始监测”后才读取本机指标。"
+
+    @Property(bool, notify=changed)
+    def enabled(self) -> bool:
+        return self._enabled
+
+    @Property(str, notify=changed)
+    def modeNotice(self) -> str:
+        if not self._enabled:
+            return "默认演示与其它实验模式不会读取设备数据。"
+        return (
+            "本次设备实验只写入临时隔离数据库。开始或刷新后才调用本机只读接口；"
+            "不读取个人目录、网络或序列号，不执行诊断、启动或文件操作。"
+        )
+
+    @Property(str, notify=changed)
+    def statusSummary(self) -> str:
+        if not self._enabled:
+            return "当前会话未启用设备采样；演示模式不会自动读取本机状态。"
+        if self._state == "idle":
+            return "尚未开始监测。只有点击开始后才读取设备指标。"
+        if self._state == "waiting":
+            return "监测已开始，正在等待首个样本。"
+        if self._state == "monitoring":
+            if self._sample_count == 0:
+                return "监测中，正在等待首个样本。"
+            return f"监测中 · 最近样本 {self._last_sample_time}"
+        if self._state == "paused":
+            if self._sample_count:
+                return f"已暂停 · 最近样本 {self._last_sample_time}；不会继续新增样本。"
+            return "已暂停 · 尚无样本；不会继续新增采样。"
+        if self._state == "failed":
+            return self._status
+        if self._state == "closed":
+            return "设备采样会话已关闭。"
+        return self._status
+
+    @Property(str, notify=changed)
+    def state(self) -> str:
+        return self._state
+
+    @Property(str, notify=changed)
+    def status(self) -> str:
+        return self._status
+
+    @Property(bool, notify=changed)
+    def monitoring(self) -> bool:
+        return self._timer.isActive()
+
+    @Property(bool, notify=changed)
+    def timerActive(self) -> bool:
+        return self._timer.isActive()
+
+    @Property(int, notify=changed)
+    def timerCount(self) -> int:
+        # Exactly one QTimer belongs to this app-level bridge.
+        return 1
+
+    @Property(int, notify=changed)
+    def intervalSeconds(self) -> int:
+        return self._sample_interval_seconds
+
+    @Property(int, notify=changed)
+    def sampleCount(self) -> int:
+        return self._sample_count
+
+    @Property(float, notify=changed)
+    def lastSampleDurationMs(self) -> float:
+        return self._last_sample_duration_ms
+
+    @Property(str, notify=changed)
+    def lastSampleTime(self) -> str:
+        return self._last_sample_time or "尚无采样"
+
+    @Property(str, notify=changed)
+    def cpuText(self) -> str:
+        return self._cpu_text
+
+    @Property(str, notify=changed)
+    def frequencyText(self) -> str:
+        return self._frequency_text
+
+    @Property(str, notify=changed)
+    def memoryText(self) -> str:
+        return self._memory_text
+
+    @Property(str, notify=changed)
+    def memoryTotalText(self) -> str:
+        return self._memory_total_text
+
+    @Property(str, notify=changed)
+    def powerText(self) -> str:
+        return self._power_text
+
+    @Property(str, notify=changed)
+    def unavailableSummary(self) -> str:
+        return self._unavailable_summary
+
+    @Property(str, notify=changed)
+    def profileStatus(self) -> str:
+        return self._profile_status
+
+    @Property("QVariantList", notify=changed)
+    def profileFacts(self) -> list[dict[str, str]]:
+        return list(self._profile_facts)
+
+    @Property(str, notify=changed)
+    def healthOperationStatus(self) -> str:
+        return self._health_operation_status
+
+    def _ensure_session(self):
+        if self._closed:
+            raise RuntimeError("设备采样会话已关闭")
+        if not self._enabled or self._database_path is None:
+            raise RuntimeError("当前模式未启用设备采样")
+        if self._session is None:
+            from domain.device_monitor import DeviceMonitorSession
+
+            self._session = DeviceMonitorSession(
+                self._database_path,
+                sampler_factory=self._sampler_factory,
+                sample_interval_seconds=self._sample_interval_seconds,
+            )
+        return self._session
+
+    @Slot()
+    def startMonitoring(self) -> None:
+        if not self._enabled:
+            self._status = "当前模式未启用设备采样。"
+            self.changed.emit()
+            return
+        if self._closed:
+            self._state = "failed"
+            self._status = "采样会话已经关闭；请重新启动应用。"
+            self.changed.emit()
+            return
+        if self._timer.isActive():
+            return
+        try:
+            self._ensure_session().start()
+            self._state = "waiting" if self._sample_count == 0 else "monitoring"
+            self._status = (
+                f"监测已开始；首个样本预计在 {self._sample_interval_seconds} 秒内到达。"
+                if self._sample_count == 0
+                else f"监测已恢复；下次采样间隔约 {self._sample_interval_seconds} 秒。"
+            )
+            self._timer.start()
+        except Exception as exc:
+            self._state = "failed"
+            self._status = f"无法开始本机采样：{type(exc).__name__}。"
+            self._timer.stop()
+        self.changed.emit()
+
+    @Slot()
+    def pauseMonitoring(self) -> None:
+        self._timer.stop()
+        if self._session is not None and not self._closed:
+            try:
+                self._session.pause()
+                self._state = "paused"
+                self._status = "监测已暂停；不会继续新增样本。"
+            except Exception as exc:
+                self._state = "failed"
+                self._status = f"暂停采样时发生错误：{type(exc).__name__}。"
+        self.changed.emit()
+
+    @Slot()
+    def refreshProfile(self) -> None:
+        if not self._enabled:
+            self._profile_status = "当前模式未启用设备档案读取。"
+            self.changed.emit()
+            return
+        try:
+            session = self._ensure_session()
+            facts, inserted = session.refresh_automatic_facts()
+            self._profile_facts = [
+                {
+                    **fact,
+                    "source_label": self._source_label(fact.get("source", "")),
+                    "current_source_label": self._source_label(fact.get("current_source", "")),
+                    "refresh_label": self._freshness_label(fact.get("refresh_state", "")),
+                }
+                for fact in facts
+            ]
+            counts = {state: sum(1 for fact in facts if fact.get("refresh_state") == state)
+                      for state in ("current_new", "current_changed", "current_unchanged",
+                                    "historical_unverified", "unavailable", "current_invalid")}
+            self._profile_status = (
+                f"本次读取 {counts['current_new'] + counts['current_changed'] + counts['current_unchanged']} 项成功；"
+                f"{counts['current_unchanged']} 项未变化，{inserted} 项新增记录；"
+                f"{counts['historical_unverified']} 项仅保留历史值，{counts['unavailable']} 项仍未知。"
+            )
+        except Exception as exc:
+            if self._session is not None and not self._closed:
+                try:
+                    stale_facts = self._session.latest_automatic_facts_unverified()
+                    self._profile_facts = [
+                        {
+                            **fact,
+                            "source_label": self._source_label(fact.get("source", "")),
+                            "current_source_label": "",
+                            "refresh_label": self._freshness_label("historical_unverified"),
+                        }
+                        for fact in stale_facts
+                    ]
+                except Exception:
+                    self._profile_facts = [
+                        {
+                            **fact,
+                            "refresh_state": "historical_unverified",
+                            "refresh_label": self._freshness_label("historical_unverified"),
+                            "current_source_label": "",
+                        }
+                        for fact in self._profile_facts
+                    ]
+            self._profile_status = (
+                f"设备档案刷新失败（{type(exc).__name__}）；显示的历史值未经本次确认。"
+            )
+        self.changed.emit()
+
+    @Slot(str, str, str, str, result=bool)
+    def createManualObservation(
+        self, title: str, category: str, details: str, observation_note: str
+    ) -> bool:
+        """Create a manual observation without returning its database ID to QML."""
+        self._last_created_case_id = None
+        if not self._enabled or self._closed:
+            self._health_operation_status = "当前会话未启用隔离设备实验；没有创建记录。"
+            self.changed.emit()
+            return False
+        try:
+            case_id = self._ensure_session().create_manual_observation(
+                title, category, details, observation_note
+            )
+            self._last_created_case_id = case_id
+            self._health_operation_status = (
+                "人工观察与笔记已写入并核验；记录状态为待观察，不代表确诊。"
+            )
+            success = True
+        except Exception as exc:
+            case_id = int(getattr(exc, "case_id", 0) or 0)
+            self._last_created_case_id = case_id or None
+            if case_id:
+                self._health_operation_status = (
+                    "人工观察已创建，但初始笔记保存失败；记录仍保留，可从列表查看。"
+                )
+            else:
+                self._health_operation_status = (
+                    f"观察记录未能保存（{type(exc).__name__}）；没有确认或诊断问题。"
+                )
+            success = False
+        self.changed.emit()
+        return success
+
+    def take_last_created_case_id(self) -> int | None:
+        """Internal bridge handoff; the numeric database ID never crosses to QML."""
+        value = self._last_created_case_id
+        self._last_created_case_id = None
+        return value
+
+    def report_health_operation_status(self, value: str) -> None:
+        self._health_operation_status = str(value)
+        self.changed.emit()
+
+    def append_health_note_internal(self, case_id: int, note_kind: str, content: str) -> bool:
+        if not self._enabled or self._closed:
+            self._health_operation_status = "当前会话未启用隔离设备实验；没有添加记录。"
+            self.changed.emit()
+            return False
+        receipt = None
+        try:
+            session = self._ensure_session()
+            session.clear_append_receipt()
+            session.append_health_note(case_id, note_kind, content)
+            self._health_operation_status = "人工记录已写入并核验；未执行其中描述的系统操作。"
+            success = True
+        except Exception as exc:
+            session = self._session
+            if session is not None and not session.closed:
+                try:
+                    receipt = session.take_append_receipt()
+                    if (receipt is not None and receipt[:3] == (
+                            int(case_id), str(note_kind).strip(), str(content).strip())):
+                        note_id = receipt[3]
+                        row = session.store.connection.execute(
+                            "SELECT health_case_id, note_kind, content, provenance "
+                            "FROM health_notes WHERE id = ?", (note_id,)
+                        ).fetchone()
+                    else:
+                        row = None
+                    if (row is not None and int(row["health_case_id"]) == int(case_id)
+                            and str(row["note_kind"]) == str(note_kind).strip()
+                            and str(row["content"]) == str(content).strip()
+                            and str(row["provenance"]) == "manual"):
+                        self._health_operation_status = (
+                            "记录写入后出现异常；按精确新记录身份重新读取并核验成功。"
+                        )
+                        success = True
+                    else:
+                        self._health_operation_status = (
+                            "没有本次写入的精确记录证据；保存状态未确认，请先刷新历史，不要重复提交。"
+                        )
+                        success = False
+                except Exception:
+                    self._health_operation_status = "记录写入结果未知；请先刷新历史核验，不要重复提交。"
+                    success = False
+            else:
+                self._health_operation_status = f"记录未能保存（{type(exc).__name__}）。"
+                success = False
+        self.changed.emit()
+        return success
+
+    def confirm_health_question_internal(self, case_id: int, note_id: int) -> bool:
+        if not self._enabled or self._closed:
+            self._health_operation_status = "当前会话未启用隔离设备实验；问题未确认。"
+            self.changed.emit()
+            return False
+        try:
+            result = self._ensure_session().confirm_health_question(case_id, note_id)
+            self._health_operation_status = (
+                "问题已确认并重新读取核验；这不表示设备已修复，也不会自动解决记录。"
+                if result == "confirmed" else
+                "该问题此前已确认；重新读取核验后未重复写入。"
+            )
+            success = True
+        except Exception as exc:
+            session = self._session
+            try:
+                row = session.store.connection.execute(
+                    "SELECT health_case_id, note_kind, resolved_at_utc FROM health_notes WHERE id = ?",
+                    (int(note_id),),
+                ).fetchone() if session is not None and not session.closed else None
+                if (row is not None and int(row["health_case_id"]) == int(case_id)
+                        and str(row["note_kind"]) == "question" and row["resolved_at_utc"]):
+                    self._health_operation_status = "确认操作后出现异常，但重新读取已核验问题状态。"
+                    success = True
+                else:
+                    self._health_operation_status = f"问题未能确认（{type(exc).__name__}）；记录状态未改变。"
+                    success = False
+            except Exception:
+                self._health_operation_status = "问题确认结果未知；请刷新核验，不要重复操作。"
+                success = False
+        self.changed.emit()
+        return success
+
+    def resolve_health_case_internal(self, case_id: int) -> bool:
+        if not self._enabled or self._closed:
+            self._health_operation_status = "当前会话未启用隔离设备实验；记录未解决。"
+            self.changed.emit()
+            return False
+        try:
+            result = self._ensure_session().resolve_health_case(case_id)
+            self._health_operation_status = (
+                "记录已标记为已解决并重新读取核验；未确认问题仍保留，设备未被诊断或修复。"
+                if result == "resolved" else
+                "该记录此前已解决；重新读取核验后未改写原解决时间。"
+            )
+            success = True
+        except Exception as exc:
+            session = self._session
+            try:
+                row = session.store.connection.execute(
+                    "SELECT status, resolved_at_utc FROM health_cases WHERE id = ?", (int(case_id),)
+                ).fetchone() if session is not None and not session.closed else None
+                if row is not None and str(row["status"]) == "resolved" and row["resolved_at_utc"]:
+                    self._health_operation_status = "操作后出现异常，但重新读取已核验记录已解决；未代表系统修复。"
+                    success = True
+                else:
+                    self._health_operation_status = f"记录未能标记为已解决（{type(exc).__name__}）。"
+                    success = False
+            except Exception:
+                self._health_operation_status = "记录解决结果未知；请刷新核验，不要重复操作。"
+                success = False
+        self.changed.emit()
+        return success
+
+    @staticmethod
+    def _freshness_label(state: str) -> str:
+        return {
+            "current_new": "本次读取成功 · 首次记录",
+            "current_changed": "本次读取成功 · 数值已变化",
+            "current_unchanged": "本次读取成功 · 数值未变化",
+            "historical_unverified": "历史值 · 本次未取得或刷新失败",
+            "unavailable": "本次未取得 · 暂无历史记录",
+            "current_invalid": "本次读取值无效",
+        }.get(str(state), "读取状态未知")
+
+    @Slot()
+    def shutdown(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        self._timer.stop()
+        if self._session is not None:
+            try:
+                self._session.close()
+            finally:
+                self._session = None
+        self._state = "closed"
+        self.changed.emit()
+
+    @staticmethod
+    def _source_label(source: str) -> str:
+        value = str(source).casefold()
+        if value.startswith("python platform api"):
+            return "系统平台信息"
+        if "globalmemorystatusex" in value:
+            return "Windows 内存接口"
+        if "registry" in value:
+            return "Windows 本机登记信息"
+        if "synthetic" in value or "合成" in value:
+            return "合成测试来源"
+        return "未归类来源"
+
+    def _on_timeout(self) -> None:
+        if self._sample_in_progress or self._closed or not self._timer.isActive():
+            return
+        self._sample_in_progress = True
+        started = time.perf_counter()
+        try:
+            session = self._ensure_session()
+            sample = session.tick()
+            if sample is None:
+                return
+            self._sample_count += 1
+            self._last_sample_time = sample.collected_at.astimezone().strftime("%Y-%m-%d %H:%M:%S %Z")
+            self._cpu_text = self._value(sample.cpu_percent, "%")
+            self._frequency_text = self._value(sample.cpu_frequency_ghz, " GHz")
+            self._memory_text = self._value(sample.memory_percent, "%")
+            self._memory_total_text = self._memory_total(sample.memory_total_bytes)
+            self._power_text = {
+                "plugged_in": "已接通电源",
+                "unplugged": "未接通电源",
+                "unknown": "未知",
+            }.get(sample.power_state, "未知")
+            reasons = sample.unavailable_reasons
+            fields = (
+                ("cpu_percent", "CPU 使用率"),
+                ("cpu_frequency_ghz", "CPU 频率"),
+                ("memory", "内存"),
+                ("power_state", "供电状态"),
+            )
+            self._unavailable_summary = "；".join(
+                f"{label}：{reasons[key]}"
+                for key, label in fields if reasons.get(key)
+            ) or "本次样本未报告不可用项。"
+            self._state = "monitoring" if self._timer.isActive() else "paused"
+            self._status = (
+                f"采样完成 · 间隔约 {self._sample_interval_seconds} 秒；"
+                "采样状态不构成诊断结论。"
+            )
+        except Exception as exc:
+            self._timer.stop()
+            if self._session is not None and not self._closed:
+                try:
+                    self._session.pause()
+                except Exception:
+                    pass
+            self._state = "failed"
+            self._status = f"采样失败：{type(exc).__name__}；监测已停止。"
+            self._unavailable_summary = "未能取得本次样本；请查看本机权限或系统 API 状态。"
+        finally:
+            self._last_sample_duration_ms = (time.perf_counter() - started) * 1000.0
+            self._sample_in_progress = False
+            self.changed.emit()
+
+    @staticmethod
+    def _value(value, suffix: str) -> str:
+        return "不可用" if value is None else f"{float(value):.1f}{suffix}"
+
+    @staticmethod
+    def _memory_total(value) -> str:
+        if value is None:
+            return "不可用"
+        return f"{int(value) / (1024 ** 3):.1f} GiB"
