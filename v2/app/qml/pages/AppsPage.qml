@@ -129,6 +129,10 @@ Item {
                 Layout.alignment: Qt.AlignTop
                 visible: root.userApplicationBridge.enabled
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: pageScroll.availableWidth >= root.appTwoColumnBreakpoint
+                    ? Math.max(0, (pageColumn.width - pageColumn.columnSpacing) / 2)
+                    : pageColumn.width
                 title: "已登记的本机应用"
                 subtitle: "每个目标都会重新核对文件身份和当前授权。单独启动或通过工作空间启动，均须分别预览并逐次确认。"
 
@@ -209,7 +213,8 @@ Item {
                                 Label {
                                     text: modelData.authorized
                                         ? "已获得应用启动授权；仍需在每次启动前确认。"
-                                        : (modelData.reason || "当前不可启动；请重新核验。")
+                                        : ProductText.statusMessage(
+                                            modelData.reason || "当前不可启动；请重新核验。")
                                     color: modelData.authorized
                                         ? Theme.Palette.dataSecondary : Theme.Palette.warningText
                                     font.pixelSize: 10
@@ -243,6 +248,10 @@ Item {
                 Layout.alignment: Qt.AlignTop
                 visible: root.userApplicationBridge.enabled
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: pageScroll.availableWidth >= root.appTwoColumnBreakpoint
+                    ? Math.max(0, (pageColumn.width - pageColumn.columnSpacing) / 2)
+                    : pageColumn.width
                 title: "单应用独立启动"
                 subtitle: "登记、授权与启动分别核对；完成授权后，当前启动仍需预览并确认。"
 

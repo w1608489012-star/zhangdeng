@@ -385,6 +385,86 @@ class WorkspaceAssociationBridge(QObject):
             "operations": operations, "message": self._status,
         }
 
+    @Slot(str, str, result="QVariantMap")
+    def prepareShortcut(self, command_id: str, expected_workspace_id: str) -> dict[str, Any]:
+        """Resolve one saved shortcut to an audited page route, never an action token."""
+        command_id = str(command_id or "")
+        workspace_id = str(expected_workspace_id or "")
+        if (not self.enabled or not self.core or not self.command_navigation
+                or not workspace_id or str(self.core.selectedId) != workspace_id
+                or str(self.core.editor.selected_workspace_id or "") != workspace_id):
+            self._status = "工作空间已切换或当前不可用；没有打开快捷入口。"
+            self.changed.emit()
+            return {"success": False, "message": self._status}
+        try:
+            snapshot = self.core.editor.repository.get_workspace(workspace_id)
+            data, status = self.store.load(workspace_id)
+            command_service = getattr(self.command_navigation, "commands", None)
+            latest = command_service.get(command_id, refresh=True) if command_service else None
+        except Exception:
+            snapshot, data, status, latest = None, self.store.empty(), "unreadable", None
+        if (snapshot is None or snapshot.workspace_id != workspace_id
+                or status not in {"missing", "loaded"}
+                or not any(row.get("command_id") == command_id for row in data["shortcuts"])):
+            self._status = "快捷入口或工作空间关联已失效；没有导航。"
+            self.changed.emit()
+            return {"success": False, "message": self._status}
+        if latest is None or not latest.enabled or latest.action not in _SHORTCUT_ACTIONS:
+            self._status = "快捷入口已失效或受限；没有导航。"
+            self.changed.emit()
+            return {"success": False, "message": self._status}
+
+        target_type = str(latest.target_type or "")
+        target_id = str(latest.target_id or "")
+        route = ""
+        section = ""
+        try:
+            mapped = self.command_navigation._map_command(latest)
+            if latest.action == "ui_feature" and target_type == "ui_feature":
+                route = str(mapped.feature_route or "")
+                section = str(mapped.feature_section or "")
+                from domain.ui_feature_commands import ALLOWED_ROUTES
+                if not route or route not in ALLOWED_ROUTES:
+                    raise ValueError("feature route outside the reviewed catalog")
+            elif (latest.action, target_type) in {
+                ("application", "application"),
+                ("directory", "directory"),
+                ("workflow", "workflow"),
+            }:
+                routes = {
+                    "application": "workspace",
+                    "directory": "files",
+                    "workflow": "workflow-center",
+                }
+                checked, reason = self.command_navigation.validate_dynamic_target(mapped)
+                if checked is None:
+                    raise ValueError(reason or "dynamic target is not available")
+                route = routes[target_type]
+                target_id = str(checked.target_id or "")
+            elif latest.action == "workspace" and target_type == "workspace" and target_id:
+                if (mapped.version is None or latest.target_version != mapped.version
+                        or snapshot is None):
+                    raise ValueError("workspace target version is unavailable")
+                target = self.core.editor.repository.get_workspace(target_id)
+                if target is None or target.version != mapped.version or not target.enabled:
+                    raise ValueError("workspace target identity or version changed")
+                route = "workspace"
+            else:
+                raise ValueError("shortcut action/target pair is not a reviewed navigation route")
+        except Exception:
+            self._status = "快捷入口的页面或对象身份无法核验；没有导航或执行。"
+            self.changed.emit()
+            return {"success": False, "message": self._status}
+
+        self._status = "已核验快捷入口；只会定位到对应页面，不会启动、授权或执行。"
+        self.changed.emit()
+        return {
+            "success": True, "workspace_id": workspace_id,
+            "command_id": command_id, "route": route, "section": section,
+            "target_id": target_id, "target_type": target_type,
+            "label": str(latest.name or "快捷入口")[:96], "message": self._status,
+        }
+
     def _mutate(self, section: str, item: dict[str, Any], *, remove=False) -> bool:
         if not self.enabled or not self.core.selectedId or section not in {
             "favorites", "clipboard_presets", "shortcuts",

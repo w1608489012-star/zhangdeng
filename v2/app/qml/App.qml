@@ -334,7 +334,8 @@ ApplicationWindow {
             } else {
                 Qt.callLater(function() {
                     window.openQuickCommandTarget(
-                        quickTarget.route, quickTarget.targetId, quickTarget.targetType, quickTarget.label)
+                        quickTarget.route, quickTarget.targetId, quickTarget.targetType,
+                        quickTarget.label, quickTarget.shortcutContext)
                 })
             }
         } else if (commandNavigationBridge && commandNavigationBridge.blockedNavigationAction.length > 0) {
@@ -425,16 +426,19 @@ ApplicationWindow {
             scenarioInsight.setDraftDirty(false)
     }
 
-    function openCoordinationTarget(route, targetId, targetType, runId, section) {
-        const allowedRoutes = ["device", "files", "apps", "workspace", "running-windows",
+    function openCoordinationTarget(route, targetId, targetType, runId, section, shortcutContext) {
+        const allowedRoutes = ["home", "device", "files", "apps", "workspace", "running-windows",
                               "skills-catalog", "automation", "workflow-center", "coordination",
                               "commands", "clipboard", "personal-knowledge", "personal-skills",
                               "favorites", "settings"]
         if (allowedRoutes.indexOf(route) < 0)
             return false
+        if (shortcutContext && !workspaceShortcutStillValid(shortcutContext))
+            return false
         pendingCoordinationTarget = {
             route: route, targetId: targetId, targetType: targetType,
-            runId: runId, section: section
+            runId: runId, section: section, shortcutContext: shortcutContext || null,
+            commandNavigation: false
         }
         const previous = shell.currentPage
         if (!requestNavigate(route))
@@ -444,9 +448,11 @@ ApplicationWindow {
         return true
     }
 
-    function openQuickCommandTarget(route, targetId, targetType, label) {
+    function openQuickCommandTarget(route, targetId, targetType, label, shortcutContext) {
         const allowedRoutes = ["workspace", "files", "workflow-center"]
         if (allowedRoutes.indexOf(route) < 0)
+            return false
+        if (shortcutContext && !workspaceShortcutStillValid(shortcutContext))
             return false
         // ShellBridge does not run leave guards for a no-op same-page route.
         // Refuse an in-page retarget while that page owns unresolved user state;
@@ -458,7 +464,7 @@ ApplicationWindow {
                 pendingWorkspaceClose = false
                 pendingWorkspaceQuickCommandTarget = {
                     route: route, targetId: String(targetId), targetType: targetType,
-                    label: String(label || "")
+                    label: String(label || ""), shortcutContext: shortcutContext || null
                 }
                 workspaceDraftDecisionStatus = ""
                 workspaceDraftNavigation.open()
@@ -477,7 +483,8 @@ ApplicationWindow {
         }
         pendingCoordinationTarget = {
             route: route, targetId: String(targetId), targetType: targetType,
-            runId: "", section: "", commandNavigation: true, commandLabel: String(label || "")
+            runId: "", section: "", commandNavigation: !shortcutContext,
+            commandLabel: String(label || ""), shortcutContext: shortcutContext || null
         }
         const previous = shell.currentPage
         if (!requestNavigate(route)) {
@@ -496,6 +503,10 @@ ApplicationWindow {
         const target = pendingCoordinationTarget
         if (!target || target.route !== shell.currentPage)
             return false
+        if (target.shortcutContext && !workspaceShortcutStillValid(target.shortcutContext)) {
+            pendingCoordinationTarget = null
+            return false
+        }
         pendingCoordinationTarget = null
         if (target.section && pageLoader.item) {
             if (pageLoader.item.selectSection)
@@ -503,39 +514,38 @@ ApplicationWindow {
             else if (target.route === "settings" && pageLoader.item.selectCategory)
                 pageLoader.item.selectCategory(target.section)
         }
+        var located = false
         if (target.targetType === "workspace" && target.targetId.length > 0) {
             workspaceCoreState.refreshWorkspaces()
-            workspaceCoreState.selectWorkspace(target.targetId)
+            located = workspaceCoreState.selectWorkspace(target.targetId)
         } else if (target.route === "workflow-center") {
-            if (workflowCenterState.refresh)
-                workflowCenterState.refresh()
+            located = Boolean(workflowCenterState.refresh && workflowCenterState.refresh())
             if (target.runId.length > 0)
-                workflowCenterState.selectRun(target.runId)
+                located = located && workflowCenterState.selectRun(target.runId)
             else if (target.targetId.length > 0)
-                workflowCenterState.selectWorkflow(target.targetId)
+                located = located && workflowCenterState.selectWorkflow(target.targetId)
         } else if (target.route === "automation") {
             if (automationRulesState.refreshRules)
-                automationRulesState.refreshRules()
+                located = Boolean(automationRulesState.refreshRules())
             if (target.runId.length > 0)
-                automationRulesState.selectRun(target.runId)
+                located = located && automationRulesState.selectRun(target.runId)
             else if (target.targetId.length > 0)
-                automationRulesState.selectRule(target.targetId)
+                located = located && automationRulesState.selectRule(target.targetId)
+        }
+        if (target.targetType === "application") {
+            located = Boolean(typeof workspaceUserApplication !== "undefined"
+                && workspaceUserApplication
+                && workspaceUserApplication.selectRegisteredTarget(Number(target.targetId)))
+        } else if (target.targetType === "directory") {
+            located = Boolean(typeof fileSearch !== "undefined" && fileSearch
+                && fileSearch.selectRegisteredDirectoryByV1Id(String(target.targetId)))
+        } else if (target.targetType === "workflow" && target.route !== "workflow-center") {
+            located = Boolean(typeof workflowCenterState !== "undefined" && workflowCenterState
+                && workflowCenterState.refresh && workflowCenterState.refresh())
+            if (located && workflowCenterState.selectWorkflow)
+                located = workflowCenterState.selectWorkflow(target.targetId)
         }
         if (target.commandNavigation) {
-            var located = false
-            if (target.targetType === "application") {
-                located = typeof workspaceUserApplication !== "undefined"
-                    && workspaceUserApplication
-                    && workspaceUserApplication.selectRegisteredTarget(Number(target.targetId))
-            } else if (target.targetType === "directory") {
-                located = typeof fileSearch !== "undefined" && fileSearch
-                    && fileSearch.selectRegisteredDirectoryByV1Id(String(target.targetId))
-            } else if (target.targetType === "workflow") {
-                located = typeof workflowCenterState !== "undefined" && workflowCenterState
-                    && workflowCenterState.refresh && workflowCenterState.refresh()
-                if (located && workflowCenterState.selectWorkflow)
-                    located = workflowCenterState.selectWorkflow(target.targetId)
-            }
             if (typeof commandNavigationBridge !== "undefined" && commandNavigationBridge)
                 commandNavigationBridge.completeTargetNavigation(true, Boolean(located), target.commandLabel)
         }
@@ -621,6 +631,45 @@ ApplicationWindow {
         if (before === "clipboard" && shell.currentPage === "clipboard")
             return finishPendingWorkspaceClipboardPreset()
         return true
+    }
+
+    function openWorkspaceShortcut(commandId, workspaceId) {
+        if (typeof workspaceAssociations === "undefined" || !workspaceAssociations)
+            return false
+        const prepared = workspaceAssociations.prepareShortcut(
+            String(commandId), String(workspaceId))
+        if (!prepared || !prepared.success)
+            return false
+        const route = String(prepared.route || "")
+        const section = String(prepared.section || "")
+        const targetType = String(prepared.target_type || "")
+        const targetId = String(prepared.target_id || "")
+        const label = String(prepared.label || "快捷入口")
+        const shortcutContext = {
+            commandId: String(prepared.command_id || commandId),
+            workspaceId: String(prepared.workspace_id || workspaceId),
+            route: route, section: section,
+            targetId: targetId, targetType: targetType
+        }
+        if (targetType === "ui_feature") {
+            return openCoordinationTarget(route, "", "ui_feature", "", section, shortcutContext)
+        }
+        if (["application", "directory", "workflow", "workspace"].indexOf(targetType) < 0)
+            return false
+        return openQuickCommandTarget(route, targetId, targetType, label, shortcutContext)
+    }
+
+    function workspaceShortcutStillValid(context) {
+        if (!context || typeof workspaceAssociations === "undefined" || !workspaceAssociations
+                || !workspaceAssociations.prepareShortcut)
+            return false
+        const latest = workspaceAssociations.prepareShortcut(
+            String(context.commandId || ""), String(context.workspaceId || ""))
+        return Boolean(latest && latest.success
+            && String(latest.route || "") === String(context.route || "")
+            && String(latest.section || "") === String(context.section || "")
+            && String(latest.target_id || "") === String(context.targetId || "")
+            && String(latest.target_type || "") === String(context.targetType || ""))
     }
 
     function requestPageSection(route, section) {
@@ -1782,6 +1831,9 @@ ApplicationWindow {
         }
         onApplyAssociatedClipboardPreset: function(presetId, workspaceId) {
             window.openWorkspaceClipboardPreset(presetId, workspaceId)
+        }
+        onOpenAssociatedShortcut: function(commandId, workspaceId) {
+            window.openWorkspaceShortcut(commandId, workspaceId)
         }
     } }
     Component { id: filesComponent; FilesPage {} }

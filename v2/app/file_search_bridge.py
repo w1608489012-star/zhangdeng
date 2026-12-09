@@ -208,6 +208,30 @@ class FileSearchBridge(QObject):
     def truncated(self) -> bool:
         return bool(self.adapter and self.adapter.truncated)
 
+    @Property("QVariantList", notify=changed)
+    def organizationPlan(self) -> list[dict[str, object]]:
+        return list(self.adapter.organization_plan) if self.adapter is not None else []
+
+    @Property(str, notify=changed)
+    def organizationPlanState(self) -> str:
+        return self.adapter.organization_plan_state if self.adapter is not None else "disabled"
+
+    @Property(str, notify=changed)
+    def organizationPlanStatus(self) -> str:
+        return self.adapter.organization_plan_status if self.adapter is not None else "当前模式未接入文件整理规划。"
+
+    @Property(bool, notify=changed)
+    def hasOrganizationPlan(self) -> bool:
+        return bool(self.adapter and self.adapter.has_organization_plan)
+
+    @Property(bool, notify=changed)
+    def canPrepareOrganizationPlan(self) -> bool:
+        return bool(self.adapter and self.adapter.can_prepare_organization_plan)
+
+    @Property(bool, notify=changed)
+    def canCancelOrganizationPlan(self) -> bool:
+        return bool(self.adapter and self.adapter.can_cancel_organization_plan)
+
     @Slot()
     def refreshDirectories(self) -> None:
         if self.adapter is not None:
@@ -266,6 +290,27 @@ class FileSearchBridge(QObject):
     def acceptOrganizationSuggestion(self, location_key: str, accepted: bool) -> bool:
         result = bool(self.adapter and self.adapter.accept_organization_suggestion(location_key, accepted))
         self.changed.emit()
+        return result
+
+    @Slot(result=bool)
+    def prepareOrganizationPlan(self) -> bool:
+        result = bool(self.adapter and self.adapter.prepare_organization_plan())
+        self.changed.emit()
+        self._start_polling_if_needed()
+        return result
+
+    @Slot()
+    def cancelOrganizationPlan(self) -> None:
+        if self.adapter is not None:
+            self.adapter.cancel_organization_plan()
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    @Slot(str, bool, result=bool)
+    def setOrganizationPlanItemIncluded(self, item_id: str, included: bool) -> bool:
+        result = bool(self.adapter and self.adapter.toggle_organization_plan_item(item_id, included))
+        self.changed.emit()
+        self._start_polling_if_needed()
         return result
 
     @Slot(int)
@@ -382,8 +427,12 @@ class FileSearchBridge(QObject):
             return
         self.adapter.poll()
         self.changed.emit()
-        if not self.adapter.busy:
+        if not self.adapter.busy and self.adapter.has_organization_plan:
+            self._timer.setInterval(1000)
+        elif not self.adapter.busy:
             self._timer.stop()
+        else:
+            self._timer.setInterval(80)
 
     @Slot()
     def _on_shell_changed(self) -> None:
@@ -395,5 +444,9 @@ class FileSearchBridge(QObject):
             self._start_polling_if_needed()
 
     def _start_polling_if_needed(self) -> None:
-        if self.adapter is not None and not self._closed and self.adapter.busy and not self._timer.isActive():
-            self._timer.start()
+        if self.adapter is None or self._closed:
+            return
+        if self.adapter.busy or self.adapter.has_organization_plan:
+            self._timer.setInterval(80 if self.adapter.busy else 1000)
+            if not self._timer.isActive():
+                self._timer.start()

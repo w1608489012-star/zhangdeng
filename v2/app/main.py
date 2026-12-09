@@ -695,17 +695,21 @@ def main() -> int:
         plan_preview.set_coordinator(workspace_coordinator)
 
     user_application_adapter = None
-    if options.dev_workspace_user_app_lab:
+    # Application registration is a supported product capability as well as
+    # an explicitly isolated lab capability. Keep the product path independent
+    # of the dev switch and never bind the product adapter to a lab fixture.
+    user_application_enabled = bool(product_mode or options.dev_workspace_user_app_lab)
+    if user_application_enabled:
         from domain.user_application_workspace_lab import UserSelectedApplicationAdapter
         try:
             user_application_adapter = UserSelectedApplicationAdapter(
                 workspace_core.tasks, workspace_core.editor,
-                workspace_core._user_application_fixture,
+                None if product_mode else workspace_core._user_application_fixture,
                 isolated_root=workspace_core.isolated_root,
                 database_path=workspace_core.isolated_database_path,
                 plan_adapter=plan_adapter,
             )
-            if options.dev_app_workspace_persistent:
+            if product_mode or options.dev_app_workspace_persistent:
                 user_application_adapter.restore_registered_targets()
             workspace_core._user_application_adapter = user_application_adapter
             workspace_core.register_resource_closer(user_application_adapter.close)

@@ -18,8 +18,9 @@ from contextlib import contextmanager
 
 from super_brain.coordination import SchedulingWait
 from super_brain.file_operations import (
-    DirectoryIdentity, FileIdentity, FileSearchOptions, directory_identity,
-    file_identity, validate_file_in_directory,
+    DirectoryIdentity, FileIdentity, FileSafetyError, FileSearchOptions,
+    directory_identity, file_identity, secure_directory_snapshot,
+    validate_file_in_directory, validate_windows_component,
 )
 from super_brain.permissions import PermissionDenied
 from super_brain.tasking import FileSearchRequest, TaskService, execute_file_search_and_audit
@@ -33,6 +34,9 @@ _PAGE_SIZE = 20
 _AUDIT_SQL = """SELECT skill_id, permission, action, decision
                    FROM permission_audit WHERE task_id = ? ORDER BY id LIMIT 21"""
 _CONTROL = {"Cc", "Cf", "Cs", "Co", "Cn"}
+_ORGANIZATION_PLAN_TTL_SECONDS = 300
+_ORGANIZATION_SCAN_MAX_DEPTH = 32
+_ORGANIZATION_SCAN_MAX_ENTRIES = 100_000
 
 
 @dataclass(frozen=True)
@@ -146,6 +150,14 @@ class FileSearchAdapter:
         self._selected_files: dict[str, _SelectedFile] = {}
         self._selected_keys: set[str] = set()
         self._accepted_organization_suggestions: set[str] = set()
+        self._organization_plan_items: tuple[dict[str, object], ...] = ()
+        self._organization_plan_state = "idle"
+        self._organization_plan_status = "尚未生成整理规划。"
+        self._organization_plan_future: Future | None = None
+        self._organization_plan_cancel_event: threading.Event | None = None
+        self._organization_plan_context: dict[str, Any] | None = None
+        self._organization_plan_expires_at = 0.0
+        self._organization_plan_last_auth_check = 0.0
         self._plan_guard: Callable[[], bool] | None = None
         self._total_matches = 0
         self._scanned_entries = 0
@@ -340,11 +352,48 @@ class FileSearchAdapter:
     def busy(self) -> bool:
         # A completed future still owns the only result context until poll()
         # verifies its task and audit. Do not let a second click replace it.
-        return self._future is not None
+        return self._future is not None or self._organization_plan_future is not None
 
     @property
     def can_cancel(self) -> bool:
-        return self.busy and self._cancel_event is not None
+        return bool(self._future is not None and self._cancel_event is not None)
+
+    @property
+    def organization_plan_state(self) -> str:
+        self._expire_organization_plan()
+        return self._organization_plan_state
+
+    @property
+    def organization_plan_status(self) -> str:
+        self._expire_organization_plan()
+        return self._organization_plan_status
+
+    @property
+    def organization_plan(self) -> tuple[dict[str, object], ...]:
+        self._expire_organization_plan()
+        return tuple(dict(item) for item in self._organization_plan_items)
+
+    @property
+    def has_organization_plan(self) -> bool:
+        self._expire_organization_plan()
+        return bool(self._organization_plan_items)
+
+    @property
+    def can_prepare_organization_plan(self) -> bool:
+        selected = self._selected_directory()
+        return bool(
+            not self._closed and self.persistent_mode and not self.busy
+            and self._pending_task_id is None and selected is not None
+            and selected.registered and selected.directory_id > 0
+            and selected.to_dict()["search_enabled"]
+            and any(str(row.get("organization_key", "")) in self._accepted_organization_suggestions
+                    for row in self._results)
+        )
+
+    @property
+    def can_cancel_organization_plan(self) -> bool:
+        return bool(self._organization_plan_future is not None
+                    or self._organization_plan_items)
 
     @property
     def can_search(self) -> bool:
@@ -384,6 +433,7 @@ class FileSearchAdapter:
         self._status = text
 
     def _clear_results(self) -> None:
+        self._invalidate_organization_plan()
         self._results = ()
         self._selected_files.clear()
         self._selected_keys.clear()
@@ -393,6 +443,53 @@ class FileSearchAdapter:
         self._skipped_links = 0
         self._error_count = 0
         self._truncated = False
+
+    def _invalidate_organization_plan(self, reason: str = "搜索条件或授权状态已变化；旧整理规划已清除。") -> None:
+        if self._organization_plan_future is None and not self._organization_plan_items:
+            return
+        if self._organization_plan_cancel_event is not None:
+            self._organization_plan_cancel_event.set()
+        self._organization_plan_items = ()
+        self._organization_plan_context = None
+        self._organization_plan_expires_at = 0.0
+        self._organization_plan_state = "stale"
+        self._organization_plan_status = reason
+
+    def _expire_organization_plan(self) -> None:
+        if (self._organization_plan_items and self._organization_plan_expires_at > 0
+                and time.monotonic() >= self._organization_plan_expires_at):
+            self._organization_plan_items = ()
+            self._organization_plan_context = None
+            self._organization_plan_expires_at = 0.0
+            self._organization_plan_state = "expired"
+            self._organization_plan_status = "整理规划已超过 5 分钟有效期；请重新核对。"
+
+    def _organization_search_authorization_marker(
+        self, directory_id: int,
+    ) -> tuple[int, str, int, str, int] | None:
+        """Snapshot the current search grant independently of rename-preview capability."""
+        try:
+            directory = self.store.get_file_directory(directory_id)
+            grant = self.store.file_directory_grant(
+                directory_id, "file.search", "filesystem.search",
+            )
+            if (directory is None or grant is None or not bool(directory["enabled"])
+                    or not bool(grant["enabled"])):
+                return None
+            audit = self.store.connection.execute(
+                """SELECT COALESCE(MAX(id), 0) AS watermark FROM permission_audit
+                   WHERE skill_id = 'file.search' AND permission = 'filesystem.search'
+                     AND action IN ('file_directory_authorization', 'file_directory_grant_changed')
+                     AND json_valid(details_json) = 1
+                     AND CAST(json_extract(details_json, '$.directory_id') AS INTEGER) = ?""",
+                (directory_id,),
+            ).fetchone()
+            return (
+                int(grant["id"]), str(grant["updated_at_utc"]), int(audit["watermark"]),
+                str(directory["updated_at_utc"]), int(directory["enabled"]),
+            )
+        except Exception:
+            return None
 
     def _persistent_directory_records(self) -> list[_DirectoryRecord]:
         registry = self.directory_registry
@@ -1286,9 +1383,17 @@ class FileSearchAdapter:
     def poll(self) -> bool:
         """Read task state and collect a completed worker on the owner thread."""
         self._assert_owner_thread()
+        organization_changed = False
+        if self._organization_plan_future is not None:
+            if self._organization_plan_future.done():
+                organization_changed = self._finish_organization_plan()
+            else:
+                return False
+        if self._organization_plan_items:
+            organization_changed = self.poll_organization_plan_authorization() or organization_changed
         future, context = self._future, self._context
         if future is None or context is None:
-            return False
+            return organization_changed
         previous = (self._lifecycle, self._status, self._results)
         facts = self._task_facts(context["task_id"])
         if not future.done():
@@ -1580,6 +1685,7 @@ class FileSearchAdapter:
         if not valid:
             self._set_status("permission_denied", "目录授权或文件身份变化；整理建议未采纳。")
             return False
+        self._invalidate_organization_plan("搜索结果中的整理建议已变化；旧规划已清除。")
         if accepted:
             self._accepted_organization_suggestions.add(location_key)
             self._set_status("completed", "已采纳为本次会话整理建议草稿；没有移动、重命名或修改文件。")
@@ -1592,6 +1698,379 @@ class FileSearchAdapter:
             in self._accepted_organization_suggestions,
         } for row in self._results)
         return True
+
+    def prepare_organization_plan(self) -> bool:
+        """Build a session-only plan from currently accepted, authorized search results."""
+        self._assert_owner_thread()
+        if self._organization_plan_future is not None:
+            self._organization_plan_status = "正在核对当前整理规划；不会重复启动检查。"
+            return False
+        if self.busy or self._pending_task_id is not None:
+            self._organization_plan_status = "搜索仍在处理或结果状态未确认；暂不能生成整理规划。"
+            return False
+        if self._plan_guard is not None and not self._plan_guard():
+            self._organization_plan_state = "unknown"
+            self._organization_plan_status = "现有操作状态无法核实；没有生成整理规划。"
+            return False
+
+        selected = self._selected_directory()
+        if (not self.persistent_mode or selected is None or not selected.registered
+                or selected.directory_id <= 0 or not selected.to_dict()["search_enabled"]
+                or self.directory_registry is None):
+            self._organization_plan_state = "permission_denied"
+            self._organization_plan_status = "需要当前已登记且有效的文件搜索授权；没有生成整理规划。"
+            return False
+
+        prior_inclusion = {str(item.get("item_id", "")): bool(item.get("included"))
+                           for item in self._organization_plan_items}
+        self._invalidate_organization_plan("正在重新核对整理规划。")
+        accepted_rows = [
+            row for row in self._results
+            if str(row.get("organization_key", "")) in self._accepted_organization_suggestions
+        ]
+        if not accepted_rows:
+            self._organization_plan_state = "idle"
+            self._organization_plan_status = "请先在当前搜索结果中采纳至少一项整理建议。"
+            return False
+        if len(accepted_rows) > 100:
+            self._organization_plan_state = "blocked"
+            self._organization_plan_status = "当前规划项目过多；请缩小搜索结果后再核对。"
+            return False
+
+        try:
+            registered = self.directory_registry.get(str(selected.registry_key or ""))
+            if registered is None:
+                raise ValueError("registration unavailable")
+            root, root_identity = self.directory_registry.validate_record(registered)
+            search_enabled, _open_enabled, directory_enabled = self.directory_registry.permission_states(registered)
+            checked_root, _recursive = self.tasks.permissions.check_file_directory(
+                "file.search", selected.directory_id, "filesystem.search",
+            )
+            context_for_auth = {
+                "selection_index": selected.selection_index,
+                "directory_id": selected.directory_id,
+            }
+            marker = self._organization_search_authorization_marker(selected.directory_id)
+            if (not search_enabled or not directory_enabled or not marker
+                    or not self._directory_still_matches(context_for_auth)
+                    or os.path.normcase(str(root)) != os.path.normcase(selected.canonical_path)
+                    or os.path.normcase(str(checked_root)) != os.path.normcase(selected.canonical_path)):
+                raise ValueError("search authorization is not current")
+
+            source_items: list[dict[str, object]] = []
+            for row in accepted_rows:
+                key = str(row.get("organization_key", ""))
+                record = self._selected_files.get(key)
+                if (not key or record is None or record.generation != self._generation
+                        or record.directory_id != selected.directory_id
+                        or record.directory_key != selected.registry_key):
+                    raise ValueError("search result identity is stale")
+                source_path = record.source_path
+                if not self._is_within_root(source_path, root):
+                    raise ValueError("source outside selected root")
+                relative = Path(os.path.relpath(str(source_path), str(root)))
+                parts = tuple(str(part) for part in relative.parts)
+                if (relative.is_absolute() or not parts
+                        or any(part in {"", ".", ".."} for part in parts)):
+                    raise ValueError("source relative path is not safe")
+                extension = source_path.suffix.casefold().lstrip(".")
+                # Match the existing V1 suggestion's deterministic folder-name
+                # contract without calling its path-based conflict probe. The
+                # target conflict check below uses the DEF-08 handle snapshot.
+                category = re.sub(r"[^a-z0-9_-]", "_", extension)[:40] or "other"
+                source_items.append({
+                    "item_id": key,
+                    "source_parts": parts,
+                    "source": self._safe_text("/".join(parts), 240),
+                    "name": source_path.name,
+                    "category": category,
+                    "basis": (f"扩展名 .{self._safe_text(extension, 40)}" if extension
+                              else "文件没有扩展名，归入 other"),
+                    "expected_file": record.identity,
+                    "expected_parent": record.parent_identity,
+                    "included_before": prior_inclusion.get(key, True),
+                })
+
+            cancel_event = threading.Event()
+            worker = self._executor.submit(
+                secure_directory_snapshot,
+                root,
+                root_identity,
+                max_depth=_ORGANIZATION_SCAN_MAX_DEPTH,
+                max_entries=_ORGANIZATION_SCAN_MAX_ENTRIES,
+                cancel_event=cancel_event,
+            )
+        except (OSError, ValueError, TypeError, RuntimeError, PermissionDenied, FileSafetyError):
+            self._organization_plan_state = "permission_denied"
+            self._organization_plan_status = "授权、目录身份或搜索结果无法核验；没有生成整理规划。"
+            return False
+
+        self._organization_plan_context = {
+            "generation": self._generation,
+            "selection_index": selected.selection_index,
+            "directory_id": selected.directory_id,
+            "registry_key": selected.registry_key,
+            "root": str(root),
+            "root_identity": root_identity,
+            "authorization_marker": marker,
+            "auth_context": context_for_auth,
+            "items": tuple(source_items),
+        }
+        self._organization_plan_future = worker
+        self._organization_plan_cancel_event = cancel_event
+        self._organization_plan_state = "checking"
+        self._organization_plan_status = "正在通过授权目录句柄核对文件身份与目标冲突；不会读取正文或修改文件。"
+        self._organization_plan_expires_at = 0.0
+        self._organization_plan_last_auth_check = time.monotonic()
+        return True
+
+    def cancel_organization_plan(self) -> bool:
+        self._assert_owner_thread()
+        if self._organization_plan_future is not None:
+            if self._organization_plan_cancel_event is not None:
+                self._organization_plan_cancel_event.set()
+            self._organization_plan_state = "cancelling"
+            self._organization_plan_status = "已请求停止目录核对；结果未确认前不会显示规划。"
+            return True
+        if self._organization_plan_items:
+            self._organization_plan_items = ()
+            self._organization_plan_context = None
+            self._organization_plan_expires_at = 0.0
+            self._organization_plan_state = "cancelled"
+            self._organization_plan_status = "本次会话整理规划已取消；文件未改变。"
+            return True
+        return False
+
+    def toggle_organization_plan_item(self, item_id: str, included: bool) -> bool:
+        self._assert_owner_thread()
+        self._expire_organization_plan()
+        if type(item_id) is not str or type(included) is not bool or self.busy:
+            return False
+        context = self._organization_plan_context
+        if not context or not self._organization_plan_items:
+            return False
+        if not self._organization_plan_authorization_is_current(context):
+            self._invalidate_organization_plan("目录授权或身份已变化；旧规划已清除，请重新搜索。")
+            return False
+        changed = False
+        updated = []
+        for item in self._organization_plan_items:
+            row = dict(item)
+            if row.get("item_id") == item_id:
+                if not row.get("editable"):
+                    return False
+                row["included"] = included
+                changed = True
+            updated.append(row)
+        if not changed:
+            return False
+        self._organization_plan_items = tuple(updated)
+        self._organization_plan_status = "规划仅在本次会话中保留；已更新纳入范围，尚未进行任何文件操作。"
+        return True
+
+    def _organization_plan_authorization_is_current(self, context: dict[str, Any]) -> bool:
+        selected = self._selected_directory()
+        if (selected is None or context.get("generation") != self._generation
+                or context.get("selection_index") != selected.selection_index
+                or context.get("directory_id") != selected.directory_id
+                or context.get("registry_key") != selected.registry_key
+                or self.directory_registry is None):
+            return False
+        try:
+            registered = self.directory_registry.get(str(selected.registry_key or ""))
+            if registered is None:
+                return False
+            root, identity = self.directory_registry.validate_record(registered)
+            search_enabled, _open_enabled, directory_enabled = self.directory_registry.permission_states(registered)
+            marker = self._organization_search_authorization_marker(selected.directory_id)
+            return bool(
+                search_enabled and directory_enabled and marker
+                and marker == context.get("authorization_marker")
+                and identity == context.get("root_identity")
+                and os.path.normcase(str(root)) == os.path.normcase(selected.canonical_path)
+                and self._directory_still_matches(context["auth_context"])
+            )
+        except (OSError, ValueError, TypeError, RuntimeError, PermissionDenied):
+            return False
+
+    def _finish_organization_plan(self) -> bool:
+        future = self._organization_plan_future
+        if future is None or not future.done():
+            return False
+        context = self._organization_plan_context
+        self._organization_plan_future = None
+        self._organization_plan_cancel_event = None
+        if context is None:
+            return True
+        try:
+            snapshot = future.result()
+        except Exception:
+            self._organization_plan_items = ()
+            self._organization_plan_context = None
+            self._organization_plan_state = "unknown"
+            self._organization_plan_status = "目录句柄核对失败；不能确认整理规划安全。"
+            return True
+        if snapshot.cancelled:
+            self._organization_plan_items = ()
+            self._organization_plan_context = None
+            self._organization_plan_state = "cancelled"
+            self._organization_plan_status = "目录核对已取消；没有生成整理规划。"
+            return True
+        if snapshot.truncated or snapshot.errors:
+            self._organization_plan_items = ()
+            self._organization_plan_context = None
+            self._organization_plan_state = "unknown"
+            self._organization_plan_status = "目录核对未完整完成；不能确认目标冲突或文件身份，未生成部分规划。"
+            return True
+        if not self._organization_plan_authorization_is_current(context):
+            self._organization_plan_items = ()
+            self._organization_plan_context = None
+            self._organization_plan_state = "stale"
+            self._organization_plan_status = "目录授权或身份在核对期间发生变化；规划已拒绝。"
+            return True
+
+        try:
+            self._organization_plan_items = tuple(
+                self._classify_organization_items(context["items"], snapshot.entries,
+                                                  context["root_identity"])
+            )
+        except Exception:
+            self._organization_plan_items = ()
+            self._organization_plan_context = None
+            self._organization_plan_state = "unknown"
+            self._organization_plan_status = "规划内容无法完整核对；没有显示部分结果。"
+            return True
+        self._organization_plan_state = "ready"
+        self._organization_plan_expires_at = time.monotonic() + _ORGANIZATION_PLAN_TTL_SECONDS
+        self._organization_plan_last_auth_check = time.monotonic()
+        ready_count = sum(1 for item in self._organization_plan_items if item.get("state") == "ready")
+        conflict_count = sum(1 for item in self._organization_plan_items
+                             if item.get("state") in {"conflict", "invalid"})
+        unknown_count = sum(1 for item in self._organization_plan_items if item.get("state") == "unknown")
+        already_count = sum(1 for item in self._organization_plan_items if item.get("state") == "already")
+        included_count = sum(1 for item in self._organization_plan_items if item.get("included"))
+        self._organization_plan_status = (
+            f"只读规划已核对：{len(self._organization_plan_items)} 项，"
+            f"{ready_count} 项可纳入，{included_count} 项当前纳入，"
+            f"{conflict_count} 项冲突或名称无效，{unknown_count} 项无法核实，"
+            f"{already_count} 项已在建议位置。"
+            "规划只在本次会话保留，不会移动、复制、创建、删除或修改文件。"
+        )
+        return True
+
+    @staticmethod
+    def _classify_organization_items(
+        source_items: tuple[dict[str, object], ...],
+        entries: tuple[Any, ...],
+        root_identity: DirectoryIdentity,
+    ) -> list[dict[str, object]]:
+        by_path: dict[tuple[str, ...], list[Any]] = {}
+        for entry in entries:
+            key = tuple(part.casefold() for part in entry.relative_parts)
+            by_path.setdefault(key, []).append(entry)
+        prior_targets: dict[tuple[str, ...], int] = {}
+        validated: list[dict[str, object]] = []
+        for source in source_items:
+            category = str(source["category"])
+            name = str(source["name"])
+            target_parts = (category, name)
+            target_key = tuple(part.casefold() for part in target_parts)
+            prior_targets[target_key] = prior_targets.get(target_key, 0) + 1
+            validated.append({**source, "target_parts": target_parts, "target_key": target_key})
+
+        result: list[dict[str, object]] = []
+        root_entries = {key[0]: rows for key, rows in by_path.items() if len(key) == 1}
+        for source in validated:
+            item_id = str(source["item_id"])
+            source_parts = tuple(str(part) for part in source["source_parts"])
+            source_key = tuple(part.casefold() for part in source_parts)
+            target_parts = tuple(str(part) for part in source["target_parts"])
+            target_key = tuple(str(part) for part in source["target_key"])
+            target_text = FileSearchAdapter._safe_text("/".join(target_parts), 240)
+            try:
+                validate_windows_component(target_parts[0])
+                validate_windows_component(target_parts[1])
+                invalid_target_name = False
+            except (FileSafetyError, UnicodeError):
+                invalid_target_name = True
+            source_entries = by_path.get(source_key, [])
+            state, message = "ready", "按文件扩展名归类建议；目前只作规划，不执行整理。"
+            editable = True
+            included = bool(source.get("included_before", True))
+            if len(source_entries) != 1:
+                state, message, editable, included = "unknown", "来源文件身份无法唯一核对；请重新搜索。", False, False
+            else:
+                entry = source_entries[0]
+                identity = source.get("expected_file")
+                parent = source.get("expected_parent")
+                same_file = (
+                    not entry.is_directory and not entry.is_reparse_point
+                    and isinstance(identity, FileIdentity)
+                    and entry.identity.device == identity.device
+                    and entry.identity.inode == identity.inode
+                    and int(entry.size) == identity.size
+                    and int(entry.modified_ns) == identity.modified_ns
+                    and bool(entry.parent_identity_chain)
+                    and entry.parent_identity_chain[0] == root_identity
+                    and entry.parent_identity_chain[-1] == parent
+                )
+                if not same_file:
+                    state, message, editable, included = "unknown", "来源文件或所在目录身份已变化；请重新搜索。", False, False
+                elif invalid_target_name:
+                    state, message, editable, included = "invalid", "原文件名称不能作为 Windows 目标名称；此项不能纳入规划。", False, False
+                elif len(target_parts) == len(source_parts) and target_key == source_key:
+                    state, message, editable, included = "already", "文件已在建议位置；不会重复纳入。", False, False
+                elif prior_targets[target_key] > 1:
+                    state, message, editable, included = "conflict", "本次规划中有多个文件对应同一目标名称。", False, False
+                else:
+                    category_rows = root_entries.get(target_key[0], [])
+                    if len(category_rows) > 1:
+                        state, message, editable, included = "unknown", "目标目录名称存在大小写冲突；不能确认目标。", False, False
+                    elif category_rows and category_rows[0].is_reparse_point:
+                        state, message, editable, included = "unknown", "目标目录是重解析点；不能安全核对。", False, False
+                    elif category_rows and not category_rows[0].is_directory:
+                        state, message, editable, included = "conflict", "目标目录名称已被文件占用。", False, False
+                    else:
+                        target_rows = by_path.get(target_key, [])
+                        if target_rows:
+                            target_identity = target_rows[0].identity
+                            source_identity = entry.identity
+                            if (len(target_rows) == 1
+                                    and target_identity == source_identity
+                                    and target_rows[0].size == entry.size
+                                    and target_rows[0].modified_ns == entry.modified_ns):
+                                state, message, editable, included = "already", "建议位置已指向同一文件；不会重复纳入。", False, False
+                            else:
+                                state, message, editable, included = "conflict", "目标位置已有同名文件或大小写冲突项。", False, False
+            result.append({
+                "item_id": item_id,
+                "source": source["source"],
+                "target": target_text,
+                "basis": source["basis"],
+                "state": state,
+                "state_label": {
+                    "ready": "可纳入规划", "conflict": "目标冲突", "invalid": "名称无效",
+                    "unknown": "无法核实", "already": "已在建议位置",
+                }[state],
+                "message": message,
+                "editable": editable,
+                "included": included,
+            })
+        return result
+
+    def poll_organization_plan_authorization(self) -> bool:
+        """Invalidate a visible in-memory plan promptly after revocation or expiry."""
+        self._assert_owner_thread()
+        before = (self._organization_plan_state, self._organization_plan_status,
+                  self._organization_plan_items)
+        self._expire_organization_plan()
+        if (self._organization_plan_items and self._organization_plan_context
+                and time.monotonic() - self._organization_plan_last_auth_check >= 1.0):
+            self._organization_plan_last_auth_check = time.monotonic()
+            if not self._organization_plan_authorization_is_current(self._organization_plan_context):
+                self._invalidate_organization_plan("目录授权或身份已变化；旧整理规划已清除。")
+        return before != (self._organization_plan_state, self._organization_plan_status,
+                          self._organization_plan_items)
 
     def toggle_result_selection(self, selection_key: str, selected: bool) -> bool:
         self._assert_owner_thread()
@@ -1625,7 +2104,14 @@ class FileSearchAdapter:
         self._generation += 1
         if self._cancel_event is not None:
             self._cancel_event.set()
+        if self._organization_plan_cancel_event is not None:
+            self._organization_plan_cancel_event.set()
         self._executor.shutdown(wait=True, cancel_futures=False)
         self._future = None
         self._cancel_event = None
         self._context = None
+        self._organization_plan_future = None
+        self._organization_plan_cancel_event = None
+        self._organization_plan_context = None
+        self._organization_plan_items = ()
+        self._organization_plan_expires_at = 0.0

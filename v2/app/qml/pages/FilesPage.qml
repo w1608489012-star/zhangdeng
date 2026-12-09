@@ -515,6 +515,113 @@ Item {
             }
 
             SectionCard {
+                objectName: "fileOrganizationPlanCard"
+                Layout.fillWidth: true
+                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
+                visible: fileSearch.persistentMode
+                title: "文件整理规划"
+                subtitle: "只根据当前已授权搜索结果，核对按扩展名归类的目标位置；规划只保留在本次会话。"
+
+                Label {
+                    objectName: "fileOrganizationPlanSafetyNotice"
+                    text: "这是只读规划，不会移动、复制、创建、删除或修改文件，也不会创建执行任务。目录授权或搜索结果变化后，规划会清除；生成后 5 分钟失效。"
+                    color: Theme.Palette.warningText
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    ZDButton {
+                        objectName: "prepareFileOrganizationPlanButton"
+                        text: fileSearch.hasOrganizationPlan ? "重新核对规划" : "生成只读规划"
+                        enabled: fileSearch.canPrepareOrganizationPlan
+                        onClicked: fileSearch.prepareOrganizationPlan()
+                    }
+                    ZDButton {
+                        objectName: "cancelFileOrganizationPlanButton"
+                        visible: fileSearch.canCancelOrganizationPlan
+                        text: "取消本次规划"
+                        enabled: fileSearch.organizationPlanState !== "cancelling"
+                        onClicked: fileSearch.cancelOrganizationPlan()
+                    }
+                    Item { Layout.fillWidth: true }
+                    Label {
+                        text: fileSearch.organizationPlan.length > 0
+                            ? "规划项目 " + fileSearch.organizationPlan.length
+                            : "仅检查当前结果中已采纳的项目"
+                        color: Theme.Palette.textSubtle
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                    }
+                }
+
+                Label {
+                    objectName: "fileOrganizationPlanStatus"
+                    text: fileSearch.organizationPlanStatus
+                    color: fileSearch.organizationPlanState === "ready"
+                        ? Theme.Palette.dataSecondary : Theme.Palette.warningText
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                Repeater {
+                    objectName: "fileOrganizationPlanRows"
+                    model: fileSearch.organizationPlan
+                    delegate: Rectangle {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        implicitHeight: planRow.implicitHeight + 16
+                        radius: 8
+                        color: Theme.Palette.surfaceSoft
+                        border.color: Theme.Palette.borderSubtle
+                        RowLayout {
+                            id: planRow
+                            anchors.fill: parent
+                            anchors.margins: 8
+                            spacing: 10
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 3
+                                Label {
+                                    text: modelData.source + "  →  " + modelData.target
+                                    color: Theme.Palette.textPrimary
+                                    font.pixelSize: 11
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
+                                Label {
+                                    text: modelData.basis
+                                    color: Theme.Palette.textMuted
+                                    font.pixelSize: 10
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
+                                Label {
+                                    text: modelData.state_label + " · " + modelData.message
+                                    color: modelData.state === "ready"
+                                        ? Theme.Palette.dataSecondary : Theme.Palette.warningText
+                                    font.pixelSize: 10
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
+                            }
+                            ZDCheckBox {
+                                objectName: "fileOrganizationPlanInclude_" + modelData.item_id
+                                text: "纳入规划"
+                                checked: modelData.included
+                                enabled: fileSearch.organizationPlanState === "ready" && modelData.editable
+                                onToggled: fileSearch.setOrganizationPlanItemIncluded(
+                                    modelData.item_id, checked)
+                            }
+                        }
+                    }
+                }
+            }
+
+            SectionCard {
                 objectName: "fileRenamePreviewCard"
                 Layout.fillWidth: true
                 Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1

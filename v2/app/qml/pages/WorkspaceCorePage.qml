@@ -11,6 +11,7 @@ Item {
     objectName: "workspaceCorePage"
     signal openAssociatedFavorite(string route, string kind, string token)
     signal applyAssociatedClipboardPreset(string presetId, string workspaceId)
+    signal openAssociatedShortcut(string commandId, string workspaceId)
     readonly property bool productSession: typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
     property string historyWorkspaceId: ""
     property string executionConfirmToken: ""
@@ -49,6 +50,7 @@ Item {
         ? workspaceAssociations : ({ enabled: false, status: "当前模式未接入工作空间关联保存。",
              associations: [], favoriteOptions: [], shortcutOptions: [], selectedWorkspaceId: "",
              prepareClipboardPreset: function() { return {success: false} },
+             prepareShortcut: function() { return {success: false} },
              associateFavorite: function() { return false }, disassociateFavorite: function() { return false },
              associateClipboardPreset: function() { return false }, removeClipboardPreset: function() { return false },
              associateShortcut: function() { return false }, removeShortcut: function() { return false } })
@@ -740,13 +742,19 @@ Item {
                                     objectName: "openWorkspaceAssociation_" + modelData.kind
                                         + "_" + modelData.reference_id
                                     visible: modelData.kind === "favorite"
-                                    text: "打开收藏"
-                                    enabled: modelData.available
-                                        && String(modelData.favorite_token || "").length > 0
-                                    onClicked: root.openAssociatedFavorite(
-                                        modelData.favorite_route,
-                                        modelData.reference_kind,
-                                        modelData.favorite_token)
+                                        || modelData.kind === "shortcut"
+                                    text: modelData.kind === "shortcut" ? "打开入口" : "打开收藏"
+                                    enabled: modelData.available && root.associationBridge.enabled
+                                        && (modelData.kind === "shortcut"
+                                            || String(modelData.favorite_token || "").length > 0)
+                                    onClicked: {
+                                        if (modelData.kind === "shortcut")
+                                            root.openAssociatedShortcut(modelData.reference_id,
+                                                root.associationBridge.selectedWorkspaceId)
+                                        else
+                                            root.openAssociatedFavorite(modelData.favorite_route,
+                                                modelData.reference_kind, modelData.favorite_token)
+                                    }
                                 }
                                 ZDButton {
                                     objectName: "useWorkspaceClipboardPreset_" + modelData.reference_id

@@ -21,11 +21,11 @@ class UserApplicationLabError(ValueError):
 
 
 class UserSelectedApplicationAdapter:
-    def __init__(self, tasks, editor, fixture: dict, *, isolated_root, database_path, plan_adapter=None):
+    def __init__(self, tasks, editor, fixture: dict | None, *, isolated_root, database_path, plan_adapter=None):
         self._tasks = tasks
         self._store = tasks.store
         self._editor = editor
-        self._fixture = fixture
+        self._fixture = fixture if isinstance(fixture, dict) else None
         self._root = Path(isolated_root).resolve(strict=True)
         self._database_path = Path(database_path)
         self._plan = plan_adapter
@@ -384,11 +384,21 @@ class UserSelectedApplicationAdapter:
                 raise UserApplicationLabError("只接受用户明确选择的绝对路径 .exe 文件。")
             if not self._is_local_path(source):
                 raise UserApplicationLabError("拒绝网络、设备或非本机路径；没有读取目标内容。")
-            if source.is_symlink():
-                raise UserApplicationLabError("拒绝符号链接目标；请直接选择本机 .exe 文件。")
+            # Inspect the original spelling before any canonicalization. This
+            # rejects a Junction or other reparse point in an ancestor, not
+            # just a reparse point on the selected executable itself.
+            from super_brain.file_operations import _assert_no_reparse_components
+            try:
+                _assert_no_reparse_components(Path(os.path.abspath(source)))
+            except Exception as exc:
+                raise UserApplicationLabError(
+                    "所选应用路径包含符号链接或重解析点；拒绝登记。"
+                ) from exc
             path, canonical, identity = inspect_executable(source)
-            if path.is_symlink():
-                raise UserApplicationLabError("拒绝解析到符号链接的目标。")
+            try:
+                _assert_no_reparse_components(Path(os.path.abspath(path)))
+            except Exception as exc:
+                raise UserApplicationLabError("解析后的应用路径包含重解析点；拒绝登记。") from exc
             attributes = getattr(path.stat(), "st_file_attributes", 0)
             if attributes & getattr(__import__("stat"), "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
                 raise UserApplicationLabError("拒绝重解析点目标。")
@@ -552,16 +562,17 @@ class UserSelectedApplicationAdapter:
                         (target_id, self._canonical, str(self._selected_path),
                          json.dumps(self._identity, sort_keys=True)),
                     )
-                self._fixture.update({
-                    "user_selected": True,
-                    "workspace_id": str(self._fixture["workspace_id"]),
-                    "target_id": target_id,
-                    "executable_path": str(self._selected_path),
-                    "canonical_path": self._canonical,
-                    "file_identity_json": json.dumps(self._identity, sort_keys=True),
-                    "sha256": self._sha256,
-                    "root": self._root,
-                })
+                if self._fixture is not None:
+                    self._fixture.update({
+                        "user_selected": True,
+                        "workspace_id": str(self._fixture["workspace_id"]),
+                        "target_id": target_id,
+                        "executable_path": str(self._selected_path),
+                        "canonical_path": self._canonical,
+                        "file_identity_json": json.dumps(self._identity, sort_keys=True),
+                        "sha256": self._sha256,
+                        "root": self._root,
+                    })
                 self._status = "V1 已登记并独立回读；权限当前为未授权。请将此目标加入工作空间并保存。"
                 return True
             except Exception as exc:
@@ -864,7 +875,7 @@ class UserSelectedApplicationAdapter:
         return True
 
     def _assert_fixture_binding(self):
-        if (self._editor is None or self._editor.saved is None
+        if (self._fixture is None or self._editor is None or self._editor.saved is None
                 or self._editor.selected_workspace_id != self._fixture.get("workspace_id")
                 or self._editor.dirty or self._editor.stale):
             raise UserApplicationLabError("当前不是已保存且无草稿的专用隔离工作空间。")
@@ -952,13 +963,14 @@ class UserSelectedApplicationAdapter:
                         (int(target_id), self._canonical, str(self._selected_path),
                          json.dumps(self._identity, sort_keys=True)),
                     )
-                self._fixture.update({
-                    "user_selected": True, "target_id": int(target_id),
-                    "executable_path": str(self._selected_path),
-                    "canonical_path": self._canonical,
-                    "file_identity_json": json.dumps(self._identity, sort_keys=True),
-                    "sha256": self._sha256, "root": self._root,
-                })
+                if self._fixture is not None:
+                    self._fixture.update({
+                        "user_selected": True, "target_id": int(target_id),
+                        "executable_path": str(self._selected_path),
+                        "canonical_path": self._canonical,
+                        "file_identity_json": json.dumps(self._identity, sort_keys=True),
+                        "sha256": self._sha256, "root": self._root,
+                    })
             self._unresolved = False
             self._unknown_operation = ""
             if target_id is not None:
