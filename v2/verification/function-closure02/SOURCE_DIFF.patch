@@ -1,0 +1,1287 @@
+diff --git a/v2/app/domain/file_search.py b/v2/app/domain/file_search.py
+index 8e3fd46..dbf4e67 100644
+--- a/v2/app/domain/file_search.py
++++ b/v2/app/domain/file_search.py
+@@ -18,8 +18,9 @@ from contextlib import contextmanager
+ 
+ from super_brain.coordination import SchedulingWait
+ from super_brain.file_operations import (
+-    DirectoryIdentity, FileIdentity, FileSearchOptions, directory_identity,
+-    file_identity, validate_file_in_directory,
++    DirectoryIdentity, FileIdentity, FileSafetyError, FileSearchOptions,
++    directory_identity, file_identity, secure_directory_snapshot,
++    validate_file_in_directory, validate_windows_component,
+ )
+ from super_brain.permissions import PermissionDenied
+ from super_brain.tasking import FileSearchRequest, TaskService, execute_file_search_and_audit
+@@ -33,6 +34,9 @@ _PAGE_SIZE = 20
+ _AUDIT_SQL = """SELECT skill_id, permission, action, decision
+                    FROM permission_audit WHERE task_id = ? ORDER BY id LIMIT 21"""
+ _CONTROL = {"Cc", "Cf", "Cs", "Co", "Cn"}
++_ORGANIZATION_PLAN_TTL_SECONDS = 300
++_ORGANIZATION_SCAN_MAX_DEPTH = 32
++_ORGANIZATION_SCAN_MAX_ENTRIES = 100_000
+ 
+ 
+ @dataclass(frozen=True)
+@@ -146,6 +150,14 @@ class FileSearchAdapter:
+         self._selected_files: dict[str, _SelectedFile] = {}
+         self._selected_keys: set[str] = set()
+         self._accepted_organization_suggestions: set[str] = set()
++        self._organization_plan_items: tuple[dict[str, object], ...] = ()
++        self._organization_plan_state = "idle"
++        self._organization_plan_status = "尚未生成整理规划。"
++        self._organization_plan_future: Future | None = None
++        self._organization_plan_cancel_event: threading.Event | None = None
++        self._organization_plan_context: dict[str, Any] | None = None
++        self._organization_plan_expires_at = 0.0
++        self._organization_plan_last_auth_check = 0.0
+         self._plan_guard: Callable[[], bool] | None = None
+         self._total_matches = 0
+         self._scanned_entries = 0
+@@ -340,11 +352,48 @@ class FileSearchAdapter:
+     def busy(self) -> bool:
+         # A completed future still owns the only result context until poll()
+         # verifies its task and audit. Do not let a second click replace it.
+-        return self._future is not None
++        return self._future is not None or self._organization_plan_future is not None
+ 
+     @property
+     def can_cancel(self) -> bool:
+-        return self.busy and self._cancel_event is not None
++        return bool(self._future is not None and self._cancel_event is not None)
++
++    @property
++    def organization_plan_state(self) -> str:
++        self._expire_organization_plan()
++        return self._organization_plan_state
++
++    @property
++    def organization_plan_status(self) -> str:
++        self._expire_organization_plan()
++        return self._organization_plan_status
++
++    @property
++    def organization_plan(self) -> tuple[dict[str, object], ...]:
++        self._expire_organization_plan()
++        return tuple(dict(item) for item in self._organization_plan_items)
++
++    @property
++    def has_organization_plan(self) -> bool:
++        self._expire_organization_plan()
++        return bool(self._organization_plan_items)
++
++    @property
++    def can_prepare_organization_plan(self) -> bool:
++        selected = self._selected_directory()
++        return bool(
++            not self._closed and self.persistent_mode and not self.busy
++            and self._pending_task_id is None and selected is not None
++            and selected.registered and selected.directory_id > 0
++            and selected.to_dict()["search_enabled"]
++            and any(str(row.get("organization_key", "")) in self._accepted_organization_suggestions
++                    for row in self._results)
++        )
++
++    @property
++    def can_cancel_organization_plan(self) -> bool:
++        return bool(self._organization_plan_future is not None
++                    or self._organization_plan_items)
+ 
+     @property
+     def can_search(self) -> bool:
+@@ -384,6 +433,7 @@ class FileSearchAdapter:
+         self._status = text
+ 
+     def _clear_results(self) -> None:
++        self._invalidate_organization_plan()
+         self._results = ()
+         self._selected_files.clear()
+         self._selected_keys.clear()
+@@ -394,6 +444,53 @@ class FileSearchAdapter:
+         self._error_count = 0
+         self._truncated = False
+ 
++    def _invalidate_organization_plan(self, reason: str = "搜索条件或授权状态已变化；旧整理规划已清除。") -> None:
++        if self._organization_plan_future is None and not self._organization_plan_items:
++            return
++        if self._organization_plan_cancel_event is not None:
++            self._organization_plan_cancel_event.set()
++        self._organization_plan_items = ()
++        self._organization_plan_context = None
++        self._organization_plan_expires_at = 0.0
++        self._organization_plan_state = "stale"
++        self._organization_plan_status = reason
++
++    def _expire_organization_plan(self) -> None:
++        if (self._organization_plan_items and self._organization_plan_expires_at > 0
++                and time.monotonic() >= self._organization_plan_expires_at):
++            self._organization_plan_items = ()
++            self._organization_plan_context = None
++            self._organization_plan_expires_at = 0.0
++            self._organization_plan_state = "expired"
++            self._organization_plan_status = "整理规划已超过 5 分钟有效期；请重新核对。"
++
++    def _organization_search_authorization_marker(
++        self, directory_id: int,
++    ) -> tuple[int, str, int, str, int] | None:
++        """Snapshot the current search grant independently of rename-preview capability."""
++        try:
++            directory = self.store.get_file_directory(directory_id)
++            grant = self.store.file_directory_grant(
++                directory_id, "file.search", "filesystem.search",
++            )
++            if (directory is None or grant is None or not bool(directory["enabled"])
++                    or not bool(grant["enabled"])):
++                return None
++            audit = self.store.connection.execute(
++                """SELECT COALESCE(MAX(id), 0) AS watermark FROM permission_audit
++                   WHERE skill_id = 'file.search' AND permission = 'filesystem.search'
++                     AND action IN ('file_directory_authorization', 'file_directory_grant_changed')
++                     AND json_valid(details_json) = 1
++                     AND CAST(json_extract(details_json, '$.directory_id') AS INTEGER) = ?""",
++                (directory_id,),
++            ).fetchone()
++            return (
++                int(grant["id"]), str(grant["updated_at_utc"]), int(audit["watermark"]),
++                str(directory["updated_at_utc"]), int(directory["enabled"]),
++            )
++        except Exception:
++            return None
++
+     def _persistent_directory_records(self) -> list[_DirectoryRecord]:
+         registry = self.directory_registry
+         if registry is None:
+@@ -1286,9 +1383,17 @@ class FileSearchAdapter:
+     def poll(self) -> bool:
+         """Read task state and collect a completed worker on the owner thread."""
+         self._assert_owner_thread()
++        organization_changed = False
++        if self._organization_plan_future is not None:
++            if self._organization_plan_future.done():
++                organization_changed = self._finish_organization_plan()
++            else:
++                return False
++        if self._organization_plan_items:
++            organization_changed = self.poll_organization_plan_authorization() or organization_changed
+         future, context = self._future, self._context
+         if future is None or context is None:
+-            return False
++            return organization_changed
+         previous = (self._lifecycle, self._status, self._results)
+         facts = self._task_facts(context["task_id"])
+         if not future.done():
+@@ -1580,6 +1685,7 @@ class FileSearchAdapter:
+         if not valid:
+             self._set_status("permission_denied", "目录授权或文件身份变化；整理建议未采纳。")
+             return False
++        self._invalidate_organization_plan("搜索结果中的整理建议已变化；旧规划已清除。")
+         if accepted:
+             self._accepted_organization_suggestions.add(location_key)
+             self._set_status("completed", "已采纳为本次会话整理建议草稿；没有移动、重命名或修改文件。")
+@@ -1593,6 +1699,379 @@ class FileSearchAdapter:
+         } for row in self._results)
+         return True
+ 
++    def prepare_organization_plan(self) -> bool:
++        """Build a session-only plan from currently accepted, authorized search results."""
++        self._assert_owner_thread()
++        if self._organization_plan_future is not None:
++            self._organization_plan_status = "正在核对当前整理规划；不会重复启动检查。"
++            return False
++        if self.busy or self._pending_task_id is not None:
++            self._organization_plan_status = "搜索仍在处理或结果状态未确认；暂不能生成整理规划。"
++            return False
++        if self._plan_guard is not None and not self._plan_guard():
++            self._organization_plan_state = "unknown"
++            self._organization_plan_status = "现有操作状态无法核实；没有生成整理规划。"
++            return False
++
++        selected = self._selected_directory()
++        if (not self.persistent_mode or selected is None or not selected.registered
++                or selected.directory_id <= 0 or not selected.to_dict()["search_enabled"]
++                or self.directory_registry is None):
++            self._organization_plan_state = "permission_denied"
++            self._organization_plan_status = "需要当前已登记且有效的文件搜索授权；没有生成整理规划。"
++            return False
++
++        prior_inclusion = {str(item.get("item_id", "")): bool(item.get("included"))
++                           for item in self._organization_plan_items}
++        self._invalidate_organization_plan("正在重新核对整理规划。")
++        accepted_rows = [
++            row for row in self._results
++            if str(row.get("organization_key", "")) in self._accepted_organization_suggestions
++        ]
++        if not accepted_rows:
++            self._organization_plan_state = "idle"
++            self._organization_plan_status = "请先在当前搜索结果中采纳至少一项整理建议。"
++            return False
++        if len(accepted_rows) > 100:
++            self._organization_plan_state = "blocked"
++            self._organization_plan_status = "当前规划项目过多；请缩小搜索结果后再核对。"
++            return False
++
++        try:
++            registered = self.directory_registry.get(str(selected.registry_key or ""))
++            if registered is None:
++                raise ValueError("registration unavailable")
++            root, root_identity = self.directory_registry.validate_record(registered)
++            search_enabled, _open_enabled, directory_enabled = self.directory_registry.permission_states(registered)
++            checked_root, _recursive = self.tasks.permissions.check_file_directory(
++                "file.search", selected.directory_id, "filesystem.search",
++            )
++            context_for_auth = {
++                "selection_index": selected.selection_index,
++                "directory_id": selected.directory_id,
++            }
++            marker = self._organization_search_authorization_marker(selected.directory_id)
++            if (not search_enabled or not directory_enabled or not marker
++                    or not self._directory_still_matches(context_for_auth)
++                    or os.path.normcase(str(root)) != os.path.normcase(selected.canonical_path)
++                    or os.path.normcase(str(checked_root)) != os.path.normcase(selected.canonical_path)):
++                raise ValueError("search authorization is not current")
++
++            source_items: list[dict[str, object]] = []
++            for row in accepted_rows:
++                key = str(row.get("organization_key", ""))
++                record = self._selected_files.get(key)
++                if (not key or record is None or record.generation != self._generation
++                        or record.directory_id != selected.directory_id
++                        or record.directory_key != selected.registry_key):
++                    raise ValueError("search result identity is stale")
++                source_path = record.source_path
++                if not self._is_within_root(source_path, root):
++                    raise ValueError("source outside selected root")
++                relative = Path(os.path.relpath(str(source_path), str(root)))
++                parts = tuple(str(part) for part in relative.parts)
++                if (relative.is_absolute() or not parts
++                        or any(part in {"", ".", ".."} for part in parts)):
++                    raise ValueError("source relative path is not safe")
++                extension = source_path.suffix.casefold().lstrip(".")
++                # Match the existing V1 suggestion's deterministic folder-name
++                # contract without calling its path-based conflict probe. The
++                # target conflict check below uses the DEF-08 handle snapshot.
++                category = re.sub(r"[^a-z0-9_-]", "_", extension)[:40] or "other"
++                source_items.append({
++                    "item_id": key,
++                    "source_parts": parts,
++                    "source": self._safe_text("/".join(parts), 240),
++                    "name": source_path.name,
++                    "category": category,
++                    "basis": (f"扩展名 .{self._safe_text(extension, 40)}" if extension
++                              else "文件没有扩展名，归入 other"),
++                    "expected_file": record.identity,
++                    "expected_parent": record.parent_identity,
++                    "included_before": prior_inclusion.get(key, True),
++                })
++
++            cancel_event = threading.Event()
++            worker = self._executor.submit(
++                secure_directory_snapshot,
++                root,
++                root_identity,
++                max_depth=_ORGANIZATION_SCAN_MAX_DEPTH,
++                max_entries=_ORGANIZATION_SCAN_MAX_ENTRIES,
++                cancel_event=cancel_event,
++            )
++        except (OSError, ValueError, TypeError, RuntimeError, PermissionDenied, FileSafetyError):
++            self._organization_plan_state = "permission_denied"
++            self._organization_plan_status = "授权、目录身份或搜索结果无法核验；没有生成整理规划。"
++            return False
++
++        self._organization_plan_context = {
++            "generation": self._generation,
++            "selection_index": selected.selection_index,
++            "directory_id": selected.directory_id,
++            "registry_key": selected.registry_key,
++            "root": str(root),
++            "root_identity": root_identity,
++            "authorization_marker": marker,
++            "auth_context": context_for_auth,
++            "items": tuple(source_items),
++        }
++        self._organization_plan_future = worker
++        self._organization_plan_cancel_event = cancel_event
++        self._organization_plan_state = "checking"
++        self._organization_plan_status = "正在通过授权目录句柄核对文件身份与目标冲突；不会读取正文或修改文件。"
++        self._organization_plan_expires_at = 0.0
++        self._organization_plan_last_auth_check = time.monotonic()
++        return True
++
++    def cancel_organization_plan(self) -> bool:
++        self._assert_owner_thread()
++        if self._organization_plan_future is not None:
++            if self._organization_plan_cancel_event is not None:
++                self._organization_plan_cancel_event.set()
++            self._organization_plan_state = "cancelling"
++            self._organization_plan_status = "已请求停止目录核对；结果未确认前不会显示规划。"
++            return True
++        if self._organization_plan_items:
++            self._organization_plan_items = ()
++            self._organization_plan_context = None
++            self._organization_plan_expires_at = 0.0
++            self._organization_plan_state = "cancelled"
++            self._organization_plan_status = "本次会话整理规划已取消；文件未改变。"
++            return True
++        return False
++
++    def toggle_organization_plan_item(self, item_id: str, included: bool) -> bool:
++        self._assert_owner_thread()
++        self._expire_organization_plan()
++        if type(item_id) is not str or type(included) is not bool or self.busy:
++            return False
++        context = self._organization_plan_context
++        if not context or not self._organization_plan_items:
++            return False
++        if not self._organization_plan_authorization_is_current(context):
++            self._invalidate_organization_plan("目录授权或身份已变化；旧规划已清除，请重新搜索。")
++            return False
++        changed = False
++        updated = []
++        for item in self._organization_plan_items:
++            row = dict(item)
++            if row.get("item_id") == item_id:
++                if not row.get("editable"):
++                    return False
++                row["included"] = included
++                changed = True
++            updated.append(row)
++        if not changed:
++            return False
++        self._organization_plan_items = tuple(updated)
++        self._organization_plan_status = "规划仅在本次会话中保留；已更新纳入范围，尚未进行任何文件操作。"
++        return True
++
++    def _organization_plan_authorization_is_current(self, context: dict[str, Any]) -> bool:
++        selected = self._selected_directory()
++        if (selected is None or context.get("generation") != self._generation
++                or context.get("selection_index") != selected.selection_index
++                or context.get("directory_id") != selected.directory_id
++                or context.get("registry_key") != selected.registry_key
++                or self.directory_registry is None):
++            return False
++        try:
++            registered = self.directory_registry.get(str(selected.registry_key or ""))
++            if registered is None:
++                return False
++            root, identity = self.directory_registry.validate_record(registered)
++            search_enabled, _open_enabled, directory_enabled = self.directory_registry.permission_states(registered)
++            marker = self._organization_search_authorization_marker(selected.directory_id)
++            return bool(
++                search_enabled and directory_enabled and marker
++                and marker == context.get("authorization_marker")
++                and identity == context.get("root_identity")
++                and os.path.normcase(str(root)) == os.path.normcase(selected.canonical_path)
++                and self._directory_still_matches(context["auth_context"])
++            )
++        except (OSError, ValueError, TypeError, RuntimeError, PermissionDenied):
++            return False
++
++    def _finish_organization_plan(self) -> bool:
++        future = self._organization_plan_future
++        if future is None or not future.done():
++            return False
++        context = self._organization_plan_context
++        self._organization_plan_future = None
++        self._organization_plan_cancel_event = None
++        if context is None:
++            return True
++        try:
++            snapshot = future.result()
++        except Exception:
++            self._organization_plan_items = ()
++            self._organization_plan_context = None
++            self._organization_plan_state = "unknown"
++            self._organization_plan_status = "目录句柄核对失败；不能确认整理规划安全。"
++            return True
++        if snapshot.cancelled:
++            self._organization_plan_items = ()
++            self._organization_plan_context = None
++            self._organization_plan_state = "cancelled"
++            self._organization_plan_status = "目录核对已取消；没有生成整理规划。"
++            return True
++        if snapshot.truncated or snapshot.errors:
++            self._organization_plan_items = ()
++            self._organization_plan_context = None
++            self._organization_plan_state = "unknown"
++            self._organization_plan_status = "目录核对未完整完成；不能确认目标冲突或文件身份，未生成部分规划。"
++            return True
++        if not self._organization_plan_authorization_is_current(context):
++            self._organization_plan_items = ()
++            self._organization_plan_context = None
++            self._organization_plan_state = "stale"
++            self._organization_plan_status = "目录授权或身份在核对期间发生变化；规划已拒绝。"
++            return True
++
++        try:
++            self._organization_plan_items = tuple(
++                self._classify_organization_items(context["items"], snapshot.entries,
++                                                  context["root_identity"])
++            )
++        except Exception:
++            self._organization_plan_items = ()
++            self._organization_plan_context = None
++            self._organization_plan_state = "unknown"
++            self._organization_plan_status = "规划内容无法完整核对；没有显示部分结果。"
++            return True
++        self._organization_plan_state = "ready"
++        self._organization_plan_expires_at = time.monotonic() + _ORGANIZATION_PLAN_TTL_SECONDS
++        self._organization_plan_last_auth_check = time.monotonic()
++        ready_count = sum(1 for item in self._organization_plan_items if item.get("state") == "ready")
++        conflict_count = sum(1 for item in self._organization_plan_items
++                             if item.get("state") in {"conflict", "invalid"})
++        unknown_count = sum(1 for item in self._organization_plan_items if item.get("state") == "unknown")
++        already_count = sum(1 for item in self._organization_plan_items if item.get("state") == "already")
++        included_count = sum(1 for item in self._organization_plan_items if item.get("included"))
++        self._organization_plan_status = (
++            f"只读规划已核对：{len(self._organization_plan_items)} 项，"
++            f"{ready_count} 项可纳入，{included_count} 项当前纳入，"
++            f"{conflict_count} 项冲突或名称无效，{unknown_count} 项无法核实，"
++            f"{already_count} 项已在建议位置。"
++            "规划只在本次会话保留，不会移动、复制、创建、删除或修改文件。"
++        )
++        return True
++
++    @staticmethod
++    def _classify_organization_items(
++        source_items: tuple[dict[str, object], ...],
++        entries: tuple[Any, ...],
++        root_identity: DirectoryIdentity,
++    ) -> list[dict[str, object]]:
++        by_path: dict[tuple[str, ...], list[Any]] = {}
++        for entry in entries:
++            key = tuple(part.casefold() for part in entry.relative_parts)
++            by_path.setdefault(key, []).append(entry)
++        prior_targets: dict[tuple[str, ...], int] = {}
++        validated: list[dict[str, object]] = []
++        for source in source_items:
++            category = str(source["category"])
++            name = str(source["name"])
++            target_parts = (category, name)
++            target_key = tuple(part.casefold() for part in target_parts)
++            prior_targets[target_key] = prior_targets.get(target_key, 0) + 1
++            validated.append({**source, "target_parts": target_parts, "target_key": target_key})
++
++        result: list[dict[str, object]] = []
++        root_entries = {key[0]: rows for key, rows in by_path.items() if len(key) == 1}
++        for source in validated:
++            item_id = str(source["item_id"])
++            source_parts = tuple(str(part) for part in source["source_parts"])
++            source_key = tuple(part.casefold() for part in source_parts)
++            target_parts = tuple(str(part) for part in source["target_parts"])
++            target_key = tuple(str(part) for part in source["target_key"])
++            target_text = FileSearchAdapter._safe_text("/".join(target_parts), 240)
++            try:
++                validate_windows_component(target_parts[0])
++                validate_windows_component(target_parts[1])
++                invalid_target_name = False
++            except (FileSafetyError, UnicodeError):
++                invalid_target_name = True
++            source_entries = by_path.get(source_key, [])
++            state, message = "ready", "按文件扩展名归类建议；目前只作规划，不执行整理。"
++            editable = True
++            included = bool(source.get("included_before", True))
++            if len(source_entries) != 1:
++                state, message, editable, included = "unknown", "来源文件身份无法唯一核对；请重新搜索。", False, False
++            else:
++                entry = source_entries[0]
++                identity = source.get("expected_file")
++                parent = source.get("expected_parent")
++                same_file = (
++                    not entry.is_directory and not entry.is_reparse_point
++                    and isinstance(identity, FileIdentity)
++                    and entry.identity.device == identity.device
++                    and entry.identity.inode == identity.inode
++                    and int(entry.size) == identity.size
++                    and int(entry.modified_ns) == identity.modified_ns
++                    and bool(entry.parent_identity_chain)
++                    and entry.parent_identity_chain[0] == root_identity
++                    and entry.parent_identity_chain[-1] == parent
++                )
++                if not same_file:
++                    state, message, editable, included = "unknown", "来源文件或所在目录身份已变化；请重新搜索。", False, False
++                elif invalid_target_name:
++                    state, message, editable, included = "invalid", "原文件名称不能作为 Windows 目标名称；此项不能纳入规划。", False, False
++                elif len(target_parts) == len(source_parts) and target_key == source_key:
++                    state, message, editable, included = "already", "文件已在建议位置；不会重复纳入。", False, False
++                elif prior_targets[target_key] > 1:
++                    state, message, editable, included = "conflict", "本次规划中有多个文件对应同一目标名称。", False, False
++                else:
++                    category_rows = root_entries.get(target_key[0], [])
++                    if len(category_rows) > 1:
++                        state, message, editable, included = "unknown", "目标目录名称存在大小写冲突；不能确认目标。", False, False
++                    elif category_rows and category_rows[0].is_reparse_point:
++                        state, message, editable, included = "unknown", "目标目录是重解析点；不能安全核对。", False, False
++                    elif category_rows and not category_rows[0].is_directory:
++                        state, message, editable, included = "conflict", "目标目录名称已被文件占用。", False, False
++                    else:
++                        target_rows = by_path.get(target_key, [])
++                        if target_rows:
++                            target_identity = target_rows[0].identity
++                            source_identity = entry.identity
++                            if (len(target_rows) == 1
++                                    and target_identity == source_identity
++                                    and target_rows[0].size == entry.size
++                                    and target_rows[0].modified_ns == entry.modified_ns):
++                                state, message, editable, included = "already", "建议位置已指向同一文件；不会重复纳入。", False, False
++                            else:
++                                state, message, editable, included = "conflict", "目标位置已有同名文件或大小写冲突项。", False, False
++            result.append({
++                "item_id": item_id,
++                "source": source["source"],
++                "target": target_text,
++                "basis": source["basis"],
++                "state": state,
++                "state_label": {
++                    "ready": "可纳入规划", "conflict": "目标冲突", "invalid": "名称无效",
++                    "unknown": "无法核实", "already": "已在建议位置",
++                }[state],
++                "message": message,
++                "editable": editable,
++                "included": included,
++            })
++        return result
++
++    def poll_organization_plan_authorization(self) -> bool:
++        """Invalidate a visible in-memory plan promptly after revocation or expiry."""
++        self._assert_owner_thread()
++        before = (self._organization_plan_state, self._organization_plan_status,
++                  self._organization_plan_items)
++        self._expire_organization_plan()
++        if (self._organization_plan_items and self._organization_plan_context
++                and time.monotonic() - self._organization_plan_last_auth_check >= 1.0):
++            self._organization_plan_last_auth_check = time.monotonic()
++            if not self._organization_plan_authorization_is_current(self._organization_plan_context):
++                self._invalidate_organization_plan("目录授权或身份已变化；旧整理规划已清除。")
++        return before != (self._organization_plan_state, self._organization_plan_status,
++                          self._organization_plan_items)
++
+     def toggle_result_selection(self, selection_key: str, selected: bool) -> bool:
+         self._assert_owner_thread()
+         if type(selection_key) is not str or type(selected) is not bool:
+@@ -1625,7 +2104,14 @@ class FileSearchAdapter:
+         self._generation += 1
+         if self._cancel_event is not None:
+             self._cancel_event.set()
++        if self._organization_plan_cancel_event is not None:
++            self._organization_plan_cancel_event.set()
+         self._executor.shutdown(wait=True, cancel_futures=False)
+         self._future = None
+         self._cancel_event = None
+         self._context = None
++        self._organization_plan_future = None
++        self._organization_plan_cancel_event = None
++        self._organization_plan_context = None
++        self._organization_plan_items = ()
++        self._organization_plan_expires_at = 0.0
+diff --git a/v2/app/domain/user_application_workspace_lab.py b/v2/app/domain/user_application_workspace_lab.py
+index 60bb5d5..88089f4 100644
+--- a/v2/app/domain/user_application_workspace_lab.py
++++ b/v2/app/domain/user_application_workspace_lab.py
+@@ -21,11 +21,11 @@ class UserApplicationLabError(ValueError):
+ 
+ 
+ class UserSelectedApplicationAdapter:
+-    def __init__(self, tasks, editor, fixture: dict, *, isolated_root, database_path, plan_adapter=None):
++    def __init__(self, tasks, editor, fixture: dict | None, *, isolated_root, database_path, plan_adapter=None):
+         self._tasks = tasks
+         self._store = tasks.store
+         self._editor = editor
+-        self._fixture = fixture
++        self._fixture = fixture if isinstance(fixture, dict) else None
+         self._root = Path(isolated_root).resolve(strict=True)
+         self._database_path = Path(database_path)
+         self._plan = plan_adapter
+@@ -384,11 +384,21 @@ class UserSelectedApplicationAdapter:
+                 raise UserApplicationLabError("只接受用户明确选择的绝对路径 .exe 文件。")
+             if not self._is_local_path(source):
+                 raise UserApplicationLabError("拒绝网络、设备或非本机路径；没有读取目标内容。")
+-            if source.is_symlink():
+-                raise UserApplicationLabError("拒绝符号链接目标；请直接选择本机 .exe 文件。")
++            # Inspect the original spelling before any canonicalization. This
++            # rejects a Junction or other reparse point in an ancestor, not
++            # just a reparse point on the selected executable itself.
++            from super_brain.file_operations import _assert_no_reparse_components
++            try:
++                _assert_no_reparse_components(Path(os.path.abspath(source)))
++            except Exception as exc:
++                raise UserApplicationLabError(
++                    "所选应用路径包含符号链接或重解析点；拒绝登记。"
++                ) from exc
+             path, canonical, identity = inspect_executable(source)
+-            if path.is_symlink():
+-                raise UserApplicationLabError("拒绝解析到符号链接的目标。")
++            try:
++                _assert_no_reparse_components(Path(os.path.abspath(path)))
++            except Exception as exc:
++                raise UserApplicationLabError("解析后的应用路径包含重解析点；拒绝登记。") from exc
+             attributes = getattr(path.stat(), "st_file_attributes", 0)
+             if attributes & getattr(__import__("stat"), "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
+                 raise UserApplicationLabError("拒绝重解析点目标。")
+@@ -552,16 +562,17 @@ class UserSelectedApplicationAdapter:
+                         (target_id, self._canonical, str(self._selected_path),
+                          json.dumps(self._identity, sort_keys=True)),
+                     )
+-                self._fixture.update({
+-                    "user_selected": True,
+-                    "workspace_id": str(self._fixture["workspace_id"]),
+-                    "target_id": target_id,
+-                    "executable_path": str(self._selected_path),
+-                    "canonical_path": self._canonical,
+-                    "file_identity_json": json.dumps(self._identity, sort_keys=True),
+-                    "sha256": self._sha256,
+-                    "root": self._root,
+-                })
++                if self._fixture is not None:
++                    self._fixture.update({
++                        "user_selected": True,
++                        "workspace_id": str(self._fixture["workspace_id"]),
++                        "target_id": target_id,
++                        "executable_path": str(self._selected_path),
++                        "canonical_path": self._canonical,
++                        "file_identity_json": json.dumps(self._identity, sort_keys=True),
++                        "sha256": self._sha256,
++                        "root": self._root,
++                    })
+                 self._status = "V1 已登记并独立回读；权限当前为未授权。请将此目标加入工作空间并保存。"
+                 return True
+             except Exception as exc:
+@@ -864,7 +875,7 @@ class UserSelectedApplicationAdapter:
+         return True
+ 
+     def _assert_fixture_binding(self):
+-        if (self._editor is None or self._editor.saved is None
++        if (self._fixture is None or self._editor is None or self._editor.saved is None
+                 or self._editor.selected_workspace_id != self._fixture.get("workspace_id")
+                 or self._editor.dirty or self._editor.stale):
+             raise UserApplicationLabError("当前不是已保存且无草稿的专用隔离工作空间。")
+@@ -952,13 +963,14 @@ class UserSelectedApplicationAdapter:
+                         (int(target_id), self._canonical, str(self._selected_path),
+                          json.dumps(self._identity, sort_keys=True)),
+                     )
+-                self._fixture.update({
+-                    "user_selected": True, "target_id": int(target_id),
+-                    "executable_path": str(self._selected_path),
+-                    "canonical_path": self._canonical,
+-                    "file_identity_json": json.dumps(self._identity, sort_keys=True),
+-                    "sha256": self._sha256, "root": self._root,
+-                })
++                if self._fixture is not None:
++                    self._fixture.update({
++                        "user_selected": True, "target_id": int(target_id),
++                        "executable_path": str(self._selected_path),
++                        "canonical_path": self._canonical,
++                        "file_identity_json": json.dumps(self._identity, sort_keys=True),
++                        "sha256": self._sha256, "root": self._root,
++                    })
+             self._unresolved = False
+             self._unknown_operation = ""
+             if target_id is not None:
+diff --git a/v2/app/domain/workspace_associations.py b/v2/app/domain/workspace_associations.py
+index a14e58a..e000d50 100644
+--- a/v2/app/domain/workspace_associations.py
++++ b/v2/app/domain/workspace_associations.py
+@@ -385,6 +385,86 @@ class WorkspaceAssociationBridge(QObject):
+             "operations": operations, "message": self._status,
+         }
+ 
++    @Slot(str, str, result="QVariantMap")
++    def prepareShortcut(self, command_id: str, expected_workspace_id: str) -> dict[str, Any]:
++        """Resolve one saved shortcut to an audited page route, never an action token."""
++        command_id = str(command_id or "")
++        workspace_id = str(expected_workspace_id or "")
++        if (not self.enabled or not self.core or not self.command_navigation
++                or not workspace_id or str(self.core.selectedId) != workspace_id
++                or str(self.core.editor.selected_workspace_id or "") != workspace_id):
++            self._status = "工作空间已切换或当前不可用；没有打开快捷入口。"
++            self.changed.emit()
++            return {"success": False, "message": self._status}
++        try:
++            snapshot = self.core.editor.repository.get_workspace(workspace_id)
++            data, status = self.store.load(workspace_id)
++            command_service = getattr(self.command_navigation, "commands", None)
++            latest = command_service.get(command_id, refresh=True) if command_service else None
++        except Exception:
++            snapshot, data, status, latest = None, self.store.empty(), "unreadable", None
++        if (snapshot is None or snapshot.workspace_id != workspace_id
++                or status not in {"missing", "loaded"}
++                or not any(row.get("command_id") == command_id for row in data["shortcuts"])):
++            self._status = "快捷入口或工作空间关联已失效；没有导航。"
++            self.changed.emit()
++            return {"success": False, "message": self._status}
++        if latest is None or not latest.enabled or latest.action not in _SHORTCUT_ACTIONS:
++            self._status = "快捷入口已失效或受限；没有导航。"
++            self.changed.emit()
++            return {"success": False, "message": self._status}
++
++        target_type = str(latest.target_type or "")
++        target_id = str(latest.target_id or "")
++        route = ""
++        section = ""
++        try:
++            mapped = self.command_navigation._map_command(latest)
++            if latest.action == "ui_feature" and target_type == "ui_feature":
++                route = str(mapped.feature_route or "")
++                section = str(mapped.feature_section or "")
++                from domain.ui_feature_commands import ALLOWED_ROUTES
++                if not route or route not in ALLOWED_ROUTES:
++                    raise ValueError("feature route outside the reviewed catalog")
++            elif (latest.action, target_type) in {
++                ("application", "application"),
++                ("directory", "directory"),
++                ("workflow", "workflow"),
++            }:
++                routes = {
++                    "application": "workspace",
++                    "directory": "files",
++                    "workflow": "workflow-center",
++                }
++                checked, reason = self.command_navigation.validate_dynamic_target(mapped)
++                if checked is None:
++                    raise ValueError(reason or "dynamic target is not available")
++                route = routes[target_type]
++                target_id = str(checked.target_id or "")
++            elif latest.action == "workspace" and target_type == "workspace" and target_id:
++                if (mapped.version is None or latest.target_version != mapped.version
++                        or snapshot is None):
++                    raise ValueError("workspace target version is unavailable")
++                target = self.core.editor.repository.get_workspace(target_id)
++                if target is None or target.version != mapped.version or not target.enabled:
++                    raise ValueError("workspace target identity or version changed")
++                route = "workspace"
++            else:
++                raise ValueError("shortcut action/target pair is not a reviewed navigation route")
++        except Exception:
++            self._status = "快捷入口的页面或对象身份无法核验；没有导航或执行。"
++            self.changed.emit()
++            return {"success": False, "message": self._status}
++
++        self._status = "已核验快捷入口；只会定位到对应页面，不会启动、授权或执行。"
++        self.changed.emit()
++        return {
++            "success": True, "workspace_id": workspace_id,
++            "command_id": command_id, "route": route, "section": section,
++            "target_id": target_id, "target_type": target_type,
++            "label": str(latest.name or "快捷入口")[:96], "message": self._status,
++        }
++
+     def _mutate(self, section: str, item: dict[str, Any], *, remove=False) -> bool:
+         if not self.enabled or not self.core.selectedId or section not in {
+             "favorites", "clipboard_presets", "shortcuts",
+diff --git a/v2/app/file_search_bridge.py b/v2/app/file_search_bridge.py
+index 2165b5e..42ecef4 100644
+--- a/v2/app/file_search_bridge.py
++++ b/v2/app/file_search_bridge.py
+@@ -208,6 +208,30 @@ class FileSearchBridge(QObject):
+     def truncated(self) -> bool:
+         return bool(self.adapter and self.adapter.truncated)
+ 
++    @Property("QVariantList", notify=changed)
++    def organizationPlan(self) -> list[dict[str, object]]:
++        return list(self.adapter.organization_plan) if self.adapter is not None else []
++
++    @Property(str, notify=changed)
++    def organizationPlanState(self) -> str:
++        return self.adapter.organization_plan_state if self.adapter is not None else "disabled"
++
++    @Property(str, notify=changed)
++    def organizationPlanStatus(self) -> str:
++        return self.adapter.organization_plan_status if self.adapter is not None else "当前模式未接入文件整理规划。"
++
++    @Property(bool, notify=changed)
++    def hasOrganizationPlan(self) -> bool:
++        return bool(self.adapter and self.adapter.has_organization_plan)
++
++    @Property(bool, notify=changed)
++    def canPrepareOrganizationPlan(self) -> bool:
++        return bool(self.adapter and self.adapter.can_prepare_organization_plan)
++
++    @Property(bool, notify=changed)
++    def canCancelOrganizationPlan(self) -> bool:
++        return bool(self.adapter and self.adapter.can_cancel_organization_plan)
++
+     @Slot()
+     def refreshDirectories(self) -> None:
+         if self.adapter is not None:
+@@ -268,6 +292,27 @@ class FileSearchBridge(QObject):
+         self.changed.emit()
+         return result
+ 
++    @Slot(result=bool)
++    def prepareOrganizationPlan(self) -> bool:
++        result = bool(self.adapter and self.adapter.prepare_organization_plan())
++        self.changed.emit()
++        self._start_polling_if_needed()
++        return result
++
++    @Slot()
++    def cancelOrganizationPlan(self) -> None:
++        if self.adapter is not None:
++            self.adapter.cancel_organization_plan()
++            self.changed.emit()
++            self._start_polling_if_needed()
++
++    @Slot(str, bool, result=bool)
++    def setOrganizationPlanItemIncluded(self, item_id: str, included: bool) -> bool:
++        result = bool(self.adapter and self.adapter.toggle_organization_plan_item(item_id, included))
++        self.changed.emit()
++        self._start_polling_if_needed()
++        return result
++
+     @Slot(int)
+     def selectDirectory(self, selection_index: int) -> None:
+         if self.adapter is not None:
+@@ -382,8 +427,12 @@ class FileSearchBridge(QObject):
+             return
+         self.adapter.poll()
+         self.changed.emit()
+-        if not self.adapter.busy:
++        if not self.adapter.busy and self.adapter.has_organization_plan:
++            self._timer.setInterval(1000)
++        elif not self.adapter.busy:
+             self._timer.stop()
++        else:
++            self._timer.setInterval(80)
+ 
+     @Slot()
+     def _on_shell_changed(self) -> None:
+@@ -395,5 +444,9 @@ class FileSearchBridge(QObject):
+             self._start_polling_if_needed()
+ 
+     def _start_polling_if_needed(self) -> None:
+-        if self.adapter is not None and not self._closed and self.adapter.busy and not self._timer.isActive():
+-            self._timer.start()
++        if self.adapter is None or self._closed:
++            return
++        if self.adapter.busy or self.adapter.has_organization_plan:
++            self._timer.setInterval(80 if self.adapter.busy else 1000)
++            if not self._timer.isActive():
++                self._timer.start()
+diff --git a/v2/app/main.py b/v2/app/main.py
+index dba0dea..90ee635 100644
+--- a/v2/app/main.py
++++ b/v2/app/main.py
+@@ -695,17 +695,21 @@ def main() -> int:
+         plan_preview.set_coordinator(workspace_coordinator)
+ 
+     user_application_adapter = None
+-    if options.dev_workspace_user_app_lab:
++    # Application registration is a supported product capability as well as
++    # an explicitly isolated lab capability. Keep the product path independent
++    # of the dev switch and never bind the product adapter to a lab fixture.
++    user_application_enabled = bool(product_mode or options.dev_workspace_user_app_lab)
++    if user_application_enabled:
+         from domain.user_application_workspace_lab import UserSelectedApplicationAdapter
+         try:
+             user_application_adapter = UserSelectedApplicationAdapter(
+                 workspace_core.tasks, workspace_core.editor,
+-                workspace_core._user_application_fixture,
++                None if product_mode else workspace_core._user_application_fixture,
+                 isolated_root=workspace_core.isolated_root,
+                 database_path=workspace_core.isolated_database_path,
+                 plan_adapter=plan_adapter,
+             )
+-            if options.dev_app_workspace_persistent:
++            if product_mode or options.dev_app_workspace_persistent:
+                 user_application_adapter.restore_registered_targets()
+             workspace_core._user_application_adapter = user_application_adapter
+             workspace_core.register_resource_closer(user_application_adapter.close)
+diff --git a/v2/app/qml/App.qml b/v2/app/qml/App.qml
+index 95e02b5..7a12350 100644
+--- a/v2/app/qml/App.qml
++++ b/v2/app/qml/App.qml
+@@ -334,7 +334,8 @@ ApplicationWindow {
+             } else {
+                 Qt.callLater(function() {
+                     window.openQuickCommandTarget(
+-                        quickTarget.route, quickTarget.targetId, quickTarget.targetType, quickTarget.label)
++                        quickTarget.route, quickTarget.targetId, quickTarget.targetType,
++                        quickTarget.label, quickTarget.shortcutContext)
+                 })
+             }
+         } else if (commandNavigationBridge && commandNavigationBridge.blockedNavigationAction.length > 0) {
+@@ -425,16 +426,19 @@ ApplicationWindow {
+             scenarioInsight.setDraftDirty(false)
+     }
+ 
+-    function openCoordinationTarget(route, targetId, targetType, runId, section) {
+-        const allowedRoutes = ["device", "files", "apps", "workspace", "running-windows",
++    function openCoordinationTarget(route, targetId, targetType, runId, section, shortcutContext) {
++        const allowedRoutes = ["home", "device", "files", "apps", "workspace", "running-windows",
+                               "skills-catalog", "automation", "workflow-center", "coordination",
+                               "commands", "clipboard", "personal-knowledge", "personal-skills",
+                               "favorites", "settings"]
+         if (allowedRoutes.indexOf(route) < 0)
+             return false
++        if (shortcutContext && !workspaceShortcutStillValid(shortcutContext))
++            return false
+         pendingCoordinationTarget = {
+             route: route, targetId: targetId, targetType: targetType,
+-            runId: runId, section: section
++            runId: runId, section: section, shortcutContext: shortcutContext || null,
++            commandNavigation: false
+         }
+         const previous = shell.currentPage
+         if (!requestNavigate(route))
+@@ -444,10 +448,12 @@ ApplicationWindow {
+         return true
+     }
+ 
+-    function openQuickCommandTarget(route, targetId, targetType, label) {
++    function openQuickCommandTarget(route, targetId, targetType, label, shortcutContext) {
+         const allowedRoutes = ["workspace", "files", "workflow-center"]
+         if (allowedRoutes.indexOf(route) < 0)
+             return false
++        if (shortcutContext && !workspaceShortcutStillValid(shortcutContext))
++            return false
+         // ShellBridge does not run leave guards for a no-op same-page route.
+         // Refuse an in-page retarget while that page owns unresolved user state;
+         // the user can save/discard/recheck and confirm the command again.
+@@ -458,7 +464,7 @@ ApplicationWindow {
+                 pendingWorkspaceClose = false
+                 pendingWorkspaceQuickCommandTarget = {
+                     route: route, targetId: String(targetId), targetType: targetType,
+-                    label: String(label || "")
++                    label: String(label || ""), shortcutContext: shortcutContext || null
+                 }
+                 workspaceDraftDecisionStatus = ""
+                 workspaceDraftNavigation.open()
+@@ -477,7 +483,8 @@ ApplicationWindow {
+         }
+         pendingCoordinationTarget = {
+             route: route, targetId: String(targetId), targetType: targetType,
+-            runId: "", section: "", commandNavigation: true, commandLabel: String(label || "")
++            runId: "", section: "", commandNavigation: !shortcutContext,
++            commandLabel: String(label || ""), shortcutContext: shortcutContext || null
+         }
+         const previous = shell.currentPage
+         if (!requestNavigate(route)) {
+@@ -496,6 +503,10 @@ ApplicationWindow {
+         const target = pendingCoordinationTarget
+         if (!target || target.route !== shell.currentPage)
+             return false
++        if (target.shortcutContext && !workspaceShortcutStillValid(target.shortcutContext)) {
++            pendingCoordinationTarget = null
++            return false
++        }
+         pendingCoordinationTarget = null
+         if (target.section && pageLoader.item) {
+             if (pageLoader.item.selectSection)
+@@ -503,39 +514,38 @@ ApplicationWindow {
+             else if (target.route === "settings" && pageLoader.item.selectCategory)
+                 pageLoader.item.selectCategory(target.section)
+         }
++        var located = false
+         if (target.targetType === "workspace" && target.targetId.length > 0) {
+             workspaceCoreState.refreshWorkspaces()
+-            workspaceCoreState.selectWorkspace(target.targetId)
++            located = workspaceCoreState.selectWorkspace(target.targetId)
+         } else if (target.route === "workflow-center") {
+-            if (workflowCenterState.refresh)
+-                workflowCenterState.refresh()
++            located = Boolean(workflowCenterState.refresh && workflowCenterState.refresh())
+             if (target.runId.length > 0)
+-                workflowCenterState.selectRun(target.runId)
++                located = located && workflowCenterState.selectRun(target.runId)
+             else if (target.targetId.length > 0)
+-                workflowCenterState.selectWorkflow(target.targetId)
++                located = located && workflowCenterState.selectWorkflow(target.targetId)
+         } else if (target.route === "automation") {
+             if (automationRulesState.refreshRules)
+-                automationRulesState.refreshRules()
++                located = Boolean(automationRulesState.refreshRules())
+             if (target.runId.length > 0)
+-                automationRulesState.selectRun(target.runId)
++                located = located && automationRulesState.selectRun(target.runId)
+             else if (target.targetId.length > 0)
+-                automationRulesState.selectRule(target.targetId)
++                located = located && automationRulesState.selectRule(target.targetId)
++        }
++        if (target.targetType === "application") {
++            located = Boolean(typeof workspaceUserApplication !== "undefined"
++                && workspaceUserApplication
++                && workspaceUserApplication.selectRegisteredTarget(Number(target.targetId)))
++        } else if (target.targetType === "directory") {
++            located = Boolean(typeof fileSearch !== "undefined" && fileSearch
++                && fileSearch.selectRegisteredDirectoryByV1Id(String(target.targetId)))
++        } else if (target.targetType === "workflow" && target.route !== "workflow-center") {
++            located = Boolean(typeof workflowCenterState !== "undefined" && workflowCenterState
++                && workflowCenterState.refresh && workflowCenterState.refresh())
++            if (located && workflowCenterState.selectWorkflow)
++                located = workflowCenterState.selectWorkflow(target.targetId)
+         }
+         if (target.commandNavigation) {
+-            var located = false
+-            if (target.targetType === "application") {
+-                located = typeof workspaceUserApplication !== "undefined"
+-                    && workspaceUserApplication
+-                    && workspaceUserApplication.selectRegisteredTarget(Number(target.targetId))
+-            } else if (target.targetType === "directory") {
+-                located = typeof fileSearch !== "undefined" && fileSearch
+-                    && fileSearch.selectRegisteredDirectoryByV1Id(String(target.targetId))
+-            } else if (target.targetType === "workflow") {
+-                located = typeof workflowCenterState !== "undefined" && workflowCenterState
+-                    && workflowCenterState.refresh && workflowCenterState.refresh()
+-                if (located && workflowCenterState.selectWorkflow)
+-                    located = workflowCenterState.selectWorkflow(target.targetId)
+-            }
+             if (typeof commandNavigationBridge !== "undefined" && commandNavigationBridge)
+                 commandNavigationBridge.completeTargetNavigation(true, Boolean(located), target.commandLabel)
+         }
+@@ -623,6 +633,45 @@ ApplicationWindow {
+         return true
+     }
+ 
++    function openWorkspaceShortcut(commandId, workspaceId) {
++        if (typeof workspaceAssociations === "undefined" || !workspaceAssociations)
++            return false
++        const prepared = workspaceAssociations.prepareShortcut(
++            String(commandId), String(workspaceId))
++        if (!prepared || !prepared.success)
++            return false
++        const route = String(prepared.route || "")
++        const section = String(prepared.section || "")
++        const targetType = String(prepared.target_type || "")
++        const targetId = String(prepared.target_id || "")
++        const label = String(prepared.label || "快捷入口")
++        const shortcutContext = {
++            commandId: String(prepared.command_id || commandId),
++            workspaceId: String(prepared.workspace_id || workspaceId),
++            route: route, section: section,
++            targetId: targetId, targetType: targetType
++        }
++        if (targetType === "ui_feature") {
++            return openCoordinationTarget(route, "", "ui_feature", "", section, shortcutContext)
++        }
++        if (["application", "directory", "workflow", "workspace"].indexOf(targetType) < 0)
++            return false
++        return openQuickCommandTarget(route, targetId, targetType, label, shortcutContext)
++    }
++
++    function workspaceShortcutStillValid(context) {
++        if (!context || typeof workspaceAssociations === "undefined" || !workspaceAssociations
++                || !workspaceAssociations.prepareShortcut)
++            return false
++        const latest = workspaceAssociations.prepareShortcut(
++            String(context.commandId || ""), String(context.workspaceId || ""))
++        return Boolean(latest && latest.success
++            && String(latest.route || "") === String(context.route || "")
++            && String(latest.section || "") === String(context.section || "")
++            && String(latest.target_id || "") === String(context.targetId || "")
++            && String(latest.target_type || "") === String(context.targetType || ""))
++    }
++
+     function requestPageSection(route, section) {
+         if (shell.currentPage === route) {
+             const current = pageLoader.item
+@@ -1783,6 +1832,9 @@ ApplicationWindow {
+         onApplyAssociatedClipboardPreset: function(presetId, workspaceId) {
+             window.openWorkspaceClipboardPreset(presetId, workspaceId)
+         }
++        onOpenAssociatedShortcut: function(commandId, workspaceId) {
++            window.openWorkspaceShortcut(commandId, workspaceId)
++        }
+     } }
+     Component { id: filesComponent; FilesPage {} }
+     Component { id: settingsComponent; SettingsPage {} }
+diff --git a/v2/app/qml/pages/AppsPage.qml b/v2/app/qml/pages/AppsPage.qml
+index a985e89..afb9daa 100644
+--- a/v2/app/qml/pages/AppsPage.qml
++++ b/v2/app/qml/pages/AppsPage.qml
+@@ -129,6 +129,10 @@ Item {
+                 Layout.alignment: Qt.AlignTop
+                 visible: root.userApplicationBridge.enabled
+                 Layout.fillWidth: true
++                Layout.minimumWidth: 0
++                Layout.preferredWidth: pageScroll.availableWidth >= root.appTwoColumnBreakpoint
++                    ? Math.max(0, (pageColumn.width - pageColumn.columnSpacing) / 2)
++                    : pageColumn.width
+                 title: "已登记的本机应用"
+                 subtitle: "每个目标都会重新核对文件身份和当前授权。单独启动或通过工作空间启动，均须分别预览并逐次确认。"
+ 
+@@ -209,7 +213,8 @@ Item {
+                                 Label {
+                                     text: modelData.authorized
+                                         ? "已获得应用启动授权；仍需在每次启动前确认。"
+-                                        : (modelData.reason || "当前不可启动；请重新核验。")
++                                        : ProductText.statusMessage(
++                                            modelData.reason || "当前不可启动；请重新核验。")
+                                     color: modelData.authorized
+                                         ? Theme.Palette.dataSecondary : Theme.Palette.warningText
+                                     font.pixelSize: 10
+@@ -243,6 +248,10 @@ Item {
+                 Layout.alignment: Qt.AlignTop
+                 visible: root.userApplicationBridge.enabled
+                 Layout.fillWidth: true
++                Layout.minimumWidth: 0
++                Layout.preferredWidth: pageScroll.availableWidth >= root.appTwoColumnBreakpoint
++                    ? Math.max(0, (pageColumn.width - pageColumn.columnSpacing) / 2)
++                    : pageColumn.width
+                 title: "单应用独立启动"
+                 subtitle: "登记、授权与启动分别核对；完成授权后，当前启动仍需预览并确认。"
+ 
+diff --git a/v2/app/qml/pages/FilesPage.qml b/v2/app/qml/pages/FilesPage.qml
+index 6eddbdb..d300784 100644
+--- a/v2/app/qml/pages/FilesPage.qml
++++ b/v2/app/qml/pages/FilesPage.qml
+@@ -514,6 +514,113 @@ Item {
+                 }
+             }
+ 
++            SectionCard {
++                objectName: "fileOrganizationPlanCard"
++                Layout.fillWidth: true
++                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
++                visible: fileSearch.persistentMode
++                title: "文件整理规划"
++                subtitle: "只根据当前已授权搜索结果，核对按扩展名归类的目标位置；规划只保留在本次会话。"
++
++                Label {
++                    objectName: "fileOrganizationPlanSafetyNotice"
++                    text: "这是只读规划，不会移动、复制、创建、删除或修改文件，也不会创建执行任务。目录授权或搜索结果变化后，规划会清除；生成后 5 分钟失效。"
++                    color: Theme.Palette.warningText
++                    font.pixelSize: 11
++                    wrapMode: Text.Wrap
++                    Layout.fillWidth: true
++                }
++
++                RowLayout {
++                    Layout.fillWidth: true
++                    ZDButton {
++                        objectName: "prepareFileOrganizationPlanButton"
++                        text: fileSearch.hasOrganizationPlan ? "重新核对规划" : "生成只读规划"
++                        enabled: fileSearch.canPrepareOrganizationPlan
++                        onClicked: fileSearch.prepareOrganizationPlan()
++                    }
++                    ZDButton {
++                        objectName: "cancelFileOrganizationPlanButton"
++                        visible: fileSearch.canCancelOrganizationPlan
++                        text: "取消本次规划"
++                        enabled: fileSearch.organizationPlanState !== "cancelling"
++                        onClicked: fileSearch.cancelOrganizationPlan()
++                    }
++                    Item { Layout.fillWidth: true }
++                    Label {
++                        text: fileSearch.organizationPlan.length > 0
++                            ? "规划项目 " + fileSearch.organizationPlan.length
++                            : "仅检查当前结果中已采纳的项目"
++                        color: Theme.Palette.textSubtle
++                        font.pixelSize: 10
++                        wrapMode: Text.Wrap
++                    }
++                }
++
++                Label {
++                    objectName: "fileOrganizationPlanStatus"
++                    text: fileSearch.organizationPlanStatus
++                    color: fileSearch.organizationPlanState === "ready"
++                        ? Theme.Palette.dataSecondary : Theme.Palette.warningText
++                    font.pixelSize: 11
++                    wrapMode: Text.Wrap
++                    Layout.fillWidth: true
++                }
++
++                Repeater {
++                    objectName: "fileOrganizationPlanRows"
++                    model: fileSearch.organizationPlan
++                    delegate: Rectangle {
++                        required property var modelData
++                        Layout.fillWidth: true
++                        implicitHeight: planRow.implicitHeight + 16
++                        radius: 8
++                        color: Theme.Palette.surfaceSoft
++                        border.color: Theme.Palette.borderSubtle
++                        RowLayout {
++                            id: planRow
++                            anchors.fill: parent
++                            anchors.margins: 8
++                            spacing: 10
++                            ColumnLayout {
++                                Layout.fillWidth: true
++                                spacing: 3
++                                Label {
++                                    text: modelData.source + "  →  " + modelData.target
++                                    color: Theme.Palette.textPrimary
++                                    font.pixelSize: 11
++                                    wrapMode: Text.Wrap
++                                    Layout.fillWidth: true
++                                }
++                                Label {
++                                    text: modelData.basis
++                                    color: Theme.Palette.textMuted
++                                    font.pixelSize: 10
++                                    wrapMode: Text.Wrap
++                                    Layout.fillWidth: true
++                                }
++                                Label {
++                                    text: modelData.state_label + " · " + modelData.message
++                                    color: modelData.state === "ready"
++                                        ? Theme.Palette.dataSecondary : Theme.Palette.warningText
++                                    font.pixelSize: 10
++                                    wrapMode: Text.Wrap
++                                    Layout.fillWidth: true
++                                }
++                            }
++                            ZDCheckBox {
++                                objectName: "fileOrganizationPlanInclude_" + modelData.item_id
++                                text: "纳入规划"
++                                checked: modelData.included
++                                enabled: fileSearch.organizationPlanState === "ready" && modelData.editable
++                                onToggled: fileSearch.setOrganizationPlanItemIncluded(
++                                    modelData.item_id, checked)
++                            }
++                        }
++                    }
++                }
++            }
++
+             SectionCard {
+                 objectName: "fileRenamePreviewCard"
+                 Layout.fillWidth: true
+diff --git a/v2/app/qml/pages/WorkspaceCorePage.qml b/v2/app/qml/pages/WorkspaceCorePage.qml
+index ed43784..f95a04a 100644
+--- a/v2/app/qml/pages/WorkspaceCorePage.qml
++++ b/v2/app/qml/pages/WorkspaceCorePage.qml
+@@ -11,6 +11,7 @@ Item {
+     objectName: "workspaceCorePage"
+     signal openAssociatedFavorite(string route, string kind, string token)
+     signal applyAssociatedClipboardPreset(string presetId, string workspaceId)
++    signal openAssociatedShortcut(string commandId, string workspaceId)
+     readonly property bool productSession: typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
+     property string historyWorkspaceId: ""
+     property string executionConfirmToken: ""
+@@ -49,6 +50,7 @@ Item {
+         ? workspaceAssociations : ({ enabled: false, status: "当前模式未接入工作空间关联保存。",
+              associations: [], favoriteOptions: [], shortcutOptions: [], selectedWorkspaceId: "",
+              prepareClipboardPreset: function() { return {success: false} },
++             prepareShortcut: function() { return {success: false} },
+              associateFavorite: function() { return false }, disassociateFavorite: function() { return false },
+              associateClipboardPreset: function() { return false }, removeClipboardPreset: function() { return false },
+              associateShortcut: function() { return false }, removeShortcut: function() { return false } })
+@@ -740,13 +742,19 @@ Item {
+                                     objectName: "openWorkspaceAssociation_" + modelData.kind
+                                         + "_" + modelData.reference_id
+                                     visible: modelData.kind === "favorite"
+-                                    text: "打开收藏"
+-                                    enabled: modelData.available
+-                                        && String(modelData.favorite_token || "").length > 0
+-                                    onClicked: root.openAssociatedFavorite(
+-                                        modelData.favorite_route,
+-                                        modelData.reference_kind,
+-                                        modelData.favorite_token)
++                                        || modelData.kind === "shortcut"
++                                    text: modelData.kind === "shortcut" ? "打开入口" : "打开收藏"
++                                    enabled: modelData.available && root.associationBridge.enabled
++                                        && (modelData.kind === "shortcut"
++                                            || String(modelData.favorite_token || "").length > 0)
++                                    onClicked: {
++                                        if (modelData.kind === "shortcut")
++                                            root.openAssociatedShortcut(modelData.reference_id,
++                                                root.associationBridge.selectedWorkspaceId)
++                                        else
++                                            root.openAssociatedFavorite(modelData.favorite_route,
++                                                modelData.reference_kind, modelData.favorite_token)
++                                    }
+                                 }
+                                 ZDButton {
+                                     objectName: "useWorkspaceClipboardPreset_" + modelData.reference_id

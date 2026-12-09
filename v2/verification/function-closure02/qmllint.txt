@@ -1,0 +1,2492 @@
+Warning: v2/app/qml/App.qml:36:76: Unqualified access [unqualified]
+    readonly property bool shellAvailable: typeof shell !== "undefined" && shell !== null
+                                                                           ^^^^^
+Warning: v2/app/qml/App.qml:37:69: Unqualified access [unqualified]
+    readonly property bool productSession: window.shellAvailable && shell.sessionMode === "product"
+                                                                    ^^^^^
+Warning: v2/app/qml/App.qml:39:63: Unqualified access [unqualified]
+        !window.closingAfterGuards && window.shellAvailable ? shell.currentPage : ""
+                                                              ^^^^^
+Warning: v2/app/qml/App.qml:41:63: Unqualified access [unqualified]
+        !window.closingAfterGuards && window.shellAvailable ? shell.modeLabel : ""
+                                                              ^^^^^
+Warning: v2/app/qml/App.qml:43:63: Unqualified access [unqualified]
+        !window.closingAfterGuards && window.shellAvailable ? shell.sessionMode : "unavailable"
+                                                              ^^^^^
+Warning: v2/app/qml/App.qml:45:63: Unqualified access [unqualified]
+        !window.closingAfterGuards && window.shellAvailable ? shell.sidebarModeNotice : ""
+                                                              ^^^^^
+Warning: v2/app/qml/App.qml:48:47: Unqualified access [unqualified]
+        (typeof commandNav !== "undefined" && commandNav !== null) ? commandNav : null
+                                              ^^^^^^^^^^
+Warning: v2/app/qml/App.qml:63:50: Unqualified access [unqualified]
+        (typeof workspaceCore !== "undefined" && workspaceCore !== null) ? workspaceCore : ({
+                                                 ^^^^^^^^^^^^^
+Info: Did you mean "workspaceCoreState"?
+        (typeof workspaceCore !== "undefined" && workspaceCoreState !== null) ? workspaceCore : ({
+                                                 ^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:73:51: Unqualified access [unqualified]
+        (typeof workflowCenter !== "undefined" && workflowCenter !== null) ? workflowCenter : ({
+                                                  ^^^^^^^^^^^^^^
+Info: Did you mean "workflowCenterState"?
+        (typeof workflowCenter !== "undefined" && workflowCenterState !== null) ? workflowCenter : ({
+                                                  ^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:83:52: Unqualified access [unqualified]
+        (typeof automationRules !== "undefined" && automationRules !== null) ? automationRules : ({
+                                                   ^^^^^^^^^^^^^^^
+Info: Did you mean "automationRulesState"?
+        (typeof automationRules !== "undefined" && automationRulesState !== null) ? automationRules : ({
+                                                   ^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:94:78: Unqualified access [unqualified]
+    property var executionLabBridge: (typeof appExecution !== "undefined" && appExecution !== null) ? appExecution : null
+                                                                             ^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:95:83: Unqualified access [unqualified]
+    property var launchPreviewBridge: (typeof appLaunchPreview !== "undefined" && appLaunchPreview !== null) ? appLaunchPreview : null
+                                                                                  ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:96:81: Unqualified access [unqualified]
+    property var windowSwitchBridge: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null) ? windowSwitchLab : null
+                                                                                ^^^^^^^^^^^^^^^
+Info: Did you mean "windowSwitchBridge"?
+    property var windowSwitchBridge: (typeof windowSwitchLab !== "undefined" && windowSwitchBridge !== null) ? windowSwitchLab : null
+                                                                                ^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:97:80: Unqualified access [unqualified]
+    property var knowledgeBridge: (typeof personalKnowledge !== "undefined" && personalKnowledge !== null) ? personalKnowledge : null
+                                                                               ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:98:73: Unqualified access [unqualified]
+    property var skillBridge: (typeof personalSkills !== "undefined" && personalSkills !== null) ? personalSkills : null
+                                                                        ^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:101:90: Unqualified access [unqualified]
+    property var workspaceExecutionBridge: (typeof workspaceExecution !== "undefined" && workspaceExecution !== null) ? workspaceExecution : null
+                                                                                         ^^^^^^^^^^^^^^^^^^
+Info: Did you mean "workspaceExecutionBridge"?
+    property var workspaceExecutionBridge: (typeof workspaceExecution !== "undefined" && workspaceExecutionBridge !== null) ? workspaceExecution : null
+                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:103:60: Unqualified access [unqualified]
+        (typeof applicationDirectLaunch !== "undefined" && applicationDirectLaunch !== null)
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^
+Info: Did you mean "applicationDirectLaunchBridge"?
+        (typeof applicationDirectLaunch !== "undefined" && applicationDirectLaunchBridge !== null)
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:405:21: Unqualified access [unqualified]
+                || !scenarioInsight || !scenarioInsight.dirty)
+                    ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:423:26: Member "cancelScenario" not found on type "QObject" [missing-property]
+        if (page && page.cancelScenario)
+                         ^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:556:50: Unqualified access [unqualified]
+        if (pendingFavoriteToken.length === 0 || shell.currentPage !== pendingFavoriteRoute)
+                                                 ^^^^^
+Warning: v2/app/qml/App.qml:577:55: Unqualified access [unqualified]
+        if (typeof favoritesStore === "undefined" || !favoritesStore)
+                                                      ^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:599:25: Unqualified access [unqualified]
+        if (!pending || shell.currentPage !== "clipboard")
+                        ^^^^^
+Warning: v2/app/qml/App.qml:615:62: Unqualified access [unqualified]
+        if (typeof workspaceAssociations === "undefined" || !workspaceAssociations)
+                                                             ^^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:637:62: Unqualified access [unqualified]
+        if (typeof workspaceAssociations === "undefined" || !workspaceAssociations)
+                                                             ^^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:663:74: Unqualified access [unqualified]
+        if (!context || typeof workspaceAssociations === "undefined" || !workspaceAssociations
+                                                                         ^^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:676:13: Unqualified access [unqualified]
+        if (shell.currentPage === route) {
+            ^^^^^
+Warning: v2/app/qml/App.qml:695:13: Unqualified access [unqualified]
+        if (shell.currentPage === "settings") {
+            ^^^^^
+Warning: v2/app/qml/App.qml:712:25: Unqualified access [unqualified]
+        const current = shell.currentPage
+                        ^^^^^
+Warning: v2/app/qml/App.qml:828:37: Member "cancelPendingForSafety" not found on type "QObject" [missing-property]
+        return Boolean(page && page.cancelPendingForSafety
+                                    ^^^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:913:24: Unqualified access [unqualified]
+        const active = shell.currentPage === "apps"
+                       ^^^^^
+Warning: v2/app/qml/App.qml:934:46: Unqualified access [unqualified]
+            windowSwitchBridge.setPageActive(shell.currentPage === "running-windows")
+                                             ^^^^^
+Warning: v2/app/qml/App.qml:958:13: Unqualified access [unqualified]
+        if (shell.currentPage !== "device" || !page || page.objectName !== "devicePage")
+            ^^^^^
+Warning: v2/app/qml/App.qml:165:51: Unqualified access [unqualified]
+        if (typeof preferences !== "undefined" && preferences) {
+                                                  ^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:848:17: Unqualified access [unqualified]
+        target: shell
+                ^^^^^
+Warning: v2/app/qml/App.qml:902:53: Unqualified access [unqualified]
+        target: typeof appCatalog !== "undefined" ? appCatalog : null
+                                                    ^^^^^^^^^^
+Warning: v2/app/qml/App.qml:905:17: Unqualified access [unqualified]
+            if (shell.currentPage === "apps" && typeof appLaunchPreview !== "undefined")
+                ^^^^^
+Warning: v2/app/qml/App.qml:1132:19: Unqualified access [unqualified]
+            text: workspaceExecutionBridge ? window.displayCloseGuardMessage(workspaceExecutionBridge.closePrompt)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+Info: workspaceExecutionBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+            text: window.workspaceExecutionBridge ? window.displayCloseGuardMessage(workspaceExecutionBridge.closePrompt)
+                  ^^^^^^^
+Warning: v2/app/qml/App.qml:1166:21: Unqualified access [unqualified]
+                    pendingKnowledgeRoute = ""
+                    ^^^^^^^^^^^^^^^^^^^^^
+Info: pendingKnowledgeRoute is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                    window.pendingKnowledgeRoute = ""
+                    ^^^^^^^
+Warning: v2/app/qml/App.qml:1175:23: Unqualified access [unqualified]
+                text: pendingKnowledgeClose ? "�����ݸ岢�ر�" : "�������뿪"
+                      ^^^^^^^^^^^^^^^^^^^^^
+Info: pendingKnowledgeClose is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                text: window.pendingKnowledgeClose ? "�����ݸ岢�ر�" : "�������뿪"
+                      ^^^^^^^
+Warning: v2/app/qml/App.qml:1268:26: Unqualified access [unqualified]
+                    if (!workflowBridge.cancelDraft())
+                         ^^^^^^^^^^^^^^
+Info: workflowBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                    if (!window.workflowBridge.cancelDraft())
+                         ^^^^^^^
+Warning: v2/app/qml/App.qml:1327:19: Unqualified access [unqualified]
+            text: workflowBridge ? window.displayCloseGuardMessage(workflowBridge.closePrompt)
+                  ^^^^^^^^^^^^^^
+Info: workflowBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+            text: window.workflowBridge ? window.displayCloseGuardMessage(workflowBridge.closePrompt)
+                  ^^^^^^^
+Warning: v2/app/qml/App.qml:1347:26: Unqualified access [unqualified]
+                    if (!workflowBridge.reviewUnresolved())
+                         ^^^^^^^^^^^^^^
+Info: workflowBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                    if (!window.workflowBridge.reviewUnresolved())
+                         ^^^^^^^
+Warning: v2/app/qml/App.qml:1367:19: Unqualified access [unqualified]
+            text: workflowBridge
+                  ^^^^^^^^^^^^^^
+Info: workflowBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+            text: window.workflowBridge
+                  ^^^^^^^
+Warning: v2/app/qml/App.qml:1379:26: Unqualified access [unqualified]
+                enabled: workflowBridge && workflowBridge.currentRunId.length > 0 && !workflowBridge.runnerBusy
+                         ^^^^^^^^^^^^^^
+Info: workflowBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                enabled: window.workflowBridge && workflowBridge.currentRunId.length > 0 && !workflowBridge.runnerBusy
+                         ^^^^^^^
+Warning: v2/app/qml/App.qml:1380:28: Unqualified access [unqualified]
+                onClicked: workflowBridge.cancelRun(workflowBridge.currentRunId)
+                           ^^^^^^^^^^^^^^
+Info: workflowBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                onClicked: window.workflowBridge.cancelRun(workflowBridge.currentRunId)
+                           ^^^^^^^
+Warning: v2/app/qml/App.qml:1385:26: Unqualified access [unqualified]
+                enabled: workflowBridge && !workflowBridge.hasActiveRun && !workflowBridge.unresolved
+                         ^^^^^^^^^^^^^^
+Info: workflowBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                enabled: window.workflowBridge && !workflowBridge.hasActiveRun && !workflowBridge.unresolved
+                         ^^^^^^^
+Warning: v2/app/qml/App.qml:1457:26: Unqualified access [unqualified]
+                    if (!workflowBridge.cancelDraft())
+                         ^^^^^^^^^^^^^^
+Info: workflowBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                    if (!window.workflowBridge.cancelDraft())
+                         ^^^^^^^
+Warning: v2/app/qml/App.qml:1543:25: Unqualified access [unqualified]
+                        closeAuthorizedByLab = true
+                        ^^^^^^^^^^^^^^^^^^^^
+Info: closeAuthorizedByLab is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                        window.closeAuthorizedByLab = true
+                        ^^^^^^^
+Warning: v2/app/qml/App.qml:1792:38: Member "selectSection" not found on type "QObject" [missing-property]
+                            if (item.selectSection)
+                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:1816:39: Unqualified access [unqualified]
+        onNavigate: function(route) { window.requestNavigate(route) }
+                                      ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1818:13: Unqualified access [unqualified]
+            window.openFavoriteTarget(route, kind, token)
+            ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1824:30: Unqualified access [unqualified]
+            sourceComponent: workspaceCoreState.enabled ? coreWorkspacePage : syntheticWorkspacePage
+                             ^^^^^^^^^^^^^^^^^^
+Info: workspaceCoreState is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+            sourceComponent: <id>.workspaceCoreState.enabled ? coreWorkspacePage : syntheticWorkspacePage
+                             ^^^^^
+Warning: v2/app/qml/App.qml:1830:13: Unqualified access [unqualified]
+            window.openFavoriteTarget(route, kind, token)
+            ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1833:13: Unqualified access [unqualified]
+            window.openWorkspaceClipboardPreset(presetId, workspaceId)
+            ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1836:13: Unqualified access [unqualified]
+            window.openWorkspaceShortcut(commandId, workspaceId)
+            ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1842:77: Unqualified access [unqualified]
+    Component { id: appsComponent; AppsPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+                                                                            ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1846:89: Unqualified access [unqualified]
+    Component { id: automationComponent; AutomationPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+                                                                                        ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1847:97: Unqualified access [unqualified]
+    Component { id: workflowCenterComponent; WorkflowCenterPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+                                                                                                ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1849:39: Unqualified access [unqualified]
+        onNavigate: function(route) { window.requestNavigate(route) }
+                                      ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1851:13: Unqualified access [unqualified]
+            window.openCoordinationTarget(route, targetId, targetType, runId, section)
+            ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1855:39: Unqualified access [unqualified]
+        onNavigate: function(route) { window.requestNavigate(route) }
+                                      ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1856:25: Unqualified access [unqualified]
+        onOpenCommands: window.openCommandPalette()
+                        ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1858:95: Unqualified access [unqualified]
+    Component { id: skillsCatalogComponent; SkillsCatalogPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+                                                                                              ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1859:87: Unqualified access [unqualified]
+    Component { id: clipboardComponent; ClipboardPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+                                                                                      ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1861:39: Unqualified access [unqualified]
+        onNavigate: function(route) { window.requestNavigate(route) }
+                                      ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1862:58: Unqualified access [unqualified]
+        onNavigateTarget: function(route, kind, token) { window.openFavoriteTarget(route, kind, token) }
+                                                         ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1865:42: Unqualified access [unqualified]
+        onOpenFeature: function(route) { window.requestNavigate(route) }
+                                         ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1866:58: Unqualified access [unqualified]
+        onOpenFeatureSection: function(route, section) { window.requestPageSection(route, section) }
+                                                         ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1867:54: Unqualified access [unqualified]
+        onOpenSettingsCategory: function(category) { window.requestSettingsCategory(category) }
+                                                     ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1868:23: Unqualified access [unqualified]
+        onOpenSkills: window.requestNavigate("personal-skills")
+                      ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1869:25: Unqualified access [unqualified]
+        onOpenCommands: window.openCommandPalette()
+                        ^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:1874:59: Unqualified access [unqualified]
+        sequences: (typeof preferences !== "undefined" && preferences
+                                                          ^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:1883:58: Unqualified access [unqualified]
+        sequence: (typeof preferences !== "undefined" && preferences)
+                                                         ^^^^^^^^^^^
+Warning: v2/app/qml/App.qml:1886:48: Unqualified access [unqualified]
+        enabled: !window.closingAfterGuards && commandNavigationBridge.paletteOpen
+                                               ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+        enabled: !window.closingAfterGuards && window.commandNavigationBridge.paletteOpen
+                                               ^^^^^^^
+Warning: v2/app/qml/App.qml:1887:22: Unqualified access [unqualified]
+        onActivated: commandNavigationBridge.closePalette()
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+        onActivated: window.commandNavigationBridge.closePalette()
+                     ^^^^^^^
+Warning: v2/app/qml/App.qml:1893:49: Unqualified access [unqualified]
+        enabled: !window.closingAfterGuards && !commandNavigationBridge.paletteOpen
+                                                ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+        enabled: !window.closingAfterGuards && !window.commandNavigationBridge.paletteOpen
+                                                ^^^^^^^
+Warning: v2/app/qml/App.qml:1900:59: Unqualified access [unqualified]
+        readonly property int visibleResultRows: Math.min(commandNavigationBridge.resultCount, 5)
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+        readonly property int visibleResultRows: Math.min(window.commandNavigationBridge.resultCount, 5)
+                                                          ^^^^^^^
+Warning: v2/app/qml/App.qml:1906:16: Unqualified access [unqualified]
+            + (commandNavigationBridge.resultCount > 0
+               ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+            + (window.commandNavigationBridge.resultCount > 0
+               ^^^^^^^
+Warning: v2/app/qml/App.qml:1912:48: Unqualified access [unqualified]
+        visible: !window.closingAfterGuards && commandNavigationBridge.paletteOpen
+                                               ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+        visible: !window.closingAfterGuards && window.commandNavigationBridge.paletteOpen
+                                               ^^^^^^^
+Warning: v2/app/qml/App.qml:1915:17: Unqualified access [unqualified]
+            if (commandNavigationBridge.enabled) {
+                ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+            if (window.commandNavigationBridge.enabled) {
+                ^^^^^^^
+Warning: v2/app/qml/App.qml:1942:30: Unqualified access [unqualified]
+                    enabled: commandNavigationBridge.enabled
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                    enabled: window.commandNavigationBridge.enabled
+                             ^^^^^^^
+Warning: v2/app/qml/App.qml:1943:27: Unqualified access [unqualified]
+                    text: commandNavigationBridge.query
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                    text: window.commandNavigationBridge.query
+                          ^^^^^^^
+Warning: v2/app/qml/App.qml:1946:35: Unqualified access [unqualified]
+                    onTextEdited: commandNavigationBridge.updateQuery(text)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                    onTextEdited: window.commandNavigationBridge.updateQuery(text)
+                                  ^^^^^^^
+Warning: v2/app/qml/App.qml:1948:30: Unqualified access [unqualified]
+                        if (!commandNavigationBridge.enabled)
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                        if (!window.commandNavigationBridge.enabled)
+                             ^^^^^^^
+Warning: v2/app/qml/App.qml:1977:32: Unqualified access [unqualified]
+                    onClicked: commandNavigationBridge.closePalette()
+                               ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                    onClicked: window.commandNavigationBridge.closePalette()
+                               ^^^^^^^
+Warning: v2/app/qml/App.qml:1984:23: Unqualified access [unqualified]
+                text: commandNavigationBridge.enabled
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                text: window.commandNavigationBridge.enabled
+                      ^^^^^^^
+Warning: v2/app/qml/App.qml:1995:26: Unqualified access [unqualified]
+                visible: commandNavigationBridge.enabled && commandNavigationBridge.catalogNotice.length > 0
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                visible: window.commandNavigationBridge.enabled && commandNavigationBridge.catalogNotice.length > 0
+                         ^^^^^^^
+Warning: v2/app/qml/App.qml:1996:49: Unqualified access [unqualified]
+                text: ProductText.statusMessage(commandNavigationBridge.catalogNotice)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                text: ProductText.statusMessage(window.commandNavigationBridge.catalogNotice)
+                                                ^^^^^^^
+Warning: v2/app/qml/App.qml:2007:26: Unqualified access [unqualified]
+                visible: commandNavigationBridge.enabled && commandNavigationBridge.resultCount === 0
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                visible: window.commandNavigationBridge.enabled && commandNavigationBridge.resultCount === 0
+                         ^^^^^^^
+Warning: v2/app/qml/App.qml:2012:27: Unqualified access [unqualified]
+                    text: commandNavigationBridge.enabled
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                    text: window.commandNavigationBridge.enabled
+                          ^^^^^^^
+Warning: v2/app/qml/App.qml:2026:26: Unqualified access [unqualified]
+                visible: commandNavigationBridge.resultCount > 0
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                visible: window.commandNavigationBridge.resultCount > 0
+                         ^^^^^^^
+Warning: v2/app/qml/App.qml:2032:24: Unqualified access [unqualified]
+                model: commandNavigationBridge.results
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                model: window.commandNavigationBridge.results
+                       ^^^^^^^
+Warning: v2/app/qml/App.qml:2033:31: Unqualified access [unqualified]
+                currentIndex: commandNavigationBridge.selectedIndex
+                              ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                currentIndex: window.commandNavigationBridge.selectedIndex
+                              ^^^^^^^
+Warning: v2/app/qml/App.qml:2042:28: Unqualified access [unqualified]
+                    width: commandResults.width
+                           ^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/App.qml:2044:44: Unqualified access [unqualified]
+                    highlighted: index === commandNavigationBridge.selectedIndex
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                    highlighted: index === <id>.commandNavigationBridge.selectedIndex
+                                           ^^^^^
+Warning: v2/app/qml/App.qml:2092:25: Unqualified access [unqualified]
+                        commandNavigationBridge.selectResult(index)
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                        <id>.commandNavigationBridge.selectResult(index)
+                        ^^^^^
+Warning: v2/app/qml/App.qml:2052:35: Unqualified access [unqualified]
+                            text: modelData.name
+                                  ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            text: <id>.modelData.name
+                                  ^^^^^
+Warning: v2/app/qml/App.qml:2061:35: Unqualified access [unqualified]
+                            text: modelData.module + (modelData.is_workspace
+                                  ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            text: <id>.modelData.module + (modelData.is_workspace
+                                  ^^^^^
+Warning: v2/app/qml/App.qml:2069:61: Unqualified access [unqualified]
+                            text: ProductText.statusMessage(modelData.availability)
+                                                            ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            text: ProductText.statusMessage(<id>.modelData.availability)
+                                                            ^^^^^
+Warning: v2/app/qml/App.qml:2070:36: Unqualified access [unqualified]
+                            color: modelData.catalog_enabled
+                                   ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            color: <id>.modelData.catalog_enabled
+                                   ^^^^^
+Warning: v2/app/qml/App.qml:2076:35: Unqualified access [unqualified]
+                            text: modelData.selection_label
+                                  ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            text: <id>.modelData.selection_label
+                                  ^^^^^
+Warning: v2/app/qml/App.qml:2077:36: Unqualified access [unqualified]
+                            color: modelData.is_workspace
+                                   ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            color: <id>.modelData.is_workspace
+                                   ^^^^^
+Warning: v2/app/qml/App.qml:2084:32: Unqualified access [unqualified]
+                        color: index === commandNavigationBridge.selectedIndex
+                               ^^^^^
+Info: index is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                        color: <id>.index === commandNavigationBridge.selectedIndex
+                               ^^^^^
+Warning: v2/app/qml/App.qml:2087:39: Unqualified access [unqualified]
+                        border.color: index === commandNavigationBridge.selectedIndex
+                                      ^^^^^
+Info: index is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                        border.color: <id>.index === commandNavigationBridge.selectedIndex
+                                      ^^^^^
+Warning: v2/app/qml/App.qml:2099:23: Unqualified access [unqualified]
+                text: commandNavigationBridge.enabled
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+Info: commandNavigationBridge is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                text: window.commandNavigationBridge.enabled
+                      ^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:14:76: Unqualified access [unqualified]
+    readonly property bool productSession: typeof shell !== "undefined" && shell.sessionMode === "product"
+                                                                           ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:17:75: Unqualified access [unqualified]
+    property var executionBridge: (typeof appExecution !== "undefined" && appExecution !== null)
+                                                                          ^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:29:12: Unqualified access [unqualified]
+        && workspaceUserApplication !== null) ? workspaceUserApplication : ({
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:39:12: Unqualified access [unqualified]
+        && applicationDirectLaunch !== null) ? applicationDirectLaunch : ({
+           ^^^^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:95:28: Unqualified access [unqualified]
+                    color: appCatalog.enabled ? Theme.Palette.surfaceWarning : Theme.Palette.surfaceSoft
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:100:31: Unqualified access [unqualified]
+                        text: appCatalog.enabled ? "��ʱ����ģʽ �� Ӧ�õǼ�"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:103:32: Unqualified access [unqualified]
+                        color: appCatalog.enabled || root.userApplicationBridge.enabled
+                               ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:204:43: Unqualified access [unqualified]
+                                    text: modelData.display_name || "δ����Ӧ��"
+                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: <id>.modelData.display_name || "δ����Ӧ��"
+                                          ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:212:43: Unqualified access [unqualified]
+                                    text: modelData.authorized
+                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: <id>.modelData.authorized
+                                          ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:216:44: Unqualified access [unqualified]
+                                    color: modelData.authorized
+                                           ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    color: <id>.modelData.authorized
+                                           ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:224:76: Unqualified access [unqualified]
+                                objectName: "appRegisteredTargetSelect_" + modelData.target_id
+                                                                           ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                objectName: "appRegisteredTargetSelect_" + <id>.modelData.target_id
+                                                                           ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:225:46: Unqualified access [unqualified]
+                                text: Number(modelData.target_id) === root.userApplicationBridge.selectedTargetId
+                                             ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                text: Number(<id>.modelData.target_id) === root.userApplicationBridge.selectedTargetId
+                                             ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:227:49: Unqualified access [unqualified]
+                                enabled: Number(modelData.target_id) !== root.userApplicationBridge.selectedTargetId
+                                                ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                enabled: Number(<id>.modelData.target_id) !== root.userApplicationBridge.selectedTargetId
+                                                ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:228:44: Unqualified access [unqualified]
+                                onClicked: root.userApplicationBridge.selectRegisteredTarget(modelData.target_id)
+                                           ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/AppsPage.qml:377:27: Unqualified access [unqualified]
+                subtitle: appCatalog.enabled
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:392:34: Unqualified access [unqualified]
+                        enabled: appCatalog.enabled
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:393:36: Unqualified access [unqualified]
+                        onClicked: appCatalog.refresh()
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:400:30: Unqualified access [unqualified]
+                    visible: appCatalog.enabled && appCatalog.candidates.length > 0
+                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:407:32: Unqualified access [unqualified]
+                        model: appCatalog.candidates
+                               ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:414:36: Unqualified access [unqualified]
+                            width: candidateList.width
+                                   ^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/AppsPage.qml:455:40: Unqualified access [unqualified]
+                            onClicked: appCatalog.selectCandidate(modelData.token)
+                                       ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:423:47: Unqualified access [unqualified]
+                                        text: modelData.display_name
+                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        text: candidateButton.modelData.display_name
+                                              ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:424:48: Unqualified access [unqualified]
+                                        color: modelData.selected
+                                               ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        color: candidateButton.modelData.selected
+                                               ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:432:47: Unqualified access [unqualified]
+                                        text: modelData.location_label + " �� " + modelData.fixture_label
+                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        text: candidateButton.modelData.location_label + " �� " + modelData.fixture_label
+                                              ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:440:43: Unqualified access [unqualified]
+                                    text: modelData.registration_text
+                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: candidateButton.modelData.registration_text
+                                          ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:441:44: Unqualified access [unqualified]
+                                    color: modelData.registered
+                                           ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    color: candidateButton.modelData.registered
+                                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:448:40: Unqualified access [unqualified]
+                                color: modelData.selected
+                                       ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                color: candidateButton.modelData.selected
+                                       ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:451:47: Unqualified access [unqualified]
+                                border.color: modelData.selected
+                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                border.color: candidateButton.modelData.selected
+                                              ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:453:47: Unqualified access [unqualified]
+                                border.width: modelData.selected ? 1 : 0
+                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                border.width: candidateButton.modelData.selected ? 1 : 0
+                                              ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:461:31: Unqualified access [unqualified]
+                    visible: !appCatalog.enabled || appCatalog.candidates.length === 0
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:462:27: Unqualified access [unqualified]
+                    text: appCatalog.enabled
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:474:26: Unqualified access [unqualified]
+                visible: appCatalog.enabled
+                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:478:27: Unqualified access [unqualified]
+                subtitle: appCatalog.selected.display_name
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:491:31: Unqualified access [unqualified]
+                        text: appCatalog.selected.registration_text || "δѡ��"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:499:31: Unqualified access [unqualified]
+                        text: appCatalog.selected.grant_text || "δѡ��"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:500:32: Unqualified access [unqualified]
+                        color: appCatalog.selected.has_conflict
+                               ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:508:31: Unqualified access [unqualified]
+                        text: appCatalog.selected.skill_text || "״̬δ֪"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:515:31: Unqualified access [unqualified]
+                        text: appCatalog.selected.identity_text || "δ����"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:516:32: Unqualified access [unqualified]
+                        color: appCatalog.selected.file_safe
+                               ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:524:31: Unqualified access [unqualified]
+                        text: appCatalog.selected.permission_check_text || "δ����"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:532:31: Unqualified access [unqualified]
+                        text: appCatalog.selected.execution_text || "��ǰδ���ţ���������Ӧ��"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:540:53: Unqualified access [unqualified]
+                    text: ProductText.statusMessage(appCatalog.selected.status_text || "Ӧ��Ŀ¼δ����")
+                                                    ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:541:28: Unqualified access [unqualified]
+                    color: appCatalog.selected.has_conflict
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:554:31: Unqualified access [unqualified]
+                        text: appCatalog.selected.registered
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:556:34: Unqualified access [unqualified]
+                        enabled: appCatalog.enabled && Boolean(appCatalog.selected.can_register)
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:557:36: Unqualified access [unqualified]
+                        onClicked: appCatalog.prepareAction(appCatalog.selected.token, "register")
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:562:34: Unqualified access [unqualified]
+                        enabled: appCatalog.enabled && Boolean(appCatalog.selected.can_disable)
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:563:36: Unqualified access [unqualified]
+                        onClicked: appCatalog.prepareAction(appCatalog.selected.token, "disable")
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:568:34: Unqualified access [unqualified]
+                        enabled: appCatalog.enabled && Boolean(appCatalog.selected.can_enable)
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:569:36: Unqualified access [unqualified]
+                        onClicked: appCatalog.prepareAction(appCatalog.selected.token, "enable")
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:575:30: Unqualified access [unqualified]
+                    visible: appCatalog.previewOpen && !appCatalog.confirmationVisible
+                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:577:32: Unqualified access [unqualified]
+                    onClicked: appCatalog.openConfirmation()
+                               ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:584:26: Unqualified access [unqualified]
+                visible: appLaunchPreview.enabled
+                         ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:594:27: Unqualified access [unqualified]
+                    text: appLaunchPreview.modeNotice
+                          ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:604:34: Unqualified access [unqualified]
+                        enabled: appCatalog.enabled && appLaunchPreview.enabled
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:608:36: Unqualified access [unqualified]
+                        onClicked: appLaunchPreview.preparePreview(appCatalog.selected.token)
+                                   ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:612:34: Unqualified access [unqualified]
+                        visible: appLaunchPreview.previewOpen && !appLaunchPreview.confirmationVisible
+                                 ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:614:36: Unqualified access [unqualified]
+                        onClicked: appLaunchPreview.openConfirmation()
+                                   ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:618:34: Unqualified access [unqualified]
+                        visible: appLaunchPreview.recoveryAvailable
+                                 ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:620:36: Unqualified access [unqualified]
+                        onClicked: appLaunchPreview.recoverCancellation()
+                                   ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:626:30: Unqualified access [unqualified]
+                    visible: appLaunchPreview.previewOpen
+                             ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:632:32: Unqualified access [unqualified]
+                        text: (appLaunchPreview.preview.target_name || "") + " �� "
+                               ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:641:32: Unqualified access [unqualified]
+                        text: (appLaunchPreview.preview.identity_text || "�ȴ�����")
+                               ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:651:31: Unqualified access [unqualified]
+                        text: appLaunchPreview.preview.resource_text || "��δ���"
+                              ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:652:32: Unqualified access [unqualified]
+                        color: appLaunchPreview.preview.warning_required
+                               ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:660:31: Unqualified access [unqualified]
+                        text: appLaunchPreview.preview.execution_text || "��ʵ����������"
+                              ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:670:53: Unqualified access [unqualified]
+                    text: ProductText.statusMessage(appLaunchPreview.status)
+                                                    ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:671:28: Unqualified access [unqualified]
+                    color: appLaunchPreview.status.startsWith("δ֪")
+                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:682:26: Unqualified access [unqualified]
+                visible: appCatalog.enabled
+                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:690:30: Unqualified access [unqualified]
+                    visible: appCatalog.historyTruncated
+                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:691:53: Unqualified access [unqualified]
+                    text: ProductText.statusMessage(appCatalog.historyNotice)
+                                                    ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:702:28: Unqualified access [unqualified]
+                    model: appCatalog.history
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:706:32: Unqualified access [unqualified]
+                        width: historyList.width
+                               ^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/AppsPage.qml:709:35: Unqualified access [unqualified]
+                            text: modelData.action_text + " �� " + modelData.decision_text
+                                  ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            text: <id>.modelData.action_text + " �� " + modelData.decision_text
+                                  ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:716:63: Unqualified access [unqualified]
+                            text: "����ʱ�� " + LocalTime.fromIso(modelData.occurred_at, true)
+                                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            text: "����ʱ�� " + LocalTime.fromIso(<id>.modelData.occurred_at, true)
+                                                              ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:723:30: Unqualified access [unqualified]
+                    visible: appCatalog.history.length === 0
+                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:724:27: Unqualified access [unqualified]
+                    text: appCatalog.enabled
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:735:26: Unqualified access [unqualified]
+                visible: appLaunchPreview.enabled
+                         ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:745:34: Unqualified access [unqualified]
+                        visible: appLaunchPreview.historyTruncated
+                                 ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:746:57: Unqualified access [unqualified]
+                        text: ProductText.statusMessage(appLaunchPreview.historyNotice)
+                                                        ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:754:34: Unqualified access [unqualified]
+                        enabled: appLaunchPreview.enabled
+                                 ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:755:36: Unqualified access [unqualified]
+                        onClicked: appLaunchPreview.refreshHistory()
+                                   ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:765:28: Unqualified access [unqualified]
+                    model: appLaunchPreview.history
+                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:769:32: Unqualified access [unqualified]
+                        width: launchHistoryList.width
+                               ^^^^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/AppsPage.qml:772:35: Unqualified access [unqualified]
+                            text: modelData.task_text
+                                  ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            text: <id>.modelData.task_text
+                                  ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:777:61: Unqualified access [unqualified]
+                            text: ProductText.statusMessage(modelData.status_text)
+                                                            ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            text: ProductText.statusMessage(<id>.modelData.status_text)
+                                                            ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:778:36: Unqualified access [unqualified]
+                            color: modelData.status_text.startsWith("δ֪")
+                                   ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            color: <id>.modelData.status_text.startsWith("δ֪")
+                                   ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:785:63: Unqualified access [unqualified]
+                            text: "����ʱ�� " + LocalTime.fromIso(modelData.occurred_at, true)
+                                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            text: "����ʱ�� " + LocalTime.fromIso(<id>.modelData.occurred_at, true)
+                                                              ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:792:30: Unqualified access [unqualified]
+                    visible: appLaunchPreview.history.length === 0
+                             ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:946:32: Unqualified access [unqualified]
+                        width: executionHistoryList.width
+                               ^^^^^^^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/AppsPage.qml:948:39: Unqualified access [unqualified]
+                        Label { text: modelData.task_text; color: Theme.Palette.textBody; font.pixelSize: 10 }
+                                      ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                        Label { text: <id>.modelData.task_text; color: Theme.Palette.textBody; font.pixelSize: 10 }
+                                      ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:950:61: Unqualified access [unqualified]
+                            text: ProductText.statusMessage(modelData.status_text)
+                                                            ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            text: ProductText.statusMessage(<id>.modelData.status_text)
+                                                            ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:951:36: Unqualified access [unqualified]
+                            color: modelData.status_text.startsWith("δ֪")
+                                   ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                            color: <id>.modelData.status_text.startsWith("δ֪")
+                                   ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:957:67: Unqualified access [unqualified]
+                        Label { text: "����ʱ�� " + LocalTime.fromIso(modelData.occurred_at, true); color: Theme.Palette.textSubtle; font.pixelSize: 10 }
+                                                                  ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                        Label { text: "����ʱ�� " + LocalTime.fromIso(<id>.modelData.occurred_at, true); color: Theme.Palette.textSubtle; font.pixelSize: 10 }
+                                                                  ^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:972:49: Unqualified access [unqualified]
+                text: ProductText.statusMessage(appCatalog.status)
+                                                ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:987:46: Member "toLocalFile" not found on type "QUrl" [missing-property]
+            if (selectedFile && selectedFile.toLocalFile().length > 0)
+                                             ^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1048:18: Unqualified access [unqualified]
+        visible: appCatalog.confirmationVisible
+                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1055:27: Unqualified access [unqualified]
+            openedToken = appCatalog.preview.token || ""
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1060:17: Unqualified access [unqualified]
+                appCatalog.cancelPreview(openedToken)
+                ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1063:43: Unqualified access [unqualified]
+            if (openedToken.length > 0 && appCatalog.confirmationVisible
+                                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1070:21: Unqualified access [unqualified]
+            target: appCatalog
+                    ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1074:28: Unqualified access [unqualified]
+                        && appCatalog.preview.token !== actionDialog.openedToken) {
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1106:28: Unqualified access [unqualified]
+                onClicked: appCatalog.cancelPreview(actionDialog.openedToken)
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1113:28: Unqualified access [unqualified]
+                onClicked: appCatalog.confirmAction(actionDialog.openedToken)
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1378:18: Unqualified access [unqualified]
+        visible: appLaunchPreview.confirmationVisible
+                 ^^^^^^^^^^^^^^^^
+Info: Did you mean "openedPreview"?
+        visible: openedPreview.confirmationVisible
+                 ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1385:27: Unqualified access [unqualified]
+            openedToken = appLaunchPreview.preview.token || ""
+                          ^^^^^^^^^^^^^^^^
+Info: Did you mean "openedPreview"?
+            openedToken = openedPreview.preview.token || ""
+                          ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1391:17: Unqualified access [unqualified]
+                appLaunchPreview.cancelPreview(openedToken)
+                ^^^^^^^^^^^^^^^^
+Info: Did you mean "openedPreview"?
+                openedPreview.cancelPreview(openedToken)
+                ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1394:43: Unqualified access [unqualified]
+            if (openedToken.length > 0 && appLaunchPreview.confirmationVisible
+                                          ^^^^^^^^^^^^^^^^
+Info: Did you mean "openedPreview"?
+            if (openedToken.length > 0 && openedPreview.confirmationVisible
+                                          ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1401:21: Unqualified access [unqualified]
+            target: appLaunchPreview
+                    ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1406:28: Unqualified access [unqualified]
+                        && appLaunchPreview.preview.token !== launchConfirmationDialog.openedToken) {
+                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1443:23: Unqualified access [unqualified]
+                text: appLaunchPreview.drillAvailable
+                      ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1457:28: Unqualified access [unqualified]
+                onClicked: appLaunchPreview.cancelPreview(launchConfirmationDialog.openedToken)
+                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1463:26: Unqualified access [unqualified]
+                enabled: appLaunchPreview.drillAvailable
+                         ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/AppsPage.qml:1467:28: Unqualified access [unqualified]
+                onClicked: appLaunchPreview.confirmAuthorizationDrill(
+                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:15:76: Unqualified access [unqualified]
+    readonly property bool productSession: typeof shell !== "undefined" && shell !== null && shell.sessionMode === "product"
+                                                                           ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:20:78: Unqualified access [unqualified]
+    property var executionLab: (typeof workspaceExecution !== "undefined" && workspaceExecution !== null)
+                                                                             ^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:33:61: Unqualified access [unqualified]
+        (typeof workspaceUserApplication !== "undefined" && workspaceUserApplication !== null)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:47:72: Unqualified access [unqualified]
+    property var windowLab: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null)
+                                                                       ^^^^^^^^^^^^^^^
+Info: Did you mean "windowLab"?
+    property var windowLab: (typeof windowSwitchLab !== "undefined" && windowLab !== null)
+                                                                       ^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:49:86: Unqualified access [unqualified]
+    property var associationBridge: (typeof workspaceAssociations !== "undefined" && workspaceAssociations !== null)
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:57:78: Unqualified access [unqualified]
+    property var clipboardBridge: (typeof clipboardReader !== "undefined" && clipboardReader !== null)
+                                                                             ^^^^^^^^^^^^^^^
+Info: Did you mean "clipboardBridge"?
+    property var clipboardBridge: (typeof clipboardReader !== "undefined" && clipboardBridge !== null)
+                                                                             ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:92:29: Unqualified access [unqualified]
+        for (let i = 0; i < workspaceCore.draftItems.length; ++i) {
+                            ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:113:40: Unqualified access [unqualified]
+        const status = root.safeStatus(workspaceCore.status)
+                                       ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:122:29: Unqualified access [unqualified]
+        for (let i = 0; i < workspaceCore.workspaces.length; ++i) {
+                            ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:130:17: Unqualified access [unqualified]
+        switch (planPreview.lifecycle) {
+                ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:167:30: Unqualified access [unqualified]
+    Component.onDestruction: planPreview.leavePage()
+                             ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:170:17: Unqualified access [unqualified]
+        target: workspaceCore
+                ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:204:31: Unqualified access [unqualified]
+                        text: workspaceCore.selectedId.length > 0
+                              ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:212:31: Unqualified access [unqualified]
+                        text: workspaceCore.selectedId.length > 0
+                              ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:224:30: Unqualified access [unqualified]
+                    visible: commandNav.returnAvailable
+                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:226:32: Unqualified access [unqualified]
+                    onClicked: commandNav.returnToSearch()
+                               ^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:232:30: Unqualified access [unqualified]
+                    enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                             ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:243:30: Unqualified access [unqualified]
+                    enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                             ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:246:62: Unqualified access [unqualified]
+                        workspaceManagementDialog.nameText = workspaceCore.savedName + "��������"
+                                                             ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:253:27: Unqualified access [unqualified]
+                    text: workspaceCore.selectedEnabled ? "ͣ�ù����ռ�" : "���ù����ռ�"
+                          ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:254:30: Unqualified access [unqualified]
+                    enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                             ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:256:57: Unqualified access [unqualified]
+                        root.pendingWorkspaceEnabled = !workspaceCore.selectedEnabled
+                                                        ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:263:30: Unqualified access [unqualified]
+                    enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                             ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:274:23: Unqualified access [unqualified]
+                tone: workspaceCore.stale || root.executionLab.enabled ? "warning" : "info"
+                      ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:275:23: Unqualified access [unqualified]
+                text: workspaceCore.persistentWorkspaceMode
+                      ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:280:29: Unqualified access [unqualified]
+                detailText: workspaceCore.persistentWorkspaceMode
+                            ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:304:30: Unqualified access [unqualified]
+                    visible: workspaceCore.workspaces.length > 0
+                             ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:305:28: Unqualified access [unqualified]
+                    model: workspaceCore.workspaces
+                           ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:308:60: Unqualified access [unqualified]
+                    currentIndex: root.workspaceIndexForId(workspaceCore.selectedId)
+                                                           ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:309:30: Unqualified access [unqualified]
+                    enabled: workspaceCore.workspaces.length > 0
+                             ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:312:38: Unqualified access [unqualified]
+                        const item = workspaceCore.workspaces[index]
+                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:319:30: Unqualified access [unqualified]
+                    visible: workspaceCore.workspaces.length === 0
+                             ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:329:30: Unqualified access [unqualified]
+                    enabled: workspaceCore.canManageWorkspaces
+                             ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:338:32: Unqualified access [unqualified]
+                    onClicked: workspaceCore.refreshWorkspaces()
+                               ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:363:31: Unqualified access [unqualified]
+                    subtitle: workspaceCore.workspaces.length + " ���ռ䣻���������ͬ���ռ䡣"
+                              ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:374:38: Unqualified access [unqualified]
+                            enabled: workspaceCore.canManageWorkspaces
+                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:384:34: Unqualified access [unqualified]
+                        visible: workspaceCore.managementUnresolved
+                                 ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:392:34: Unqualified access [unqualified]
+                        visible: workspaceCore.managementUnresolved
+                                 ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:394:36: Unqualified access [unqualified]
+                        onClicked: workspaceCore.recheckWorkspaceManagement()
+                                   ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:398:32: Unqualified access [unqualified]
+                        model: workspaceCore.workspaces
+                               ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:442:40: Unqualified access [unqualified]
+                            onClicked: workspaceCore.selectWorkspace(modelData.workspace_id)
+                                       ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:411:74: Unqualified access [unqualified]
+                                objectName: "coreWorkspaceBackground_" + modelData.workspace_id
+                                                                         ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                objectName: "coreWorkspaceBackground_" + workspaceOption.modelData.workspace_id
+                                                                         ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:425:43: Unqualified access [unqualified]
+                                    text: modelData.name
+                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: workspaceOption.modelData.name
+                                          ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:434:49: Unqualified access [unqualified]
+                                    text: "v" + modelData.version + " �� " + (modelData.enabled ? "����" : "ͣ��")
+                                                ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: "v" + workspaceOption.modelData.version + " �� " + (modelData.enabled ? "����" : "ͣ��")
+                                                ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:447:34: Unqualified access [unqualified]
+                        visible: workspaceCore.workspaces.length === 0
+                                 ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:457:36: Unqualified access [unqualified]
+                        onClicked: workspaceCore.refreshWorkspaces()
+                                   ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:490:35: Unqualified access [unqualified]
+                        subtitle: workspaceCore.selectedId.length > 0
+                                  ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:500:39: Unqualified access [unqualified]
+                                text: workspaceCore.stale ? "�汾��ͻ���ݸ屣��"
+                                      ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:502:41: Unqualified access [unqualified]
+                                color: (workspaceCore.dirty || workspaceCore.stale)
+                                        ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:513:38: Unqualified access [unqualified]
+                            enabled: workspaceCore.selectedId.length > 0
+                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:515:35: Unqualified access [unqualified]
+                            text: workspaceCore.draftName
+                                  ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:517:43: Unqualified access [unqualified]
+                            onTextEdited: workspaceCore.editName(text)
+                                          ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:526:38: Unqualified access [unqualified]
+                            enabled: workspaceCore.selectedId.length > 0
+                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:528:35: Unqualified access [unqualified]
+                            text: workspaceCore.draftDescription
+                                  ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:531:61: Unqualified access [unqualified]
+                            onTextChanged: if (activeFocus) workspaceCore.editDescription(text)
+                                                            ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:535:35: Unqualified access [unqualified]
+                            text: workspaceCore.userApplicationLabEnabled ? "�����ռ�Ŀ��˳�򣨲ݸ壩" : "�ѵǼ�Ŀ�ֻ꣨����"
+                                  ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:540:36: Unqualified access [unqualified]
+                            model: workspaceCore.userApplicationLabEnabled
+                                   ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:555:74: Unqualified access [unqualified]
+                                        objectName: "coreTargetOrder_" + modelData.target_type + "_" + modelData.target_id
+                                                                         ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        objectName: "coreTargetOrder_" + <id>.modelData.target_type + "_" + modelData.target_id
+                                                                         ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:556:50: Unqualified access [unqualified]
+                                        visible: workspaceCore.userApplicationLabEnabled
+                                                 ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:558:54: Unqualified access [unqualified]
+                                        text: String(index + 1).padStart(2, "0")
+                                                     ^^^^^
+Info: index is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        text: String(<id>.index + 1).padStart(2, "0")
+                                                     ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:571:77: Unqualified access [unqualified]
+                                            objectName: "coreTargetName_" + modelData.target_type + "_" + modelData.target_id
+                                                                            ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            objectName: "coreTargetName_" + <id>.modelData.target_type + "_" + modelData.target_id
+                                                                            ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:573:51: Unqualified access [unqualified]
+                                            text: modelData.display_name
+                                                  ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            text: <id>.modelData.display_name
+                                                  ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:581:81: Unqualified access [unqualified]
+                                            objectName: "coreTargetIdentity_" + modelData.target_type + "_" + modelData.target_id
+                                                                                ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            objectName: "coreTargetIdentity_" + <id>.modelData.target_type + "_" + modelData.target_id
+                                                                                ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:583:51: Unqualified access [unqualified]
+                                            text: modelData.target_type + " �� ��� " + modelData.target_id
+                                                  ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            text: <id>.modelData.target_type + " �� ��� " + modelData.target_id
+                                                  ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:591:74: Unqualified access [unqualified]
+                                        objectName: "coreTargetState_" + modelData.target_type + "_" + modelData.target_id
+                                                                         ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        objectName: "coreTargetState_" + <id>.modelData.target_type + "_" + modelData.target_id
+                                                                         ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:593:47: Unqualified access [unqualified]
+                                        text: modelData.state === "available" ? "����"
+                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        text: <id>.modelData.state === "available" ? "����"
+                                              ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:595:48: Unqualified access [unqualified]
+                                        color: modelData.state === "available"
+                                               ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        color: <id>.modelData.state === "available"
+                                               ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:604:50: Unqualified access [unqualified]
+                                        visible: workspaceCore.userApplicationLabEnabled
+                                                 ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:607:84: Unqualified access [unqualified]
+                                            objectName: "moveWorkspaceTargetUp_" + modelData.target_type + "_" + modelData.target_id
+                                                                                   ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            objectName: "moveWorkspaceTargetUp_" + <id>.modelData.target_type + "_" + modelData.target_id
+                                                                                   ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:609:54: Unqualified access [unqualified]
+                                            enabled: index > 0 && !workspaceCore.stale
+                                                     ^^^^^
+Info: index is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            enabled: <id>.index > 0 && !workspaceCore.stale
+                                                     ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:610:56: Unqualified access [unqualified]
+                                            onClicked: workspaceCore.moveDraftTargetByType(modelData.target_type,
+                                                       ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:614:86: Unqualified access [unqualified]
+                                            objectName: "moveWorkspaceTargetDown_" + modelData.target_type + "_" + modelData.target_id
+                                                                                     ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            objectName: "moveWorkspaceTargetDown_" + <id>.modelData.target_type + "_" + modelData.target_id
+                                                                                     ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:616:54: Unqualified access [unqualified]
+                                            enabled: index < workspaceCore.draftItems.length - 1 && !workspaceCore.stale
+                                                     ^^^^^
+Info: index is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            enabled: <id>.index < workspaceCore.draftItems.length - 1 && !workspaceCore.stale
+                                                     ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:617:56: Unqualified access [unqualified]
+                                            onClicked: workspaceCore.moveDraftTargetByType(modelData.target_type,
+                                                       ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:621:84: Unqualified access [unqualified]
+                                            objectName: "removeWorkspaceTarget_" + modelData.target_type + "_" + modelData.target_id
+                                                                                   ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            objectName: "removeWorkspaceTarget_" + <id>.modelData.target_type + "_" + modelData.target_id
+                                                                                   ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:623:55: Unqualified access [unqualified]
+                                            enabled: !workspaceCore.stale
+                                                      ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:624:56: Unqualified access [unqualified]
+                                            onClicked: workspaceCore.removeDraftTargetByType(modelData.target_type,
+                                                       ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:633:38: Unqualified access [unqualified]
+                            visible: workspaceCore.userApplicationLabEnabled
+                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:640:36: Unqualified access [unqualified]
+                            model: workspaceCore.userApplicationLabEnabled
+                                   ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:646:40: Unqualified access [unqualified]
+                                text: (root.draftHasDirectory(modelData.directory_id) ? "�Ѽ��� �� " : "���� �� ")
+                                       ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:648:43: Unqualified access [unqualified]
+                                enabled: !root.draftHasDirectory(modelData.directory_id)
+                                          ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:650:44: Unqualified access [unqualified]
+                                onClicked: workspaceCore.addRegisteredDirectoryTarget(modelData.directory_id)
+                                           ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:654:38: Unqualified access [unqualified]
+                            visible: workspaceCore.items.length === 0
+                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:669:38: Unqualified access [unqualified]
+                            visible: workspaceCore.executionLabEnabled
+                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:672:38: Unqualified access [unqualified]
+                            warning: workspaceCore.executionFixtureInDraft && workspaceCore.dirty
+                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:673:35: Unqualified access [unqualified]
+                            text: workspaceCore.executionFixtureInDraft
+                                  ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:682:38: Unqualified access [unqualified]
+                            visible: workspaceCore.executionLabEnabled
+                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:684:39: Unqualified access [unqualified]
+                            enabled: !workspaceCore.executionFixtureInDraft && !workspaceCore.stale
+                                      ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:686:40: Unqualified access [unqualified]
+                            onClicked: workspaceCore.addExecutionFixtureToDraft()
+                                       ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:694:34: Unqualified access [unqualified]
+                        warning: workspaceCore.dirty || workspaceCore.stale
+                                 ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:703:35: Unqualified access [unqualified]
+                        subtitle: workspaceCore.selectedId.length > 0
+                                  ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:730:80: Unqualified access [unqualified]
+                                    objectName: "workspaceAssociationLabel_" + modelData.identity
+                                                                               ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    objectName: "workspaceAssociationLabel_" + <id>.modelData.identity
+                                                                               ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:732:44: Unqualified access [unqualified]
+                                    text: (modelData.kind === "favorite" ? "�ղ� �� "
+                                           ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: (<id>.modelData.kind === "favorite" ? "�ղ� �� "
+                                           ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:736:44: Unqualified access [unqualified]
+                                    color: modelData.available
+                                           ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    color: <id>.modelData.available
+                                           ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:742:79: Unqualified access [unqualified]
+                                    objectName: "openWorkspaceAssociation_" + modelData.kind
+                                                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    objectName: "openWorkspaceAssociation_" + <id>.modelData.kind
+                                                                              ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:744:46: Unqualified access [unqualified]
+                                    visible: modelData.kind === "favorite"
+                                             ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    visible: <id>.modelData.kind === "favorite"
+                                             ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:746:43: Unqualified access [unqualified]
+                                    text: modelData.kind === "shortcut" ? "�����" : "���ղ�"
+                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: <id>.modelData.kind === "shortcut" ? "�����" : "���ղ�"
+                                          ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:747:46: Unqualified access [unqualified]
+                                    enabled: modelData.available && root.associationBridge.enabled
+                                             ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    enabled: <id>.modelData.available && root.associationBridge.enabled
+                                             ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:751:45: Unqualified access [unqualified]
+                                        if (modelData.kind === "shortcut")
+                                            ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        if (<id>.modelData.kind === "shortcut")
+                                            ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:760:82: Unqualified access [unqualified]
+                                    objectName: "useWorkspaceClipboardPreset_" + modelData.reference_id
+                                                                                 ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    objectName: "useWorkspaceClipboardPreset_" + <id>.modelData.reference_id
+                                                                                 ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:761:46: Unqualified access [unqualified]
+                                    visible: modelData.kind === "clipboard_preset"
+                                             ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    visible: <id>.modelData.kind === "clipboard_preset"
+                                             ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:763:46: Unqualified access [unqualified]
+                                    enabled: modelData.available && root.associationBridge.enabled
+                                             ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    enabled: <id>.modelData.available && root.associationBridge.enabled
+                                             ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:764:48: Unqualified access [unqualified]
+                                    onClicked: root.applyAssociatedClipboardPreset(
+                                               ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:769:81: Unqualified access [unqualified]
+                                    objectName: "removeWorkspaceAssociation_" + modelData.kind
+                                                                                ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    objectName: "removeWorkspaceAssociation_" + <id>.modelData.kind
+                                                                                ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:772:46: Unqualified access [unqualified]
+                                    enabled: root.associationBridge.enabled
+                                             ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:775:45: Unqualified access [unqualified]
+                                        if (modelData.kind === "favorite")
+                                            ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        if (<id>.modelData.kind === "favorite")
+                                            ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:907:43: Unqualified access [unqualified]
+                                    text: modelData.name + " �� v" + modelData.version + "\n" + modelData.application_summary
+                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: <id>.modelData.name + " �� v" + modelData.version + "\n" + modelData.application_summary
+                                          ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:921:35: Unqualified access [unqualified]
+                        subtitle: planPreview.hasPreview
+                                  ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:930:35: Unqualified access [unqualified]
+                            text: planPreview.enabled
+                                  ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:941:38: Unqualified access [unqualified]
+                            visible: planPreview.draftExcluded
+                                     ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:957:42: Unqualified access [unqualified]
+                                enabled: planPreview.canGenerate
+                                         ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:962:44: Unqualified access [unqualified]
+                                onClicked: planPreview.generate()
+                                           ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:967:42: Unqualified access [unqualified]
+                                visible: planPreview.canCancel
+                                         ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:968:42: Unqualified access [unqualified]
+                                enabled: planPreview.canCancel
+                                         ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:969:44: Unqualified access [unqualified]
+                                onClicked: planPreview.cancelPlan()
+                                           ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:974:42: Unqualified access [unqualified]
+                                visible: planPreview.canRecheck
+                                         ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:975:42: Unqualified access [unqualified]
+                                enabled: planPreview.canRecheck
+                                         ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:976:44: Unqualified access [unqualified]
+                                onClicked: planPreview.recheck()
+                                           ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:990:38: Unqualified access [unqualified]
+                            visible: planPreview.hasPreview && planPreview.hasDeviceWarning
+                                     ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:999:36: Unqualified access [unqualified]
+                            model: planPreview.items
+                                   ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1017:51: Unqualified access [unqualified]
+                                            text: modelData.order + " �� " + modelData.display_name
+                                                  ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            text: <id>.modelData.order + " �� " + modelData.display_name
+                                                  ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1025:51: Unqualified access [unqualified]
+                                            text: root.targetLabel(modelData.target_type)
+                                                  ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1030:76: Unqualified access [unqualified]
+                                            objectName: "planItemState_" + modelData.order
+                                                                           ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            objectName: "planItemState_" + <id>.modelData.order
+                                                                           ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1031:51: Unqualified access [unqualified]
+                                            text: root.stateLabel(modelData.state)
+                                                  ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1032:52: Unqualified access [unqualified]
+                                            color: modelData.state === "ready"
+                                                   ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            color: <id>.modelData.state === "ready"
+                                                   ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1042:47: Unqualified access [unqualified]
+                                        text: root.safeStatus(modelData.status_text)
+                                              ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1055:38: Unqualified access [unqualified]
+                            warning: planPreview.lifecycle === "unknown"
+                                     ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1112:47: Unqualified access [unqualified]
+                                        text: modelData.display_name + " �� #" + modelData.target_id + " �� "
+                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        text: <id>.modelData.display_name + " �� #" + modelData.target_id + " �� "
+                                              ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1122:95: Unqualified access [unqualified]
+                                        objectName: "selectRegisteredWorkspaceApplication_" + modelData.target_id
+                                                                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        objectName: "selectRegisteredWorkspaceApplication_" + <id>.modelData.target_id
+                                                                                              ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1123:47: Unqualified access [unqualified]
+                                        text: modelData.target_id === root.userApplicationBridge.selectedTargetId
+                                              ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        text: <id>.modelData.target_id === root.userApplicationBridge.selectedTargetId
+                                              ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1125:50: Unqualified access [unqualified]
+                                        enabled: modelData.target_id !== root.userApplicationBridge.selectedTargetId
+                                                 ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        enabled: <id>.modelData.target_id !== root.userApplicationBridge.selectedTargetId
+                                                 ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1127:52: Unqualified access [unqualified]
+                                        onClicked: root.userApplicationBridge.selectRegisteredTarget(modelData.target_id)
+                                                   ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1194:32: Unqualified access [unqualified]
+                        title: workspaceCore.userApplicationLabEnabled
+                               ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1196:54: Unqualified access [unqualified]
+                        subtitle: "�����ѱ���ĸ��빤���ռ� v" + workspaceCore.version
+                                                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1202:35: Unqualified access [unqualified]
+                            text: workspaceCore.userApplicationLabEnabled
+                                  ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1241:51: Unqualified access [unqualified]
+                                    text: (Number(modelData.item_index) + 1) + ". " + modelData.display_name
+                                                  ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: (Number(<id>.modelData.item_index) + 1) + ". " + modelData.display_name
+                                                  ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1251:44: Unqualified access [unqualified]
+                                    color: modelData.state === "completed"
+                                           ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    color: <id>.modelData.state === "completed"
+                                           ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1326:35: Unqualified access [unqualified]
+                            text: workspaceHistory.enabled
+                                  ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1336:39: Unqualified access [unqualified]
+                                text: workspaceCore.selectedId.length > 0
+                                      ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1345:42: Unqualified access [unqualified]
+                                enabled: workspaceHistory.enabled && workspaceCore.selectedId.length > 0
+                                         ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1346:44: Unqualified access [unqualified]
+                                onClicked: workspaceHistory.refreshForWorkspace(workspaceCore.selectedId)
+                                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1352:38: Unqualified access [unqualified]
+                            visible: workspaceHistory.enabled
+                                     ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1355:51: Unqualified access [unqualified]
+                            text: root.safeStatus(workspaceHistory.status)
+                                                  ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1356:36: Unqualified access [unqualified]
+                            color: workspaceHistory.status.indexOf("��˲�") >= 0
+                                   ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1364:36: Unqualified access [unqualified]
+                            model: workspaceHistory.runs
+                                   ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1383:61: Unqualified access [unqualified]
+                                            text: "��¼��� " + modelData.run_id_short + " �� v" + modelData.workspace_version
+                                                            ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            text: "��¼��� " + <id>.modelData.run_id_short + " �� v" + modelData.workspace_version
+                                                            ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1392:59: Unqualified access [unqualified]
+                                            text: "�ƻ���" + root.stateLabel(modelData.run_state)
+                                                          ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1395:52: Unqualified access [unqualified]
+                                            color: modelData.consistency === "unknown"
+                                                   ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                            color: <id>.modelData.consistency === "unknown"
+                                                   ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1403:75: Unqualified access [unqualified]
+                                        objectName: "selectHistoryRun_" + modelData.index
+                                                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                        objectName: "selectHistoryRun_" + <id>.modelData.index
+                                                                          ^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1405:52: Unqualified access [unqualified]
+                                        onClicked: workspaceHistory.selectRunForWorkspace(modelData.index, workspaceCore.selectedId)
+                                                   ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1413:38: Unqualified access [unqualified]
+                            visible: workspaceHistory.enabled && workspaceHistory.runs.length === 0
+                                     ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1415:51: Unqualified access [unqualified]
+                            text: root.safeStatus(workspaceHistory.status).indexOf("û�������¼") >= 0
+                                                  ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1424:38: Unqualified access [unqualified]
+                            visible: workspaceHistory.hasSelection
+                                     ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1429:43: Unqualified access [unqualified]
+                            border.color: workspaceHistory.detailConsistency === "unknown"
+                                          ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1440:60: Unqualified access [unqualified]
+                                    text: "��¼���� �� �ƻ���� " + workspaceHistory.detailRunIdShort
+                                                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1452:48: Unqualified access [unqualified]
+                                    onClicked: workspaceHistory.clearSelection()
+                                               ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1455:56: Unqualified access [unqualified]
+                                    text: "�����ռ�汾 v" + workspaceHistory.detailWorkspaceVersion
+                                                       ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1469:46: Unqualified access [unqualified]
+                                    warning: workspaceHistory.detailConsistency === "unknown"
+                                             ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1471:59: Unqualified access [unqualified]
+                                    text: root.safeStatus(workspaceHistory.detailStatus)
+                                                          ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1475:46: Unqualified access [unqualified]
+                                    visible: workspaceHistory.items.length > 0
+                                             ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1482:44: Unqualified access [unqualified]
+                                    model: workspaceHistory.items
+                                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1499:46: Unqualified access [unqualified]
+                                    visible: workspaceHistory.audits.length > 0
+                                             ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1506:44: Unqualified access [unqualified]
+                                    model: workspaceHistory.audits
+                                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1520:46: Unqualified access [unqualified]
+                                    visible: workspaceHistory.events.length > 0
+                                             ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1527:44: Unqualified access [unqualified]
+                                    model: workspaceHistory.events
+                                           ^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1562:19: Unqualified access [unqualified]
+            text: workspaceCore.stale ? "�汾��ͻ �� �ݸ��ѱ���"
+                  ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1566:20: Unqualified access [unqualified]
+            color: workspaceCore.dirty || workspaceCore.stale
+                   ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1575:22: Unqualified access [unqualified]
+            enabled: workspaceCore.selectedId.length > 0
+                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1577:21: Unqualified access [unqualified]
+                if (workspaceCore.dirty)
+                    ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1588:22: Unqualified access [unqualified]
+            enabled: workspaceCore.selectedEnabled && workspaceCore.dirty && !workspaceCore.stale
+                     ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1589:24: Unqualified access [unqualified]
+            onClicked: workspaceCore.saveWorkspace()
+                       ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1644:25: Unqualified access [unqualified]
+                        workspaceCore.copySelectedWorkspace(workspaceManagementDialog.nameText)
+                        ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1685:21: Unqualified access [unqualified]
+                    workspaceCore.setSelectedWorkspaceEnabled(root.pendingWorkspaceEnabled)
+                    ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1703:28: Unqualified access [unqualified]
+            text: "��ɾ����" + workspaceCore.savedName + "�������á�Ӧ�õǼǡ�Ŀ¼Ȩ�޼�������ʷ�������ɾ���������м�¼���й�����ɾ���ᱻ�ܾ���"
+                           ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1714:21: Unqualified access [unqualified]
+                    workspaceCore.deleteSelectedWorkspace()
+                    ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1742:21: Unqualified access [unqualified]
+                    workspaceCore.discardAndReload()
+                    ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1756:46: Member "toLocalFile" not found on type "QUrl" [missing-property]
+            if (selectedFile && selectedFile.toLocalFile().length > 0)
+                                             ^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1891:16: Unqualified access [unqualified]
+        title: workspaceCore.userApplicationLabEnabled
+               ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/WorkspaceCorePage.qml:1899:19: Unqualified access [unqualified]
+            text: workspaceCore.userApplicationLabEnabled
+                  ^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:48:9: Unqualified access [unqualified]
+        fileSearch.updateMetadataFilters(sizeFilterBytes(minimumSizeInput.text), sizeFilterBytes(maximumSizeInput.text),
+        ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:1044:9: Unqualified access [unqualified]
+        fileRenamePreview.setRule(mode, renameValueInput.text, renameReplacementInput.text)
+        ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:17:52: Unqualified access [unqualified]
+        minimumSizeInputText = sizeFilterKilobytes(fileSearch.minimumSizeFilter)
+                                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:107:31: Unqualified access [unqualified]
+                        text: fileSearch.persistentMode
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:126:31: Unqualified access [unqualified]
+                        text: fileSearch.persistentMode ? "����Ŀ¼ �� ��ȷ��Ȩ"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:137:23: Unqualified access [unqualified]
+                text: fileSearch.persistentMode
+                      ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:150:27: Unqualified access [unqualified]
+                subtitle: fileSearch.persistentMode
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:157:27: Unqualified access [unqualified]
+                    text: fileSearch.persistentMode ? "�ѵǼǵı���Ŀ¼" : "�ϳ�Ŀ¼"
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:164:34: Unqualified access [unqualified]
+                        visible: fileSearch.persistentMode
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:165:34: Unqualified access [unqualified]
+                        enabled: fileSearch.canManageSelectedDirectory
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:173:34: Unqualified access [unqualified]
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:174:32: Unqualified access [unqualified]
+                        model: fileSearch.directories
+                               ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:176:51: Unqualified access [unqualified]
+                        currentIndex: Math.max(0, fileSearch.selectedDirectoryIndex - 1)
+                                                  ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:189:33: Unqualified access [unqualified]
+                            if (fileSearch.directories.length > index)
+                                ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:180:36: Unqualified access [unqualified]
+                            width: directorySelector.width
+                                   ^^^^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/FilesPage.qml:186:42: Unqualified access [unqualified]
+                            highlighted: directorySelector.highlightedIndex === index
+                                         ^^^^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/FilesPage.qml:196:34: Unqualified access [unqualified]
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:197:36: Unqualified access [unqualified]
+                        onClicked: fileSearch.refreshDirectories()
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:203:27: Unqualified access [unqualified]
+                    text: fileSearch.enabled
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:207:28: Unqualified access [unqualified]
+                    color: fileSearch.canSearch ? Theme.Palette.successText : Theme.Palette.warningText
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:215:30: Unqualified access [unqualified]
+                    visible: fileSearch.persistentMode
+                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:219:31: Unqualified access [unqualified]
+                        text: fileSearch.selectedSearchAuthorized ? "����Ȩ��������" : "������������Ȩ��"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:220:34: Unqualified access [unqualified]
+                        enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedRegistered
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:223:29: Unqualified access [unqualified]
+                            fileSearch.requestPermissionConfirmation("filesystem.search")
+                            ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:229:31: Unqualified access [unqualified]
+                        text: fileSearch.selectedOpenDirectoryAuthorized ? "��λȨ��������" : "������Ȩ�������ļ���"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:230:34: Unqualified access [unqualified]
+                        enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedSearchAuthorized
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:233:29: Unqualified access [unqualified]
+                            fileSearch.requestPermissionConfirmation("filesystem.open_directory")
+                            ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:239:34: Unqualified access [unqualified]
+                        visible: fileSearch.selectedRegistered
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:240:34: Unqualified access [unqualified]
+                        enabled: fileSearch.canManageSelectedDirectory
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:242:34: Unqualified access [unqualified]
+                        checked: fileSearch.selectedActive
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:243:36: Unqualified access [unqualified]
+                        onToggled: fileSearch.setDirectoryActive(fileSearch.selectedDirectoryIndex, checked)
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:248:30: Unqualified access [unqualified]
+                    visible: fileSearch.persistentMode
+                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:253:34: Unqualified access [unqualified]
+                        enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedSearchAuthorized
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:254:36: Unqualified access [unqualified]
+                        onClicked: fileSearch.revokePermission("filesystem.search")
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:259:34: Unqualified access [unqualified]
+                        enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedOpenDirectoryAuthorized
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:260:36: Unqualified access [unqualified]
+                        onClicked: fileSearch.revokePermission("filesystem.open_directory")
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:264:34: Unqualified access [unqualified]
+                        visible: fileSearch.hasUnresolvedDirectoryOperation
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:266:35: Unqualified access [unqualified]
+                        enabled: !fileSearch.busy
+                                  ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:267:36: Unqualified access [unqualified]
+                        onClicked: fileSearch.verifyDirectoryOperation()
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:282:34: Unqualified access [unqualified]
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:283:31: Unqualified access [unqualified]
+                        text: fileSearch.keyword
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:286:39: Unqualified access [unqualified]
+                        onTextEdited: fileSearch.updateKeyword(text)
+                                      ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:294:34: Unqualified access [unqualified]
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:295:31: Unqualified access [unqualified]
+                        text: fileSearch.extensionFilter
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:298:39: Unqualified access [unqualified]
+                        onTextEdited: fileSearch.updateExtensionFilter(text)
+                                      ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:308:34: Unqualified access [unqualified]
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:321:34: Unqualified access [unqualified]
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:337:34: Unqualified access [unqualified]
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:338:32: Unqualified access [unqualified]
+                        value: fileSearch.modifiedAfterFilter
+                               ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:341:29: Unqualified access [unqualified]
+                            fileSearch.updateMetadataFilters(root.sizeFilterBytes(minimumSizeInput.text), root.sizeFilterBytes(maximumSizeInput.text),
+                            ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:350:34: Unqualified access [unqualified]
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:351:32: Unqualified access [unqualified]
+                        value: fileSearch.modifiedBeforeFilter
+                               ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:354:29: Unqualified access [unqualified]
+                            fileSearch.updateMetadataFilters(root.sizeFilterBytes(minimumSizeInput.text), root.sizeFilterBytes(maximumSizeInput.text),
+                            ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:363:27: Unqualified access [unqualified]
+                    text: fileSearch.enabled && fileSearch.totalMatches > 0
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:372:53: Unqualified access [unqualified]
+                    text: ProductText.statusMessage(fileSearch.status)
+                                                    ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:373:28: Unqualified access [unqualified]
+                    color: fileSearch.lifecycle === "failed" || fileSearch.lifecycle === "permission_denied"
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:382:30: Unqualified access [unqualified]
+                    visible: fileSearch.totalMatches > 0 || fileSearch.scannedEntries > 0
+                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:384:35: Unqualified access [unqualified]
+                    text: "ƥ�� " + fileSearch.totalMatches
+                                  ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:396:30: Unqualified access [unqualified]
+                    visible: fileSearch.truncated
+                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:409:26: Unqualified access [unqualified]
+                visible: fileSearch.enabled && (fileSearch.results.length > 0
+                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:414:27: Unqualified access [unqualified]
+                subtitle: fileSearch.persistentMode
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:412:41: Unqualified access [unqualified]
+                Layout.preferredHeight: fileSearch.results.length > 0 ? 450 : 190
+                                        ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:420:30: Unqualified access [unqualified]
+                    visible: fileSearch.results.length === 0
+                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:421:27: Unqualified access [unqualified]
+                    text: fileSearch.errorCount > 0 || fileSearch.truncated
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:436:28: Unqualified access [unqualified]
+                    model: fileSearch.results
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:444:32: Unqualified access [unqualified]
+                        width: resultsView.width
+                               ^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/FilesPage.qml:458:43: Unqualified access [unqualified]
+                                    text: modelData.name
+                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: <id>.modelData.name
+                                          ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:466:43: Unqualified access [unqualified]
+                                    text: modelData.relative_path + " �� " + modelData.extension
+                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: <id>.modelData.relative_path + " �� " + modelData.extension
+                                          ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:473:43: Unqualified access [unqualified]
+                                    text: root.formatFileSize(modelData.size_bytes) + " �� �޸�ʱ�䣨������ "
+                                          ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/FilesPage.qml:480:46: Unqualified access [unqualified]
+                                    visible: fileSearch.persistentMode && !!modelData.organization_key
+                                             ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:481:53: Unqualified access [unqualified]
+                                    text: "�������飺" + modelData.organization_suggestion
+                                                    ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: "�������飺" + <id>.modelData.organization_suggestion
+                                                    ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:490:70: Unqualified access [unqualified]
+                                objectName: "fileRenameSelection_" + index
+                                                                     ^^^^^
+Info: index is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                objectName: "fileRenameSelection_" + <id>.index
+                                                                     ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:491:42: Unqualified access [unqualified]
+                                visible: fileSearch.selectedRenameEnabled && modelData.selectable
+                                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:492:42: Unqualified access [unqualified]
+                                enabled: fileRenamePreview.enabled
+                                         ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:493:42: Unqualified access [unqualified]
+                                checked: modelData.selected
+                                         ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                checked: <id>.modelData.selected
+                                         ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:495:44: Unqualified access [unqualified]
+                                onToggled: fileRenamePreview.toggleResultSelection(modelData.selection_key, checked)
+                                           ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:498:77: Unqualified access [unqualified]
+                                objectName: "fileOrganizationSuggestion_" + index
+                                                                            ^^^^^
+Info: index is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                objectName: "fileOrganizationSuggestion_" + <id>.index
+                                                                            ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:499:42: Unqualified access [unqualified]
+                                visible: fileSearch.persistentMode && !!modelData.organization_key
+                                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:500:42: Unqualified access [unqualified]
+                                enabled: fileSearch.selectedSearchAuthorized && !fileSearch.busy
+                                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:501:39: Unqualified access [unqualified]
+                                text: modelData.organization_adopted ? "�Ƴ������ݸ�" : "���ɽ���"
+                                      ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                text: <id>.modelData.organization_adopted ? "�Ƴ������ݸ�" : "���ɽ���"
+                                      ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:502:44: Unqualified access [unqualified]
+                                onClicked: fileSearch.acceptOrganizationSuggestion(
+                                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:506:75: Unqualified access [unqualified]
+                                objectName: "fileOpenContainingFolder_" + index
+                                                                          ^^^^^
+Info: index is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                objectName: "fileOpenContainingFolder_" + <id>.index
+                                                                          ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:507:42: Unqualified access [unqualified]
+                                visible: fileSearch.persistentMode && !!modelData.location_key
+                                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:508:42: Unqualified access [unqualified]
+                                enabled: fileSearch.selectedLocationEnabled
+                                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:510:44: Unqualified access [unqualified]
+                                onClicked: fileSearch.openResultLocation(modelData.location_key)
+                                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:521:26: Unqualified access [unqualified]
+                visible: fileSearch.persistentMode
+                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:538:31: Unqualified access [unqualified]
+                        text: fileSearch.hasOrganizationPlan ? "���º˶Թ滮" : "����ֻ���滮"
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:539:34: Unqualified access [unqualified]
+                        enabled: fileSearch.canPrepareOrganizationPlan
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:540:36: Unqualified access [unqualified]
+                        onClicked: fileSearch.prepareOrganizationPlan()
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:544:34: Unqualified access [unqualified]
+                        visible: fileSearch.canCancelOrganizationPlan
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:546:34: Unqualified access [unqualified]
+                        enabled: fileSearch.organizationPlanState !== "cancelling"
+                                 ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:547:36: Unqualified access [unqualified]
+                        onClicked: fileSearch.cancelOrganizationPlan()
+                                   ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:551:31: Unqualified access [unqualified]
+                        text: fileSearch.organizationPlan.length > 0
+                              ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:562:27: Unqualified access [unqualified]
+                    text: fileSearch.organizationPlanStatus
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:563:28: Unqualified access [unqualified]
+                    color: fileSearch.organizationPlanState === "ready"
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:572:28: Unqualified access [unqualified]
+                    model: fileSearch.organizationPlan
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:589:43: Unqualified access [unqualified]
+                                    text: modelData.source + "  ��  " + modelData.target
+                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: <id>.modelData.source + "  ��  " + modelData.target
+                                          ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:596:43: Unqualified access [unqualified]
+                                    text: modelData.state_label + " �� " + modelData.message
+                                          ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    text: <id>.modelData.state_label + " �� " + modelData.message
+                                          ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:597:44: Unqualified access [unqualified]
+                                    color: modelData.state === "ready"
+                                           ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                    color: <id>.modelData.state === "ready"
+                                           ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:605:78: Unqualified access [unqualified]
+                                objectName: "fileOrganizationPlanInclude_" + modelData.item_id
+                                                                             ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                objectName: "fileOrganizationPlanInclude_" + <id>.modelData.item_id
+                                                                             ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:607:42: Unqualified access [unqualified]
+                                checked: modelData.included
+                                         ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                checked: <id>.modelData.included
+                                         ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:608:42: Unqualified access [unqualified]
+                                enabled: fileSearch.organizationPlanState === "ready" && modelData.editable
+                                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:609:44: Unqualified access [unqualified]
+                                onToggled: fileSearch.setOrganizationPlanItemIncluded(
+                                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:621:26: Unqualified access [unqualified]
+                visible: fileSearch.renameCapabilityEnabled
+                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:623:24: Unqualified access [unqualified]
+                title: fileRenamePreview.readOnlyMode ? "�ļ���������������Ԥ��" : "�ļ�����������������"
+                       ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:624:27: Unqualified access [unqualified]
+                subtitle: fileRenamePreview.readOnlyMode
+                          ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:629:27: Unqualified access [unqualified]
+                    text: fileRenamePreview.readOnlyMode
+                          ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:653:47: Unqualified access [unqualified]
+                                currentIndex: fileRenamePreview.ruleMode === "suffix" ? 1
+                                              ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:661:39: Unqualified access [unqualified]
+                                text: fileRenamePreview.ruleValue
+                                      ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:677:35: Unqualified access [unqualified]
+                            text: fileRenamePreview.replacementValue
+                                  ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:688:36: Unqualified access [unqualified]
+                    text: "��ѡ�� " + fileRenamePreview.selectedCount + " �� �� ��� 20 ��"
+                                   ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:699:31: Unqualified access [unqualified]
+                        text: fileRenamePreview.readOnlyMode ? "��������Ԥ��" : "����������Ԥ��"
+                              ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:701:34: Unqualified access [unqualified]
+                        enabled: fileRenamePreview.canGenerate
+                                 ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:702:36: Unqualified access [unqualified]
+                        onClicked: fileRenamePreview.generatePreview()
+                                   ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:706:31: Unqualified access [unqualified]
+                        text: fileRenamePreview.readOnlyMode ? "ȡ��Ԥ��" : "ȡ��������"
+                              ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:707:34: Unqualified access [unqualified]
+                        enabled: fileRenamePreview.canCancel
+                                 ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:708:36: Unqualified access [unqualified]
+                        onClicked: fileRenamePreview.cancelPreview()
+                                   ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:712:35: Unqualified access [unqualified]
+                        visible: !fileRenamePreview.readOnlyMode && fileRenamePreview.lifecycle === "cancelled"
+                                  ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:714:31: Unqualified access [unqualified]
+                        text: fileRenamePreview.cancellationVerified ? "���ȡ���Ѻ���" : ""
+                              ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:722:30: Unqualified access [unqualified]
+                    visible: fileRenamePreview.hasCurrentPlan
+                             ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:726:27: Unqualified access [unqualified]
+                    text: fileRenamePreview.readOnlyMode
+                          ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:741:29: Unqualified access [unqualified]
+                    color: (fileRenamePreview.readOnlyMode
+                            ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:755:31: Unqualified access [unqualified]
+                    visible: !fileRenamePreview.readOnlyMode && fileRenamePreview.historicalPlanVersion > 0
+                              ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:756:39: Unqualified access [unqualified]
+                    text: "��ʷ�ƻ��汾 " + fileRenamePreview.historicalPlanVersion + " �� ȡ��������"
+                                      ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:769:53: Unqualified access [unqualified]
+                    text: ProductText.statusMessage(fileRenamePreview.status)
+                                                    ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:770:28: Unqualified access [unqualified]
+                    color: fileRenamePreview.lifecycle === "unknown"
+                           ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:785:30: Unqualified access [unqualified]
+                    visible: fileRenamePreview.hasCurrentPlan && fileRenamePreview.items.length > 0
+                             ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:788:28: Unqualified access [unqualified]
+                    model: fileRenamePreview.items
+                           ^^^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:801:39: Unqualified access [unqualified]
+                                text: modelData.source_name + "  ��  " + modelData.destination_name
+                                      ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                text: <id>.modelData.source_name + "  ��  " + modelData.destination_name
+                                      ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:808:65: Unqualified access [unqualified]
+                                text: ProductText.statusMessage(modelData.precheck_status)
+                                                                ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                text: ProductText.statusMessage(<id>.modelData.precheck_status)
+                                                                ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:809:40: Unqualified access [unqualified]
+                                color: modelData.status_code === "ready"
+                                       ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                color: <id>.modelData.status_code === "ready"
+                                       ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:822:26: Unqualified access [unqualified]
+                visible: fileTaskHistory.enabled
+                         ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:824:24: Unqualified access [unqualified]
+                title: fileSearch.persistentMode ? "�ѵǼ�Ŀ¼��������ʷ" : "������ʱ�Ự���ļ���ʷ"
+                       ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:832:34: Unqualified access [unqualified]
+                        enabled: fileTaskHistory.canRefresh
+                                 ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:833:36: Unqualified access [unqualified]
+                        onClicked: fileTaskHistory.refresh()
+                                   ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:838:34: Unqualified access [unqualified]
+                        visible: fileTaskHistory.hasMore
+                                 ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:847:53: Unqualified access [unqualified]
+                    text: ProductText.statusMessage(fileTaskHistory.status)
+                                                    ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:859:28: Unqualified access [unqualified]
+                    model: fileTaskHistory.entries
+                           ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:868:32: Unqualified access [unqualified]
+                        width: fileHistoryList.width
+                               ^^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+pragma ComponentBehavior: Bound
+import QtQuick
+Warning: v2/app/qml/pages/FilesPage.qml:871:36: Unqualified access [unqualified]
+                        onClicked: fileTaskHistory.selectEntry(modelData.selection_key)
+                                   ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:875:39: Unqualified access [unqualified]
+                                text: modelData.kind + " �� " + modelData.occurred_at
+                                      ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                text: <id>.modelData.kind + " �� " + modelData.occurred_at
+                                      ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:884:39: Unqualified access [unqualified]
+                                text: modelData.directory_label + " �� " + modelData.verification_label
+                                      ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                text: <id>.modelData.directory_label + " �� " + modelData.verification_label
+                                      ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:886:40: Unqualified access [unqualified]
+                                color: modelData.verification === "verified"
+                                       ^^^^^^^^^
+Info: modelData is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+                                color: <id>.modelData.verification === "verified"
+                                       ^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:898:42: Unqualified access [unqualified]
+                    visible: Object.keys(fileTaskHistory.selectedDetail).length > 0
+                                         ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:903:31: Unqualified access [unqualified]
+                        text: fileTaskHistory.selectedDetail.kind + " �� "
+                              ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:914:31: Unqualified access [unqualified]
+                        text: fileTaskHistory.selectedDetail.directory_label + " �� "
+                              ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:923:32: Unqualified access [unqualified]
+                        text: (fileTaskHistory.selectedDetail.kind === "�ļ�����"
+                               ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:936:64: Unqualified access [unqualified]
+                        text: ProductText.statusMessage(String(fileTaskHistory.selectedDetail.history_notice || ""))
+                                                               ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:946:36: Unqualified access [unqualified]
+                        onClicked: fileTaskHistory.clearSelection()
+                                   ^^^^^^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:970:23: Unqualified access [unqualified]
+                text: fileSearch.busy ? "����������" : "�����ļ���ֻ����"
+                      ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:972:26: Unqualified access [unqualified]
+                enabled: fileSearch.canSearch && modifiedAfterInput.inputValid
+                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:980:26: Unqualified access [unqualified]
+                enabled: fileSearch.canCancel
+                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:982:28: Unqualified access [unqualified]
+                onClicked: fileSearch.cancel()
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:987:26: Unqualified access [unqualified]
+                enabled: fileSearch.canPreviousPage
+                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:989:28: Unqualified access [unqualified]
+                onClicked: fileSearch.previousPage()
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:994:26: Unqualified access [unqualified]
+                enabled: fileSearch.canNextPage
+                         ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:996:28: Unqualified access [unqualified]
+                onClicked: fileSearch.nextPage()
+                           ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:1005:21: Unqualified access [unqualified]
+        onAccepted: fileSearch.registerDirectory(selectedFolder.toLocalFile())
+                    ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:1012:16: Unqualified access [unqualified]
+        title: fileSearch.pendingAuthorization.permission === "filesystem.search"
+               ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:1032:27: Unqualified access [unqualified]
+            const token = fileSearch.pendingAuthorization.token || ""
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:1036:27: Unqualified access [unqualified]
+            const token = fileSearch.pendingAuthorization.token || ""
+                          ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:1019:32: Unqualified access [unqualified]
+                text: "Ŀ¼��" + (fileSearch.pendingAuthorization.directory_label || "�ѵǼ�Ŀ¼")
+                               ^^^^^^^^^^
+Warning: v2/app/qml/pages/FilesPage.qml:1026:23: Unqualified access [unqualified]
+                text: fileSearch.pendingAuthorization.permission === "filesystem.search"
+                      ^^^^^^^^^^

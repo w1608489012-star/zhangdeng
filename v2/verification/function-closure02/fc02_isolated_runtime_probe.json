@@ -1,0 +1,52 @@
+{
+  "probe": "FUNCTION-CLOSURE02 isolated runtime",
+  "python": "3.12.4",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "profile_is_temporary": true,
+  "source_files_are_synthetic": true,
+  "formal_pytest_executed": false,
+  "ee01_executed": false,
+  "static_only_executed": false,
+  "real_user_data_accessed": false,
+  "real_target_program_started": false,
+  "file_planner": {
+    "authorized_search": "PASS",
+    "search_result_count": 3,
+    "draft_txt_state": "ready",
+    "draft_txt_target": "txt/draft.txt",
+    "planning_basis": "扩展名 .txt",
+    "existing_report_pdf_conflict": "conflict",
+    "exclude_item": "PASS",
+    "new_tasks_during_plan": 0,
+    "new_audits_during_plan": 0,
+    "sqlite_total_changes_during_plan": 0,
+    "five_minute_ttl_expiration": "PASS",
+    "explicit_cancel_and_replan": "PASS",
+    "source_file_snapshot_unchanged": true
+  },
+  "search_revocation": {
+    "current_plan_invalidated": true,
+    "new_plan_after_revocation_rejected": true,
+    "rejection_state": "permission_denied",
+    "source_files_unchanged": true
+  },
+  "application_registration": {
+    "fixture_binding": "none",
+    "synthetic_app_registered": true,
+    "registered_target_id_present": true,
+    "launch_target_enabled": false,
+    "launch_grant_enabled": false,
+    "workspace_items_after_registration": 0,
+    "duplicate_registration_rejected": true,
+    "persisted_record_restored_without_authorization": true,
+    "invalid_non_exe_rejected": true,
+    "missing_exe_rejected": true,
+    "invalid_path_added_no_target": true,
+    "ancestor_junction": "ENV_BLOCKED",
+    "ancestor_junction_detail": "1 | Access is denied.",
+    "target_program_started": false
+  },
+  "synthetic_files_unchanged_after_all_probes": true,
+  "result": "PARTIAL"
+}

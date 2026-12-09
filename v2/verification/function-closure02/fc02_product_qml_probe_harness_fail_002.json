@@ -1,0 +1,573 @@
+{
+  "probe": "FUNCTION-CLOSURE02 formal product QML runtime (offscreen, disposable profile)",
+  "python": "3.12.4",
+  "qt6_8_3_venv": true,
+  "result_code": 0,
+  "root_objects": 1,
+  "events": [
+    {
+      "session_mode": "product",
+      "persistent_files_enabled": true,
+      "user_app_registration_enabled": true,
+      "workspace_associations_enabled": true
+    },
+    {
+      "file_search_result_count": 1,
+      "planning_state": "ready",
+      "planning_item_count": 1,
+      "planning_item_state": "ready",
+      "planning_status": "只读规划已核对：1 项，1 项可纳入，1 项当前纳入，0 项冲突或名称无效，0 项无法核实，0 项已在建议位置。规划只在本次会话保留，不会移动、复制、创建、删除或修改文件。",
+      "synthetic_directory_only": true
+    },
+    {
+      "synthetic_app_selected": true,
+      "registration_available": true,
+      "registered": true,
+      "launch_authorized": false,
+      "target_program_started": false
+    },
+    {
+      "workspace_shortcut": {
+        "available": true,
+        "command_id": "ui.feature.home",
+        "associated": true,
+        "prepared": true,
+        "route": "home",
+        "target_type": "ui_feature",
+        "target_id_exposed_only_for_navigation": true,
+        "current_page_before_navigation": "workspace",
+        "workspace_dirty_before_navigation": false,
+        "workspace_stale_before_navigation": false,
+        "association_row_present": true,
+        "association_tab_clicked": false,
+        "association_tab_center": [
+          -1,
+          -1
+        ],
+        "open_button_found": false,
+        "open_button_activated_with_qt_mouse_event": false,
+        "open_button_center": [
+          -1,
+          -1
+        ],
+        "current_page_after_navigation": "workspace",
+        "workspace_shortcut_still_valid": true
+      }
+    },
+    {
+      "capture_error": {
+        "route": "workspace",
+        "theme": "light",
+        "density": "standard",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=True@(643, 268), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "files",
+        "theme": "light",
+        "density": "standard",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "apps",
+        "theme": "light",
+        "density": "compact",
+        "size": [
+          1366,
+          768
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "workspace",
+        "theme": "light",
+        "density": "compact",
+        "size": [
+          1366,
+          768
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "files",
+        "theme": "light",
+        "density": "compact",
+        "size": [
+          1366,
+          768
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "apps",
+        "theme": "light",
+        "density": "compact",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "workspace",
+        "theme": "light",
+        "density": "compact",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "files",
+        "theme": "light",
+        "density": "compact",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "apps",
+        "theme": "dark",
+        "density": "standard",
+        "size": [
+          1366,
+          768
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "workspace",
+        "theme": "dark",
+        "density": "standard",
+        "size": [
+          1366,
+          768
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "files",
+        "theme": "dark",
+        "density": "standard",
+        "size": [
+          1366,
+          768
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "apps",
+        "theme": "dark",
+        "density": "standard",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "workspace",
+        "theme": "dark",
+        "density": "standard",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "files",
+        "theme": "dark",
+        "density": "standard",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "apps",
+        "theme": "dark",
+        "density": "compact",
+        "size": [
+          1366,
+          768
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "workspace",
+        "theme": "dark",
+        "density": "compact",
+        "size": [
+          1366,
+          768
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "files",
+        "theme": "dark",
+        "density": "compact",
+        "size": [
+          1366,
+          768
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "apps",
+        "theme": "dark",
+        "density": "compact",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "workspace",
+        "theme": "dark",
+        "density": "compact",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    },
+    {
+      "capture_error": {
+        "route": "files",
+        "theme": "dark",
+        "density": "compact",
+        "size": [
+          900,
+          650
+        ],
+        "error": "SettingsPage controls were not visibly clickable: theme=False@(-1, -1), density=False@(-1, -1)"
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "route": "apps",
+      "current_page": "apps",
+      "session_mode": "product",
+      "logical_size": [
+        1366,
+        768
+      ],
+      "theme": {
+        "theme_label": "浅色",
+        "density_label": "标准",
+        "theme_preference": "light",
+        "density_preference": "standard"
+      },
+      "item_object_name": "appRegisteredTargetsCard",
+      "item_found": true,
+      "item_visible": true,
+      "item_geometry": {
+        "x": 0,
+        "y": 130,
+        "width": 543,
+        "height": 368,
+        "parent_width": 1102
+      },
+      "item_viewport_visible": true,
+      "apps_layout_geometry": {
+        "page_width": 1146,
+        "scroll_available_width": 1146,
+        "registered_card": {
+          "x": 0,
+          "y": 130,
+          "width": 543,
+          "right": 543
+        },
+        "direct_launch_card": {
+          "x": 559,
+          "y": 130,
+          "width": 543,
+          "right": 1102
+        }
+      },
+      "background_sample": "#e9f4fb",
+      "saved": true,
+      "path": "v2/verification/function-closure02/screenshots/matrix-apps-light-standard-1366x768.png",
+      "byte_length": 152992
+    },
+    {
+      "route": "workspace",
+      "current_page": "workspace",
+      "session_mode": "product",
+      "logical_size": [
+        1366,
+        768
+      ],
+      "theme": {
+        "theme_label": "浅色",
+        "density_label": "标准",
+        "theme_preference": "light",
+        "density_preference": "standard"
+      },
+      "item_object_name": "workspaceAssociationsCard",
+      "item_found": true,
+      "item_visible": false,
+      "item_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 590,
+        "parent_width": 814
+      },
+      "item_viewport_visible": false,
+      "apps_layout_geometry": null,
+      "background_sample": "#e9f4fb",
+      "saved": true,
+      "path": "v2/verification/function-closure02/screenshots/matrix-workspace-light-standard-1366x768.png",
+      "byte_length": 109856
+    },
+    {
+      "route": "files",
+      "current_page": "files",
+      "session_mode": "product",
+      "logical_size": [
+        1366,
+        768
+      ],
+      "theme": {
+        "theme_label": "浅色",
+        "density_label": "标准",
+        "theme_preference": "light",
+        "density_preference": "standard"
+      },
+      "item_object_name": "fileOrganizationPlanCard",
+      "item_found": true,
+      "item_visible": true,
+      "item_geometry": {
+        "x": 0,
+        "y": 727,
+        "width": 1098,
+        "height": 192,
+        "parent_width": 1098
+      },
+      "item_viewport_visible": true,
+      "apps_layout_geometry": null,
+      "background_sample": "#e9f4fb",
+      "saved": true,
+      "path": "v2/verification/function-closure02/screenshots/matrix-files-light-standard-1366x768.png",
+      "byte_length": 112099
+    },
+    {
+      "route": "apps",
+      "current_page": "apps",
+      "session_mode": "product",
+      "logical_size": [
+        900,
+        650
+      ],
+      "theme": {
+        "theme_label": "浅色",
+        "density_label": "标准",
+        "theme_preference": "light",
+        "density_preference": "standard"
+      },
+      "item_object_name": "appRegisteredTargetsCard",
+      "item_found": true,
+      "item_visible": true,
+      "item_geometry": {
+        "x": 0,
+        "y": 144,
+        "width": 792,
+        "height": 318,
+        "parent_width": 792
+      },
+      "item_viewport_visible": true,
+      "apps_layout_geometry": {
+        "page_width": 836,
+        "scroll_available_width": 836,
+        "registered_card": {
+          "x": 0,
+          "y": 144,
+          "width": 792,
+          "right": 792
+        },
+        "direct_launch_card": {
+          "x": 0,
+          "y": 474,
+          "width": 792,
+          "right": 792
+        }
+      },
+      "background_sample": "#e9f4fb",
+      "saved": true,
+      "path": "v2/verification/function-closure02/screenshots/matrix-apps-light-standard-900x650.png",
+      "byte_length": 122483
+    }
+  ],
+  "workspace_tab_checks": [
+    {
+      "found": false,
+      "clicked": false,
+      "center": [
+        -1,
+        -1
+      ],
+      "selected_detail_tab": "overview"
+    }
+  ],
+  "appearance_setups": [
+    {
+      "requested_theme": "light",
+      "requested_density": "standard",
+      "theme_control_center": [
+        1072,
+        239
+      ],
+      "density_control_center": [
+        1068,
+        315
+      ],
+      "observed": {
+        "theme_label": "浅色",
+        "density_label": "标准",
+        "theme_preference": "light",
+        "density_preference": "standard"
+      }
+    },
+    {
+      "requested_theme": "light",
+      "requested_density": "standard",
+      "theme_control_center": [
+        1072,
+        239
+      ],
+      "density_control_center": [
+        1068,
+        315
+      ],
+      "observed": {
+        "theme_label": "浅色",
+        "density_label": "标准",
+        "theme_preference": "light",
+        "density_preference": "standard"
+      }
+    },
+    {
+      "requested_theme": "light",
+      "requested_density": "standard",
+      "theme_control_center": [
+        1072,
+        239
+      ],
+      "density_control_center": [
+        1068,
+        315
+      ],
+      "observed": {
+        "theme_label": "浅色",
+        "density_label": "标准",
+        "theme_preference": "light",
+        "density_preference": "standard"
+      }
+    },
+    {
+      "requested_theme": "light",
+      "requested_density": "standard",
+      "theme_control_center": [
+        1072,
+        239
+      ],
+      "density_control_center": [
+        1068,
+        315
+      ],
+      "observed": {
+        "theme_label": "浅色",
+        "density_label": "标准",
+        "theme_preference": "light",
+        "density_preference": "standard"
+      }
+    }
+  ],
+  "font": {
+    "path": "C:\\WINDOWS\\Fonts\\msyh.ttc",
+    "font_id": 0,
+    "families": [
+      "Microsoft YaHei",
+      "Microsoft YaHei UI"
+    ],
+    "selected_family": "Microsoft YaHei UI"
+  },
+  "runtime_contracts": {
+    "24_screenshots_captured": false,
+    "affected_cards_visible_in_every_state": {
+      "apps": true,
+      "workspace": false,
+      "files": true
+    },
+    "application_cards_fit_content_width": true,
+    "shortcut_navigated_through_product_handler": false,
+    "settings_service_echoed_each_theme_and_density": false
+  },
+  "qt_messages": [
+    {
+      "type": "1",
+      "message": "QFontDatabase: Cannot find font directory D:/codex/skill-core01-validation01-env01/venv/Lib/site-packages/PySide6/lib/fonts.\nNote that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig."
+    }
+  ],
+  "qt_warning_count": 0,
+  "formal_pytest_executed": false,
+  "ee01_executed": false,
+  "static_only_executed": false,
+  "real_user_data_accessed": false,
+  "real_user_settings_changed": false,
+  "real_target_program_started": false,
+  "qml_integration": "FAIL"
+}
