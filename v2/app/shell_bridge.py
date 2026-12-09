@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from domain.workspace_state import ROUTES, WorkspaceState, load_fixture
 
-SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab"]
+SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab"]
 
 _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     "demo": (
@@ -37,6 +37,12 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
         "其任务、计划和取消审计写入同一临时数据库。不会读取正文、确认执行或修改文件。"
         "正常退出后清理；崩溃时不保证清理，也不能作为持久审计。正式用户目录与正式数据库未接入。",
         "合成目录 · 搜索与预览写临时记录",
+    ),
+    "isolated_applab": (
+        "应用与权限隔离实验",
+        "当前使用专属临时数据库与不可运行的合成应用样例；显式登记、重新授权、停用或启用会写入临时授权记录。"
+        "不会扫描真实应用、连接正式数据库、启动程序或访问其他文件；正常退出后清理，崩溃时不保证清理。",
+        "合成应用 · 权限记录写临时库 · 不启动",
     ),
     "isolated_devicelab": (
         "设备监测实验",

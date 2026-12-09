@@ -21,14 +21,17 @@ from file_search_bridge import FileSearchBridge
 from file_rename_preview_bridge import FileRenamePreviewBridge
 from file_task_history_bridge import FileTaskHistoryBridge
 from deferred_device_shutdown import DeferredDeviceShutdown
+from application_catalog_bridge import ApplicationCatalogBridge
 
 
-def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False, device_lab: bool = False) -> SessionMode:
+def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False, device_lab: bool = False, app_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
-    if sum((bool(plan_lab), bool(file_lab), bool(device_lab))) > 1:
-        raise ValueError("plan-lab, file-lab and device-lab modes are mutually exclusive")
+    if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab))) > 1:
+        raise ValueError("plan-lab, file-lab, device-lab and app-lab modes are mutually exclusive")
+    if app_lab:
+        return "isolated_applab"
     if device_lab:
         return "isolated_devicelab"
     if file_lab:
@@ -79,6 +82,7 @@ def main() -> int:
         metavar="WIDTHxHEIGHT",
         help="set the Qt logical window size for a visible isolated check (for example 900x650)",
     )
+    parser.add_argument("--dev-app-lab", action="store_true", help="enable synthetic isolated application registry and permission management; requires --dev-isolated-db and excludes other labs")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
@@ -86,13 +90,16 @@ def main() -> int:
         parser.error("--dev-file-lab requires --dev-isolated-db")
     if options.dev_device_lab and not options.dev_isolated_db:
         parser.error("--dev-device-lab requires --dev-isolated-db")
-    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab))) > 1:
-        parser.error("--dev-file-lab, --dev-plan-lab and --dev-device-lab are mutually exclusive")
+    if options.dev_app_lab and not options.dev_isolated_db:
+        parser.error("--dev-app-lab requires --dev-isolated-db")
+    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab))) > 1:
+        parser.error("--dev-file-lab, --dev-plan-lab, --dev-device-lab and --dev-app-lab are mutually exclusive")
     session_mode = resolve_session_mode(
         isolated_db=options.dev_isolated_db,
         plan_lab=options.dev_plan_lab,
         file_lab=options.dev_file_lab,
         device_lab=options.dev_device_lab,
+        app_lab=options.dev_app_lab,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -108,6 +115,18 @@ def main() -> int:
         if options.dev_isolated_db
         else WorkspaceCoreBridge()
     )
+    app_adapter = None
+    if options.dev_app_lab:
+        from domain.application_catalog import ApplicationCatalogAdapter
+        try:
+            app_adapter = ApplicationCatalogAdapter(
+                workspace_core.tasks, isolated_root=workspace_core.isolated_root,
+            )
+            workspace_core.register_resource_closer(app_adapter.close)
+        except Exception:
+            workspace_core.close()
+            raise
+    app_catalog = ApplicationCatalogBridge(app_adapter)
     from device_monitor_bridge import DeviceMonitorBridge
     from device_history_bridge import DeviceHistoryBridge
 
@@ -209,8 +228,10 @@ def main() -> int:
     engine.rootContext().setContextProperty("fileRenamePreview", file_rename_preview)
     engine.rootContext().setContextProperty("fileTaskHistory", file_task_history)
     engine.rootContext().setContextProperty("deviceCore04", device_core04)
+    engine.rootContext().setContextProperty("appCatalog", app_catalog)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     def close_resources() -> None:
+        app_catalog.invalidateOnShutdown()
         device_monitor.pauseMonitoring()
         device_monitor.shutdown()
         plan_preview.shutdown()

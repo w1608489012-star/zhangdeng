@@ -1,0 +1,9 @@
+APP-CORE01 V1 regression run history
+
+Command scope: the 13 taskbook-listed V1 modules; final command and module list are recorded in APP_CORE01_REPORT.md.
+
+First run: exit 0, 241 passed, 2 skipped in 44.97s. Both skips were the real Tk-window cases; this Windows Python installation was missing Tk library files including scrlbar.tcl and ttk/button.tcl.
+
+UTF-8 log capture rerun (no source changes): exit 0, 242 passed, 1 skipped in 42.16s. The remaining skip was a real Tk-window case because auto.tcl was unavailable. The latest rerun is the reported result; the earlier count difference reflects environment-dependent Tk fixture availability, not a source change.
+
+The UTF-8 log redacts the Python installation path while preserving the missing-file reason.

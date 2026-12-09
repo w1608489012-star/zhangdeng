@@ -1,0 +1,394 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "../components"
+import "../theme" as Theme
+
+Item {
+    id: root
+    objectName: "appsPage"
+
+    ScrollView {
+        id: pageScroll
+        objectName: "appCatalogScrollView"
+        anchors.fill: parent
+        clip: true
+        contentWidth: availableWidth
+        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+        ColumnLayout {
+            id: pageColumn
+            width: pageScroll.availableWidth
+            spacing: 12
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                Layout.topMargin: 18
+                spacing: 12
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 3
+                    Label {
+                        objectName: "appCatalogTitle"
+                        text: "应用与权限"
+                        color: Theme.Palette.textPrimary
+                        font.pixelSize: 23
+                        font.weight: Font.Bold
+                    }
+                    Label {
+                        text: "查看合成应用登记状态，明确预览并管理单个目标授权。"
+                        color: Theme.Palette.textMuted
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                }
+                Rectangle {
+                    radius: 9
+                    color: appCatalog.enabled ? Theme.Palette.surfaceWarning : Theme.Palette.surfaceSoft
+                    implicitWidth: modeLabel.implicitWidth + 18
+                    implicitHeight: modeLabel.implicitHeight + 12
+                    Label {
+                        id: modeLabel
+                        text: appCatalog.enabled ? "临时应用实验" : "功能演示"
+                        color: appCatalog.enabled ? Theme.Palette.warningMuted : Theme.Palette.textMuted
+                        font.pixelSize: 10
+                        anchors.centerIn: parent
+                    }
+                }
+            }
+
+            StatusNotice {
+                objectName: "appCatalogSafetyNotice"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                warning: true
+                text: appCatalog.modeNotice
+            }
+
+            SectionCard {
+                objectName: "appCatalogCandidateCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                title: "应用登记"
+                subtitle: appCatalog.enabled
+                    ? "目录只含本次临时实验创建的不可运行 .exe。相同名称可能属于不同合成位置，请核对位置标签。"
+                    : "默认模式没有连接本地应用目录。显式隔离应用实验才会建立合成目标。"
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label {
+                        text: "合成目标"
+                        color: Theme.Palette.textBody
+                        font.pixelSize: 11
+                        Layout.fillWidth: true
+                    }
+                    Button {
+                        objectName: "appCatalogRefreshButton"
+                        text: "刷新登记与授权"
+                        enabled: appCatalog.enabled
+                        onClicked: appCatalog.refresh()
+                    }
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(190, Math.max(72, candidateList.contentHeight))
+                    visible: appCatalog.enabled && appCatalog.candidates.length > 0
+                    ListView {
+                        id: candidateList
+                        objectName: "appCatalogCandidateList"
+                        anchors.fill: parent
+                        clip: true
+                        spacing: 5
+                        model: appCatalog.candidates
+                        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                        delegate: Button {
+                            id: candidateButton
+                            required property var modelData
+                            required property int index
+                            objectName: "appCatalogCandidate_" + index
+                            width: candidateList.width
+                            height: 50
+                            highlighted: Boolean(modelData.selected)
+                            contentItem: RowLayout {
+                                spacing: 8
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 1
+                                    Label {
+                                        text: modelData.display_name
+                                        color: Theme.Palette.textPrimary
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
+                                        elide: Text.ElideRight
+                                        Layout.fillWidth: true
+                                    }
+                                    Label {
+                                        text: modelData.location_label + " · " + modelData.fixture_label
+                                        color: Theme.Palette.dataSecondary
+                                        font.pixelSize: 9
+                                        elide: Text.ElideRight
+                                        Layout.fillWidth: true
+                                    }
+                                }
+                                Label {
+                                    text: modelData.registration_text
+                                    color: modelData.registered
+                                        ? Theme.Palette.infoText : Theme.Palette.textSubtle
+                                    font.pixelSize: 9
+                                }
+                            }
+                            background: Rectangle {
+                                radius: 8
+                                color: modelData.selected
+                                    ? Theme.Palette.surfaceAccent
+                                    : (candidateButton.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft)
+                                border.color: modelData.selected
+                                    ? Theme.Palette.borderAccent : Theme.Palette.borderSubtle
+                                border.width: modelData.selected ? 1 : 0
+                            }
+                            onClicked: appCatalog.selectCandidate(modelData.token)
+                        }
+                    }
+                }
+
+                Label {
+                    visible: !appCatalog.enabled || appCatalog.candidates.length === 0
+                    text: appCatalog.enabled
+                        ? "当前没有可显示的合成应用样例。"
+                        : "未读取任何真实应用；登记与授权操作在当前模式不可用。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+            }
+
+            SectionCard {
+                objectName: "appCatalogDetailsCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                title: "当前目标"
+                subtitle: appCatalog.selected.display_name
+                    ? appCatalog.selected.display_name + " · " + appCatalog.selected.location_label
+                    : "选择一个合成目标查看当前状态。"
+
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: width >= 600 ? 2 : 1
+                    columnSpacing: 14
+                    rowSpacing: 5
+
+                    Label { text: "登记状态"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appRegistrationState"
+                        text: appCatalog.selected.registration_text || "未选择"
+                        color: Theme.Palette.textBody
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                    }
+                    Label { text: "目标授权"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appGrantState"
+                        text: appCatalog.selected.grant_text || "未选择"
+                        color: appCatalog.selected.has_conflict
+                            ? Theme.Palette.warningText : Theme.Palette.textBody
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                    }
+                    Label { text: "全局启动技能"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appGlobalSkillState"
+                        text: appCatalog.selected.skill_text || "状态未知"
+                        color: Theme.Palette.textBody
+                        font.pixelSize: 10
+                    }
+                    Label { text: "文件身份"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appFileIdentityState"
+                        text: appCatalog.selected.identity_text || "未核验"
+                        color: appCatalog.selected.file_safe
+                            ? Theme.Palette.textBody : Theme.Palette.warningText
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                    }
+                    Label { text: "V1 权限门"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appPermissionCheckState"
+                        text: appCatalog.selected.permission_check_text || "未核验"
+                        color: Theme.Palette.textBody
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                    }
+                    Label { text: "实际执行"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appExecutionState"
+                        text: appCatalog.selected.execution_text || "本批应用启动锁定"
+                        color: Theme.Palette.warningText
+                        font.pixelSize: 10
+                    }
+                }
+
+                Label {
+                    objectName: "appSelectedStatus"
+                    text: appCatalog.selected.status_text || "应用目录未连接"
+                    color: appCatalog.selected.has_conflict
+                        ? Theme.Palette.warningText : Theme.Palette.textMuted
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 7
+
+                    Button {
+                        objectName: "appRegisterPreviewButton"
+                        text: appCatalog.selected.registered
+                            ? "预览重新登记并恢复授权" : "预览登记并授权"
+                        enabled: appCatalog.enabled && Boolean(appCatalog.selected.can_register)
+                        onClicked: appCatalog.prepareAction(appCatalog.selected.token, "register")
+                    }
+                    Button {
+                        objectName: "appDisablePreviewButton"
+                        text: "预览停用并撤权"
+                        enabled: appCatalog.enabled && Boolean(appCatalog.selected.can_disable)
+                        onClicked: appCatalog.prepareAction(appCatalog.selected.token, "disable")
+                    }
+                    Button {
+                        objectName: "appEnablePreviewButton"
+                        text: "预览重新启用授权"
+                        enabled: appCatalog.enabled && Boolean(appCatalog.selected.can_enable)
+                        onClicked: appCatalog.prepareAction(appCatalog.selected.token, "enable")
+                    }
+                }
+            }
+
+            SectionCard {
+                objectName: "appCatalogHistoryCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                Layout.bottomMargin: 20
+                title: "本应用的相关授权历史"
+                subtitle: "只读取当前选中目标的登记、重新授权与启停记录；不显示路径原文或审计详情。"
+
+                Label {
+                    objectName: "appHistoryTruncatedNotice"
+                    visible: appCatalog.historyTruncated
+                    text: appCatalog.historyNotice
+                    color: Theme.Palette.warningText
+                    font.pixelSize: 10
+                }
+                ListView {
+                    id: historyList
+                    objectName: "appCatalogHistoryList"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(116, Math.max(34, contentHeight))
+                    clip: true
+                    spacing: 3
+                    model: appCatalog.history
+                    delegate: RowLayout {
+                        required property var modelData
+                        required property int index
+                        width: historyList.width
+                        height: 34
+                        Label {
+                            text: modelData.action_text + " · " + modelData.decision_text
+                            color: Theme.Palette.textBody
+                            font.pixelSize: 9
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        Label {
+                            text: modelData.occurred_at
+                            color: Theme.Palette.textSubtle
+                            font.pixelSize: 8
+                        }
+                    }
+                }
+                Label {
+                    visible: appCatalog.history.length === 0
+                    text: appCatalog.enabled
+                        ? "所选目标暂无登记或授权变更记录。"
+                        : "当前模式没有应用授权历史。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
+                }
+            }
+
+            Label {
+                objectName: "appCatalogStatus"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                Layout.bottomMargin: 16
+                text: appCatalog.status
+                color: Theme.Palette.textMuted
+                font.pixelSize: 10
+                wrapMode: Text.Wrap
+            }
+        }
+    }
+
+    Dialog {
+        id: actionDialog
+        objectName: "appActionConfirmation"
+        modal: true
+        focus: true
+        dim: true
+        visible: appCatalog.previewOpen
+        width: Math.min(root.width - 36, 500)
+        anchors.centerIn: Overlay.overlay
+        title: appCatalog.preview.title || "应用权限确认"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onRejected: appCatalog.cancelPreview()
+        onClosed: {
+            if (appCatalog.previewOpen)
+                appCatalog.cancelPreview()
+        }
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label {
+                objectName: "appActionConfirmationSummary"
+                text: (appCatalog.preview.summary || "")
+                    + "\n\n此处只修改本次隔离实验记录；应用启动仍锁定。"
+                color: Theme.Palette.textBody
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Label {
+                text: appCatalog.preview.token_hint || ""
+                color: Theme.Palette.textMuted
+                font.pixelSize: 10
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+        }
+        footer: RowLayout {
+            spacing: 8
+            Button {
+                objectName: "appActionCancelButton"
+                text: "取消"
+                onClicked: appCatalog.cancelPreview()
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "appActionConfirmButton"
+                text: appCatalog.preview.action_label || "确认"
+                highlighted: true
+                onClicked: appCatalog.confirmAction()
+            }
+        }
+    }
+}
