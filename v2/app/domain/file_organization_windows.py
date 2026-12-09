@@ -943,21 +943,54 @@ else:
             iosb = _IO_STATUS_BLOCK()
             out = _HANDLE()
             status = int(self.ntdll.NtCreateFile(
-                ctypes.byref(out), _FILE_READ_ATTRIBUTES, ctypes.byref(oa), ctypes.byref(iosb),
+                ctypes.byref(out), _FILE_READ_ATTRIBUTES | _SYNCHRONIZE,
+                ctypes.byref(oa), ctypes.byref(iosb),
                 None, 0, _FILE_SHARE_READ | _FILE_SHARE_WRITE, _FILE_OPEN,
                 _FILE_OPEN_REPARSE_POINT | _FILE_SYNCHRONOUS_IO_NONALERT, None, 0,
             ))
+
+            def close_unexpected_handle(primary_error: BaseException) -> None:
+                value = out.value
+                if not value or value == _INVALID_HANDLE:
+                    return
+                unexpected = _OwnedHandle(value, "temp-absence-check-unexpected",
+                                          self.kernel32.CloseHandle)
+                try:
+                    unexpected.close()
+                except BaseException as close_error:
+                    raise close_error from primary_error
+
             if status in (_STATUS_OBJECT_NAME_NOT_FOUND, _STATUS_OBJECT_PATH_NOT_FOUND):
-                if int(iosb.Status) != status:
-                    raise self._nt_error(int(iosb.Status),
-                                         "temporary absence completion mismatch", outcome_unknown=True)
+                if out.value:
+                    error = self._nt_error(
+                        status, "absence query returned a handle with a not-found status",
+                        outcome_unknown=True,
+                    )
+                    close_unexpected_handle(error)
+                    raise error
+                iosb_status = int(iosb.Status)
+                if iosb_status not in (_STATUS_SUCCESS, status):
+                    raise self._nt_error(
+                        iosb_status, "temporary absence completion status was inconsistent",
+                        outcome_unknown=True,
+                    )
                 return True
             if status < 0:
-                self._check_nt(status, "temp absence could not be verified", outcome_unknown=True)
-            self._check_sync_result(status, iosb, "temp absence check completion mismatch")
+                error = self._nt_error(status, "temp absence could not be verified", outcome_unknown=True)
+                close_unexpected_handle(error)
+                raise error
             if not out.value:
+                self._check_sync_result(status, iosb, "temp absence check completion mismatch")
                 raise FileOrganizationWindowsError("temp absence query returned no handle", outcome_unknown=True)
             handle = _OwnedHandle(out.value, "temp-absence-check", self.kernel32.CloseHandle)
+            try:
+                self._check_sync_result(status, iosb, "temp absence check completion mismatch")
+            except BaseException as original_error:
+                try:
+                    handle.close()
+                except BaseException as close_error:
+                    raise close_error from original_error
+                raise
             handle.close()
             return False
 

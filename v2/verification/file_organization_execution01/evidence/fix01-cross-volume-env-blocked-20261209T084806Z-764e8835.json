@@ -1,0 +1,28 @@
+{
+  "schema": "file-organize-execution-fix01-environment-block-v1",
+  "status": "ENV_BLOCKED",
+  "run_id": "20261209T084806Z-764e8835",
+  "candidate_baseline_commit": "cf914ad24e7e882ffc44996f09d6a39b41fddcd2",
+  "interpreter": "D:/codex/skill-core01-validation01-env01/venv/Scripts/python.exe",
+  "python_prefix": "D:/codex/skill-core01-validation01-env01/venv",
+  "python_base_prefix": "C:/Users/16084/anaconda3",
+  "process_token_is_appcontainer": true,
+  "token_query": "GetTokenInformation(TokenIsAppContainer=29) returned true; query token handle closed successfully",
+  "attempted_probe": "probe_controlled_execution.py --cross-only",
+  "observed_failure": {
+    "exception": "PermissionError",
+    "winerror": 5,
+    "operation": "create a new run-id directory under the authorized synthetic E-volume root",
+    "destination": "E:/codex/handoff/file-organize-execution01-isolation/volume-e/20261209T084806Z-764e8835/cross-volume-destination"
+  },
+  "partial_fixture_state": {
+    "empty_source_directory_created": "D:/codex/handoff/file-organize-execution01-isolation/volume-d/20261209T084806Z-764e8835/cross-volume-source",
+    "synthetic_source_file_created": false,
+    "profile_directory_created": false,
+    "destination_directory_created": false,
+    "e_volume_run_directory_created": false,
+    "cleanup_attempted": false
+  },
+  "prior_evidence_relation": "The previous 2026-12-09T074716Z cross-volume pass remains historical evidence for the earlier source identity; it is not claimed as a rerun of this FIX01 source candidate.",
+  "safety_boundary": "No elevation, ACL change, policy change, retry, or cleanup was attempted. No user files were accessed."
+}
