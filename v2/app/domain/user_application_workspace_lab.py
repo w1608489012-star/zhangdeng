@@ -378,6 +378,7 @@ class UserSelectedApplicationAdapter:
 
     def _inspect_selected(self, value: str):
         from super_brain.applications import inspect_executable
+        from super_brain.file_operations import FileSafetyError, _assert_no_reparse_components
         try:
             source = Path(str(value))
             if not source.is_absolute() or source.suffix.casefold() != ".exe":
@@ -387,18 +388,37 @@ class UserSelectedApplicationAdapter:
             # Inspect the original spelling before any canonicalization. This
             # rejects a Junction or other reparse point in an ancestor, not
             # just a reparse point on the selected executable itself.
-            from super_brain.file_operations import _assert_no_reparse_components
+            def explain_path_check_failure(exc: BaseException) -> str:
+                cause = exc.__cause__ or exc.__context__
+                if isinstance(exc, FileNotFoundError) or isinstance(cause, FileNotFoundError) \
+                        or str(exc).startswith("路径组件不存在："):
+                    return "所选应用路径不存在；没有登记。"
+                if isinstance(exc, PermissionError) or isinstance(cause, PermissionError):
+                    if getattr(cause or exc, "winerror", None) == 32:
+                        return "所选应用当前无法读取（可能正被占用）；没有登记。"
+                    return "没有足够权限核验所选应用路径；没有登记。"
+                if str(exc).startswith("不支持符号链接或重解析路径："):
+                    return "所选应用路径包含符号链接或重解析点；拒绝登记。"
+                if isinstance(cause, OSError):
+                    return "读取所选应用路径时发生系统错误；没有登记。"
+                return "所选应用路径无法安全核验；没有登记。"
+
             try:
                 _assert_no_reparse_components(Path(os.path.abspath(source)))
-            except Exception as exc:
-                raise UserApplicationLabError(
-                    "所选应用路径包含符号链接或重解析点；拒绝登记。"
-                ) from exc
+            except FileSafetyError as exc:
+                raise UserApplicationLabError(explain_path_check_failure(exc)) from exc
+            except (FileNotFoundError, PermissionError) as exc:
+                raise UserApplicationLabError(explain_path_check_failure(exc)) from exc
             path, canonical, identity = inspect_executable(source)
             try:
                 _assert_no_reparse_components(Path(os.path.abspath(path)))
-            except Exception as exc:
-                raise UserApplicationLabError("解析后的应用路径包含重解析点；拒绝登记。") from exc
+            except FileSafetyError as exc:
+                message = explain_path_check_failure(exc)
+                if message.startswith("所选应用路径包含符号链接或重解析点"):
+                    message = "解析后的应用路径包含重解析点；拒绝登记。"
+                raise UserApplicationLabError(message) from exc
+            except (FileNotFoundError, PermissionError) as exc:
+                raise UserApplicationLabError(explain_path_check_failure(exc)) from exc
             attributes = getattr(path.stat(), "st_file_attributes", 0)
             if attributes & getattr(__import__("stat"), "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
                 raise UserApplicationLabError("拒绝重解析点目标。")
@@ -406,8 +426,16 @@ class UserSelectedApplicationAdapter:
             return path, canonical, dict(identity), digest
         except UserApplicationLabError:
             raise
+        except FileNotFoundError as exc:
+            raise UserApplicationLabError("所选应用不存在；没有登记。") from exc
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) == 32:
+                raise UserApplicationLabError("所选应用当前无法读取（可能正被占用）；没有登记。") from exc
+            raise UserApplicationLabError("没有足够权限核验所选应用；没有登记。") from exc
+        except FileSafetyError as exc:
+            raise UserApplicationLabError("所选应用身份或路径属性无法安全核验；没有登记。") from exc
         except Exception as exc:
-            raise UserApplicationLabError("所选应用不存在或无法安全核验；没有登记。") from exc
+            raise UserApplicationLabError("读取所选应用信息失败；没有登记。") from exc
 
     @contextmanager
     def _pinned_file(self, path: Path, canonical: str, identity: dict[str, int]) -> Iterator[None]:
