@@ -1,0 +1,287 @@
+{
+  "probe": "FUNCTION-CLOSURE03 synthetic scope and application-path diagnostics",
+  "python": "3.12.4",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "os": "nt",
+  "official_qt_environment": true,
+  "synthetic_profile_only": true,
+  "formal_pytest_executed": false,
+  "ee01_executed": false,
+  "static_only_executed": false,
+  "real_user_files_accessed": false,
+  "real_user_database_accessed": false,
+  "real_application_started": false,
+  "real_file_mutations_or_organize_actions_executed": false,
+  "source_identity_at_probe_start": {
+    "branch": "v2-final-batch05-layout-redesign-implement01",
+    "baseline_head": "bb1b65d4a54fd4b1d5f1c31a613b4ac9867506b4",
+    "file_search_sha256": "795370f0c48375d0fd67701e2630f51eae3066a35a7537304adfc877314f742d",
+    "user_application_workspace_lab_sha256": "43cf5ef63a348355c9e67539680c2930deb1781770e65a4566baa2220b7866f7",
+    "product_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "nonrecursive_target_existence_noninterference": {
+    "target_present_state": "unknown",
+    "target_absent_state": "unknown",
+    "target_present_message": "当前目录未授予对子目录访问权限；无法安全核对目标子目录中的冲突。",
+    "target_absent_message": "当前目录未授予对子目录访问权限；无法安全核对目标子目录中的冲突。",
+    "snapshot_max_depths": [
+      0,
+      0
+    ],
+    "actual_snapshot_entry_paths": [
+      [
+        [
+          "pdf"
+        ],
+        [
+          "report.pdf"
+        ]
+      ],
+      [
+        [
+          "pdf"
+        ],
+        [
+          "report.pdf"
+        ]
+      ]
+    ],
+    "actual_child_directory_opens": [
+      [],
+      []
+    ],
+    "filesystem_unchanged_during_each_plan": [
+      true,
+      true
+    ],
+    "database_delta_each_plan": [
+      {
+        "total_changes": 0,
+        "tasks": 0,
+        "permission_audit": 0,
+        "file_operation_plans": 0,
+        "file_operation_items": 0
+      },
+      {
+        "total_changes": 0,
+        "tasks": 0,
+        "permission_audit": 0,
+        "file_operation_plans": 0,
+        "file_operation_items": 0
+      }
+    ],
+    "planning_basis_is_specific": true,
+    "output_independent_of_nested_target_file": true
+  },
+  "scope_narrowing_and_cached_result": {
+    "initial_recursive_plan_state": "ready",
+    "registry_v1_recursive_mismatch_rejected": true,
+    "visible_plan_invalidated_after_narrowing": true,
+    "old_recursive_search_result_replan_started": false,
+    "cached_scope_rejected_before_snapshot": true,
+    "state_after_old_scope_rejected": "permission_denied",
+    "item_count_after_rejection": 0
+  },
+  "recursive_grant_preserved": {
+    "existing_nested_target_state": "conflict",
+    "existing_nested_target_message": "目标位置已有同名文件或大小写冲突项。",
+    "nested_directory_open_observed": true,
+    "absent_nested_target_state": "ready",
+    "recursive_scan_depths": [
+      32,
+      32
+    ],
+    "database_delta_each_plan": [
+      {
+        "total_changes": 0,
+        "tasks": 0,
+        "permission_audit": 0,
+        "file_operation_plans": 0,
+        "file_operation_items": 0
+      },
+      {
+        "total_changes": 0,
+        "tasks": 0,
+        "permission_audit": 0,
+        "file_operation_plans": 0,
+        "file_operation_items": 0
+      }
+    ],
+    "recursive_capability_preserved": true
+  },
+  "revocation": {
+    "visible_plan_cleared": true,
+    "new_plan_after_revoke_rejected": true,
+    "rejection_state": "permission_denied"
+  },
+  "application_path_diagnostics": {
+    "missing_exe_accepted": false,
+    "missing_exe_status": "所选应用路径不存在；没有登记。",
+    "reparse_path_accepted": false,
+    "reparse_path_status": "所选应用路径包含符号链接或重解析点；拒绝登记。",
+    "access_denied_path_accepted": false,
+    "access_denied_path_status": "没有足够权限核验所选应用路径；没有登记。",
+    "identity_uncertain_path_accepted": false,
+    "identity_uncertain_path_status": "所选应用身份或路径属性无法安全核验；没有登记。",
+    "system_read_failure_path_accepted": false,
+    "system_read_failure_path_status": "读取所选应用信息失败；没有登记。",
+    "valid_synthetic_exe_accepted_for_review": true,
+    "valid_synthetic_exe_status": "已核对一个明确选中的本机 .exe。登记只建立目标记录，不保留启动授权。",
+    "application_targets_before_after": [
+      0,
+      0
+    ],
+    "no_registration_or_launch_grant_created": true,
+    "actual_executable_started": false
+  },
+  "synthetic_file_snapshot_after_fixture_setup": "fixtures were deliberately changed only between plan comparisons",
+  "actual_recursive_snapshot_calls": [
+    {
+      "root": "C:\\Users\\16084\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{b114f862-7a61-4849-adc9-311b7edc5700}\\Temp\\zd-fc03-h__waizv\\nonrecursive-source",
+      "expected_root_identity": {
+        "device": 8533820472464784357,
+        "inode": 24488322974594309
+      },
+      "max_depth": 0,
+      "phase": "plan",
+      "entry_relative_parts": [
+        [
+          "pdf"
+        ],
+        [
+          "report.pdf"
+        ]
+      ],
+      "errors": [],
+      "truncated": false
+    },
+    {
+      "root": "C:\\Users\\16084\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{b114f862-7a61-4849-adc9-311b7edc5700}\\Temp\\zd-fc03-h__waizv\\nonrecursive-source",
+      "expected_root_identity": {
+        "device": 8533820472464784357,
+        "inode": 24488322974594309
+      },
+      "max_depth": 0,
+      "phase": "plan",
+      "entry_relative_parts": [
+        [
+          "pdf"
+        ],
+        [
+          "report.pdf"
+        ]
+      ],
+      "errors": [],
+      "truncated": false
+    },
+    {
+      "root": "C:\\Users\\16084\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{b114f862-7a61-4849-adc9-311b7edc5700}\\Temp\\zd-fc03-h__waizv\\recursive-cache-source",
+      "expected_root_identity": {
+        "device": 8533820472464784357,
+        "inode": 32088147345782045
+      },
+      "max_depth": 32,
+      "phase": "plan",
+      "entry_relative_parts": [
+        [
+          "nested"
+        ],
+        [
+          "nested",
+          "cached.pdf"
+        ]
+      ],
+      "errors": [],
+      "truncated": false
+    },
+    {
+      "root": "C:\\Users\\16084\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{b114f862-7a61-4849-adc9-311b7edc5700}\\Temp\\zd-fc03-h__waizv\\recursive-source",
+      "expected_root_identity": {
+        "device": 8533820472464784357,
+        "inode": 25332747904726306
+      },
+      "max_depth": 32,
+      "phase": "plan",
+      "entry_relative_parts": [
+        [
+          "nested"
+        ],
+        [
+          "nested",
+          "report.pdf"
+        ],
+        [
+          "pdf"
+        ],
+        [
+          "pdf",
+          "report.pdf"
+        ]
+      ],
+      "errors": [],
+      "truncated": false
+    },
+    {
+      "root": "C:\\Users\\16084\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{b114f862-7a61-4849-adc9-311b7edc5700}\\Temp\\zd-fc03-h__waizv\\recursive-source",
+      "expected_root_identity": {
+        "device": 8533820472464784357,
+        "inode": 25332747904726306
+      },
+      "max_depth": 32,
+      "phase": "plan",
+      "entry_relative_parts": [
+        [
+          "nested"
+        ],
+        [
+          "nested",
+          "report.pdf"
+        ],
+        [
+          "pdf"
+        ]
+      ],
+      "errors": [],
+      "truncated": false
+    }
+  ],
+  "actual_child_directory_open_events_during_planning": [
+    {
+      "name": "nested",
+      "expected_identity": {
+        "device": 8533820472464784357,
+        "inode": 26458647811568928
+      }
+    },
+    {
+      "name": "nested",
+      "expected_identity": {
+        "device": 8533820472464784357,
+        "inode": 19984723347223845
+      }
+    },
+    {
+      "name": "pdf",
+      "expected_identity": {
+        "device": 8533820472464784357,
+        "inode": 14918173766432041
+      }
+    },
+    {
+      "name": "nested",
+      "expected_identity": {
+        "device": 8533820472464784357,
+        "inode": 19984723347223845
+      }
+    },
+    {
+      "name": "pdf",
+      "expected_identity": {
+        "device": 8533820472464784357,
+        "inode": 14918173766432041
+      }
+    }
+  ],
+  "result": "PASS"
+}

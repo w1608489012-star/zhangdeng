@@ -1,0 +1,197 @@
+{
+  "errors": [],
+  "qt_warnings": [],
+  "part_a_recursive_contract": {
+    "ok_reg_rec": true,
+    "ok_grant_rec": true,
+    "ok_search": false,
+    "search_result_count": 7,
+    "row_suggestion_vs_plan_category": [
+      {
+        "name": "alpha.txt",
+        "row_suggestion": "文本"
+      },
+      {
+        "name": "csv",
+        "row_suggestion": "无扩展名"
+      },
+      {
+        "name": "existing.pdf",
+        "row_suggestion": "文档"
+      },
+      {
+        "name": "existing.pdf",
+        "row_suggestion": "文档"
+      },
+      {
+        "name": "same.md",
+        "row_suggestion": "文本"
+      }
+    ],
+    "db_delta_search": {
+      "tasks": 1,
+      "permission_audit": 2,
+      "file_operation_plans": 0,
+      "file_operation_items": 0,
+      "permission_grants_rename": 0
+    },
+    "db_delta_plan": {
+      "tasks": 0,
+      "permission_audit": 0,
+      "file_operation_plans": 0,
+      "file_operation_items": 0,
+      "permission_grants_rename": 0
+    },
+    "plan_state": "ready",
+    "plan_status": "只读规划已核对：7 项，2 项可纳入，2 项当前纳入，4 项冲突或名称无效，0 项无法核实，1 项已在建议位置。规划只在本次会话保留，不会移动、复制、创建、删除或修改文件。",
+    "plan_items": [
+      {
+        "basis": "扩展名 .txt",
+        "editable": true,
+        "included": true,
+        "item_id": "EcuBjjAwZryjYQi3bZ6jFWdO",
+        "message": "按文件扩展名归类建议；目前只作规划，不执行整理。",
+        "source": "alpha.txt",
+        "state": "ready",
+        "state_label": "可纳入规划",
+        "target": "txt/alpha.txt"
+      },
+      {
+        "basis": "文件没有扩展名，归入 other",
+        "editable": true,
+        "included": true,
+        "item_id": "-eWInOfO_ajhMShbCXbjNkX7",
+        "message": "按文件扩展名归类建议；目前只作规划，不执行整理。",
+        "source": "csv",
+        "state": "ready",
+        "state_label": "可纳入规划",
+        "target": "other/csv"
+      },
+      {
+        "basis": "扩展名 .pdf",
+        "editable": false,
+        "included": false,
+        "item_id": "1ytts2ctOHk87ltWRj1audgA",
+        "message": "本次规划中有多个文件对应同一目标名称。",
+        "source": "existing.pdf",
+        "state": "conflict",
+        "state_label": "目标冲突",
+        "target": "pdf/existing.pdf"
+      },
+      {
+        "basis": "扩展名 .pdf",
+        "editable": false,
+        "included": false,
+        "item_id": "mBEaaP53vNykHboaN-mmApXK",
+        "message": "文件已在建议位置；不会重复纳入。",
+        "source": "pdf/existing.pdf",
+        "state": "already",
+        "state_label": "已在建议位置",
+        "target": "pdf/existing.pdf"
+      },
+      {
+        "basis": "扩展名 .md",
+        "editable": false,
+        "included": false,
+        "item_id": "LD36OzR6pVpiaBG2lFqDKuBM",
+        "message": "本次规划中有多个文件对应同一目标名称。",
+        "source": "sub1/same.md",
+        "state": "conflict",
+        "state_label": "目标冲突",
+        "target": "md/same.md"
+      },
+      {
+        "basis": "扩展名 .md",
+        "editable": false,
+        "included": false,
+        "item_id": "5rqkr1vv96uFuHdRx24mpAhR",
+        "message": "本次规划中有多个文件对应同一目标名称。",
+        "source": "sub2/same.md",
+        "state": "conflict",
+        "state_label": "目标冲突",
+        "target": "md/same.md"
+      },
+      {
+        "basis": "扩展名 .csv",
+        "editable": false,
+        "included": false,
+        "item_id": "f3FPUFnMeEbVeL9mN8nnR9KA",
+        "message": "目标目录名称已被文件占用。",
+        "source": "table.csv",
+        "state": "conflict",
+        "state_label": "目标冲突",
+        "target": "csv/table.csv"
+      }
+    ],
+    "toggle_off_ok": true,
+    "toggled_val_false": true,
+    "conflict_toggle_blocked": true,
+    "ttl_expired_state": "expired",
+    "ttl_expired_clears_items": true,
+    "cancel_ok": false,
+    "state_after_cancel": "cancelled",
+    "items_after_cancel": 0,
+    "alpha_after_file_drift": {
+      "basis": "扩展名 .txt",
+      "editable": false,
+      "included": false,
+      "item_id": "EcuBjjAwZryjYQi3bZ6jFWdO",
+      "message": "来源文件或所在目录身份已变化；请重新搜索。",
+      "source": "alpha.txt",
+      "state": "unknown",
+      "state_label": "无法核实",
+      "target": "txt/alpha.txt"
+    },
+    "plan_len_before_revoke": 7,
+    "ok_revoke": true,
+    "state_after_revoke": "stale",
+    "items_after_revoke": 0,
+    "prep_after_revoke_blocked": true,
+    "rec_dir_zero_side_effects": true
+  },
+  "part_b_nonrecursive_boundary_test": {
+    "ok_reg_nonrec": true,
+    "nonrec_search_returned_names": [
+      "report.pdf"
+    ],
+    "unauthorized_subdir_file_in_search": false,
+    "ok_nr_prep": true,
+    "nr_plan_state": "ready",
+    "nr_plan_status": "只读规划已核对：1 项，0 项可纳入，0 项当前纳入，1 项冲突或名称无效，0 项无法核实，0 项已在建议位置。规划只在本次会话保留，不会移动、复制、创建、删除或修改文件。",
+    "nr_plan_items": [
+      {
+        "basis": "扩展名 .pdf",
+        "editable": false,
+        "included": false,
+        "item_id": "7lGEzAowEF0GTtmtJQPo9Fqz",
+        "message": "目标位置已有同名文件或大小写冲突项。",
+        "source": "report.pdf",
+        "state": "conflict",
+        "state_label": "目标冲突",
+        "target": "pdf/report.pdf"
+      }
+    ],
+    "nonrec_dir_zero_side_effects": true
+  },
+  "part_c_physical_ntfs_junction_category": {
+    "jc_results_names": [
+      "doc.pdf"
+    ],
+    "jc_plan_state": "ready",
+    "jc_plan_status": "只读规划已核对：1 项，0 项可纳入，0 项当前纳入，0 项冲突或名称无效，1 项无法核实，0 项已在建议位置。规划只在本次会话保留，不会移动、复制、创建、删除或修改文件。",
+    "jc_plan_items": [
+      {
+        "basis": "扩展名 .pdf",
+        "editable": false,
+        "included": false,
+        "item_id": "6mOYkCSrSGk4guIre_MPMKVS",
+        "message": "目标目录是重解析点；不能安全核对。",
+        "source": "doc.pdf",
+        "state": "unknown",
+        "state_label": "无法核实",
+        "target": "pdf/doc.pdf"
+      }
+    ]
+  },
+  "physical_junction_category_created": true
+}

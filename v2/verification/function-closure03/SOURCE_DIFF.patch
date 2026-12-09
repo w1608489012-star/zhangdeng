@@ -1,0 +1,245 @@
+diff --git a/v2/app/domain/file_search.py b/v2/app/domain/file_search.py
+index dbf4e67..0a6d892 100644
+--- a/v2/app/domain/file_search.py
++++ b/v2/app/domain/file_search.py
+@@ -101,7 +101,7 @@ class _SelectedFile:
+     identity: FileIdentity
+     parent_identity: DirectoryIdentity
+     directory_key: str | None = None
+-    search_authorization_marker: tuple[int, str, int, str, int] | None = None
++    search_authorization_marker: tuple[int, str, int, str, int, int] | None = None
+ 
+ 
+ class FileSearchAdapter:
+@@ -132,7 +132,7 @@ class FileSearchAdapter:
+         self.directory_registry = directory_registry
+         self.read_only_rename_preview = bool(read_only_rename_preview)
+         self._search_authorization_marker_cache: tuple[
+-            int, int, tuple[int, str, int, str, int] | None,
++            int, int, tuple[int, str, int, str, int, int] | None,
+         ] | None = None
+         self._owner_thread = threading.get_ident()
+         self._worker_fn = worker_fn or execute_file_search_and_audit
+@@ -466,7 +466,7 @@ class FileSearchAdapter:
+ 
+     def _organization_search_authorization_marker(
+         self, directory_id: int,
+-    ) -> tuple[int, str, int, str, int] | None:
++    ) -> tuple[int, str, int, str, int, int] | None:
+         """Snapshot the current search grant independently of rename-preview capability."""
+         try:
+             directory = self.store.get_file_directory(directory_id)
+@@ -487,6 +487,7 @@ class FileSearchAdapter:
+             return (
+                 int(grant["id"]), str(grant["updated_at_utc"]), int(audit["watermark"]),
+                 str(directory["updated_at_utc"]), int(directory["enabled"]),
++                int(grant["recursive"]),
+             )
+         except Exception:
+             return None
+@@ -1607,7 +1608,7 @@ class FileSearchAdapter:
+     def _search_authorization_marker(
+         self, directory_id: int,
+         *, fresh: bool = False,
+-    ) -> tuple[int, str, int, str, int] | None:
++    ) -> tuple[int, str, int, str, int, int] | None:
+         """Snapshot the exact search grant and its latest authorization audit identity."""
+         if not self.read_only_rename_preview:
+             return None
+@@ -1640,6 +1641,7 @@ class FileSearchAdapter:
+                 marker = (
+                     int(grant["id"]), str(grant["updated_at_utc"]), int(audit["watermark"]),
+                     str(directory["updated_at_utc"]), int(directory["enabled"]),
++                    int(grant["recursive"]),
+                 )
+         except Exception:
+             # If the authorization history cannot be read, a later preview must fail closed.
+@@ -1743,7 +1745,7 @@ class FileSearchAdapter:
+                 raise ValueError("registration unavailable")
+             root, root_identity = self.directory_registry.validate_record(registered)
+             search_enabled, _open_enabled, directory_enabled = self.directory_registry.permission_states(registered)
+-            checked_root, _recursive = self.tasks.permissions.check_file_directory(
++            checked_root, recursive = self.tasks.permissions.check_file_directory(
+                 "file.search", selected.directory_id, "filesystem.search",
+             )
+             context_for_auth = {
+@@ -1752,6 +1754,8 @@ class FileSearchAdapter:
+             }
+             marker = self._organization_search_authorization_marker(selected.directory_id)
+             if (not search_enabled or not directory_enabled or not marker
++                    or bool(registered.get("recursive")) != bool(recursive)
++                    or bool(marker[-1]) != bool(recursive)
+                     or not self._directory_still_matches(context_for_auth)
+                     or os.path.normcase(str(root)) != os.path.normcase(selected.canonical_path)
+                     or os.path.normcase(str(checked_root)) != os.path.normcase(selected.canonical_path)):
+@@ -1765,6 +1769,9 @@ class FileSearchAdapter:
+                         or record.directory_id != selected.directory_id
+                         or record.directory_key != selected.registry_key):
+                     raise ValueError("search result identity is stale")
++                if (record.search_authorization_marker is None
++                        or bool(record.search_authorization_marker[-1]) != bool(recursive)):
++                    raise ValueError("search result was captured under a different directory scope")
+                 source_path = record.source_path
+                 if not self._is_within_root(source_path, root):
+                     raise ValueError("source outside selected root")
+@@ -1784,8 +1791,10 @@ class FileSearchAdapter:
+                     "source": self._safe_text("/".join(parts), 240),
+                     "name": source_path.name,
+                     "category": category,
+-                    "basis": (f"扩展名 .{self._safe_text(extension, 40)}" if extension
+-                              else "文件没有扩展名，归入 other"),
++                    "basis": (
++                        f"扩展名 .{self._safe_text(extension, 40)}，建议放入 {category}/ 子目录"
++                        if extension else "文件没有扩展名，建议放入 other/ 子目录"
++                    ),
+                     "expected_file": record.identity,
+                     "expected_parent": record.parent_identity,
+                     "included_before": prior_inclusion.get(key, True),
+@@ -1796,7 +1805,7 @@ class FileSearchAdapter:
+                 secure_directory_snapshot,
+                 root,
+                 root_identity,
+-                max_depth=_ORGANIZATION_SCAN_MAX_DEPTH,
++                max_depth=_ORGANIZATION_SCAN_MAX_DEPTH if recursive else 0,
+                 max_entries=_ORGANIZATION_SCAN_MAX_ENTRIES,
+                 cancel_event=cancel_event,
+             )
+@@ -1812,6 +1821,7 @@ class FileSearchAdapter:
+             "registry_key": selected.registry_key,
+             "root": str(root),
+             "root_identity": root_identity,
++            "recursive": bool(recursive),
+             "authorization_marker": marker,
+             "auth_context": context_for_auth,
+             "items": tuple(source_items),
+@@ -1885,6 +1895,8 @@ class FileSearchAdapter:
+             marker = self._organization_search_authorization_marker(selected.directory_id)
+             return bool(
+                 search_enabled and directory_enabled and marker
++                and bool(registered.get("recursive")) == bool(context.get("recursive"))
++                and bool(marker[-1]) == bool(context.get("recursive"))
+                 and marker == context.get("authorization_marker")
+                 and identity == context.get("root_identity")
+                 and os.path.normcase(str(root)) == os.path.normcase(selected.canonical_path)
+@@ -1922,6 +1934,13 @@ class FileSearchAdapter:
+             self._organization_plan_state = "unknown"
+             self._organization_plan_status = "目录核对未完整完成；不能确认目标冲突或文件身份，未生成部分规划。"
+             return True
++        if (not bool(context.get("recursive"))
++                and any(len(entry.relative_parts) > 1 for entry in snapshot.entries)):
++            self._organization_plan_items = ()
++            self._organization_plan_context = None
++            self._organization_plan_state = "unknown"
++            self._organization_plan_status = "核对结果超出当前目录授权范围；没有显示整理规划。"
++            return True
+         if not self._organization_plan_authorization_is_current(context):
+             self._organization_plan_items = ()
+             self._organization_plan_context = None
+@@ -1932,7 +1951,8 @@ class FileSearchAdapter:
+         try:
+             self._organization_plan_items = tuple(
+                 self._classify_organization_items(context["items"], snapshot.entries,
+-                                                  context["root_identity"])
++                                                  context["root_identity"],
++                                                  recursive=bool(context["recursive"]))
+             )
+         except Exception:
+             self._organization_plan_items = ()
+@@ -1963,6 +1983,8 @@ class FileSearchAdapter:
+         source_items: tuple[dict[str, object], ...],
+         entries: tuple[Any, ...],
+         root_identity: DirectoryIdentity,
++        *,
++        recursive: bool,
+     ) -> list[dict[str, object]]:
+         by_path: dict[tuple[str, ...], list[Any]] = {}
+         for entry in entries:
+@@ -2030,6 +2052,13 @@ class FileSearchAdapter:
+                         state, message, editable, included = "unknown", "目标目录是重解析点；不能安全核对。", False, False
+                     elif category_rows and not category_rows[0].is_directory:
+                         state, message, editable, included = "conflict", "目标目录名称已被文件占用。", False, False
++                    elif category_rows and not recursive:
++                        state, message, editable, included = (
++                            "unknown",
++                            "当前目录未授予对子目录访问权限；无法安全核对目标子目录中的冲突。",
++                            False,
++                            False,
++                        )
+                     else:
+                         target_rows = by_path.get(target_key, [])
+                         if target_rows:
+diff --git a/v2/app/domain/user_application_workspace_lab.py b/v2/app/domain/user_application_workspace_lab.py
+index 88089f4..fff2fdb 100644
+--- a/v2/app/domain/user_application_workspace_lab.py
++++ b/v2/app/domain/user_application_workspace_lab.py
+@@ -378,6 +378,7 @@ class UserSelectedApplicationAdapter:
+ 
+     def _inspect_selected(self, value: str):
+         from super_brain.applications import inspect_executable
++        from super_brain.file_operations import FileSafetyError, _assert_no_reparse_components
+         try:
+             source = Path(str(value))
+             if not source.is_absolute() or source.suffix.casefold() != ".exe":
+@@ -387,18 +388,37 @@ class UserSelectedApplicationAdapter:
+             # Inspect the original spelling before any canonicalization. This
+             # rejects a Junction or other reparse point in an ancestor, not
+             # just a reparse point on the selected executable itself.
+-            from super_brain.file_operations import _assert_no_reparse_components
++            def explain_path_check_failure(exc: BaseException) -> str:
++                cause = exc.__cause__ or exc.__context__
++                if isinstance(exc, FileNotFoundError) or isinstance(cause, FileNotFoundError) \
++                        or str(exc).startswith("路径组件不存在："):
++                    return "所选应用路径不存在；没有登记。"
++                if isinstance(exc, PermissionError) or isinstance(cause, PermissionError):
++                    if getattr(cause or exc, "winerror", None) == 32:
++                        return "所选应用当前无法读取（可能正被占用）；没有登记。"
++                    return "没有足够权限核验所选应用路径；没有登记。"
++                if str(exc).startswith("不支持符号链接或重解析路径："):
++                    return "所选应用路径包含符号链接或重解析点；拒绝登记。"
++                if isinstance(cause, OSError):
++                    return "读取所选应用路径时发生系统错误；没有登记。"
++                return "所选应用路径无法安全核验；没有登记。"
++
+             try:
+                 _assert_no_reparse_components(Path(os.path.abspath(source)))
+-            except Exception as exc:
+-                raise UserApplicationLabError(
+-                    "所选应用路径包含符号链接或重解析点；拒绝登记。"
+-                ) from exc
++            except FileSafetyError as exc:
++                raise UserApplicationLabError(explain_path_check_failure(exc)) from exc
++            except (FileNotFoundError, PermissionError) as exc:
++                raise UserApplicationLabError(explain_path_check_failure(exc)) from exc
+             path, canonical, identity = inspect_executable(source)
+             try:
+                 _assert_no_reparse_components(Path(os.path.abspath(path)))
+-            except Exception as exc:
+-                raise UserApplicationLabError("解析后的应用路径包含重解析点；拒绝登记。") from exc
++            except FileSafetyError as exc:
++                message = explain_path_check_failure(exc)
++                if message.startswith("所选应用路径包含符号链接或重解析点"):
++                    message = "解析后的应用路径包含重解析点；拒绝登记。"
++                raise UserApplicationLabError(message) from exc
++            except (FileNotFoundError, PermissionError) as exc:
++                raise UserApplicationLabError(explain_path_check_failure(exc)) from exc
+             attributes = getattr(path.stat(), "st_file_attributes", 0)
+             if attributes & getattr(__import__("stat"), "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
+                 raise UserApplicationLabError("拒绝重解析点目标。")
+@@ -406,8 +426,16 @@ class UserSelectedApplicationAdapter:
+             return path, canonical, dict(identity), digest
+         except UserApplicationLabError:
+             raise
++        except FileNotFoundError as exc:
++            raise UserApplicationLabError("所选应用不存在；没有登记。") from exc
++        except PermissionError as exc:
++            if getattr(exc, "winerror", None) == 32:
++                raise UserApplicationLabError("所选应用当前无法读取（可能正被占用）；没有登记。") from exc
++            raise UserApplicationLabError("没有足够权限核验所选应用；没有登记。") from exc
++        except FileSafetyError as exc:
++            raise UserApplicationLabError("所选应用身份或路径属性无法安全核验；没有登记。") from exc
+         except Exception as exc:
+-            raise UserApplicationLabError("所选应用不存在或无法安全核验；没有登记。") from exc
++            raise UserApplicationLabError("读取所选应用信息失败；没有登记。") from exc
+ 
+     @contextmanager
+     def _pinned_file(self, path: Path, canonical: str, identity: dict[str, int]) -> Iterator[None]:
