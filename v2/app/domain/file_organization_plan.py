@@ -5,6 +5,7 @@ fact used here is obtained through the native handle-relative layer.
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -33,6 +34,14 @@ PLAN_TTL_SECONDS = 300
 MAX_ITEMS = 100
 MAX_FILE_BYTES = 512 * 1024 * 1024
 MAX_CROSS_VOLUME_BYTES = 2 * 1024 * 1024 * 1024
+MIN_FREE_SPACE_MARGIN = 64 * 1024 * 1024
+
+
+def _required_destination_free_bytes(planned_bytes: int) -> int:
+    if planned_bytes <= 0:
+        return 0
+    margin = max(MIN_FREE_SPACE_MARGIN, (planned_bytes * 5 + 99) // 100)
+    return planned_bytes + margin
 MAX_RELATIVE_UTF16_UNITS = 30_000
 RULE_VERSION = "extension-folder-v1"
 
@@ -153,6 +162,7 @@ class FileOrganizationPlanner:
         """Bind the accepted read-only search plan to explicit organize grants."""
         if self.store.faulted:
             raise FileOrganizationPlanError("整理记录状态异常，不能生成规划")
+        self._assert_profile_recovery_clear()
         context = getattr(search_adapter, "_organization_plan_context", None)
         public_items = tuple(getattr(search_adapter, "organization_plan", ()))
         # FileSearchAdapter exposes organization_plan as a property. A callable
@@ -266,8 +276,9 @@ class FileOrganizationPlanner:
                 expected_size = int(getattr(source.get("expected_file"), "size"))
                 expected_mtime = int(getattr(source.get("expected_file"), "modified_ns"))
                 if include:
-                    parent_path = _join_components(source_path, parts[:-1])
-                    with self.fs.open_directory(parent_path, parent_expected) as source_parent:
+                    parent_context = (self.fs.open_directory_relative(source_root, parts[:-1], parent_expected)
+                                      if parts[:-1] else nullcontext(source_root))
+                    with parent_context as source_parent:
                         with self.fs.open_file(source_parent, filename, source_expected, 0x80) as source_handle:
                             facts = self.fs.file_facts(source_handle)
                             if facts["size"] != expected_size or facts["modified_ns"] != expected_mtime:
@@ -353,6 +364,18 @@ class FileOrganizationPlanner:
                     item["reason"] = "本次规划中多个来源对应同一 Windows 目标名称；没有项目被选为优先项。"
         if not any(item["state"] == "planned" for item in plan_items):
             raise FileOrganizationPlanError("没有可执行的无冲突项目；文件未改变")
+        planned_cross_volume_bytes = sum(
+            int(item["source_size"]) for item in plan_items
+            if item["state"] == "planned" and item["operation_mode"] == "cross_volume_copy_keep_source"
+        )
+        if planned_cross_volume_bytes:
+            try:
+                with self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+                    self._require_destination_space(destination_root, planned_cross_volume_bytes)
+            except FileOrganizationPlanError:
+                raise
+            except Exception as exc:
+                raise FileOrganizationPlanError("目标卷空间无法安全核验；没有建立规划") from exc
         if not self._search_still_current(search_adapter, context):
             raise FileOrganizationPlanError("整理授权或搜索身份在规划期间发生变化")
 
@@ -368,6 +391,7 @@ class FileOrganizationPlanner:
         state = "unknown" if any(item["state"] == "unknown" for item in plan_items) else "planned"
         summary = f"已建立 {len(plan_items)} 项整理规划；当前状态为 {state}，未操作文件。"
         with self.store.transaction() as connection:
+            self._assert_profile_recovery_clear(connection)
             self._assert_grants_current(connection, source_grant, destination_grant,
                                         expected_skill_revision=skill_revision)
             connection.execute(
@@ -457,9 +481,16 @@ class FileOrganizationPlanner:
             self._invalidate_plan(plan_id, "root_snapshot_changed")
             raise FileOrganizationPlanError("授权目录身份与规划快照不一致")
 
+        planned_cross_volume_bytes = sum(
+            int(item["source_size_bytes"]) for item in items
+            if item["state"] == "planned" and item["operation_mode"] == "cross_volume_copy_keep_source"
+        )
+
         checked = 0
         with self.fs.open_directory(str(source_dir["canonical_path"]), source_root_id) as source_root, \
              self.fs.open_directory(str(dest_dir["canonical_path"]), dest_root_id) as dest_root:
+            if planned_cross_volume_bytes:
+                self._require_destination_space(dest_root, planned_cross_volume_bytes)
             for item in items:
                 if item["state"] != "planned":
                     continue
@@ -473,8 +504,9 @@ class FileOrganizationPlanner:
                                                str(item["source_parent_file_id_hex"]))
                 file_id = NativeFileIdentity(str(item["source_file_volume_hex"]),
                                              str(item["source_file_id_hex"]))
-                parent_path = _join_components(source_root.path, source_parts[:-1])
-                with self.fs.open_directory(parent_path, parent_id) as source_parent:
+                parent_context = (self.fs.open_directory_relative(source_root, source_parts[:-1], parent_id)
+                                  if source_parts[:-1] else nullcontext(source_root))
+                with parent_context as source_parent:
                     with self.fs.open_file(source_parent, source_parts[-1], file_id, 0x80) as source_file:
                         facts = self.fs.file_facts(source_file)
                     if (facts["size"] != int(item["source_size_bytes"])
@@ -502,8 +534,9 @@ class FileOrganizationPlanner:
                 if matches[0].identity != expected_parent:
                     self._invalidate_plan(plan_id, "destination_directory_identity_changed")
                     raise FileOrganizationPlanError("目标分类目录身份已变化；规划已失效")
-                target_path = _join_components(dest_root.path, (matches[0].name,))
-                with self.fs.open_directory(target_path, expected_parent, leaf_access=_FILE_ADD_FILE) as target_parent:
+                with self.fs.open_directory_relative(
+                    dest_root, (matches[0].name,), expected_parent, leaf_access=_FILE_ADD_FILE
+                ) as target_parent:
                     existing = self.fs.enumerate_directory(target_parent)
                     target_case = self.fs.directory_case_sensitive(target_parent.handle)
                     conflicts = [entry for entry in existing
@@ -533,9 +566,9 @@ class FileOrganizationPlanner:
             items = connection.execute("SELECT * FROM organize_plan_items WHERE plan_id=? ORDER BY ordinal",
                                        (plan_id,)).fetchall()
             if (plan is None or plan["state"] != "planned"
-                    or self._recompute_plan_digest(plan, items) != str(plan["plan_digest_sha256"])):
+                    or self._recompute_plan_digest(plan, items, connection=connection) != str(plan["plan_digest_sha256"])):
                 raise FileOrganizationPlanError("规划在复核期间变化；没有确认旧版本")
-            source, dest = self._snapshots_from_plan(plan)
+            source, dest = self._snapshots_from_plan(plan, connection=connection)
             self._assert_grants_current(connection, source, dest,
                                         expected_skill_revision=int(plan["skill_revision"]))
             connection.execute(
@@ -552,19 +585,21 @@ class FileOrganizationPlanner:
         """Record the second explicit confirmation and issue one opaque ticket."""
         if user_confirmed is not True:
             raise FileOrganizationPlanError("用户未作出最终执行确认")
+        self._assert_profile_recovery_clear()
         self.preflight_plan(plan_id)
         token = os.urandom(32).hex()
         token_hash = hashlib.sha256(bytes.fromhex(token)).hexdigest()
         now = _utc_text(_utc_now())
         with self.store.transaction() as connection:
+            self._assert_profile_recovery_clear(connection)
             plan = connection.execute("SELECT * FROM organize_plans WHERE plan_id=? AND profile_id=?",
                                       (plan_id, self.store.profile_id)).fetchone()
             items = connection.execute("SELECT * FROM organize_plan_items WHERE plan_id=? ORDER BY ordinal",
                                        (plan_id,)).fetchall()
             if (plan is None or plan["state"] != "reviewed"
-                    or self._recompute_plan_digest(plan, items) != str(plan["plan_digest_sha256"])):
+                    or self._recompute_plan_digest(plan, items, connection=connection) != str(plan["plan_digest_sha256"])):
                 raise FileOrganizationPlanError("最终确认期间规划已变化；没有签发执行票据")
-            source, dest = self._snapshots_from_plan(plan)
+            source, dest = self._snapshots_from_plan(plan, connection=connection)
             self._assert_grants_current(connection, source, dest,
                                         expected_skill_revision=int(plan["skill_revision"]))
             connection.execute(
@@ -577,6 +612,24 @@ class FileOrganizationPlanner:
             self._audit(connection, plan_id, "final_confirmation_recorded", "ready",
                         {"digest": str(plan["plan_digest_sha256"]), "ticket_expires_at_utc": str(plan["expires_at_utc"])})
         return token
+
+    def _assert_profile_recovery_clear(self, connection: object | None = None) -> None:
+        sql = ("SELECT plan_id,state FROM organize_plans WHERE profile_id=? "
+               "AND state IN ('running','cancel_requested','unknown','needs_manual') LIMIT 1")
+        rows = (connection.execute(sql, (self.store.profile_id,)).fetchall()
+                if connection is not None else self.store.query(sql, (self.store.profile_id,)))
+        if rows:
+            raise FileOrganizationPlanError(
+                "此档案有尚待人工核验的整理操作；完成复核前不会建立新规划或签发执行票据"
+            )
+
+    def _require_destination_space(self, destination_root: object, planned_bytes: int) -> None:
+        required = _required_destination_free_bytes(int(planned_bytes))
+        available = int(self.fs.volume_free_bytes(destination_root))
+        if available < required:
+            raise FileOrganizationPlanError(
+                "目标卷可用空间不足；规划已停止，文件未改变"
+            )
 
     def cancel_plan(self, plan_id: str, *, user_confirmed: bool) -> bool:
         if user_confirmed is not True:
@@ -617,15 +670,16 @@ class FileOrganizationPlanner:
         )
         return rows[0], tuple(items)
 
-    def _snapshots_from_plan(self, plan: Mapping[str, object]) -> tuple[GrantSnapshot, GrantSnapshot]:
-        source_rows = self.store.query(
-            "SELECT volume_serial_hex,file_id_hex FROM organize_directories WHERE directory_id=? AND profile_id=?",
-            (plan["source_directory_id"], plan["profile_id"]),
-        )
-        dest_rows = self.store.query(
-            "SELECT volume_serial_hex,file_id_hex FROM organize_directories WHERE directory_id=? AND profile_id=?",
-            (plan["destination_directory_id"], plan["profile_id"]),
-        )
+    def _snapshots_from_plan(self, plan: Mapping[str, object], *,
+                             connection: object | None = None) -> tuple[GrantSnapshot, GrantSnapshot]:
+        sql = ("SELECT volume_serial_hex,file_id_hex FROM organize_directories "
+               "WHERE directory_id=? AND profile_id=?")
+        if connection is None:
+            source_rows = self.store.query(sql, (plan["source_directory_id"], plan["profile_id"]))
+            dest_rows = self.store.query(sql, (plan["destination_directory_id"], plan["profile_id"]))
+        else:
+            source_rows = connection.execute(sql, (plan["source_directory_id"], plan["profile_id"])).fetchall()
+            dest_rows = connection.execute(sql, (plan["destination_directory_id"], plan["profile_id"])).fetchall()
         if not source_rows or not dest_rows:
             raise FileOrganizationPlanError("规划绑定目录记录缺失")
         return (
@@ -640,20 +694,21 @@ class FileOrganizationPlanner:
         )
 
     def _recompute_plan_digest(self, plan: Mapping[str, object],
-                               items: Sequence[Mapping[str, object]]) -> str:
+                               items: Sequence[Mapping[str, object]], *,
+                               connection: object | None = None) -> str:
         if not items or str(plan["rule_version"]) != RULE_VERSION:
             return ""
-        audit_rows = self.store.query(
-            "SELECT details_json FROM organize_audit WHERE plan_id=? AND action='plan_created' "
-            "ORDER BY audit_id LIMIT 1", (plan["plan_id"],),
-        )
+        audit_sql = ("SELECT details_json FROM organize_audit WHERE plan_id=? AND action='plan_created' "
+                     "ORDER BY audit_id LIMIT 1")
+        audit_rows = (self.store.query(audit_sql, (plan["plan_id"],)) if connection is None
+                      else connection.execute(audit_sql, (plan["plan_id"],)).fetchall())
         try:
             details = json.loads(str(audit_rows[0]["details_json"])) if audit_rows else {}
             state_items = details["initial_item_states"]
             initial_states = {str(entry["item_id"]): str(entry["state"]) for entry in state_items}
             if len(initial_states) != len(items):
                 return ""
-            source, destination = self._snapshots_from_plan(plan)
+            source, destination = self._snapshots_from_plan(plan, connection=connection)
             payload_items: list[dict[str, object]] = []
             for item in items:
                 item_id = str(item["item_id"])

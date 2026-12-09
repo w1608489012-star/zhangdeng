@@ -342,6 +342,11 @@ else:
                 wintypes.DWORD, ctypes.POINTER(wintypes.DWORD), ctypes.POINTER(wintypes.DWORD),
                 ctypes.POINTER(wintypes.DWORD), wintypes.LPWSTR, wintypes.DWORD]
             k.GetVolumeInformationW.restype = wintypes.BOOL
+            k.GetDiskFreeSpaceExW.argtypes = [wintypes.LPCWSTR,
+                                              ctypes.POINTER(ctypes.c_ulonglong),
+                                              ctypes.POINTER(ctypes.c_ulonglong),
+                                              ctypes.POINTER(ctypes.c_ulonglong)]
+            k.GetDiskFreeSpaceExW.restype = wintypes.BOOL
             k.GetFileInformationByHandleEx.argtypes = [_HANDLE, ctypes.c_int, _HANDLE, wintypes.DWORD]
             k.GetFileInformationByHandleEx.restype = wintypes.BOOL
             k.GetFileType.argtypes = [_HANDLE]
@@ -617,6 +622,85 @@ else:
                     raise close_errors[0] from original_error
                 raise
 
+        def open_directory_relative(self, root: "DirectoryHandleChain", parts: tuple[str, ...],
+                                    expected: FileIdentity | None = None,
+                                    *, leaf_access: int | None = None) -> "DirectoryHandleChain":
+            """Open descendants from an already verified root handle, one component at a time.
+
+            The returned chain owns only descendant handles. The caller must keep
+            ``root`` alive until this chain is closed.
+            """
+            PROCESS_SAFETY_LATCH.require_clear()
+            if root._closed or root._fs is not self or not parts:
+                raise FileOrganizationWindowsError("relative directory root or components are invalid")
+            if any(type(part) is not str for part in parts):
+                raise FileOrganizationWindowsError("relative directory components are invalid")
+            handles: list[_OwnedHandle] = []
+            parent = root.handle
+            try:
+                for index, part in enumerate(parts):
+                    final = index == len(parts) - 1
+                    access = _FILE_LIST_DIRECTORY | _FILE_TRAVERSE | _FILE_READ_ATTRIBUTES | _SYNCHRONIZE
+                    if final and leaf_access is not None:
+                        access |= leaf_access
+                    child = self._open_relative(
+                        parent, part, access, _FILE_SHARE_READ | _FILE_SHARE_WRITE, _FILE_OPEN,
+                        _FILE_DIRECTORY_FILE | _FILE_OPEN_REPARSE_POINT | _FILE_SYNCHRONOUS_IO_NONALERT,
+                        label="relative-directory-component",
+                    )
+                    handles.append(child)
+                    tag = self._attributes(child)
+                    if (tag.FileAttributes & (_FILE_ATTRIBUTE_DIRECTORY | _FILE_ATTRIBUTE_REPARSE_POINT
+                                              | _FILE_ATTRIBUTE_OFFLINE | _FILE_ATTRIBUTE_RECALL_ON_OPEN
+                                              | _FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS)) != _FILE_ATTRIBUTE_DIRECTORY:
+                        raise FileOrganizationWindowsError("relative directory is not a safe ordinary directory")
+                    parent = child
+                identity = self.identity(parent)
+                if expected is not None and identity != expected:
+                    raise FileOrganizationWindowsError("relative directory identity changed", outcome_unknown=True)
+                self.directory_case_sensitive(parent)
+                canonical = root.path.rstrip("\\") + "\\" + "\\".join(parts)
+                verified = VerifiedDirectory(canonical, identity, root.verified.filesystem_kind,
+                                             _VERIFIED_DIRECTORY_TOKEN)
+                return DirectoryHandleChain(canonical, handles, parent, verified, self)
+            except BaseException as original_error:
+                close_errors: list[BaseException] = []
+                for handle in reversed(handles):
+                    try:
+                        handle.close()
+                    except BaseException as close_error:
+                        close_errors.append(close_error)
+                if close_errors:
+                    raise close_errors[0] from original_error
+                raise
+
+        def volume_free_bytes(self, directory: "DirectoryHandleChain") -> int:
+            """Return caller-available bytes for the verified local volume containing a directory."""
+            PROCESS_SAFETY_LATCH.require_clear()
+            if directory._closed or directory._fs is not self:
+                raise FileOrganizationWindowsError("destination directory handle is not available")
+            if not directory.handles or directory.handles[0].label != "volume-root":
+                raise FileOrganizationWindowsError("destination directory has no verified volume-root handle")
+            drive, _, _ = self._split_absolute_local_path(directory.path)
+            volume_root = drive + "\\"
+            root_handle = directory.handles[0]
+            root_identity = self.identity(root_handle)
+            if (root_identity.volume_serial_hex != directory.verified.identity.volume_serial_hex
+                    or self.identity(directory.handle) != directory.verified.identity):
+                raise FileOrganizationWindowsError("destination directory identity changed", outcome_unknown=True)
+            available = ctypes.c_ulonglong()
+            # Query the fixed local-volume root represented by the still-open
+            # verified root handle. A replaceable leaf path must not select a
+            # different volume for this preflight fact.
+            if not self.kernel32.GetDiskFreeSpaceExW(volume_root, ctypes.byref(available), None, None):
+                raise FileOrganizationWindowsError("destination volume space could not be verified",
+                                                   winerror=ctypes.get_last_error())
+            if (self.identity(root_handle) != root_identity
+                    or self.identity(directory.handle) != directory.verified.identity):
+                raise FileOrganizationWindowsError("destination directory identity changed during space check",
+                                                   outcome_unknown=True)
+            return int(available.value)
+
         def verify_directory(self, path: str, expected: FileIdentity | None = None) -> VerifiedDirectory:
             chain = self.open_directory(path, expected)
             verified = chain.verified
@@ -695,7 +779,7 @@ else:
                     break
             return tuple(entries)
 
-        def open_file(self, parent: DirectoryHandleChain, name: str, expected: FileIdentity,
+        def open_file(self, parent: DirectoryHandleChain, name: str, expected: FileIdentity | None,
                       access: int, *, share: int = _FILE_SHARE_READ) -> _OwnedHandle:
             handle = self._open_relative(
                 # FILE_SYNCHRONOUS_IO_NONALERT requires SYNCHRONIZE even for
@@ -710,7 +794,7 @@ else:
                                          | _FILE_ATTRIBUTE_OFFLINE | _FILE_ATTRIBUTE_RECALL_ON_OPEN
                                          | _FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS):
                     raise FileOrganizationWindowsError("source file is not an ordinary available file")
-                if self.identity(handle) != expected:
+                if expected is not None and self.identity(handle) != expected:
                     raise FileOrganizationWindowsError("file identity changed", outcome_unknown=True)
                 standard = self._standard(handle)
                 if standard.Directory or standard.DeletePending or standard.NumberOfLinks != 1:

@@ -393,9 +393,9 @@ END;
     def _validate_schema(cls, connection: sqlite3.Connection) -> None:
         if cls._schema_signature(connection) != cls._expected_schema_signature():
             raise FileOrganizationStoreError("sidecar schema objects differ from the approved V2.1 schema")
-        integrity = connection.execute("PRAGMA quick_check(1)").fetchone()
-        if integrity is None or str(integrity[0]).casefold() != "ok":
-            raise FileOrganizationStoreError("sidecar quick integrity check failed")
+        integrity = connection.execute("PRAGMA integrity_check").fetchall()
+        if len(integrity) != 1 or str(integrity[0][0]).casefold() != "ok":
+            raise FileOrganizationStoreError("sidecar integrity check failed")
         foreign_keys = connection.execute("PRAGMA foreign_key_check").fetchone()
         if foreign_keys is not None:
             raise FileOrganizationStoreError("sidecar contains a foreign-key violation")
@@ -489,10 +489,11 @@ END;
             if row is None or len(row) < 3:
                 raise StoreOutcomeUnknown("WAL checkpoint returned no verifiable status")
             busy, log_frames, checkpointed_frames = map(int, row[:3])
-            if busy != 0 or (log_frames >= 0 and checkpointed_frames < log_frames):
+            if (busy != 0 or log_frames < 0 or checkpointed_frames < 0
+                    or checkpointed_frames < log_frames):
                 raise StoreOutcomeUnknown("WAL checkpoint was busy or incomplete")
-            integrity = str(connection.execute("PRAGMA integrity_check").fetchone()[0])
-            if integrity.casefold() != "ok":
+            integrity_rows = connection.execute("PRAGMA integrity_check").fetchall()
+            if len(integrity_rows) != 1 or str(integrity_rows[0][0]).casefold() != "ok":
                 raise StoreOutcomeUnknown("sidecar integrity check failed")
         except Exception as exc:
             with self._lock:
