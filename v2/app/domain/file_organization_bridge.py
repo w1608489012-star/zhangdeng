@@ -6,6 +6,7 @@ candidate. Its default state is disconnected and execution-disabled.
 from __future__ import annotations
 
 import json
+import sqlite3
 from typing import Any, Mapping
 
 from PySide6.QtCore import QObject, Property, Signal, Slot
@@ -84,7 +85,7 @@ class FileOrganizationBridge(QObject):
 
     @Property(str, notify=changed)
     def statusText(self) -> str:
-        if self._executor is not None and self._executor._latched_reason:
+        if self._executor is not None and self._executor.latched:
             return self._executor.status
         return self._status
 
@@ -95,6 +96,47 @@ class FileOrganizationBridge(QObject):
     @Property("QVariantMap", notify=changed)
     def lastResult(self) -> dict[str, Any]:
         return dict(self._last_result)
+
+    @Slot(result="QVariantList")
+    def inspectRecovery(self) -> list[dict[str, Any]]:
+        if self._executor is None:
+            return [{"outcome": "unreadable", "status": "文件整理执行记录服务未接入；无法核实恢复状态。",
+                     "automaticResume": False}]
+        try:
+            result = list(self._executor.inspect_incomplete_readonly())
+            self._status_code = "recovery_review_required" if result else self._status_code
+            if result:
+                self._status = "发现尚待人工核验的整理记录；没有恢复执行或修改文件。"
+                self.changed.emit()
+            return result
+        except (FileOrganizationExecutionError, PermissionError, OSError, RuntimeError, sqlite3.Error) as exc:
+            self._status_code = "recovery_unreadable"
+            self._status = self._safe_error(exc)
+            self.changed.emit()
+            return [{"outcome": "unreadable", "status": self._status, "automaticResume": False}]
+
+    @Slot(str, str, str, bool, result="QVariantMap")
+    def confirmRecoveryReview(self, planId: str, decision: str, evidenceSha256: str,
+                              userConfirmed: bool) -> dict[str, Any]:
+        if self._executor is None:
+            return self._error("service_unavailable", "文件整理复核服务未接入；没有写入复核记录。")
+        try:
+            result = self._executor.confirm_recovery_review(
+                planId, decision, evidenceSha256, user_confirmed=userConfirmed
+            )
+            if decision == "maintain_block":
+                self._status_code = "recovery_review_recorded"
+                self._status = "已记录本次人工观察；待核验状态仍保持锁定。"
+            elif result["profile_blocked"]:
+                self._status_code = "recovery_review_required"
+                self._status = "已记录人工确认事实；档案仍有待核验操作，执行保持锁定。"
+            else:
+                self._status_code = "recovery_facts_accepted"
+                self._status = "已按人工确认的只读事实收敛记录；没有自动执行或补偿文件操作。"
+            self.changed.emit()
+            return {"ok": True, **result, "status": self._status}
+        except (FileOrganizationExecutionError, PermissionError, OSError, RuntimeError, sqlite3.Error) as exc:
+            return self._error("recovery_review_rejected", self._safe_error(exc))
 
     @Slot(str, str, result="QVariantMap")
     def preparePlan(self, sourceGrantId: str, destinationGrantId: str) -> dict[str, Any]:
@@ -227,6 +269,12 @@ class FileOrganizationBridge(QObject):
             self._status = "文件整理仍在处理；请等待结果确认后再关闭。"
             self.changed.emit()
             return False
+        if self._executor is not None and self._executor.latched:
+            # Closing the application is required to clear only the process
+            # latch; this does not resolve the persisted plan or grant execution.
+            self._status_code = "execution_locked_until_exit"
+            self._status = self._executor.status
+            self.changed.emit()
         return True
 
     def _ready_for_planning(self) -> bool:

@@ -45,6 +45,22 @@ class FileOrganizationPermissions:
                  change_callback: Callable[[tuple[str, ...]], None] | None = None) -> None:
         self.store = store
         self._change_callback = change_callback
+        self._change_listeners: list[Callable[[tuple[str, ...]], None]] = []
+
+    def add_change_listener(self, callback: Callable[[tuple[str, ...]], None]) -> None:
+        """Register a post-commit observer for plans invalidated by permission changes."""
+        if not callable(callback):
+            raise TypeError("permission change listener must be callable")
+        if callback not in self._change_listeners:
+            self._change_listeners.append(callback)
+
+    def _notify_changed(self, plan_ids: tuple[str, ...]) -> None:
+        if not plan_ids:
+            return
+        callbacks = ([self._change_callback] if self._change_callback is not None else [])
+        callbacks.extend(callback for callback in self._change_listeners if callback not in callbacks)
+        for callback in tuple(callbacks):
+            callback(plan_ids)
 
     def set_skill_enabled(self, enabled: bool, *, user_confirmed: bool = False) -> int:
         if type(enabled) is not bool or user_confirmed is not True:
@@ -72,8 +88,7 @@ class FileOrganizationPermissions:
                 self._audit(connection, action="skill_state_changed",
                             decision="enabled" if enabled else "disabled",
                             details={"revision": revision, "affected_plan_count": len(changed_plans)})
-        if changed_plans and self._change_callback:
-            self._change_callback(changed_plans)
+        self._notify_changed(changed_plans)
         return revision if current != int(enabled) else int(row["revision"])
 
     def grant_directory(self, verified_directory: VerifiedDirectory, permission_id: PermissionRole,
@@ -150,8 +165,7 @@ class FileOrganizationPermissions:
             affected = tuple(sorted(pid for pid, state in before.items() if after.get(pid) != state))
             snapshot = GrantSnapshot(grant_id, profile_id, permission_id, directory_id,
                                      volume, file_id, revision, bool(recursive_scope))
-        if affected and self._change_callback:
-            self._change_callback(affected)
+        self._notify_changed(affected)
         return snapshot
 
     def revoke_grant(self, grant_id: str, *, user_confirmed: bool) -> bool:
@@ -179,8 +193,7 @@ class FileOrganizationPermissions:
             after = self._active_plan_states(connection)
             self._audit_plan_state_changes(connection, before, after, "grant_revoked")
             affected = tuple(sorted(pid for pid, state in before.items() if after.get(pid) != state))
-        if affected and self._change_callback:
-            self._change_callback(affected)
+        self._notify_changed(affected)
         return True
 
     def set_directory_enabled(self, directory_id: str, enabled: bool,
@@ -219,8 +232,7 @@ class FileOrganizationPermissions:
             self._audit_plan_state_changes(connection, affected_before, affected_after, "directory_disabled")
             affected = tuple(sorted(pid for pid, state in affected_before.items()
                                     if affected_after.get(pid) != state))
-        if affected and self._change_callback:
-            self._change_callback(affected)
+        self._notify_changed(affected)
 
     def snapshot(self, grant_id: str, expected_permission: PermissionRole) -> GrantSnapshot:
         rows = self.store.query(
