@@ -693,6 +693,9 @@ class FileOrganizationExecutor:
         """Append an explicit reviewer decision; optionally settle only proven facts."""
         if user_confirmed is not True:
             raise FileOrganizationExecutionError("人工恢复复核需要明确确认")
+        with self._lock:
+            if plan_id in self._active:
+                raise FileOrganizationExecutionError("此整理操作仍在本进程处理中；不能并发确认恢复事实")
         if decision not in {"maintain_block", "accept_observed_facts"}:
             raise FileOrganizationExecutionError("人工复核决定不在允许范围")
         if (type(evidence_sha256) is not str or len(evidence_sha256) != 64
