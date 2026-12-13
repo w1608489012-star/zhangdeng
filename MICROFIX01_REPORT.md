@@ -89,7 +89,7 @@ The 12 previous native PASS, six crash scenario PASS, 55 portable PASS and 21 ha
 
 ## 7. Candidate refresh and test admission proposal
 
-The candidate whitelist and metadata were refreshed without touching the real product repository. Candidate-only records identify four reviewed helpers, exact source hashes, proposed formal paths, 55 portable nodes, 16 native nodes and 21 harness nodes. A fresh collect-only stage for the product's fixed identity collected 55 portable IDs and 16 native IDs, each unique; no test bodies ran, no formal approved nodes were created, and no official catalog or Pins were changed. The 21 harness nodes remain candidate-only and outside EE01.
+The candidate whitelist, formal dependency map, and `proposed_formal_scopes.json` were refreshed without touching the real product repository. The scope proposal still contains exactly 55 portable, 16 native, and 21 harness candidate nodes; its 34 listed candidate-source SHA-256 values were recalculated and all 34 match their current files. A fresh collect-only stage for the product's fixed identity collected 55 portable IDs and 16 native IDs, each unique; no test bodies ran, no formal approved nodes were created, and no official catalog or Pins were changed. The 21 harness nodes remain candidate-only and outside EE01.
 
 The security-plugin helper whitelist remains `PROPOSAL_ONLY_NOT_APPROVED`. The official plugin hash remains `433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d`. Exact updated helper hashes and target mappings are in `candidate/contracts/security_plugin_helper_whitelist_proposal.json` and `candidate/contracts/formal_path_dependencies.json`.
 
