@@ -1,0 +1,2356 @@
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE                        [100%]
+=================================== ERRORS ====================================
+_________ ERROR at setup of test_complete_explicit_evidence_can_pass __________
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_____ ERROR at setup of test_missing_or_empty_assertion_contract_is_error _____
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_______ ERROR at setup of test_missing_evidence_never_defaults_to_pass ________
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+__ ERROR at setup of test_environment_block_requires_reason_and_is_not_pass ___
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+______ ERROR at setup of test_native_required_rejects_synthetic_evidence ______
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_native_required_stays_not_run_even_with_unverified_claims _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+______ ERROR at setup of test_unhit_fault_window_fails_instead_of_passes ______
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_harness_exception_takes_precedence_over_claimed_observations _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_changed_filesystem_snapshot_cannot_pass_zero_effect_contract _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_______ ERROR at setup of test_truthy_non_boolean_assertion_is_not_pass _______
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_______ ERROR at setup of test_only_exact_pass_status_is_success[FAIL] ________
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_______ ERROR at setup of test_only_exact_pass_status_is_success[ERROR] _______
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+____ ERROR at setup of test_only_exact_pass_status_is_success[ENV-BLOCKED] ____
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+______ ERROR at setup of test_only_exact_pass_status_is_success[NOT-RUN] ______
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_fourteen_security_contracts_are_present_and_uniquely_named _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_eleven_fault_boundaries_are_distinct_and_have_evidence_modes _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_eight_recovery_observations_are_read_only_and_non_automatic _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+____ ERROR at setup of test_store_enforces_wal_full_sync_and_foreign_keys _____
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_sidecar_path_contract_rejects_relative_and_wrong_leaf _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+___ ERROR at setup of test_transaction_exception_rolls_back_database_facts ____
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+__ ERROR at setup of test_schema_rejects_invalid_state_phase_and_side_effect __
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+____ ERROR at setup of test_source_and_destination_grants_are_independent _____
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+___ ERROR at setup of test_search_authority_does_not_create_organize_grant ____
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_permission_changes_require_confirmation_and_valid_proof _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+____ ERROR at setup of test_recursive_scope_is_grant_scoped_and_revisioned ____
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_____ ERROR at setup of test_revoke_commits_invalidation_before_listener ______
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_revoke_of_running_plan_requests_cancel_and_notifies __
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+______________ ERROR at setup of test_profile_identity_isolation ______________
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+___ ERROR at setup of test_identity_mapping_preserves_full_128_bit_file_id ____
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_relative_components_reject_traversal_and_separators __
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+______ ERROR at setup of test_persisted_time_requires_explicit_timezone _______
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_destination_space_margin_is_explicit_and_does_not_overclaim _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_plan_digest_binds_grant_identity_revision_scope_and_ttl _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_profile_recovery_gate_blocks_every_unresolved_state[running] _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_profile_recovery_gate_blocks_every_unresolved_state[cancel_requested] _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_profile_recovery_gate_blocks_every_unresolved_state[unknown] _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_profile_recovery_gate_blocks_every_unresolved_state[needs_manual] _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_________ ERROR at setup of test_profile_gate_allows_terminal_history _________
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_recovery_observer_refuses_to_open_roots_after_revocation _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+______ ERROR at setup of test_recovery_gate_prevents_ticket_preparation _______
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+__ ERROR at setup of test_user_confirmation_guards_have_no_filesystem_calls ___
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_request_cancel_requires_confirmation_and_signals_active_worker _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_____ ERROR at setup of test_executor_and_bridge_remain_closed_by_default _____
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_execution_enablement_requires_isolation_before_native_calls _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_unknown_operation_result_is_not_downgraded_to_no_effect _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_____ ERROR at setup of test_safety_latch_is_monotonic_without_reset_api ______
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_process_subprocess_latch_survives_executor_reconstruction _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+__ ERROR at setup of test_os_exit_rolls_back_uncommitted_sidecar_transaction __
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+_ ERROR at setup of test_process_exit_cannot_commit_false_resolution_of_unknown _
+
+    @pytest.fixture(autouse=True)
+    def _fail_closed_test_environment():
+>       validate_runtime_guard()
+
+candidate\tests\conftest.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def validate_runtime_guard() -> Path:
+        if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
+            raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
+        if not PRODUCT_REPO.is_dir():
+            raise RuntimeError("product repository path is missing")
+        candidate_root = Path(__file__).resolve().parents[1]
+        if _inside(candidate_root, PRODUCT_REPO) or _inside(PRODUCT_REPO, candidate_root):
+            raise RuntimeError("candidate and product repository must remain separate")
+        checks = {
+            "HEAD": EXPECTED_COMMIT,
+            "HEAD^{tree}": EXPECTED_TREE,
+            "HEAD^": EXPECTED_PARENT,
+            "HEAD:v2/app": EXPECTED_APP_TREE,
+        }
+        for revision, expected in checks.items():
+            value = subprocess.run(
+                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
+                capture_output=True, text=True, encoding="utf-8"
+            ).stdout.strip()
+            if value != expected:
+                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
+        status = subprocess.run(
+            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
+            capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+        if status.strip():
+            raise RuntimeError("product worktree is not clean")
+        root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
+        marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
+        if not root_text or not marker_text:
+            raise RuntimeError("test-owned synthetic root marker is missing")
+        root = Path(root_text).absolute()
+        evidence_root = (CANDIDATE_ROOT / "evidence" / "runs").resolve()
+        if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+>           raise RuntimeError("test root must be a unique child of the external candidate evidence run")
+E           RuntimeError: test root must be a unique child of the external candidate evidence run
+
+candidate\tests\conftest.py:81: RuntimeError
+=========================== short test summary info ===========================
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_complete_explicit_evidence_can_pass
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_missing_or_empty_assertion_contract_is_error
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_missing_evidence_never_defaults_to_pass
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_environment_block_requires_reason_and_is_not_pass
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_native_required_rejects_synthetic_evidence
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_native_required_stays_not_run_even_with_unverified_claims
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_unhit_fault_window_fails_instead_of_passes
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_harness_exception_takes_precedence_over_claimed_observations
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_changed_filesystem_snapshot_cannot_pass_zero_effect_contract
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_truthy_non_boolean_assertion_is_not_pass
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[FAIL]
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[ERROR]
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[ENV-BLOCKED]
+ERROR candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[NOT-RUN]
+ERROR candidate/tests/test_candidate_traceability_matrices.py::test_fourteen_security_contracts_are_present_and_uniquely_named
+ERROR candidate/tests/test_candidate_traceability_matrices.py::test_eleven_fault_boundaries_are_distinct_and_have_evidence_modes
+ERROR candidate/tests/test_candidate_traceability_matrices.py::test_eight_recovery_observations_are_read_only_and_non_automatic
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_store_enforces_wal_full_sync_and_foreign_keys
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_sidecar_path_contract_rejects_relative_and_wrong_leaf
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_transaction_exception_rolls_back_database_facts
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_schema_rejects_invalid_state_phase_and_side_effect
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_source_and_destination_grants_are_independent
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_search_authority_does_not_create_organize_grant
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_permission_changes_require_confirmation_and_valid_proof
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_recursive_scope_is_grant_scoped_and_revisioned
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_revoke_commits_invalidation_before_listener
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_revoke_of_running_plan_requests_cancel_and_notifies
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_profile_identity_isolation
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_identity_mapping_preserves_full_128_bit_file_id
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_relative_components_reject_traversal_and_separators
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_persisted_time_requires_explicit_timezone
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_destination_space_margin_is_explicit_and_does_not_overclaim
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_plan_digest_binds_grant_identity_revision_scope_and_ttl
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_profile_recovery_gate_blocks_every_unresolved_state[running]
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_profile_recovery_gate_blocks_every_unresolved_state[cancel_requested]
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_profile_recovery_gate_blocks_every_unresolved_state[unknown]
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_profile_recovery_gate_blocks_every_unresolved_state[needs_manual]
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_profile_gate_allows_terminal_history
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_recovery_observer_refuses_to_open_roots_after_revocation
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_recovery_gate_prevents_ticket_preparation
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_user_confirmation_guards_have_no_filesystem_calls
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_request_cancel_requires_confirmation_and_signals_active_worker
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_executor_and_bridge_remain_closed_by_default
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_execution_enablement_requires_isolation_before_native_calls
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_unknown_operation_result_is_not_downgraded_to_no_effect
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_safety_latch_is_monotonic_without_reset_api
+ERROR candidate/tests/test_file_organization_contracts_candidate.py::test_process_subprocess_latch_survives_executor_reconstruction
+ERROR candidate/tests/test_file_organization_process_recovery_candidate.py::test_os_exit_rolls_back_uncommitted_sidecar_transaction
+ERROR candidate/tests/test_file_organization_process_recovery_candidate.py::test_process_exit_cannot_commit_false_resolution_of_unknown
+49 errors in 30.77s

@@ -1,0 +1,75 @@
+.........................F...................F...                        [100%]
+================================== FAILURES ===================================
+______________ test_revoke_commits_invalidation_before_listener _______________
+
+services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002C47C78AC00>, <domain.file_organization_permis...lume_serial_hex='0000000000000002', file_id_hex='e94739abf9884d809f781940811de747', revision=1, recursive_scope=False))
+seed_plan_factory = <function seed_plan at 0x000002C47C4584A0>
+
+    def test_revoke_commits_invalidation_before_listener(services, seed_plan_factory):
+        store, permissions, source, destination = services
+        plan_id = seed_plan_factory(store, source, destination, "planned")
+        observed = []
+    
+        def listener(plan_ids):
+            assert plan_id in plan_ids
+            row = store.query("SELECT state FROM organize_plans WHERE plan_id=?", (plan_id,))[0]
+            observed.append((row["state"], "directory_grant_revoked" in {
+                value["action"] for value in store.query(
+                    "SELECT action FROM organize_audit WHERE plan_id=?", (plan_id,))
+            }))
+    
+        permissions.add_change_listener(listener)
+        assert permissions.revoke_grant(source.grant_id, user_confirmed=True) is True
+>       assert observed == [("invalidated", True)]
+E       AssertionError: assert [('invalidated', False)] == [('invalidated', True)]
+E         At index 0 diff: ('invalidated', False) != ('invalidated', True)
+E         Use -v to get more diff
+
+candidate\tests\test_file_organization_contracts_candidate.py:181: AssertionError
+______________ test_safety_latch_is_monotonic_without_reset_api _______________
+
+    def test_safety_latch_is_monotonic_without_reset_api():
+        latch = SafetyLatch()
+        assert latch.latched is False
+        latch.trip("synthetic unknown handle state")
+        latch.trip("later reason must not clear the first")
+        assert latch.latched is True
+        assert latch.reason == "synthetic unknown handle state"
+        with pytest.raises(FileOrganizationWindowsError, match="进程退出"):
+>           latch.require_clear()
+
+candidate\tests\test_file_organization_contracts_candidate.py:412: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_windows.SafetyLatch object at 0x000002C47E8825A0>
+
+    def require_clear(self) -> None:
+        with self._lock:
+            if self._reason is not None:
+>               raise FileOrganizationWindowsError(
+                    "file organizing is locked until this process exits: " + self._reason,
+                    outcome_unknown=True,
+                )
+E               domain.file_organization_windows.FileOrganizationWindowsError: file organizing is locked until this process exits: synthetic unknown handle state
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_windows.py:63: FileOrganizationWindowsError
+
+During handling of the above exception, another exception occurred:
+
+    def test_safety_latch_is_monotonic_without_reset_api():
+        latch = SafetyLatch()
+        assert latch.latched is False
+        latch.trip("synthetic unknown handle state")
+        latch.trip("later reason must not clear the first")
+        assert latch.latched is True
+        assert latch.reason == "synthetic unknown handle state"
+>       with pytest.raises(FileOrganizationWindowsError, match="进程退出"):
+E       AssertionError: Regex pattern did not match.
+E        Regex: '进程退出'
+E        Input: 'file organizing is locked until this process exits: synthetic unknown handle state'
+
+candidate\tests\test_file_organization_contracts_candidate.py:411: AssertionError
+=========================== short test summary info ===========================
+FAILED candidate/tests/test_file_organization_contracts_candidate.py::test_revoke_commits_invalidation_before_listener
+FAILED candidate/tests/test_file_organization_contracts_candidate.py::test_safety_latch_is_monotonic_without_reset_api
+2 failed, 47 passed in 5.60s

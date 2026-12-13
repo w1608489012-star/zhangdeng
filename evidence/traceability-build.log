@@ -1,0 +1,22 @@
+{
+  "functional_nodes": 32,
+  "harness_nodes": 17,
+  "source_modules": {
+    "v2/app/domain/file_organization_bridge.py": "197db1c5dc10e4702cfc569eab27cf72db2ae8703ccaaa4ae87a7dfdc6931893",
+    "v2/app/domain/file_organization_executor.py": "7fd14bb033f8ac535a3f162e815cce051352925b09508be98c8da48e7821e31a",
+    "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
+    "v2/app/domain/file_organization_plan.py": "d1510ed237ea369ffc10cbf1144fbf042e7792c16103461d5e65c944c2c32935",
+    "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
+    "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af"
+  },
+  "candidate_python_hashes": {
+    "candidate/support/build_traceability.py": "c3ac88e96481e2088668d3900f87a6f4f3ea05ddb40d5fecb033a9687c8ca340",
+    "candidate/support/recalc_pin_ledger.py": "9cf48efd844cec6ca3c895bc5f29c5f86089be3e601434b539f51a5dc583eea6",
+    "candidate/support/scorer.py": "e6e18e90fce0997ad871e55a402c094a6015788d8749069be1b26f3190bad855",
+    "candidate/tests/conftest.py": "a548ff709e651498e442d85e65423e0341650789c00e21945db9cf4b94cd2675",
+    "candidate/tests/test_candidate_scorer_guard.py": "30059cdd4f89a1bd92ba98a97360e943fe2c2d26e5f61499f09cc727e9638a94",
+    "candidate/tests/test_candidate_traceability_matrices.py": "e3c6c228f4861d7ee529f049c4de7c49e178484c41c2d731dffab1a0a83a9d33",
+    "candidate/tests/test_file_organization_contracts_candidate.py": "576aa35a0fc2e223b16ceac43d7ca80bd9f529327625a076e36e65f2e691a163",
+    "candidate/tests/test_file_organization_process_recovery_candidate.py": "fe643c74abb117b3299d506eba1008e27042488df032e56f5bffc4e3aec69733"
+  }
+}

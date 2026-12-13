@@ -1,0 +1,14 @@
+{
+  "design_source": "FILE_ORGANIZATION_EXECUTION_DESIGN_V2_1.md §7.2",
+  "status": "PROPOSED_NOT_APPROVED",
+  "observations": [
+    {"id":"RO-01","outcome":"observed_no_effect","must_prove":"No authorized source/target/temp effect exists; absence is observed, not inferred.","writes_allowed":false,"automatic_action":false},
+    {"id":"RO-02","outcome":"observed_source_and_target","must_prove":"Both objects exist and are independently identified; this is not proof of an authorized copy unless mode/hash/ledger also match.","writes_allowed":false,"automatic_action":false},
+    {"id":"RO-03","outcome":"observed_target_only","must_prove":"Target identity equals the expected source identity for same-volume move; no automatic terminal repair.","writes_allowed":false,"automatic_action":false},
+    {"id":"RO-04","outcome":"observed_temp_only","must_prove":"Temporary object identity and metadata are known; no resume, publish or delete.","writes_allowed":false,"automatic_action":false},
+    {"id":"RO-05","outcome":"identity_changed","must_prove":"Any pinned root/parent/file identity mismatch blocks further access.","writes_allowed":false,"automatic_action":false},
+    {"id":"RO-06","outcome":"access_denied","must_prove":"Authorization revoked or access rejected before opening unauthorized roots; preserve refusal reason.","writes_allowed":false,"automatic_action":false},
+    {"id":"RO-07","outcome":"unreadable","must_prove":"Read/handle/sidecar error is visible; no empty-result substitution.","writes_allowed":false,"automatic_action":false},
+    {"id":"RO-08","outcome":"ambiguous","must_prove":"Conflicting or incomplete facts remain blocked UNKNOWN/manual review; no inferred success/failure.","writes_allowed":false,"automatic_action":false}
+  ]
+}

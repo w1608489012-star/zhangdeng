@@ -1,0 +1,32 @@
+candidate/tests/test_candidate_scorer_guard.py::test_complete_explicit_evidence_can_pass
+candidate/tests/test_candidate_scorer_guard.py::test_missing_or_empty_assertion_contract_is_error
+candidate/tests/test_candidate_scorer_guard.py::test_missing_evidence_never_defaults_to_pass
+candidate/tests/test_candidate_scorer_guard.py::test_environment_block_requires_reason_and_is_not_pass
+candidate/tests/test_candidate_scorer_guard.py::test_native_required_rejects_synthetic_evidence
+candidate/tests/test_candidate_scorer_guard.py::test_native_required_stays_not_run_even_with_unverified_claims
+candidate/tests/test_candidate_scorer_guard.py::test_unhit_fault_window_fails_instead_of_passes
+candidate/tests/test_candidate_scorer_guard.py::test_harness_exception_takes_precedence_over_claimed_observations
+candidate/tests/test_candidate_scorer_guard.py::test_changed_filesystem_snapshot_cannot_pass_zero_effect_contract
+candidate/tests/test_candidate_scorer_guard.py::test_truthy_non_boolean_assertion_is_not_pass
+candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[FAIL]
+candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[ERROR]
+candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[ENV-BLOCKED]
+candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[NOT-RUN]
+candidate/tests/test_candidate_traceability_matrices.py::test_fourteen_security_contracts_are_present_and_uniquely_named
+candidate/tests/test_candidate_traceability_matrices.py::test_eleven_fault_boundaries_are_distinct_and_have_evidence_modes
+candidate/tests/test_candidate_traceability_matrices.py::test_eight_recovery_observations_are_read_only_and_non_automatic
+candidate/tests/test_file_organization_process_recovery_candidate.py::test_os_exit_rolls_back_uncommitted_sidecar_transaction
+candidate/tests/test_file_organization_process_recovery_candidate.py::test_process_exit_cannot_commit_false_resolution_of_unknown
+
+=================================== ERRORS ====================================
+_ ERROR collecting candidate/tests/test_file_organization_contracts_candidate.py _
+ImportError while importing test module 'D:\codex\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_contracts_candidate.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+candidate\tests\test_file_organization_contracts_candidate.py:26: in <module>
+    from domain.file_organization_plan import (
+E   ImportError: cannot import name '_digest_payload' from 'domain.file_organization_plan' (D:\codex\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py)
+=========================== short test summary info ===========================
+ERROR candidate/tests/test_file_organization_contracts_candidate.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+19 tests collected, 1 error in 0.69s

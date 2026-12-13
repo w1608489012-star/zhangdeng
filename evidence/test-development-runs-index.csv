@@ -1,0 +1,6 @@
+run_id,status,collected_nodes,passed,failed,error,notes
+20261213T070154Z-28267327,ERROR,0,0,0,1,collection import of nonexistent private helper; no test body ran
+20261213T070354Z-c9b4ef55,ERROR,0,0,0,1,same collection import error retained
+20261213T070446Z-4dbdf88b,FAIL,49,0,0,49,fail-closed synthetic root location guard rejected; no product operation performed
+20261213T070627Z-63af5d43,FAIL,49,47,2,0,two candidate expectation mismatches; product source unchanged
+20261213T070710Z-1d1378f4,PASS,49,49,0,0,final candidate-only self-test; official scopes 0; native 0

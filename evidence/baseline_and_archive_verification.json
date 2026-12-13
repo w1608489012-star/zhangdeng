@@ -1,0 +1,13 @@
+{
+  "branch": "v2-final-batch05-layout-redesign-implement01",
+  "head": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+  "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+  "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+  "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd",
+  "worktree_clean": true,
+  "design_sha256": "11be717596399327ed37ce267e3b2481e433626352d4d8438a89a2551dcfd511",
+  "central_review_archive": "D:\\codex\\handoff\\final-batch05-file-organization-execution-central-review01",
+  "central_review_manifest_entries": 19,
+  "central_review_manifest_mismatches": 0,
+  "central_review_manifest_sha256": "20820c1afb0acb5eba9c271bfda322ce036a94d370e017591bff58188c1d7154"
+}

@@ -1,0 +1,8 @@
+Read-only formal test dependency search
+Product identity: bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8
+Search roots: v2/app/tests and v2/tools/tests
+Search patterns: file_organization | FileOrganization | FileOrganize | file.organize
+File type: *.py
+Result: no matches (ripgrep exit code 1, meaning no lines matched)
+Interpretation: no direct textual use of the six execution-layer modules or file-organization identifiers was found in existing formal test sources. This is not a statement about dynamic imports or line coverage; the approved source pin catalog was separately checked and contains 0 explicit source_sha256 references for each of the six modules.
+No formal tests were run.
