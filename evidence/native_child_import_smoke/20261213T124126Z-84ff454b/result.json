@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "exit_code": 0,
+  "python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "candidate_repository": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01",
+  "product_identity": {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
+  },
+  "candidate_source_sha256": {
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
+    "candidate/native_tests/native_support.py": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
+    "candidate/helpers/file_org_native_crash_child.py": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
+    "candidate/helpers/file_org_junction_child.py": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
+    "candidate/contracts/product_source_pins.json": "4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246"
+  },
+  "helper_sha256": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
+  "no_native_root_or_file_operation_arguments": true,
+  "evidence_directory": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\native_child_import_smoke\\20261213T124126Z-84ff454b",
+  "stdout_contains_import_smoke_passed": true,
+  "filesystem_calls": 0
+}

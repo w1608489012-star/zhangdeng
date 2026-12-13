@@ -1,0 +1,40 @@
+{
+  "review_id": "FINAL-BATCH05-FILE-ORGANIZATION-TEST-GOVERNANCE-REVIEW03",
+  "evidence_type": "independent_portable_76_and_win32_junction_diag",
+  "portable_run_id": "20261213T120727Z-9dbc28be",
+  "portable_status": "PASS",
+  "portable_exit_code": 0,
+  "collected_node_count": 76,
+  "phase_event_count": 228,
+  "all_76_passed": true,
+  "candidate_source_hash_count": 36,
+  "candidate_sources_unchanged": true,
+  "win32_junction_diag": {
+    "candidate_layout_no_trailing_nul_no_bytes_ret": {
+      "ok": false,
+      "winerror": 4392,
+      "is_reparse": false,
+      "reparse_tag": null
+    },
+    "fixed_layout_with_trailing_nul_and_bytes_ret": {
+      "ok": true,
+      "winerror": 0,
+      "is_reparse": true,
+      "reparse_tag": "0xa0000003"
+    },
+    "fixed_layout_with_trailing_nul_no_bytes_ret": {
+      "ok": true,
+      "winerror": 0,
+      "is_reparse": true,
+      "reparse_tag": "0xa0000003"
+    }
+  },
+  "import_smoke_extra_args_check": {
+    "returncode": 0,
+    "stdout": "{\"filesystem_calls\": 0, \"formal_layout\": false, \"imported\": [\"native_support.build_native_plan\", \"native_support.read_plan_and_items\", \"native_support.target_path\", \"FileOrganizationExecutor\", \"FileOrganizationPlanner\", \"FileOrganizationStore\", \"WindowsFileSystem\"], \"product_identity\": {\"HEAD\": \"bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8\", \"app_tree\": \"eb2eeafba489b27647fdec42fa2ce5938899efdd\", \"parent\": \"cc6a42ac2105b95cbec4724f590dc262d2968141\", \"tree\": \"25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea\"}, \"status\": \"import_smoke_passed\"}",
+    "stderr": "",
+    "helper_rejected_extra_args": false
+  },
+  "product_repo_clean": true,
+  "candidate_repo_clean": true
+}

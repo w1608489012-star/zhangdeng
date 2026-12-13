@@ -1,0 +1,175 @@
+{
+  "status": "PASS",
+  "proposal_only": true,
+  "subprocesses_created": false,
+  "file_operation_helpers_executed": false,
+  "product_repo_or_official_plugin_modified": false,
+  "stage_path": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T124050Z-5454b7e5\\stage",
+  "proposal_plugin_sha256": "3e5a443c02d8f693228764d1f7b1e62fd2f56ca0168abd6461ce2926c7e4c548",
+  "positive_cases": 6,
+  "negative_cases": 17,
+  "observations": [
+    {
+      "case": "valid fixed latch helper",
+      "expected_allow": true,
+      "observed_allow": true,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "valid sidecar claim boundary",
+      "expected_allow": true,
+      "observed_allow": true,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "valid product UUID plan id",
+      "expected_allow": true,
+      "observed_allow": true,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "valid native crash fixed scenario",
+      "expected_allow": true,
+      "observed_allow": true,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "valid native helper import-only smoke",
+      "expected_allow": true,
+      "observed_allow": true,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "valid fixed Junction placement",
+      "expected_allow": true,
+      "observed_allow": true,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject shell invocation",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject unexpected environment override",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject non-pinned interpreter",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject wrong cwd",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject helper path alias",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject extra helper flag",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject malformed profile id",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject UUID used as profile id",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject invalid UUID plan id",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject swapped profile and plan argument positions",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject sidecar path outside owned synthetic root",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject user-profile path escape",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject marker mismatch",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject unlisted crash scenario",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject same-volume cross-volume pair",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "actual filesystem state"
+    },
+    {
+      "case": "reject reparse ancestry",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "simulated fail-closed branch; no Junction creation"
+    },
+    {
+      "case": "reject helper hash mismatch",
+      "expected_allow": false,
+      "observed_allow": false,
+      "status": "PASS",
+      "evidence_kind": "simulated hash mismatch; helper file unchanged"
+    }
+  ],
+  "evidence_directory": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\plugin_policy_selftests\\20261213T124100Z-81e416ac"
+}

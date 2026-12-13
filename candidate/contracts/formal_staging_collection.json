@@ -7,9 +7,9 @@
     "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
   },
   "candidate_git_identity": {
-    "head": "82369b4857f85671512bc00d5b7c26ae7430c160"
+    "head": "ea0dcc4764639fda8694537c9d8e1517dc9f558d"
   },
-  "stage_path": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage",
+  "stage_path": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T124050Z-5454b7e5\\stage",
   "stage_is_untracked_disposable_copy": true,
   "source_archive": "git archive of approved product HEAD:v2/app; no worktree copy",
   "plugin_copy": "isolated proposed diff only; real product plugin remains unchanged",
@@ -88,11 +88,11 @@
         "--collect-only",
         "-q",
         "--confcutdir",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization",
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T124050Z-5454b7e5\\stage\\v2\\app\\tests\\file_organization",
         "--import-mode=importlib",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_contracts.py",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_central_fix01.py",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_process_recovery.py"
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T124050Z-5454b7e5\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_contracts.py",
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T124050Z-5454b7e5\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_central_fix01.py",
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T124050Z-5454b7e5\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_process_recovery.py"
       ]
     },
     "native_windows_candidate": {
@@ -130,9 +130,9 @@
         "--collect-only",
         "-q",
         "--confcutdir",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization_native",
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T124050Z-5454b7e5\\stage\\v2\\app\\tests\\file_organization_native",
         "--import-mode=importlib",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization_native\\test_file_organization_native_windows_candidate.py"
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T124050Z-5454b7e5\\stage\\v2\\app\\tests\\file_organization_native\\test_file_organization_native_windows_candidate.py"
       ]
     }
   },

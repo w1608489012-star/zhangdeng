@@ -1,0 +1,137 @@
+{
+  "status": "PASS",
+  "test_type": "isolated candidate helper contract self-test; no product/file operation",
+  "python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "checks": [
+    {
+      "check": "mount-point structure lengths and both UTF-16 terminators",
+      "status": "PASS",
+      "observed": {
+        "tag": "0xa0000003",
+        "data_length": 116,
+        "buffer_length": 124,
+        "substitute_offset": 0,
+        "substitute_length": 56,
+        "print_offset": 58,
+        "print_length": 48,
+        "substitute_terminator": "0000",
+        "print_terminator": "0000"
+      }
+    },
+    {
+      "check": "synchronous DeviceIoControl lpBytesReturned ABI argument",
+      "status": "PASS",
+      "observed": {
+        "argument_count": 8,
+        "control_code": 589988,
+        "output_buffer": null,
+        "output_size": 0,
+        "bytes_returned_argument_present": true,
+        "bytes_returned_initial": 0,
+        "bytes_returned_after_fake_call": 13,
+        "overlapped": null
+      }
+    },
+    {
+      "check": "import-smoke rejects directory, scenario and file-operation arguments before identity probing",
+      "status": "PASS",
+      "observed": [
+        {
+          "argv": [
+            "--import-smoke",
+            "--scenario",
+            "before_same_volume_move"
+          ],
+          "exit_code": 2,
+          "error_mentions_import_smoke": true
+        },
+        {
+          "argv": [
+            "--import-smoke",
+            "--root",
+            "C:\\outside"
+          ],
+          "exit_code": 2,
+          "error_mentions_import_smoke": true
+        },
+        {
+          "argv": [
+            "--import-smoke",
+            "--case-name",
+            "crash-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "exit_code": 2,
+          "error_mentions_import_smoke": true
+        },
+        {
+          "argv": [
+            "--import-smoke",
+            "--cross-root",
+            "D:\\outside"
+          ],
+          "exit_code": 2,
+          "error_mentions_import_smoke": true
+        },
+        {
+          "argv": [
+            "--import-smoke",
+            "--cross-marker",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "exit_code": 2,
+          "error_mentions_import_smoke": true
+        }
+      ]
+    }
+  ],
+  "native_api_called": false,
+  "filesystem_calls_by_import_smoke_tests": 0,
+  "import_smoke_rejections": [
+    {
+      "argv": [
+        "--import-smoke",
+        "--scenario",
+        "before_same_volume_move"
+      ],
+      "exit_code": 2,
+      "error_mentions_import_smoke": true
+    },
+    {
+      "argv": [
+        "--import-smoke",
+        "--root",
+        "C:\\outside"
+      ],
+      "exit_code": 2,
+      "error_mentions_import_smoke": true
+    },
+    {
+      "argv": [
+        "--import-smoke",
+        "--case-name",
+        "crash-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "exit_code": 2,
+      "error_mentions_import_smoke": true
+    },
+    {
+      "argv": [
+        "--import-smoke",
+        "--cross-root",
+        "D:\\outside"
+      ],
+      "exit_code": 2,
+      "error_mentions_import_smoke": true
+    },
+    {
+      "argv": [
+        "--import-smoke",
+        "--cross-marker",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "exit_code": 2,
+      "error_mentions_import_smoke": true
+    }
+  ],
+  "evidence_directory": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\microfix01_selftests\\20261213T123327Z-ade63d29"
+}

@@ -1,0 +1,42 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________ test_fr01_real_executor_claim_interrupted_before_commit ___________
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/wp02_fr01_guardedpopen/20261213T122534Z-1b3af6dd/synthetic-root/case-56bdc2332da649c4bcb3fdfe14917651')
+grant_factory = <function grant_factory.<locals>.factory at 0x00000191B0618C20>
+
+    def test_fr01_real_executor_claim_interrupted_before_commit(
+        test_root, grant_factory
+    ):
+        profile_id = "tg01-" + uuid.uuid4().hex
+>       store = _create_profile(test_root, "profile-fr01-claim", profile_id)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_process_recovery_candidate.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_process_recovery_candidate.py:34: in _create_profile
+    return FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:297: in __init__
+    self.initialize()
+v2\app\domain\file_organization_store.py:404: in initialize
+    with self._connection() as connection:
+C:\Users\16084\anaconda3\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+v2\app\domain\file_organization_store.py:344: in _connection
+    connection = self._connect_raw()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_store.FileOrganizationStore object at 0x00000191AE1662D0>
+
+    def _connect_raw(self) -> sqlite3.Connection:
+        self._check_path(self.path)
+        connection = sqlite3.connect(str(self.path), timeout=5.0, isolation_level=None)
+        connection.row_factory = sqlite3.Row
+        try:
+            if self._new_sidecar:
+>               mode = str(connection.execute("PRAGMA journal_mode=WAL").fetchone()[0]).casefold()
+E               sqlite3.OperationalError: unable to open database file
+
+v2\app\domain\file_organization_store.py:317: OperationalError
+=========================== short test summary info ===========================
+FAILED ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_process_recovery_candidate.py::test_fr01_real_executor_claim_interrupted_before_commit
+1 failed in 0.22s

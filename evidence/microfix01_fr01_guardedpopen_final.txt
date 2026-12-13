@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "test_node": "candidate/tests/test_file_organization_process_recovery_candidate.py::test_fr01_real_executor_claim_interrupted_before_commit",
+  "test_source_sha256": "df20b352743bbbeacf29d11e456ae15b8f9ecd59905740bf8a4653afe895bf6c",
+  "proposal_plugin_original_sha256": "3e5a443c02d8f693228764d1f7b1e62fd2f56ca0168abd6461ce2926c7e4c548",
+  "proposal_plugin_stage_binding_sha256": "1ba5b0635460fb002a8d820bafc7886fc43eefe6f265bc23dccb8cac5fc9a220",
+  "stage_binding_plugin_path": "D:\\codex\\handoff\\TG01-MICROFIX01\\20261213T123520Z-f03fdadd\\plugin-stage\\knowledge_core02_test_safety.py",
+  "stage_binding_plugin_evidence_copy": "evidence/microfix01_guardedpopen_plugins/20261213T123520Z-f03fdadd/knowledge_core02_test_safety_stage_binding.py",
+  "stage_binding_plugin_evidence_copy_sha256": "1ba5b0635460fb002a8d820bafc7886fc43eefe6f265bc23dccb8cac5fc9a220",
+  "stage_only_bindings": {
+    "REPOSITORY_ROOT": "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01",
+    "CHILD_ROOT": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\helpers",
+    "product_candidate_plugin_and_official_plugin_unchanged": true
+  },
+  "product_identity": {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
+  },
+  "product_worktree_clean": true,
+  "candidate_head": "82369b4857f85671512bc00d5b7c26ae7430c160",
+  "candidate_test_matches_HEAD": true,
+  "candidate_worktree_had_authorized_microfix_changes": true,
+  "actual_guarded_popen_path": true,
+  "fr01_real_executor_claim_boundary_test": true,
+  "subprocess_command": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "knowledge_core02_test_safety",
+    "--confcutdir",
+    "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\tests",
+    "--import-mode=importlib",
+    "-q",
+    "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\tests\\test_file_organization_process_recovery_candidate.py::test_fr01_real_executor_claim_interrupted_before_commit"
+  ],
+  "subprocess_cwd": "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01",
+  "subprocess_shell": false,
+  "pytest_exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 0.66s\n",
+  "stderr": "",
+  "synthetic_root": "D:\\codex\\handoff\\TG01-MICROFIX01\\20261213T123520Z-f03fdadd\\synthetic-root",
+  "evidence_directory": "D:\\codex\\handoff\\TG01-MICROFIX01\\20261213T123520Z-f03fdadd"
+}

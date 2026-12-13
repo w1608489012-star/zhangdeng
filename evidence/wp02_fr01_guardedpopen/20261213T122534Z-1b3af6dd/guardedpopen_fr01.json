@@ -1,0 +1,45 @@
+{
+  "status": "FAIL",
+  "test_node": "candidate/tests/test_file_organization_process_recovery_candidate.py::test_fr01_real_executor_claim_interrupted_before_commit",
+  "test_source_sha256": "df20b352743bbbeacf29d11e456ae15b8f9ecd59905740bf8a4653afe895bf6c",
+  "proposal_plugin_original_sha256": "3e5a443c02d8f693228764d1f7b1e62fd2f56ca0168abd6461ce2926c7e4c548",
+  "proposal_plugin_stage_binding_sha256": "1ba5b0635460fb002a8d820bafc7886fc43eefe6f265bc23dccb8cac5fc9a220",
+  "stage_only_bindings": {
+    "REPOSITORY_ROOT": "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01",
+    "CHILD_ROOT": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\helpers",
+    "product_candidate_plugin_and_official_plugin_unchanged": true
+  },
+  "product_identity": {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
+  },
+  "product_worktree_clean": true,
+  "candidate_head": "82369b4857f85671512bc00d5b7c26ae7430c160",
+  "candidate_test_matches_HEAD": true,
+  "candidate_worktree_had_authorized_microfix_changes": true,
+  "actual_guarded_popen_path": true,
+  "fr01_real_executor_claim_boundary_test": true,
+  "subprocess_command": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "knowledge_core02_test_safety",
+    "--confcutdir",
+    "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\tests",
+    "--import-mode=importlib",
+    "-q",
+    "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\tests\\test_file_organization_process_recovery_candidate.py::test_fr01_real_executor_claim_interrupted_before_commit"
+  ],
+  "subprocess_cwd": "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01",
+  "subprocess_shell": false,
+  "pytest_exit_code": 1,
+  "stdout": "F                                                                        [100%]\n================================== FAILURES ===================================\n___________ test_fr01_real_executor_claim_interrupted_before_commit ___________\n\ntest_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/wp02_fr01_guardedpopen/20261213T122534Z-1b3af6dd/synthetic-root/case-56bdc2332da649c4bcb3fdfe14917651')\ngrant_factory = <function grant_factory.<locals>.factory at 0x00000191B0618C20>\n\n    def test_fr01_real_executor_claim_interrupted_before_commit(\n        test_root, grant_factory\n    ):\n        profile_id = \"tg01-\" + uuid.uuid4().hex\n>       store = _create_profile(test_root, \"profile-fr01-claim\", profile_id)\n\n..\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\tests\\test_file_organization_process_recovery_candidate.py:41: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n..\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\tests\\test_file_organization_process_recovery_candidate.py:34: in _create_profile\n    return FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)\nv2\\app\\domain\\file_organization_store.py:297: in __init__\n    self.initialize()\nv2\\app\\domain\\file_organization_store.py:404: in initialize\n    with self._connection() as connection:\nC:\\Users\\16084\\anaconda3\\Lib\\contextlib.py:137: in __enter__\n    return next(self.gen)\nv2\\app\\domain\\file_organization_store.py:344: in _connection\n    connection = self._connect_raw()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <domain.file_organization_store.FileOrganizationStore object at 0x00000191AE1662D0>\n\n    def _connect_raw(self) -> sqlite3.Connection:\n        self._check_path(self.path)\n        connection = sqlite3.connect(str(self.path), timeout=5.0, isolation_level=None)\n        connection.row_factory = sqlite3.Row\n        try:\n            if self._new_sidecar:\n>               mode = str(connection.execute(\"PRAGMA journal_mode=WAL\").fetchone()[0]).casefold()\nE               sqlite3.OperationalError: unable to open database file\n\nv2\\app\\domain\\file_organization_store.py:317: OperationalError\n=========================== short test summary info ===========================\nFAILED ..\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\tests\\test_file_organization_process_recovery_candidate.py::test_fr01_real_executor_claim_interrupted_before_commit\n1 failed in 0.22s\n",
+  "stderr": "",
+  "synthetic_root": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\wp02_fr01_guardedpopen\\20261213T122534Z-1b3af6dd\\synthetic-root",
+  "evidence_directory": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\wp02_fr01_guardedpopen\\20261213T122534Z-1b3af6dd"
+}

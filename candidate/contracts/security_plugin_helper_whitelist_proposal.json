@@ -114,7 +114,7 @@
     "minimal_diff": "candidate/proposals/knowledge_core02_test_safety_tg01.patch",
     "official_plugin_changed": false,
     "positive_negative_selftest": {
-      "evidence": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\plugin_policy_selftests\\20261213T123435Z-4cd2148b",
+      "evidence": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\plugin_policy_selftests\\20261213T124100Z-81e416ac",
       "negative_cases": 17,
       "positive_cases": 6,
       "result": "PASS",

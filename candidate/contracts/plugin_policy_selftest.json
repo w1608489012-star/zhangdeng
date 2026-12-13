@@ -4,7 +4,7 @@
   "subprocesses_created": false,
   "file_operation_helpers_executed": false,
   "product_repo_or_official_plugin_modified": false,
-  "stage_path": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage",
+  "stage_path": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T124050Z-5454b7e5\\stage",
   "proposal_plugin_sha256": "3e5a443c02d8f693228764d1f7b1e62fd2f56ca0168abd6461ce2926c7e4c548",
   "positive_cases": 6,
   "negative_cases": 17,
@@ -171,5 +171,5 @@
       "evidence_kind": "simulated hash mismatch; helper file unchanged"
     }
   ],
-  "evidence_directory": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\plugin_policy_selftests\\20261213T123435Z-4cd2148b"
+  "evidence_directory": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\plugin_policy_selftests\\20261213T124100Z-81e416ac"
 }

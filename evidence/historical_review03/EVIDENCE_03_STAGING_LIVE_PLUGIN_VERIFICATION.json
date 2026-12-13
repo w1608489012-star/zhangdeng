@@ -1,0 +1,57 @@
+{
+  "review_id": "FINAL-BATCH05-FILE-ORGANIZATION-TEST-GOVERNANCE-REVIEW03",
+  "evidence_type": "isolated_staging_live_safety_plugin_verification",
+  "staging_collection": {
+    "portable_rc": 0,
+    "portable_count": 55,
+    "portable_exact_match_codex": true,
+    "native_rc": 0,
+    "native_count": 16,
+    "native_exact_match_codex": true
+  },
+  "live_plugin_probe": {
+    "live_wp01_latch": {
+      "allowed": true,
+      "rc": 0,
+      "stdout": "isolated-child-latch=locked",
+      "stderr": ""
+    },
+    "live_wp02_fr01_real_uuid_plan_id": {
+      "allowed": false,
+      "plan_id": "6d741fa7-a658-47cf-9efe-53890a0187b3",
+      "error": "RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process"
+    },
+    "live_wp02_fr08_tg01_plan_id": {
+      "allowed": true,
+      "rc": 65
+    },
+    "neg_cmd_exe_blocked": {
+      "blocked": true,
+      "error": "RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process"
+    },
+    "neg_bad_profile_blocked": {
+      "blocked": true,
+      "error": "RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process"
+    },
+    "neg_import_smoke_extra_flag_blocked": {
+      "blocked": true,
+      "error": "RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process"
+    },
+    "neg_tampered_hash_blocked": {
+      "blocked": true,
+      "error": "RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process"
+    },
+    "neg_real_junction_root_blocked": {
+      "junction_created": true,
+      "blocked": true,
+      "error": "RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process"
+    }
+  },
+  "fr01_plan_id_format_check": {
+    "product_plan_id_line": "plan_id = str(uuid.uuid4())",
+    "plugin_TG01_PLAN_regex": "^tg01-[0-9a-f]{32}$",
+    "real_fr01_blocked_by_proposed_plugin": true
+  },
+  "product_repo_clean": true,
+  "candidate_repo_clean": true
+}

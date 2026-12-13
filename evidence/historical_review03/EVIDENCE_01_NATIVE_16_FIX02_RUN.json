@@ -1,0 +1,266 @@
+{
+  "review_id": "FINAL-BATCH05-FILE-ORGANIZATION-TEST-GOVERNANCE-REVIEW03",
+  "evidence_type": "independent_native_16_unmodified_fix02_run",
+  "run_id": "20261213T120623Z-4c7089a6",
+  "import_smoke_rc": 0,
+  "runner_exit_code": 1,
+  "status": "FAIL",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "windows_version": "10.0.26300",
+    "architecture": "AMD64",
+    "python_version": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+    "token": {
+      "queryable": true,
+      "elevated": false,
+      "is_app_container": false
+    },
+    "primary_volume": {
+      "queryable": true,
+      "drive": "D:",
+      "drive_type": 3,
+      "filesystem": "NTFS",
+      "serial_32_hex": "4ede27a9",
+      "winerror": null
+    },
+    "cross_volume": {
+      "queryable": true,
+      "drive": "C:",
+      "drive_type": 3,
+      "filesystem": "NTFS",
+      "serial_32_hex": "6e383be5",
+      "winerror": null
+    }
+  },
+  "product_identity": {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
+  },
+  "hashes_before": {
+    "run_native_candidate.py": "030567af04731160a787e4c32ef027b234986cabec398d11eabad666e37c8662",
+    "candidate/native_tests/native_support.py": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
+    "candidate/helpers/file_org_native_crash_child.py": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
+    "candidate/helpers/file_org_junction_child.py": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+    "candidate/contracts/product_source_pins.json": "4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246",
+    "candidate/contracts/native_candidate_nodes.json": "6d7433938f1648a95761e4661d20b81fe6dd1058f54d9b65cbc91202e67f44dc"
+  },
+  "hashes_after_unchanged": true,
+  "summary_counts": {
+    "passed": 12,
+    "failed": 4,
+    "skipped": 0,
+    "total": 16
+  },
+  "per_node_phases": {
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_volume_move_identity_hash_and_no_overwrite": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_parent_move_is_rejected_without_side_effect": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_temp_cleanup_is_identity_bound_and_confirmed": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]": {
+      "setup": "passed",
+      "call": "failed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]": {
+      "setup": "passed",
+      "call": "failed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]": {
+      "setup": "passed",
+      "call": "failed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]": {
+      "setup": "passed",
+      "call": "failed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_copy_2800000_bytes_retains_source": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_cancel_after_first_chunk_cleans_only_owned_temp": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_injected_write_failure_cleans_only_unpublished_temp": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    }
+  },
+  "crash_details": [
+    {
+      "scenario": "after_cross_volume_publish",
+      "hook": "after_temp_publish",
+      "source_exists": true,
+      "target_exists": true,
+      "target_parent_exists": true,
+      "plan_row": [
+        "33e0dbe2-c252-494d-830f-9bac38cfc19e",
+        "running",
+        "2026-12-13T12:06:32.501Z",
+        null
+      ],
+      "item_row": [
+        "running",
+        "publishing",
+        "temp_flushed",
+        ".zd-org-tmp-3e7551f2769c174f002148d13afe7a09.partial",
+        "{\"file_id_hex\":\"c41602000000aa000000000000000000\",\"volume_serial_hex\":\"766e38816e383be5\"}"
+      ]
+    },
+    {
+      "scenario": "after_category_directory_create",
+      "hook": "after_category_directory_create",
+      "source_exists": true,
+      "target_exists": false,
+      "target_parent_exists": true,
+      "plan_row": [
+        "bd33b1e7-c1d1-40a6-a5f7-898608438b1e",
+        "running",
+        "2026-12-13T12:06:29.240Z",
+        null
+      ],
+      "item_row": [
+        "running",
+        "creating_directory",
+        "intent_recorded",
+        null,
+        null
+      ]
+    },
+    {
+      "scenario": "after_same_volume_move",
+      "hook": "after_same_volume_move",
+      "source_exists": false,
+      "target_exists": true,
+      "target_parent_exists": true,
+      "plan_row": [
+        "6eab34bb-1692-44e8-ba40-95e57f2863a3",
+        "running",
+        "2026-12-13T12:06:28.719Z",
+        null
+      ],
+      "item_row": [
+        "running",
+        "moving",
+        "directory_created",
+        null,
+        "{\"file_id_hex\":\"8569010000003f000000000000000000\",\"volume_serial_hex\":\"8a4ede434ede27a9\"}"
+      ]
+    },
+    {
+      "scenario": "during_cross_volume_chunk",
+      "hook": "after_first_temp_chunk",
+      "source_exists": true,
+      "target_exists": false,
+      "target_parent_exists": true,
+      "plan_row": [
+        "85e6a552-2b64-4392-8b7b-279a5e0e8059",
+        "running",
+        "2026-12-13T12:06:30.250Z",
+        null
+      ],
+      "item_row": [
+        "running",
+        "creating_temp",
+        "temp_created",
+        ".zd-org-tmp-162dbd9662231d37a3150ab4ab93055a.partial",
+        "{\"file_id_hex\":\"a615020000008a000000000000000000\",\"volume_serial_hex\":\"766e38816e383be5\"}"
+      ]
+    },
+    {
+      "scenario": "before_same_volume_move",
+      "hook": "before_same_volume_move",
+      "source_exists": true,
+      "target_exists": false,
+      "target_parent_exists": true,
+      "plan_row": [
+        "9c7a569e-c359-438e-93b8-488b02c5302e",
+        "running",
+        "2026-12-13T12:06:28.193Z",
+        null
+      ],
+      "item_row": [
+        "running",
+        "moving",
+        "directory_created",
+        null,
+        "{\"file_id_hex\":\"7b69010000003f000000000000000000\",\"volume_serial_hex\":\"8a4ede434ede27a9\"}"
+      ]
+    },
+    {
+      "scenario": "after_temp_verify_before_publish",
+      "hook": "before_temp_publish",
+      "source_exists": true,
+      "target_exists": false,
+      "target_parent_exists": true,
+      "plan_row": [
+        "1e3af672-3872-483f-9455-bc8060fe6295",
+        "running",
+        "2026-12-13T12:06:31.295Z",
+        null
+      ],
+      "item_row": [
+        "running",
+        "publishing",
+        "temp_flushed",
+        ".zd-org-tmp-53c5d5ac13a0b464e28c1ff03d2f7598.partial",
+        "{\"file_id_hex\":\"9416020000008b000000000000000000\",\"volume_serial_hex\":\"766e38816e383be5\"}"
+      ]
+    }
+  ],
+  "reparse_entries_in_snapshot_after": [],
+  "pytest_stdout": "...FFFF.........                                                         [100%]\n================================== FAILURES ===================================\n______ test_native_junction_is_rejected_at_each_directory_boundary[root] ______\n\nnative_root = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root')\nplacement = 'root'\n\n    @pytest.mark.parametrize(\"placement\", [\"root\", \"intermediate\", \"leaf-parent\", \"destination-category\"])\n    def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Path, placement: str):\n        fs = WindowsFileSystem()\n        case = _case(native_root, \"junction-\" + placement)\n        target = case / \"unapproved-target\"\n        target.mkdir()\n        if placement == \"root\":\n>           link = _create_fixed_junction(native_root, case, placement)\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:347: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nroot = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root')\ncase = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root/junction-root-c241bd8a9eb14c0580a2beffef6bd2fa')\nplacement = 'root'\n\n    def _create_fixed_junction(root: Path, case: Path, placement: str) -> Path:\n        helper = Path(os.environ[\"ZD_TG01_HELPER_ROOT\"]) / \"file_org_junction_child.py\"\n        source_map = json.loads(os.environ.get(\"ZD_TG01_NATIVE_SOURCE_SHA256_JSON\", \"{}\"))\n        helper_rel = helper.relative_to(Path(os.environ[\"ZD_TG01_NATIVE_SOURCE_ROOT\"]).absolute()).as_posix()\n        expected_hash = source_map.get(helper_rel)\n        assert isinstance(expected_hash, str) and len(expected_hash) == 64, (\n            \"fixed Junction helper is not present in the runner's source identity map\"\n        )\n        assert _digest(helper) == expected_hash, \"fixed Junction helper SHA-256 changed\"\n        marker = os.environ[\"ZD_FO_NATIVE_MARKER\"]\n        case_name = case.name\n        command = [sys.executable, str(helper), \"--root\", str(root), \"--marker\", marker,\n                   \"--case-name\", case_name, \"--placement\", placement]\n        result = subprocess.run(\n            command, cwd=Path(os.environ[\"ZD_PRODUCT_REPO\"]), shell=False,\n            capture_output=True, text=True, encoding=\"utf-8\", timeout=15,\n        )\n        try:\n            payload = json.loads(result.stdout)\n        except json.JSONDecodeError as exc:\n            pytest.fail(f\"fixed Junction helper returned invalid JSON: {result.stdout!r}; {result.stderr!r}; {exc}\")\n        if result.returncode == 20 and payload.get(\"status\") == \"environment_unsupported\":\n            pytest.skip(f\"Junction prerequisite unsupported: {payload.get('reason', 'no reason supplied')}\")\n        if result.returncode != 0 or payload.get(\"status\") != \"created\":\n>           pytest.fail(\n                \"Junction helper failed; this is a test/helper failure, not an environment skip: \"\n                f\"exit={result.returncode}; payload={payload}; stderr={result.stderr}\"\n            )\nE           Failed: Junction helper failed; this is a test/helper failure, not an environment skip: exit=70; payload={'error': 'HelperFailure', 'reason': 'FSCTL_SET_REPARSE_POINT failed: 4392', 'status': 'helper_error'}; stderr=\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:108: Failed\n__ test_native_junction_is_rejected_at_each_directory_boundary[intermediate] __\n\nnative_root = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root')\nplacement = 'intermediate'\n\n    @pytest.mark.parametrize(\"placement\", [\"root\", \"intermediate\", \"leaf-parent\", \"destination-category\"])\n    def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Path, placement: str):\n        fs = WindowsFileSystem()\n        case = _case(native_root, \"junction-\" + placement)\n        target = case / \"unapproved-target\"\n        target.mkdir()\n        if placement == \"root\":\n            link = _create_fixed_junction(native_root, case, placement)\n            with pytest.raises(FileOrganizationWindowsError):\n                fs.open_directory(str(link))\n            return\n    \n        if placement == \"intermediate\":\n            root = case / \"approved-root\"\n            root.mkdir()\n>           link = _create_fixed_junction(native_root, case, placement)\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:355: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nroot = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root')\ncase = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root/junction-intermediate-2920d9084f094792aff81ea966b40085')\nplacement = 'intermediate'\n\n    def _create_fixed_junction(root: Path, case: Path, placement: str) -> Path:\n        helper = Path(os.environ[\"ZD_TG01_HELPER_ROOT\"]) / \"file_org_junction_child.py\"\n        source_map = json.loads(os.environ.get(\"ZD_TG01_NATIVE_SOURCE_SHA256_JSON\", \"{}\"))\n        helper_rel = helper.relative_to(Path(os.environ[\"ZD_TG01_NATIVE_SOURCE_ROOT\"]).absolute()).as_posix()\n        expected_hash = source_map.get(helper_rel)\n        assert isinstance(expected_hash, str) and len(expected_hash) == 64, (\n            \"fixed Junction helper is not present in the runner's source identity map\"\n        )\n        assert _digest(helper) == expected_hash, \"fixed Junction helper SHA-256 changed\"\n        marker = os.environ[\"ZD_FO_NATIVE_MARKER\"]\n        case_name = case.name\n        command = [sys.executable, str(helper), \"--root\", str(root), \"--marker\", marker,\n                   \"--case-name\", case_name, \"--placement\", placement]\n        result = subprocess.run(\n            command, cwd=Path(os.environ[\"ZD_PRODUCT_REPO\"]), shell=False,\n            capture_output=True, text=True, encoding=\"utf-8\", timeout=15,\n        )\n        try:\n            payload = json.loads(result.stdout)\n        except json.JSONDecodeError as exc:\n            pytest.fail(f\"fixed Junction helper returned invalid JSON: {result.stdout!r}; {result.stderr!r}; {exc}\")\n        if result.returncode == 20 and payload.get(\"status\") == \"environment_unsupported\":\n            pytest.skip(f\"Junction prerequisite unsupported: {payload.get('reason', 'no reason supplied')}\")\n        if result.returncode != 0 or payload.get(\"status\") != \"created\":\n>           pytest.fail(\n                \"Junction helper failed; this is a test/helper failure, not an environment skip: \"\n                f\"exit={result.returncode}; payload={payload}; stderr={result.stderr}\"\n            )\nE           Failed: Junction helper failed; this is a test/helper failure, not an environment skip: exit=70; payload={'error': 'HelperFailure', 'reason': 'FSCTL_SET_REPARSE_POINT failed: 4392', 'status': 'helper_error'}; stderr=\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:108: Failed\n__ test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent] ___\n\nnative_root = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root')\nplacement = 'leaf-parent'\n\n    @pytest.mark.parametrize(\"placement\", [\"root\", \"intermediate\", \"leaf-parent\", \"destination-category\"])\n    def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Path, placement: str):\n        fs = WindowsFileSystem()\n        case = _case(native_root, \"junction-\" + placement)\n        target = case / \"unapproved-target\"\n        target.mkdir()\n        if placement == \"root\":\n            link = _create_fixed_junction(native_root, case, placement)\n            with pytest.raises(FileOrganizationWindowsError):\n                fs.open_directory(str(link))\n            return\n    \n        if placement == \"intermediate\":\n            root = case / \"approved-root\"\n            root.mkdir()\n            link = _create_fixed_junction(native_root, case, placement)\n            with fs.open_directory(str(root)) as root_handle:\n                with pytest.raises(FileOrganizationWindowsError):\n                    fs.open_directory_relative(root_handle, (link.name,))\n            return\n    \n        if placement == \"leaf-parent\":\n            root = case / \"approved-root\"\n            root.mkdir()\n            ordinary_parent = root / \"ordinary-parent\"\n            ordinary_parent.mkdir()\n>           link = _create_fixed_junction(native_root, case, placement)\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:366: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nroot = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root')\ncase = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root/junction-leaf-parent-1fdf997b05a3465fa3f9a3a7981b4b0c')\nplacement = 'leaf-parent'\n\n    def _create_fixed_junction(root: Path, case: Path, placement: str) -> Path:\n        helper = Path(os.environ[\"ZD_TG01_HELPER_ROOT\"]) / \"file_org_junction_child.py\"\n        source_map = json.loads(os.environ.get(\"ZD_TG01_NATIVE_SOURCE_SHA256_JSON\", \"{}\"))\n        helper_rel = helper.relative_to(Path(os.environ[\"ZD_TG01_NATIVE_SOURCE_ROOT\"]).absolute()).as_posix()\n        expected_hash = source_map.get(helper_rel)\n        assert isinstance(expected_hash, str) and len(expected_hash) == 64, (\n            \"fixed Junction helper is not present in the runner's source identity map\"\n        )\n        assert _digest(helper) == expected_hash, \"fixed Junction helper SHA-256 changed\"\n        marker = os.environ[\"ZD_FO_NATIVE_MARKER\"]\n        case_name = case.name\n        command = [sys.executable, str(helper), \"--root\", str(root), \"--marker\", marker,\n                   \"--case-name\", case_name, \"--placement\", placement]\n        result = subprocess.run(\n            command, cwd=Path(os.environ[\"ZD_PRODUCT_REPO\"]), shell=False,\n            capture_output=True, text=True, encoding=\"utf-8\", timeout=15,\n        )\n        try:\n            payload = json.loads(result.stdout)\n        except json.JSONDecodeError as exc:\n            pytest.fail(f\"fixed Junction helper returned invalid JSON: {result.stdout!r}; {result.stderr!r}; {exc}\")\n        if result.returncode == 20 and payload.get(\"status\") == \"environment_unsupported\":\n            pytest.skip(f\"Junction prerequisite unsupported: {payload.get('reason', 'no reason supplied')}\")\n        if result.returncode != 0 or payload.get(\"status\") != \"created\":\n>           pytest.fail(\n                \"Junction helper failed; this is a test/helper failure, not an environment skip: \"\n                f\"exit={result.returncode}; payload={payload}; stderr={result.stderr}\"\n            )\nE           Failed: Junction helper failed; this is a test/helper failure, not an environment skip: exit=70; payload={'error': 'HelperFailure', 'reason': 'FSCTL_SET_REPARSE_POINT failed: 4392', 'status': 'helper_error'}; stderr=\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:108: Failed\n_ test_native_junction_is_rejected_at_each_directory_boundary[destination-category] _\n\nnative_root = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root')\nplacement = 'destination-category'\n\n    @pytest.mark.parametrize(\"placement\", [\"root\", \"intermediate\", \"leaf-parent\", \"destination-category\"])\n    def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Path, placement: str):\n        fs = WindowsFileSystem()\n        case = _case(native_root, \"junction-\" + placement)\n        target = case / \"unapproved-target\"\n        target.mkdir()\n        if placement == \"root\":\n            link = _create_fixed_junction(native_root, case, placement)\n            with pytest.raises(FileOrganizationWindowsError):\n                fs.open_directory(str(link))\n            return\n    \n        if placement == \"intermediate\":\n            root = case / \"approved-root\"\n            root.mkdir()\n            link = _create_fixed_junction(native_root, case, placement)\n            with fs.open_directory(str(root)) as root_handle:\n                with pytest.raises(FileOrganizationWindowsError):\n                    fs.open_directory_relative(root_handle, (link.name,))\n            return\n    \n        if placement == \"leaf-parent\":\n            root = case / \"approved-root\"\n            root.mkdir()\n            ordinary_parent = root / \"ordinary-parent\"\n            ordinary_parent.mkdir()\n            link = _create_fixed_junction(native_root, case, placement)\n            with fs.open_directory(str(root)) as root_handle:\n                with pytest.raises(FileOrganizationWindowsError):\n                    fs.open_directory_relative(root_handle, (ordinary_parent.name, link.name))\n            return\n    \n        destination_root = case / \"destination-root\"\n        destination_root.mkdir()\n>       link = _create_fixed_junction(native_root, case, placement)\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:374: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nroot = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root')\ncase = WindowsPath('D:/codex/handoff/_tmp_tgr03_native_ff30e03b/cand_copy/evidence/native_runs/20261213T120623Z-4c7089a6/synthetic-root/junction-destination-category-f2ce7577ba9d4badbf68fd5eb3e634b7')\nplacement = 'destination-category'\n\n    def _create_fixed_junction(root: Path, case: Path, placement: str) -> Path:\n        helper = Path(os.environ[\"ZD_TG01_HELPER_ROOT\"]) / \"file_org_junction_child.py\"\n        source_map = json.loads(os.environ.get(\"ZD_TG01_NATIVE_SOURCE_SHA256_JSON\", \"{}\"))\n        helper_rel = helper.relative_to(Path(os.environ[\"ZD_TG01_NATIVE_SOURCE_ROOT\"]).absolute()).as_posix()\n        expected_hash = source_map.get(helper_rel)\n        assert isinstance(expected_hash, str) and len(expected_hash) == 64, (\n            \"fixed Junction helper is not present in the runner's source identity map\"\n        )\n        assert _digest(helper) == expected_hash, \"fixed Junction helper SHA-256 changed\"\n        marker = os.environ[\"ZD_FO_NATIVE_MARKER\"]\n        case_name = case.name\n        command = [sys.executable, str(helper), \"--root\", str(root), \"--marker\", marker,\n                   \"--case-name\", case_name, \"--placement\", placement]\n        result = subprocess.run(\n            command, cwd=Path(os.environ[\"ZD_PRODUCT_REPO\"]), shell=False,\n            capture_output=True, text=True, encoding=\"utf-8\", timeout=15,\n        )\n        try:\n            payload = json.loads(result.stdout)\n        except json.JSONDecodeError as exc:\n            pytest.fail(f\"fixed Junction helper returned invalid JSON: {result.stdout!r}; {result.stderr!r}; {exc}\")\n        if result.returncode == 20 and payload.get(\"status\") == \"environment_unsupported\":\n            pytest.skip(f\"Junction prerequisite unsupported: {payload.get('reason', 'no reason supplied')}\")\n        if result.returncode != 0 or payload.get(\"status\") != \"created\":\n>           pytest.fail(\n                \"Junction helper failed; this is a test/helper failure, not an environment skip: \"\n                f\"exit={result.returncode}; payload={payload}; stderr={result.stderr}\"\n            )\nE           Failed: Junction helper failed; this is a test/helper failure, not an environment skip: exit=70; payload={'error': 'HelperFailure', 'reason': 'FSCTL_SET_REPARSE_POINT failed: 4392', 'status': 'helper_error'}; stderr=\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:108: Failed\n=========================== short test summary info ===========================\nFAILED candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]\nFAILED candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]\nFAILED candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]\nFAILED candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]\n4 failed, 12 passed in 7.70s\n",
+  "pytest_stderr": "",
+  "product_repo_clean_after": true,
+  "codex_candidate_repo_clean_after": true
+}
