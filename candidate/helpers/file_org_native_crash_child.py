@@ -164,6 +164,11 @@ def main() -> int:
     parser.add_argument("--cross-marker", default="")
     args = parser.parse_args()
 
+    # Import smoke is a zero-filesystem contract and accepts only its single
+    # fixed switch. Reject extra options before source probing or imports.
+    if args.import_smoke and sys.argv[1:] != ["--import-smoke"]:
+        parser.error("--import-smoke accepts no additional arguments")
+
     candidate_root, app_root, native_test_root, formal_layout = _verify_source_identity()
 
     if args.import_smoke:

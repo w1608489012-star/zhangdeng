@@ -1,6 +1,6 @@
 --- a/v2/app/evidence/knowledge_core02_test_safety.py
 +++ b/v2/app/evidence/knowledge_core02_test_safety.py (TG01 proposal only)
-@@ -87,10 +87,231 @@
+@@ -87,10 +87,233 @@
      return _environment_matches(kwargs.get("env"), env_delta)
  
  
@@ -9,12 +9,14 @@
 +import re
 +from pathlib import Path
 +
-+TG01_HELPER_HASHES = {'file_org_latch_child.py': 'e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e', 'file_org_sidecar_crash_child.py': '016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f', 'file_org_native_crash_child.py': '3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec', 'file_org_junction_child.py': '8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff'}
-+TG01_CANDIDATE_SOURCE_HASHES = {'candidate/native_tests/test_file_organization_native_windows_candidate.py': '78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9', 'candidate/native_tests/native_support.py': 'a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac', 'candidate/helpers/file_org_native_crash_child.py': '3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec', 'candidate/helpers/file_org_junction_child.py': '8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff', 'candidate/contracts/product_source_pins.json': '4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246'}
-+TG01_FORMAL_SOURCE_HASHES = {'v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py': '78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9', 'v2/app/tests/file_organization_native/native_support.py': 'a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac', 'v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py': '3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec', 'v2/app/evidence/knowledge_core02_children/file_org_junction_child.py': '8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff', 'v2/app/evidence/knowledge_core02_children/product_source_pins.json': '4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246'}
++TG01_HELPER_HASHES = {'file_org_latch_child.py': 'e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e', 'file_org_sidecar_crash_child.py': '016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f', 'file_org_native_crash_child.py': '89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2', 'file_org_junction_child.py': 'd5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114'}
++TG01_CANDIDATE_SOURCE_HASHES = {'candidate/native_tests/test_file_organization_native_windows_candidate.py': '78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9', 'candidate/native_tests/native_support.py': 'a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac', 'candidate/helpers/file_org_native_crash_child.py': '89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2', 'candidate/helpers/file_org_junction_child.py': 'd5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114', 'candidate/contracts/product_source_pins.json': '4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246'}
++TG01_FORMAL_SOURCE_HASHES = {'v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py': '78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9', 'v2/app/tests/file_organization_native/native_support.py': 'a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac', 'v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py': '89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2', 'v2/app/evidence/knowledge_core02_children/file_org_junction_child.py': 'd5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114', 'v2/app/evidence/knowledge_core02_children/product_source_pins.json': '4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246'}
 +TG01_PROFILE = re.compile(r"^tg01-[0-9a-f]{32}$")
 +TG01_MARKER = re.compile(r"^[0-9a-f]{32}$")
-+TG01_PLAN = re.compile(r"^tg01-[0-9a-f]{32}$")
++TG01_PLAN = re.compile(
++    r"^(?:tg01-[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
++)
 +TG01_EXPECTED_PYTHON = Path(r"D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe")
 +TG01_PRODUCT_ROOT = Path(r"D:\codex\zhangdeng-final-batch05-layout-redesign-implement01")
 +TG01_SCENARIOS = {
@@ -232,7 +234,7 @@
      if _normalized(command[0]) != _normalized(sys.executable):
          return False
  
-@@ -353,9 +574,8 @@
+@@ -353,9 +576,8 @@
              if child_kwargs.get("env") is None:
                  child_kwargs["env"] = dict(os.environ)
              child_env = dict(child_kwargs["env"])

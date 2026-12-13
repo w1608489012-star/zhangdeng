@@ -8,7 +8,9 @@ TG01_CANDIDATE_SOURCE_HASHES = __TG01_CANDIDATE_HASHES__
 TG01_FORMAL_SOURCE_HASHES = __TG01_FORMAL_HASHES__
 TG01_PROFILE = re.compile(r"^tg01-[0-9a-f]{32}$")
 TG01_MARKER = re.compile(r"^[0-9a-f]{32}$")
-TG01_PLAN = re.compile(r"^tg01-[0-9a-f]{32}$")
+TG01_PLAN = re.compile(
+    r"^(?:tg01-[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
+)
 TG01_EXPECTED_PYTHON = Path(r"D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe")
 TG01_PRODUCT_ROOT = Path(r"D:\codex\zhangdeng-final-batch05-layout-redesign-implement01")
 TG01_SCENARIOS = {

@@ -56,10 +56,10 @@ def main() -> dict[str, object]:
              "--root case-<32hex> --marker <run marker> --profile-id tg01-<32lowerhex>",
              "CONDITIONAL_APPROVAL: exact hash/path/profile/root checks; portable 55/55 candidate pass"),
             ("file_org_sidecar_crash_child.py", 20,
-             "claim_precommit: fixed profile/plan/ticket hash; preserve_unknown: no ticket argument",
+             "--profile-id tg01-<32 lowercase hex>; --plan-id tg01-<32 lowercase hex> OR canonical lowercase UUID; claim_precommit requires a 64-lowercase-hex ticket hash; preserve_unknown forbids the ticket hash",
              "CONDITIONAL_APPROVAL: exact hash/path/argv and marker-bound isolated sidecar"),
             ("file_org_native_crash_child.py", 40,
-             "--import-smoke OR one of six fixed crash scenarios; cross root only on three cross-volume scenarios",
+             "--import-smoke as the sole argument OR one of six fixed crash scenarios; cross root only on three cross-volume scenarios",
              "CONDITIONAL_APPROVAL: source identity bound; native 16 nodes remain HELD until standard Windows 16/16"),
             ("file_org_junction_child.py", 15,
              "--root <marked native root> --marker <native marker> --case-name junction-<placement>-<32hex> --placement <fixed enum>",
@@ -68,7 +68,7 @@ def main() -> dict[str, object]:
     ]
     helper_hashes = {Path(spec["candidate_source"]).name: spec["candidate_source_sha256"] for spec in helper_specs}
     old["approval_status"] = "PROPOSAL_ONLY_NOT_APPROVED"
-    old["purpose"] = "Exact, review-only subprocess allowlist proposal for TG01 FIX02; no official plugin or product repo file was changed."
+    old["purpose"] = "Exact, review-only subprocess allowlist proposal for TG01 FIX02/MICROFIX01; no official plugin or product repo file was changed."
     old["existing_trusted_plugin"]["sha256"] = sha(official)
     old["existing_trusted_plugin"]["status"] = "unchanged; FIX02 bytes exist only in isolated candidate copy and require separate approval"
     old["python_helpers"] = helper_specs
@@ -78,7 +78,7 @@ def main() -> dict[str, object]:
         "helper_sha256": helper_hashes["file_org_junction_child.py"],
         "argv_contract": "exact fixed option sequence; only four enum placements; fresh marker-bound root; target remains within case root",
         "result_check": "exit 0 plus actual reparse attribute and IO_REPARSE_TAG_MOUNT_POINT; exit 20 only for explicit unsupported prerequisite; helper/program errors FAIL",
-        "native_status": "COLLECTED_NOT_RUN; 4 rejection nodes remain held until independent Windows native pass",
+        "native_status": "COLLECTED_NOT_RUN; AppContainer preflight is ENV-BLOCKED; 4 Junction nodes remain unexecuted until a legal standard Windows run",
     }
     old["test_candidate_proposal"] = {
         "candidate_copy": "candidate/proposals/knowledge_core02_test_safety_tg01_proposal.py",

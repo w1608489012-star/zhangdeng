@@ -87,6 +87,8 @@ def main() -> dict[str, object]:
     valid_sidecar = [str(PYTHON), str(sidecar), "--root", str(case), "--marker", run_marker,
                      "--profile-id", profile_id, "--plan-id", plan_id,
                      "--scenario", "claim_precommit", "--ticket-hash", ticket_hash]
+    valid_uuid_sidecar = valid_sidecar.copy()
+    valid_uuid_sidecar[valid_uuid_sidecar.index("--plan-id") + 1] = str(uuid.uuid4())
     valid_crash = [str(PYTHON), str(native), "--scenario", "before_same_volume_move",
                    "--root", str(test_root), "--marker", native_marker,
                    "--case-name", "crash-" + uuid.uuid4().hex]
@@ -106,6 +108,7 @@ def main() -> dict[str, object]:
     try:
         check("valid fixed latch helper", valid_latch, kwargs(15), True)
         check("valid sidecar claim boundary", valid_sidecar, kwargs(20), True)
+        check("valid product UUID plan id", valid_uuid_sidecar, kwargs(20), True)
         check("valid native crash fixed scenario", valid_crash, kwargs(40), True)
         check("valid native helper import-only smoke", valid_import_smoke, kwargs(40), True)
         check("valid fixed Junction placement", valid_junction, kwargs(15), True)
@@ -117,6 +120,22 @@ def main() -> dict[str, object]:
         check("reject helper path alias", [str(PYTHON), str(case / latch.name), *valid_latch[2:]], kwargs(15), False)
         check("reject extra helper flag", valid_latch + ["--extra"], kwargs(15), False)
         check("reject malformed profile id", valid_latch[:-1] + ["tg01-NOT-LOWERCASE"], kwargs(15), False)
+        check("reject UUID used as profile id",
+              valid_latch[:-1] + [str(uuid.uuid4())], kwargs(15), False)
+        invalid_uuid_sidecar = valid_uuid_sidecar.copy()
+        invalid_uuid_sidecar[invalid_uuid_sidecar.index("--plan-id") + 1] = "not-a-uuid"
+        check("reject invalid UUID plan id", invalid_uuid_sidecar, kwargs(20), False)
+        wrong_position_sidecar = valid_uuid_sidecar.copy()
+        plan_flag = wrong_position_sidecar.index("--plan-id")
+        profile_flag = wrong_position_sidecar.index("--profile-id")
+        wrong_position_sidecar[profile_flag:profile_flag + 2], wrong_position_sidecar[plan_flag:plan_flag + 2] = (
+            wrong_position_sidecar[plan_flag:plan_flag + 2],
+            wrong_position_sidecar[profile_flag:profile_flag + 2],
+        )
+        check("reject swapped profile and plan argument positions", wrong_position_sidecar, kwargs(20), False)
+        check("reject sidecar path outside owned synthetic root",
+              valid_uuid_sidecar[:3] + [str(Path.home() / ("case-" + uuid.uuid4().hex))]
+              + valid_uuid_sidecar[4:], kwargs(20), False)
         check("reject user-profile path escape", [str(PYTHON), str(latch), "--root",
               str(Path.home() / ("case-" + uuid.uuid4().hex)), "--marker", run_marker,
               "--profile-id", profile_id], kwargs(15), False)

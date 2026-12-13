@@ -7,9 +7,9 @@
     "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
   },
   "candidate_git_identity": {
-    "head": "cde40c71d38f16c3cddd6eacb68062deb349f6c0"
+    "head": "82369b4857f85671512bc00d5b7c26ae7430c160"
   },
-  "stage_path": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T114637Z-45a080f1\\stage",
+  "stage_path": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage",
   "stage_is_untracked_disposable_copy": true,
   "source_archive": "git archive of approved product HEAD:v2/app; no worktree copy",
   "plugin_copy": "isolated proposed diff only; real product plugin remains unchanged",
@@ -88,11 +88,11 @@
         "--collect-only",
         "-q",
         "--confcutdir",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T114637Z-45a080f1\\stage\\v2\\app\\tests\\file_organization",
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization",
         "--import-mode=importlib",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T114637Z-45a080f1\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_contracts.py",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T114637Z-45a080f1\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_central_fix01.py",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T114637Z-45a080f1\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_process_recovery.py"
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_contracts.py",
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_central_fix01.py",
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization\\test_file_organization_process_recovery.py"
       ]
     },
     "native_windows_candidate": {
@@ -130,18 +130,18 @@
         "--collect-only",
         "-q",
         "--confcutdir",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T114637Z-45a080f1\\stage\\v2\\app\\tests\\file_organization_native",
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization_native",
         "--import-mode=importlib",
-        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T114637Z-45a080f1\\stage\\v2\\app\\tests\\file_organization_native\\test_file_organization_native_windows_candidate.py"
+        "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\formal_admission\\20261213T123430Z-97570cb4\\stage\\v2\\app\\tests\\file_organization_native\\test_file_organization_native_windows_candidate.py"
       ]
     }
   },
   "formal_target_sha256": {
     "v2/app/evidence/knowledge_core02_children/file_lab_adapter_init.py": "7fb9413f95d1b34f607aed4272345cbfee91df266b49d39194a4d1a697978f0f",
     "v2/app/evidence/knowledge_core02_children/file_lab_history_bridge.py": "bf748561ea528de12745ac3514d0b8d105685274324edaeaeb2f88b26e23a650",
-    "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+    "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
     "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py": "e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e",
-    "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
+    "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
     "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
     "v2/app/evidence/knowledge_core02_children/final_batch01_migration_conpty.py": "c8af1c0edf1b95903e25b6ca20e1378ac11b4744613b604b50d5bef18b517a1b",
     "v2/app/evidence/knowledge_core02_children/non_file_mode_import.py": "3e2f9076133e1525f6a01b4299c3e46537cf8ab441370caed326c59f3202ce60",
@@ -159,8 +159,8 @@
   "formal_target_sha256_subset": {
     "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
     "v2/app/tests/file_organization_native/native_support.py": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
-    "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
-    "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+    "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
+    "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
     "v2/app/evidence/knowledge_core02_children/product_source_pins.json": "4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246"
   },
   "formal_scope_proposal": {

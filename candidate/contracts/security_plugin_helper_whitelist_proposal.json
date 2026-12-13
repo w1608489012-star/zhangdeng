@@ -21,9 +21,9 @@
   "junction_creation_process": {
     "argv_contract": "exact fixed option sequence; only four enum placements; fresh marker-bound root; target remains within case root",
     "candidate_location": "candidate/native_tests/test_file_organization_native_windows_candidate.py::_create_fixed_junction",
-    "helper_sha256": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+    "helper_sha256": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
     "implementation": "fixed Python helper using Win32 DeviceIoControl(FSCTL_SET_REPARSE_POINT), no cmd.exe or shell",
-    "native_status": "COLLECTED_NOT_RUN; 4 rejection nodes remain held until independent Windows native pass",
+    "native_status": "COLLECTED_NOT_RUN; AppContainer preflight is ENV-BLOCKED; 4 Junction nodes remain unexecuted until a legal standard Windows run",
     "result_check": "exit 0 plus actual reparse attribute and IO_REPARSE_TAG_MOUNT_POINT; exit 20 only for explicit unsupported prerequisite; helper/program errors FAIL"
   },
   "product_identity": {
@@ -40,7 +40,7 @@
     "Recollect and freeze final node IDs and test dependency hashes after promotion; no current EE01 scope or Pin is implied."
   ],
   "proposal_only": true,
-  "purpose": "Exact, review-only subprocess allowlist proposal for TG01 FIX02; no official plugin or product repo file was changed.",
+  "purpose": "Exact, review-only subprocess allowlist proposal for TG01 FIX02/MICROFIX01; no official plugin or product repo file was changed.",
   "python_helpers": [
     {
       "approval": "CONDITIONAL_APPROVAL: exact hash/path/profile/root checks; portable 55/55 candidate pass",
@@ -60,7 +60,7 @@
     },
     {
       "approval": "CONDITIONAL_APPROVAL: exact hash/path/argv and marker-bound isolated sidecar",
-      "argv_contract": "claim_precommit: fixed profile/plan/ticket hash; preserve_unknown: no ticket argument",
+      "argv_contract": "--profile-id tg01-<32 lowercase hex>; --plan-id tg01-<32 lowercase hex> OR canonical lowercase UUID; claim_precommit requires a 64-lowercase-hex ticket hash; preserve_unknown forbids the ticket hash",
       "candidate_source": "candidate/helpers/file_org_sidecar_crash_child.py",
       "candidate_source_sha256": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
       "cwd": "exact product repository root",
@@ -76,9 +76,9 @@
     },
     {
       "approval": "CONDITIONAL_APPROVAL: source identity bound; native 16 nodes remain HELD until standard Windows 16/16",
-      "argv_contract": "--import-smoke OR one of six fixed crash scenarios; cross root only on three cross-volume scenarios",
+      "argv_contract": "--import-smoke as the sole argument OR one of six fixed crash scenarios; cross root only on three cross-volume scenarios",
       "candidate_source": "candidate/helpers/file_org_native_crash_child.py",
-      "candidate_source_sha256": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
+      "candidate_source_sha256": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
       "cwd": "exact product repository root",
       "environment": "inherit exact reviewed test environment; QT_QPA_PLATFORM=offscreen; no per-child override",
       "kwargs": [
@@ -94,7 +94,7 @@
       "approval": "CONDITIONAL_APPROVAL: fixed Win32 helper replaces cmd.exe; native behavior remains HELD",
       "argv_contract": "--root <marked native root> --marker <native marker> --case-name junction-<placement>-<32hex> --placement <fixed enum>",
       "candidate_source": "candidate/helpers/file_org_junction_child.py",
-      "candidate_source_sha256": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+      "candidate_source_sha256": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
       "cwd": "exact product repository root",
       "environment": "inherit exact reviewed test environment; QT_QPA_PLATFORM=offscreen; no per-child override",
       "kwargs": [
@@ -110,16 +110,16 @@
   "test_candidate_proposal": {
     "approval": "NOT_REQUESTED_NOT_APPROVED",
     "candidate_copy": "candidate/proposals/knowledge_core02_test_safety_tg01_proposal.py",
-    "diff_sha256": "32d78bb3e68b234cd43184a09446b45628d9d57b27a9bf8f7f54bd943b538bb2",
+    "diff_sha256": "fff013652acb4954bf5854e31712026895eeac1f882351acb35a1495ec2d0454",
     "minimal_diff": "candidate/proposals/knowledge_core02_test_safety_tg01.patch",
     "official_plugin_changed": false,
     "positive_negative_selftest": {
-      "evidence": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\plugin_policy_selftests\\20261213T114643Z-91fc4169",
-      "negative_cases": 13,
-      "positive_cases": 5,
+      "evidence": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\plugin_policy_selftests\\20261213T123435Z-4cd2148b",
+      "negative_cases": 17,
+      "positive_cases": 6,
       "result": "PASS",
       "subprocesses_created": false
     },
-    "proposal_sha256": "0fe707ef4257757de6de4897b0a4b385c592500fcc4fcc44e384cb5d703e3a6c"
+    "proposal_sha256": "3e5a443c02d8f693228764d1f7b1e62fd2f56ca0168abd6461ce2926c7e4c548"
   }
 }

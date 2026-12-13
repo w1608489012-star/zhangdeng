@@ -364,12 +364,24 @@ def _mount_point_buffer(target: Path) -> bytes:
     substitute_length = len(substitute_bytes)
     print_offset = substitute_length + 2
     print_length = len(print_bytes)
-    reparse_data_length = 8 + substitute_length + 2 + print_length
+    reparse_data_length = 8 + substitute_length + 2 + print_length + 2
     header = struct.pack(
         "<IHHHHHH", IO_REPARSE_TAG_MOUNT_POINT, reparse_data_length,
         0, 0, substitute_length, print_offset, print_length,
     )
-    return header + substitute_bytes + b"\x00\x00" + print_bytes
+    return header + substitute_bytes + b"\x00\x00" + print_bytes + b"\x00\x00"
+
+
+def _set_reparse_point(kernel, link_handle, input_buffer, input_size: int) -> None:
+    """Set the fixed mount-point buffer using the synchronous Win32 ABI."""
+    bytes_returned = wintypes.DWORD()
+    if not kernel.DeviceIoControl(
+            link_handle, FSCTL_SET_REPARSE_POINT, ctypes.byref(input_buffer),
+            input_size, None, 0, ctypes.byref(bytes_returned), None):
+        error = ctypes.get_last_error()
+        if error in {ERROR_INVALID_FUNCTION, ERROR_NOT_SUPPORTED}:
+            raise EnvironmentUnsupported(f"filesystem/API does not support Junction creation: {error}")
+        raise HelperFailure(f"FSCTL_SET_REPARSE_POINT failed: {error}")
 
 
 def _create(root: Path, link: Path, target: Path, placement: str) -> dict[str, object]:
@@ -393,13 +405,7 @@ def _create(root: Path, link: Path, target: Path, placement: str) -> dict[str, o
         )
         input_bytes = _mount_point_buffer(target)
         input_buffer = ctypes.create_string_buffer(input_bytes)
-        if not kernel.DeviceIoControl(
-                link_handle, FSCTL_SET_REPARSE_POINT, ctypes.byref(input_buffer),
-                len(input_bytes), None, 0, None, None):
-            error = ctypes.get_last_error()
-            if error in {ERROR_INVALID_FUNCTION, ERROR_NOT_SUPPORTED}:
-                raise EnvironmentUnsupported(f"filesystem/API does not support Junction creation: {error}")
-            raise HelperFailure(f"FSCTL_SET_REPARSE_POINT failed: {error}")
+        _set_reparse_point(kernel, link_handle, input_buffer, len(input_bytes))
         attributes = kernel.GetFileAttributesW(str(link))
         if attributes == 0xFFFFFFFF or not attributes & FILE_ATTRIBUTE_REPARSE_POINT:
             raise HelperFailure("created object did not report FILE_ATTRIBUTE_REPARSE_POINT")

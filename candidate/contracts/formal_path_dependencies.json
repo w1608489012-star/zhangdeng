@@ -5,9 +5,9 @@
   "harness_nodes": 21,
   "harness_scope": "candidate-only, outside product EE01; no formal product target proposed",
   "isolated_stage_sha256": {
-    "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+    "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
     "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py": "e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e",
-    "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
+    "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
     "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
     "v2/app/evidence/knowledge_core02_children/product_source_pins.json": "4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246",
     "v2/app/tests/file_organization/_synthetic_plan.py": "46c32472e0d8611b78fadaac870549a2a4b51283560bf39bfed155b83f084b09",
@@ -185,16 +185,16 @@
     },
     {
       "byte_identical_in_stage": true,
-      "candidate_sha256": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
+      "candidate_sha256": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
       "candidate_source": "candidate/helpers/file_org_native_crash_child.py",
-      "isolated_stage_sha256": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
+      "isolated_stage_sha256": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
       "proposed_target": "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py"
     },
     {
       "byte_identical_in_stage": true,
-      "candidate_sha256": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+      "candidate_sha256": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
       "candidate_source": "candidate/helpers/file_org_junction_child.py",
-      "isolated_stage_sha256": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+      "isolated_stage_sha256": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
       "proposed_target": "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py"
     },
     {
