@@ -1,0 +1,39 @@
+{
+  "python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "python_version": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "windows_version": "10.0.26300",
+  "architecture": "AMD64",
+  "token": {
+    "queryable": true,
+    "elevated": false,
+    "is_app_container": true
+  },
+  "primary_volume": {
+    "queryable": true,
+    "drive": "D:",
+    "drive_type": 3,
+    "filesystem": "NTFS",
+    "serial_32_hex": "4ede27a9",
+    "winerror": null
+  },
+  "cross_volume": null,
+  "product_identity": {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
+  },
+  "product_worktree_clean": true,
+  "native_test_file_sha256": "97b2e04c0ec48e5bb69a18c67dfdd8599a94b01b441dc8b198c86ccc41b9e6e5",
+  "native_candidate_source_sha256": {
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py": "97b2e04c0ec48e5bb69a18c67dfdd8599a94b01b441dc8b198c86ccc41b9e6e5",
+    "candidate/native_tests/native_support.py": "8930d30d5be8c2037d9c5df943dbcfaa74967ba32b13403c4d0dacee6ec34ffb",
+    "candidate/helpers/file_org_native_crash_child.py": "d8fae42b78ed36b46b3a4d0f26ef478571c3f7366dd1c762598e50a477fbf153",
+    "run_native_candidate.py": "8e6ff013630857b303d7b61b74f4bc9077753ae9d34a377c89cb8d2e140c87e1"
+  },
+  "native_enabled_switch": true,
+  "status": "ENV-BLOCKED",
+  "reason": "AppContainer process cannot establish the approved native-test boundary",
+  "file_operations_started": false
+}

@@ -1,44 +1,61 @@
-# Windows 原生测试执行SOP（待独立审查和后续准入）
+# Windows 原生测试候选执行 SOP
 
-## 当前状态
+**状态：方案和测试候选，不是执行许可。** 本文件只描述未来如何在满足准入后验证；本轮原生测试正文没有运行。
 
-本SOP是准备材料，不是运行许可。本轮在当前受限执行环境中没有进行原生文件系统执行层测试。任何未来原生测试还须先满足总控签发的测试准入、独立测试文件审查和环境安全条件。
+## 本轮实测环境结果
 
-## 环境门槛
+- 解释器：`D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe`，Python 3.12.4 / pytest 7.4.4 / PySide6 6.8.3 / Qt 6.8.3。
+- Windows `10.0.26300`，进程非提升，但 Token 显示 `is_app_container=true`。
+- 主卷为本地固定 NTFS。当前进程因 AppContainer 未通过原生门；启用开关后的记录为 `ENV-BLOCKED`，`file_operations_started=false`，未建原生测试根。
+- 16个原生 node IDs 已 `--collect-only` 固定，但所有节点为 `COLLECTED_NOT_RUN`。
 
-1. 使用标准 Windows 10/11 用户进程，**不提权**、不关闭安全软件、不改ACL/策略、不启用开发者模式；不得在 AppContainer/当前受限沙箱中把不支持的句柄行为当产品失败或绕过限制。
-2. 使用获准固定版本的 Windows 可见环境；运行前记录 Windows build、架构、卷文件系统、Python完整路径与版本、PySide6/Qt版本、候选Commit/Tree/App Tree、工作树状态。
-3. 若测试要求跨卷，需由环境所有者预先提供两个本地、可丢弃的 NTFS测试卷；测试自身不得创建/挂载卷。无第二卷即 `ENV-BLOCKED`，不得以同卷模拟跨卷。
-4. 所有来源、目标、临时项、SQLite sidecar、marker均须位于本轮新建、可丢弃、明确归属的合成根目录。绝不访问真实用户目录、真实文档、正式档案或历史UNKNOWN现场。
-5. 先验证测试根及祖先无重解析点；登记卷序列号、FILE_ID_INFO完整128位ID、对象路径和marker。无法确认时停止。
+## 未来环境门
 
-## 每个场景的隔离和运行
+需要独立批准的标准 Windows 10/11 用户进程：非提升、非 AppContainer，且文件系统 API 和对象身份能力已确认。不得绕过当前隔离、提权、改 ACL/系统策略、关闭安全工具或启用开发者模式。
 
-- 每个案例使用新的profile、源目录和目标目录；故障注入用确定的同步点/hook，不以sleep命中竞态。
-- 把计划、grant/revision/scope快照、摘要、执行ticket及sidecar身份固定为本轮合成数据；未通过预检不得创建ticket或调用原生副作用。
-- 独立记录调用前/后的授权、句柄身份、Native API返回值、NTSTATUS、IO_STATUS_BLOCK、Win32转换、目录/文件ID、源/目标/临时对象快照与hash、sidecar的事务/终态及进程退出码。
-- 对拒绝路径记录确切拒绝原因并证明无未授权目录句柄/文件句柄、无正文读、无文件变化；“UI没有显示结果”不能作为未访问证明。
-- 文件副作用发生而账本不确定时保持 `UNKNOWN`，不得自动重试、续跑、回滚、删除临时物或修复终态。异常清理只能针对身份经证明且属于本次操作的对象。
-- 取消、撤权和并发测试要用事件/屏障记录真实线性化顺序；顺序撤权不得替代并发测试。
+跨卷场景需要环境所有者预先提供第二个本地固定 NTFS 卷上的普通测试父目录；测试只创建带唯一名称和 owner marker 的子目录。不能使用网络盘、映射盘、VHD 临时挂载或同卷模拟跨卷语义。无第二卷则对应节点保持 `ENV-BLOCKED`。
 
-## 运行与结果门禁
+执行前记录 Windows build、架构、解释器与包版本、提升/AppContainer Token、卷文件系统和卷序列号、精确产品 HEAD/Tree/Parent/App Tree、产品工作树状态、原生测试源码与 helper SHA-256、节点清单及环境门日志。
 
-1. 开始前新建run目录和只属于该run的ownership marker；将输出和原始日志写到该目录，不覆盖旧日志。
-2. 先执行只读身份/环境检查与测试收集，再运行获准的候选node IDs。当前TG01不是正式EE01，不得运行批准scope或static_only。
-3. 测试夹具异常、故障窗口未命中、没有关键证据或OS接口无法确认时，不得判PASS；分别报告ERROR/FAIL/ENV-BLOCKED/NOT-RUN并保留原日志。
-4. 结束后重新核验源/目标/临时快照、sidecar、权限、process状态和marker；报告临时资源关闭结果。只允许清理本次夹具创建且已核实归属的合成数据。
-5. 每个场景原始证据及其SHA-256封存；测试候选、node IDs及源依赖必须绑定同一精确产品身份。原始UNKNOWN现场完全不参与。
+## 命令（待另外批准）
 
-## 强制覆盖的原生场景
+从候选仓根目录运行，使用精确解释器：
 
-- SEC-01/02：独立来源与目标授权、撤权前/后的真实跨进程并发线性化；证明撤权提交后后续项目不再启动。
-- SEC-03/04：根、父、文件、目标身份绑定；路径组件替换、junction/symlink/reparse点拒绝；确认没有先访问未授权对象。
-- SEC-05：受控子进程中的真实句柄关闭失败/状态不明、进程级锁存及重启后profile gate；不以合成异常冒充Win32 CloseHandle故障。
-- SEC-06/07/08：同卷移动后源/目标FILE_ID与hash；跨卷分块复制、flush/hash、no-overwrite发布并保留来源；目标冲突、不覆盖。每步失败时核对副作用和UNKNOWN。
-- SEC-09/10：TTL到期/身份或grant revision变化；双确认、取消、一次性ticket、防重放与键盘行为。
-- SEC-11/12：每个原生副作用边界故障注入、chunk/item取消、仅清理本次临时对象及失败处置。
-- SEC-13/14：侧车损坏/崩溃与恢复、重启后未决profile持续阻断；只读观察、人工复核审计，禁止自动续跑和恢复。
+```powershell
+& 'D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe' .\run_native_candidate.py --collect-only
+```
 
-## 证据封存表
+收集只列出节点，不运行正文。通过独立环境审核和明确执行准入后，才可以运行：
 
-每次执行至少保存：候选Git身份；Windows build/卷身份；非提权与隔离模式证明；环境/权限摘要；测试脚本、node ID与SHA；原始stdout/stderr；故障hook hit与实际同步点；API状态及句柄日志；前后文件/数据库快照；失败和未决状态；全证据SHA256SUMS。Grok/Google的原生结果须以其实际执行人和环境身份单独签名/归档，不能回填为Codex当前环境结果。
+```powershell
+& 'D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe' .\run_native_candidate.py --enable-native
+```
+
+跨卷场景只有在环境所有者已经提供且单独核验第二本地 NTFS 测试卷后，才附加该卷的既有隔离父目录：
+
+```powershell
+& 'D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe' .\run_native_candidate.py --enable-native --cross-volume-parent '<经另行批准的第二本地 NTFS 合成测试父目录>'
+```
+
+不得将本候选命令用于正式用户数据或产品档案。`--enable-native` 是候选脚本的本地闸门，不替代总控、独审或测试范围批准。
+
+## 运行约束与证据
+
+1. 收集后必须确认 node IDs 与 `candidate/contracts/native_candidate_nodes.json` 完全一致，并核对测试文件、`native_support.py`、固定子进程 helper 的精确 SHA-256及产品身份。
+2. 每轮新建独立 run 目录、marker、源/目标/临时对象与 sidecar；先记录身份和全树快照。任何场景失败时保留现场，不自动清理。
+3. Junction/重解析点只在当前 run 的合成根下创建；创建失败是环境限制，不能算产品通过。不得采用任意路径或通用 shell 命令。
+4. 同卷操作核验源/目标对象身份、哈希、冲突与不覆盖。跨卷核验 2,800,000 字节分块复制、目标 flush/hash、来源仍在及临时对象归属。
+5. 六个崩溃断点必须由固定 helper 在真实操作边界用子进程 `os._exit` 命中；记录 hook hit、退出码、实际文件事实与 sidecar 状态。合成异常注入不能称真实崩溃证据。
+6. 授权撤销并发使用事件/屏障记录真实先后，不用 sleep。撤权提交后不得开始下一个项目。
+7. 文件副作用与账本不确定时保留 `UNKNOWN`；不自动重试、续跑、回滚或清理。只读观察也不得改变文件或数据库事实。
+8. 最终保存 stdout/stderr、pytest逐节点 phase、实际 node IDs、运行前后文件快照/哈希、句柄身份、API状态、进程退出码、sidecar事实、失败状态及 SHA256SUMS。
+
+## 结果定义
+
+- **PASS**：所有合同断言实际执行，证据完整且一致；测试工具未异常。
+- **FAIL**：产品候选行为违反合同，或故障窗口被确认命中但观察不符。
+- **ERROR**：测试夹具/运行器/断言 harness 本身不可信或执行异常。
+- **ENV-BLOCKED**：环境缺少合法准入或原生能力；不得改标产品 PASS。
+- **NOT-RUN**：只完成收集或未执行相应节点。
+
+当前证据只支持 `COLLECTED_NOT_RUN` / `ENV-BLOCKED`。此 SOP 不授权正式 pytest、EE01、static_only 或正式产品能力开放。

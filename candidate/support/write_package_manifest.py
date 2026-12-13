@@ -8,6 +8,8 @@ rows=[]
 for path in sorted(ROOT.rglob("*")):
     if ".git" in path.parts or not path.is_file() or path.name in EXCLUDE:
         continue
+    if any(part in {"__pycache__", ".pytest_cache"} for part in path.parts):
+        continue
     if path.is_symlink():
         raise SystemExit(f"refusing reparse/symlink in package: {path}")
     digest=hashlib.sha256(path.read_bytes()).hexdigest()

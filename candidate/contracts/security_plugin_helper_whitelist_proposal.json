@@ -1,0 +1,68 @@
+{
+  "proposal_only": true,
+  "approval_status": "NOT_REQUESTED_NOT_APPROVED",
+  "purpose": "Provide a precise review proposal for future test-only subprocess allowlisting; no trusted plugin or product file was changed.",
+  "product_identity": {
+    "head": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
+  },
+  "existing_trusted_plugin": {
+    "path": "v2/app/evidence/knowledge_core02_test_safety.py",
+    "sha256": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d",
+    "status": "unchanged; proposal requires a separately approved exact diff and fresh identity review"
+  },
+  "common_process_policy": {
+    "executable": "absolute sys.executable of the approved Python 3.12.4 test venv; exact value captured by runner and matched by plugin",
+    "cwd": "product repository root only",
+    "shell": false,
+    "capture_output": true,
+    "text": true,
+    "encoding": "utf-8",
+    "timeout_seconds_max": 40,
+    "unexpected_kwargs": "reject before process creation",
+    "environment": "inherit only the reviewed test environment; no arbitrary env overrides; retain required QT_QPA_PLATFORM=offscreen guard",
+    "synthetic_root": "a fresh unique direct child of a designated TG01 test-run evidence directory, with exact run marker and no reparse-point ancestry; reject product/user data roots",
+    "failure_policy": "missing marker, path escape, unexpected flag, timeout, hash mismatch, unsupported scenario or environment mismatch must deny child creation"
+  },
+  "python_helpers": [
+    {
+      "candidate_source": "candidate/helpers/file_org_latch_child.py",
+      "candidate_source_sha256": "56ee89a04f1fd941a3544fcbc254e62b01c316ef622f78fda2814e4ee9379986",
+      "proposed_trusted_target": "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py",
+      "argv_shape": ["sys.executable", "<exact trusted helper path>", "--root", "<fresh marked synthetic root>", "--marker", "<32 lowercase hex chars>"],
+      "timeout_seconds": 15,
+      "permitted_effect": "create/read only marker-bound synthetic profile sidecar required for process-latch assertion; never touch user/product data"
+    },
+    {
+      "candidate_source": "candidate/helpers/file_org_sidecar_crash_child.py",
+      "candidate_source_sha256": "63bf31dbef76db6caf09cbb450fdc0f7c07d3e9a8083427b6ac95a2a5b4ef597",
+      "proposed_trusted_target": "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py",
+      "argv_shape": ["sys.executable", "<exact trusted helper path>", "--root", "<fresh marked synthetic root>", "--marker", "<32 lowercase hex chars>", "--profile-id", "tg01-<random hex>", "--plan-id", "tg01-<random hex>", "--scenario", "claim_precommit|preserve_unknown", "[--ticket-hash <64 lowercase hex chars> only for claim_precommit]"],
+      "timeout_seconds": 20,
+      "permitted_effect": "open only the run-owned synthetic SQLite sidecar; exercise a fixed transaction-exit boundary then os._exit(79); never recover, clean, or touch files"
+    },
+    {
+      "candidate_source": "candidate/helpers/file_org_native_crash_child.py",
+      "candidate_source_sha256": "d8fae42b78ed36b46b3a4d0f26ef478571c3f7366dd1c762598e50a477fbf153",
+      "proposed_trusted_target": "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py",
+      "argv_shape": ["sys.executable", "<exact trusted helper path>", "--scenario", "before_same_volume_move|after_same_volume_move|after_category_directory_create|during_cross_volume_chunk|after_temp_verify_before_publish|after_cross_volume_publish", "--root", "<fresh marked synthetic NTFS root>", "--marker", "<run marker>", "--case-name", "crash-<random hex>", "[--cross-root <separately marked second local NTFS root> --cross-marker <second marker> only for cross-volume scenarios]"],
+      "timeout_seconds": 40,
+      "permitted_effect": "only the fixed native synthetic case encoded by --scenario; validate both root markers, ancestry and operation paths before any native call; no automatic cleanup/recovery"
+    }
+  ],
+  "junction_creation_process": {
+    "candidate_location": "candidate/native_tests/test_file_organization_native_windows_candidate.py::_create_junction",
+    "current_shape": "cmd.exe /d /c with a single mklink /J command string; shell=False in the parent",
+    "current_status": "not approved by the existing Python-helper allowlist; native suite was not run",
+    "proposal": "Do not permit arbitrary cmd.exe. If this test remains, independently review a dedicated fixed junction helper or a narrowly matched command form; constrain link and target to the same fresh marked synthetic root, verify the resulting reparse attribute, cap timeout, reject extra arguments, and deny if the safety plugin cannot prove those boundaries."
+  },
+  "promotion_requirements": [
+    "Independent review of every helper source and exact command constraint.",
+    "Move/copy candidate helper bytes only after approval; verify byte-for-byte identity and recompute SHA-256 at the final trusted target.",
+    "Approve exact tests path, argv parser, cwd, timeout, process options and environment delta in a separate plugin diff.",
+    "Add negative plugin tests for altered hash/path/flags, missing marker, path escape, reparse ancestry, wrong volume, unexpected environment and shell use.",
+    "Recollect and freeze final node IDs and test dependency hashes after promotion; no current EE01 scope or Pin is implied."
+  ]
+}

@@ -48,6 +48,7 @@ class _NoNativeFilesystem:
     def __init__(self):
         self.open_calls = 0
         self.verify_calls = 0
+        self.unknown_calls: list[str] = []
 
     def open_directory(self, *_args, **_kwargs):
         self.open_calls += 1
@@ -56,6 +57,12 @@ class _NoNativeFilesystem:
     def verify_directory(self, *_args, **_kwargs):
         self.verify_calls += 1
         raise AssertionError("portable candidate attempted native directory access")
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        self.unknown_calls.append(name)
+        raise AssertionError(f"portable candidate attempted undeclared native method: {name}")
 
     @staticmethod
     def _check_component(value):
@@ -126,14 +133,81 @@ def test_source_and_destination_grants_are_independent(services):
         permissions.snapshot(source.grant_id, permissions.DESTINATION)
 
 
-def test_search_authority_does_not_create_organize_grant(services, grant_factory, make_store, test_root):
-    store = make_store(test_root)
-    permissions = FileOrganizationPermissions(store)
-    permissions.set_skill_enabled(True, user_confirmed=True)
-    source = permissions.grant_directory(grant_factory("search-only"), permissions.SOURCE,
-                                         recursive_scope=False, user_confirmed=True)
+def test_search_authority_does_not_create_organize_grant(
+    services, planner_factory, grant_factory, monkeypatch
+):
+    store, permissions, source, destination = services
+    # A structurally valid accepted search session is independent of the
+    # file.organize grants. Revoke only the source-role grant before planning.
+    root_rows = store.query(
+        "SELECT canonical_path FROM organize_directories WHERE directory_id=?",
+        (source.directory_id,),
+    )
+    assert root_rows
+    search_identity = NativeFileIdentity(source.volume_serial_hex, source.file_id_hex)
+
+    class AcceptedSearchSession:
+        organization_plan_state = "ready"
+        organization_plan = ({"item_id": "search-item-1", "included": True, "state": "ready"},)
+        _organization_plan_expires_at = __import__("time").monotonic() + 60.0
+        _organization_plan_future = None
+
+        def __init__(self):
+            self._organization_plan_context = {
+                "root": str(root_rows[0]["canonical_path"]),
+                "root_identity": search_identity,
+                "items": ({"item_id": "search-item-1", "source_parts": ("synthetic.txt",)},),
+            }
+
+        def _organization_plan_authorization_is_current(self, context):
+            return context is self._organization_plan_context
+
+    search_session = AcceptedSearchSession()
+    assert search_session._organization_plan_authorization_is_current(
+        search_session._organization_plan_context
+    )
+    assert permissions.revoke_grant(source.grant_id, user_confirmed=True)
+    fs = _NoNativeFilesystem()
+    planner = FileOrganizationPlanner(store, permissions, fs)
+
+    def counts():
+        return {
+            "grants": int(store.query("SELECT COUNT(*) AS n FROM organize_grants")[0]["n"]),
+            "plans": int(store.query("SELECT COUNT(*) AS n FROM organize_plans")[0]["n"]),
+        }
+
+    before = counts()
+    before_fs = (fs.open_calls, fs.verify_calls, len(fs.unknown_calls))
     with pytest.raises(FileOrganizationAuthorizationError):
-        permissions.snapshot(source.grant_id, permissions.DESTINATION)
+        planner.prepare_from_search(search_session, source.grant_id, destination.grant_id)
+    after = counts()
+    assert after == before
+    assert (fs.open_calls, fs.verify_calls, len(fs.unknown_calls)) == before_fs
+
+    # Negative control: the same invariant assertion rejects a simulated
+    # unauthorized grant appearing in the isolated sidecar.
+    def assert_no_growth(expected, actual):
+        assert actual["grants"] == expected["grants"]
+        assert actual["plans"] == expected["plans"]
+
+    assert_no_growth(before, after)
+    permissions.grant_directory(
+        grant_factory("negative-control"), permissions.SOURCE,
+        recursive_scope=False, user_confirmed=True,
+    )
+    with pytest.raises(AssertionError):
+        assert_no_growth(before, counts())
+
+
+def test_no_native_filesystem_double_rejects_unknown_method():
+    fs = _NoNativeFilesystem()
+    for method_name in ("open_file", "enumerate_directory", "move_same_volume",
+                        "copy_cross_volume", "cleanup_temp"):
+        with pytest.raises(AssertionError, match="undeclared native method"):
+            getattr(fs, method_name)()
+    assert fs.unknown_calls == [
+        "open_file", "enumerate_directory", "move_same_volume", "copy_cross_volume", "cleanup_temp"
+    ]
 
 
 def test_permission_changes_require_confirmation_and_valid_proof(services, grant_factory):
@@ -413,31 +487,11 @@ def test_safety_latch_is_monotonic_without_reset_api():
     assert not any(name in {"clear", "reset", "unlock"} for name in dir(latch))
 
 
-def test_process_subprocess_latch_survives_executor_reconstruction():
-    app_root = str(Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app")
-    code = f"""
-import sys
-sys.path.insert(0, {app_root!r})
-from domain.file_organization_windows import PROCESS_SAFETY_LATCH
-from domain.file_organization_executor import FileOrganizationExecutor, FileOrganizationExecutionError
-class Perms:
-    def add_change_listener(self, callback): pass
-class Planner:
-    permissions = Perms()
-class Store:
-    profile_id = 'synthetic-profile'
-PROCESS_SAFETY_LATCH.trip('candidate process lock')
-first = FileOrganizationExecutor(Planner(), object(), Store())
-second = FileOrganizationExecutor(Planner(), object(), Store())
-assert first.latched and second.latched and not first.enabled and not second.enabled
-try:
-    first.execute('plan', '0' * 64, user_confirmed=True)
-    raise AssertionError('execution allowed')
-except FileOrganizationExecutionError as exc:
-    assert '锁定' in str(exc)
-print('isolated-child-latch=locked')
-"""
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True,
-                            text=True, encoding="utf-8", timeout=15)
+def test_process_subprocess_latch_survives_executor_reconstruction(test_root):
+    helper = (Path(__file__).resolve().parents[1] / "helpers" / "file_org_latch_child.py")
+    marker = os.environ["ZD_FO_TEST_MARKER"]
+    command = [sys.executable, str(helper), "--root", str(test_root), "--marker", marker]
+    result = subprocess.run(command, capture_output=True, text=True,
+                            encoding="utf-8", timeout=15, check=False)
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "isolated-child-latch=locked"

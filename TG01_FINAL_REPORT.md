@@ -1,104 +1,156 @@
 # FINAL-BATCH05-FILE-ORGANIZATION-TEST-GOVERNANCE01
 
-## 状态
+## 总结与裁决边界
 
-**候选测试与治理材料已构建；等待 Google 独立审查。** 本交付不是正式批准测试集，不是文件整理执行层验收，也不改变产品放行状态。总状态仍为 `INTEGRATION BLOCK / NOT RELEASE READY`，`FUNC-15 PARTIAL`，FilesPage 正式执行入口关闭。
+本轮完成文件整理执行层的**独立测试候选、隔离自测及治理材料**。这不是正式批准测试集，不是执行层安全验收，不开放产品能力，也不构成发布资格。
 
-## 身份和范围
+产品状态保持 `INTEGRATION BLOCK / NOT RELEASE READY`；`FUNC-15 PARTIAL`；FilesPage 正式执行入口关闭。六项后台安全整改仍按总控裁决 CLOSED；本轮没有修改或重新开启产品整改。
 
-| 项 | 身份/结果 |
+## 1. 身份与范围
+
+| 项目 | 核验值 |
 |---|---|
-| 分支 | `v2-final-batch05-layout-redesign-implement01` |
-| 产品提交 | `bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8` |
+| 产品分支 | `v2-final-batch05-layout-redesign-implement01` |
+| 产品 HEAD | `bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8` |
 | 产品 Tree | `25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea` |
 | Parent | `cc6a42ac2105b95cbec4724f590dc262d2968141` |
-| App Tree | `eb2eeafba489b27647fdec42fa2ce5938899efdd` |
-| 工作树 | 洁净；测试前后身份一致 |
-| V2.1 设计 SHA-256 | `11be717596399327ed37ce267e3b2481e433626352d4d8438a89a2551dcfd511` |
-| 独审归档 | `D:\codex\handoff\final-batch05-file-organization-execution-central-review01` |
-| 独审 SHA256SUMS | `20820c1afb0acb5eba9c271bfda322ce036a94d370e017591bff58188c1d7154`；19项核对，0差异 |
-| 施工归档 | `D:\codex\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01` |
+| Product App Tree | `eb2eeafba489b27647fdec42fa2ce5938899efdd` |
+| 产品工作树 | 开工及候选运行前后均洁净；身份未变化 |
+| 权威 V2.1 设计 SHA-256 | `11be717596399327ed37ce267e3b2481e433626352d4d8438a89a2551dcfd511` |
+| 施工独立证据仓起点 | `d7ca6e20da3ff50e77e8ce11f1e1a3cbeaca148d`，Tree `247fe1ecb4cd2b1bfd277fa4671edacefd0b6ac7`，Parent `16605f7d564ffa6671ac338284e01cb217386822` |
+| Google REVIEW01 归档 | `D:\codex\handoff\final-batch05-file-organization-test-governance-review01` |
+| 独审归档 SHA256SUMS 自身 | `7365c69356403e2afcf351e020a8d71701cf031e7708e1c53d64485c27fee459` |
+| 独审归档 | 17项逐项校验，0差异 |
 
-此前附带的 CENTRAL-FIX01 任务在此产品候选中已存在：`cc6a42a..bd95b20` 仅改变六个获准的执行层模块；本轮没有重做后台产品施工。
+产品仓与独立候选证据仓分离；证据仓 HEAD 不代表产品 HEAD。
 
-## 执行摘要
+### 候选工作范围
 
-- 建立 49 个未批准的候选节点，跨4个测试文件：30个产品侧contract probes、2个真实子进程退出/SQLite侧车恢复探针、14个评分器负向自测、3个合同矩阵完整性检查。
-- 最新候选自测 `20261213T070710Z-1d1378f4`：**49 passed，0 failed，0 errors**。解释器为官方验证 venv：Python 3.12.4、pytest 7.4.4、PySide6 6.8.3、Qt 6.8.3。
-- 测试只触及包内有所有权标记的合成目录和合成 SQLite sidecar；底层原生文件系统适配器在便携测试中为 fail-on-call double。没有进行原生目录枚举、移动、复制、发布、清理或真实文件操作。
-- 本轮运行正式批准范围：0；EE01：未运行；static_only：未运行；Pin同步：未做。
-- Windows原生执行层合同仍需标准非提权 Windows 环境下的专门验证；候选结果不能代替原生验收。
+- 便携候选：76个 pytest 节点，四个测试模块：55个产品合同/恢复节点、21个评分器与矩阵自检节点。
+- 原生候选：16个独立节点；已完成收集与精确 ID 固定，未运行测试正文。
+- 合同账本：14项 V2.1 安全合同、11项故障边界、8项恢复观察。
+- 建议的范围划分：`file_organization_contract01` 55节点；`file_organization_test_harness01` 21节点；`file_organization_native_windows01` 16节点，须独立批准及环境审查。
 
-## 产品覆盖缺口
+“当前批准测试未引用六个执行层模块”指批准目录/Pin 治理缺口，不表示覆盖率工具测得行覆盖率为0%。本轮未运行覆盖率工具。六模块映射及精确当前 SHA 见 `module_coverage_matrix.csv`。
 
-六个模块在现行正式测试目录中没有文件整理执行层测试引用，且在批准范围的 `source_sha256` 中各有 **0条显式 Pin 引用**。这表示“正式批准节点/源码Pin尚未覆盖”，**不是**通过覆盖率工具测得行覆盖率为0%。本轮没有运行代码覆盖率工具。细节见 `module_coverage_matrix.csv`。
+## 2. 测试候选建设
 
-| 模块 | 责任 | 主要安全合同 | 候选证据 | 正式状态 |
-|---|---|---|---|---|
-| `file_organization_bridge.py` | UI/服务适配、隔离前置、取消与恢复入口、默认关闭 | SEC-10/12/14 | bridge/executor closed-by-default；隔离后才可接触原生层 | 无正式节点/Pins |
-| `file_organization_executor.py` | 执行编排、副作用与真实终态、UNKNOWN、锁存 | SEC-05/06/07/08/10/11/12/14 | Unknown保守表达、锁存单调与进程重建测试 | 无正式节点/Pins；原生副作用未测 |
-| `file_organization_permissions.py` | 源/目标独立授权、范围快照、撤权线性化 | SEC-01/02/09 | 独立grant、授权不蕴含整理、递归范围版本和撤权合同 | 无正式节点/Pins；跨进程并发未测 |
-| `file_organization_plan.py` | 规划、身份绑定、摘要、TTL、路径组成 | SEC-03/09 | 128位身份映射、相对组件、显式时区、摘要/TTL | 无正式节点/Pins；真实NTFS对象未测 |
-| `file_organization_store.py` | WAL/FULL侧车、DDL约束、事务和profile恢复事实 | SEC-11/13/14 | SQLite配置、CHECK、事务回滚、`os._exit` | 无正式节点/Pins；崩溃边界和迁移原生验收未全覆盖 |
-| `file_organization_windows.py` | 目录句柄、对象身份、重解析点、原生文件操作 | SEC-03/04/05/06/07/08/12 | 只测可移植身份/路径拒绝与锁存；原生double禁止实际调用 | 无正式节点/Pins；必须原生验收 |
+### 2.1 14项安全合同
 
-## 安全候选和限制
+`candidate/contracts/security_contracts_14.json` 为追溯源；派生的 `security_contract_coverage.csv` 为可审查视图。每项包含候选节点、原生候选节点、状态及证据边界。未覆盖的原生事实没有被便携测试冒充。
 
-候选清单在 `candidate/contracts/`：14项安全合同、11项故障边界、8项恢复观察。每个合同都区分便携断言与必须原生验证的节点。具体映射以及当前覆盖状态见 `security_contracts_14.json`、`fault_recovery_11.json`、`recovery_observations_8.json`。
+覆盖主题包括独立源/目标授权与搜索权限隔离、撤权及并发、完整身份、路径与重解析点边界、句柄锁存、同卷移动/跨卷复制、不覆盖、来源保留、计划摘要/授权范围/TTL 绑定、双确认与一次性令牌、准确副作用终态、临时对象清理、sidecar 崩溃恢复、UNKNOWN/Profile 执行门。
 
-真实子进程测试使用独立 Python child 与 `os._exit` 验证隔离 sidecar 的事务/状态事实；它们没有执行原生文件副作用，因此不证明“文件操作已发生后崩溃”的恢复安全。撤权单元测试不等于两进程真实并发线性化。SEC-04、06、07、08及相应故障窗口保持 `NATIVE_REQUIRED / ENV-BLOCKED 或 NOT-RUN`。
+### 2.2 11项故障与恢复
 
-候选 fixture 通过现有内部验证令牌构造仅供数据库授权语义单元测试使用的合成 `VerifiedDirectory` 对象；该对象从不传给 `WindowsFileSystem`，不能作为目录句柄/授权来源真实性证明。
+`fault_recovery_11.json` 为合同来源，并为每项记录故障边界、注入类型、必须观察的事实、实际候选节点、证据模式及状态。
 
-## 故障恢复记账
+- FR-01：产品 `_claim()` 事务中的真实子进程 `os._exit`，只证明合成 SQLite 在声明提交前的回滚事实。
+- FR-08：真实子进程退出，只证明合成 sidecar 的 UNKNOWN 持久事实；不涉及文件操作副作用。
+- FR-11：使用同步事件让 worker 停在 I/O 屏障，另一个线程提交撤权，再验证后续项目不启动。此为真线程交错合成测试，不证明多进程原生线性化。
+- FR-02 至 FR-07、FR-10：精确原生测试节点已收集但没有运行；不计为通过。
+- FR-09：便携进程锁存已测；真实 `CloseHandle` 失败尚未注入。
 
-11项故障候选保留原V2.1边界。FR-01（运行声明提交前）与FR-08（侧车终态写入不确定）有实际子进程退出证据，但范围仅为合成SQLite。FR-02至FR-07、FR-09至FR-11涉及真实原生操作、句柄、取消或并发撤权的，候选节点仅为待原生实施/执行合同，不计PASS。8种只读恢复观察均要求拒绝自动继续、重试、回滚或清理；冲突/不完整事实保持UNKNOWN与人工复核。
+`fault_recovery_coverage.csv` 的 `evidence_mode` 与 `candidate_status` 将真实进程退出、合成异常、原生候选未运行分别记录。故障窗口未命中、缺证据、测试 harness 错误不得计 PASS。
 
-## 自测过程与保留的失败记录
+### 2.3 八项恢复观察
 
-五轮候选运行均在独立目录保存，没有覆盖原日志：
+`recovery_observations_8.json` 和对应 CSV 覆盖无副作用、源与目标并存、仅目标、仅临时对象、身份变化、拒绝访问、不可读及事实歧义。观察接口只读；不自动续跑、重试、回滚、删除或“修复”账本。未绑定实际候选节点的原生观察责任维持未验证。
 
-| Run | 结果 | 记录 |
-|---|---|---|
-| `20261213T070154Z-28267327` | ERROR，collection | 测试错误导入不存在的私有符号 `_digest_payload`；没有测试正文运行 |
-| `20261213T070354Z-c9b4ef55` | ERROR，collection | 同一导入问题仍在；原始记录保留 |
-| `20261213T070446Z-4dbdf88b` | FAIL，49节点收集 | 测试夹具路径保护拒绝；未因该次结果宣称产品失败 |
-| `20261213T070627Z-63af5d43` | FAIL，47/49通过 | 两条候选断言与实际已审业务合同不一致：撤权监听收到 `invalidated, False`；锁存异常为英文消息而测试要求中文。仅修正候选测试期望，未改产品源码 |
-| `20261213T070710Z-1d1378f4` | PASS，49/49 | 修正后完整候选自测；原错误与失败材料仍保留 |
+### 2.4 真实产品代码与测试隔离
 
-上述历史失败是测试建设过程记录。最新PASS仅表示所列未批准候选测试在该精确产品身份及隔离环境下执行通过，不是14项合同总体通过。
+候选导入并调用受审产品 Python 模块，不复制产品执行逻辑。便携侧将 `WindowsFileSystem` 原生接口保持为不允许真实调用的 fail-on-call 依赖；授权语义需要的测试身份是 fixture-only 的合成对象，绝不传入原生文件系统接口。
 
-## 新正式范围建议（待审，不授权）
+所有测试使用本轮独立证据目录中新建的标记根、合成文件和 SQLite sidecar。夹具拒绝产品仓目录、用户目录嵌套、重解析点祖先、缺失或不匹配 marker；失败证据不自动清理。历史 UNKNOWN 现场未读取、未修改。评分器要求精确节点集及 pytest setup/call/teardown 原始阶段记录；缺失证据、未命中故障窗口、未知状态和 harness 异常不能得到 PASS。负向自测覆盖这些拒绝路径。
 
-见 `candidate/contracts/proposed_formal_scopes.json`：
+## 3. 实际验证结果
 
-1. 建议 `file_organization_contract01`：32节点（当前30项模块/合同探针 + 2项真实进程/SQLite隔离探针）。这些节点以外部包内路径记录，若迁入产品仓库，必须重新收集并批准最终node IDs。
-2. 建议 `file_organization_test_harness01`：17节点（14个评分器负向测试 + 3项矩阵完整性测试），独立于产品行为范围。
-3. Windows原生范围暂不提节点ID；必须先由独立评审冻结原生测试文件、确定环境与可控故障钩子，再单独申请批准。
+### 3.1 最新便携候选
 
-当前候选测试与正式安全插件/runner尚未接线；不得直接拷入已批准目录后运行。
+| 项目 | 实际值 |
+|---|---|
+| 运行 ID | `20261213T092933Z-630a3ff6` |
+| 结果 | **76 passed；0 failed；0 errors** |
+| 解释器 | `D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe` |
+| Python / pytest | Python 3.12.4 / pytest 7.4.4 |
+| PySide6 / Qt | 6.8.3 / 6.8.3 |
+| 实际收集节点 | 76；阶段结果记录228条（每节点 setup/call/teardown） |
+| 安全环境 | 包外新建 synthetic root；marker、文件/sidecar 快照保留 |
+| 产品身份前后 | 与上表完全相同，工作树洁净 |
+| 正式范围 / EE01 / static_only | 0 / 未运行 / 未运行 |
+| Pin 同步 | 未做 |
 
-## Pin与历史责任
+完整原始日志、确切 node IDs、每节点阶段报告、候选源文件 SHA-256 及快照：`evidence/runs/20261213T092933Z-630a3ff6/`。
+运行封存的24个候选 Python/JSON 源哈希与当前候选文件复算完全一致：`evidence/final_source_hash_verification.json`（无缺项、无多项、无差异）。
 
-规范只读复算结果：29/380；5个 `static_only` / 1,002节点锁定。批准范围中 25范围存在 231条源码Pin失配引用，覆盖61个唯一文件。5个静态范围的仓库内Pin无差异。Runner canonical SHA维持 `17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534`。还有11项外部 `@v09` 源码Pin来源未验证。
+### 3.2 原生 Windows 候选
 
-六个文件整理执行层模块在现行批准范围中均无显式Pin引用，分别的当前SHA列于 `module_coverage_matrix.csv`。本轮未改变任何官方pin、catalog、approved节点、runner、安全插件或产品源码。全量差集保存在 `evidence/pin-ledger-readonly.json`。
+| 阶段 | 结果及边界 |
+|---|---|
+| 固定版本收集 | 16节点 `COLLECTED_NOT_RUN`，不运行测试正文；原始 stdout/stderr 及清单保存在 `evidence/native_collection/20261213T092444Z-7edb94e4/` |
+| 原生执行门 | `ENV-BLOCKED`，理由：当前进程是 AppContainer，不能建立批准的原生测试边界；证据 `evidence/native_preflight/20261213T092446Z-d72fa2be.json` |
+| 环境事实 | Windows build `10.0.26300`，非提升令牌，D: 本地固定 NTFS；Py3.12.4 / PySide6 6.8.3 / Qt6.8.3 |
+| 执行副作用 | `file_operations_started=false`；原生测试根未创建，原生候选测试正文未运行 |
+| 跨卷 | 未提供第二个本地 NTFS 测试卷；跨卷节点仍需单独环境门 |
 
-后续治理计划见 `pin_governance_plan.md`，需先完成候选独审、正式测试路径迁移/节点冻结与总控授权，再分离原生测试准入，最后依正式EE01入口开展统一回归。历史 UNKNOWN 现场及FILE-CORE03仍锁定。
+收集不是执行通过。不得绕过 AppContainer、提权、改 ACL/策略或用同卷模拟跨卷。Windows 符号链接/Junction、句柄移动/复制、崩溃边界及原生清理仍未验证。
 
-## 文件和结果索引
+### 3.3 保留的运行历史
 
-- 候选测试：`candidate/tests/`。
-- 隔离合同：`candidate/contracts/`。
-- 只读Pin计算器：`candidate/support/recalc_pin_ledger.py`。
-- 最新运行原始日志、49 node IDs、运行身份、合成文件系统快照：`evidence/runs/20261213T070710Z-1d1378f4/`。
-- 全部中间失败/错误运行：`evidence/runs/` 下各自run目录。
-- 全新Windows原生执行SOP：`windows_native_execution_sop.md`。
-- 详细Pin治理计划：`pin_governance_plan.md`。
+所有历史运行目录保持原样；不覆盖失败日志。清单见 `evidence/run_history.csv`。
 
-## 结论
+历史记录显示候选开发中曾有导入/收集错误、夹具路径保护问题、测试预期与真实状态合同不一致、线程交错建模不足及追溯节点引用错误。每轮原始证据均保留；问题分别修正了候选夹具、同步屏障或账本引用，没有修改产品源码或放宽安全断言。早期49节点 PASS 和中间76节点 PASS 不替代最终候选身份结果。最终状态由 `20261213T092933Z-630a3ff6` 支持；该运行记录还封存运行前候选 Python/JSON SHA-256 并确认运行期间未改变。
 
-TG01候选建设及隔离自测完成，待 Google 审查测试契约、测试隔离和候选充分性。正式批准范围没有新增；原生Windows测试没有执行；不构成执行层开放、FUNC-15关闭或Batch 05放行。
-## 正式治理文件身份
+## 4. 六模块覆盖及未来正式范围提案
 
-本轮只读记录：`test_scopes.json` SHA-256 `fb5a49b909c8ac23bf196bde632c493f133283cd0c03f108f320149923500073`；`approved_nodes.json` SHA-256 `3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268`；`test_runner.py` 原始 SHA-256 `624afeccbeee4b5454bff12c5c8653b0195b4eb429e4f8100fdd4050f397ea2a`；安全插件 `knowledge_core02_test_safety.py` SHA-256 `433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d`。Canonical runner SHA保持`17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534`。详细记录见`evidence/protected_governance_file_hashes.json`。以上官方文件在本轮均未更改。
+`module_coverage_matrix.csv` 将六个产品模块分别关联产品责任、V2.1 合同、现有候选节点、正式范围/Pins 覆盖及所需环境。
+
+建议提案（**NOT APPROVED**）：
+
+| 候选范围 | 节点 | 内容 | 后续条件 |
+|---|---:|---|---|
+| `file_organization_contract01` | 55 | 产品合同、隔离 sidecar 崩溃与恢复候选 | Google 独立审查；如迁移到产品仓，重收集并冻结新的精确 node IDs、路径与哈希 |
+| `file_organization_test_harness01` | 21 | 评分器负向自测、追溯矩阵完整性 | 评估留在包外作为工程自检；不应混作产品行为验收 |
+| `file_organization_native_windows01` | 16 | NTFS 原生句柄、移动/复制/重解析点和六个真实子进程崩溃边界 | 单独安全审查、明确环境准入、精确 Pin、非提升且非 AppContainer Windows；跨卷需要第二本地 NTFS 卷 |
+
+上述 scope、node IDs、依赖哈希都只是审查提案，不代表可执行批准节点，也不接入 EE01。
+
+## 5. 原生执行 SOP 与安全插件申请
+
+`windows_native_execution_sop.md` 规定未来标准非提升、非 AppContainer 的 Windows 10/11 本地 NTFS 验收步骤、环境检查、候选收集、明确执行开关、文件系统快照、失败保留、跨卷条件和停止规则。SOP 不构成授权。
+
+固定子进程 helper 目前位于候选仓；官方安全插件只信任已登记路径、SHA-256、完整 argv、cwd、超时、环境和进程选项。`candidate/contracts/security_plugin_helper_whitelist_proposal.json` 仅申请审查三种 helper 的路径/hash/参数合同，以及受控 Junction 建立调用合同；**没有修改或扩展安全插件**。将候选文件迁入受信路径前必须得到单独批准、复核精确字节和重算哈希。
+
+## 6. Pin 治理只读复算
+
+依照 `canonical_runner_hash()` 只读复算，产品身份仍为施工基线：
+
+- 29 approved scopes / 380 nodes；
+- 25个失配 approved scopes / 328节点；
+- 61个唯一失配源码文件 / 231条真实失配引用；
+- 5个 `static_only` / 1,002节点继续锁定；
+- canonical runner SHA-256：`17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534`；
+- 11个外部 `@v09` Pin 来源未验证。
+
+数字是失配引用、唯一文件及受影响范围的不同口径，不能相互替代。Pin 明细见 `evidence/pin-ledger-readonly-final.json`。本轮没有修改 `test_scopes.json`、`approved_nodes.json`、`test_runner.py`、正式测试、安全插件或任何 Pin。
+
+## 7. 归档身份与变更范围
+
+- 产品代码、冻结 V1、数据库 schema、正式测试、批准节点、runner、安全插件和官方 Pin 均未改动。
+- 修改范围局限于独立候选证据仓：候选测试、合同 JSON、候选运行器、隔离 helper、生成的追溯矩阵及报告。
+- 施工阶段所有错误和失败日志均保留；本次形成的新便携通过运行、原生节点收集和环境阻断记录均按各自 run ID 独立保存。
+- 原始归档、历史未知现场和原有证据未清理、覆盖或重写。
+
+最终本地候选 Commit、Tree、Parent、产品身份、Bundle、ZIP 与摘要清单在提交完成后记录于 `DELIVERY_RECEIPT.md` 和 `SHA256SUMS.txt`。
+
+## 8. 待审/未验证责任
+
+1. Google 审查测试合同是否与 V2.1 权威设计逐项一致、追溯是否充分、fixtures 与评分器是否可靠。
+2. 原生16节点没有运行；需合规标准 Windows、非提升、非 AppContainer。跨卷还要第二本地 NTFS 卷。
+3. 原生故障注入后恢复只允许只读观察；不自动恢复执行、回滚或清理 UNKNOWN。
+4. 子进程白名单申请需要核准测试路径与候选 helper 的最终哈希；不得直接复制进现有受信目录。
+5. 正式新测试范围和 Pin 仍待独立审查与总控批准；迁移候选路径后必须重收集 exact IDs。
+6. `OBS-CR01-01` 至 `OBS-CR01-04` 继续挂账；本轮只补了合同追溯，不改后台执行器。
+7. `FILE-CORE03 LOCKED`、历史 UNKNOWN 现场、11个外部 `@v09` Pin 等状态保持不变。
+
+**结论：**测试候选建设及便携隔离自测完成；原生能力保持未运行并被环境门阻断。等待总控初审及 Google 独立审查，不宣布14项安全合同整体通过、FUNC-15关闭或 Batch 05 放行。

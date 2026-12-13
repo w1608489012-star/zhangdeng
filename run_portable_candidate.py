@@ -20,6 +20,9 @@ import uuid
 
 BASE = Path(__file__).resolve().parent
 CANDIDATE = BASE / "candidate"
+sys.path.insert(0, str(CANDIDATE))
+from support.scorer import classify_run
+
 TEST_DIR = CANDIDATE / "tests"
 PRODUCT = Path(r"D:\codex\zhangdeng-final-batch05-layout-redesign-implement01")
 EXPECTED = {
@@ -40,6 +43,22 @@ def sha256(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def candidate_source_hashes() -> dict[str, str]:
+    """Bind a candidate run to its exact Python and JSON test/contract bytes."""
+    paths = {
+        path for path in CANDIDATE.rglob("*")
+        if path.is_file() and not path.is_symlink()
+        and path.suffix.casefold() in {".py", ".json"}
+        and "__pycache__" not in path.parts
+        and path.name != "proposed_formal_scopes.json"
+    }
+    paths.update({BASE / "run_portable_candidate.py", BASE / "run_native_candidate.py"})
+    return {
+        path.relative_to(BASE).as_posix(): sha256(path)
+        for path in sorted(paths) if path.is_file() and not path.is_symlink()
+    }
 
 
 def assert_clean_product_identity() -> dict[str, str]:
@@ -112,6 +131,7 @@ def main() -> int:
         raise SystemExit("authoritative V2.1 design digest mismatch")
     if not PORTABLE_TESTS:
         raise SystemExit("candidate test list is empty; refusing to report a pass")
+    candidate_hashes_before = candidate_source_hashes()
 
     run_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-" + uuid.uuid4().hex[:8]
     evidence_dir = BASE / "evidence" / "runs" / run_id
@@ -122,6 +142,9 @@ def main() -> int:
         "ZD_PRODUCT_REPO": str(PRODUCT),
         "ZD_FO_TEST_ROOT": str(root),
         "ZD_FO_TEST_MARKER": marker,
+        "ZD_FO_EVIDENCE_ROOT": str(evidence_dir),
+        "ZD_FO_NODE_EVIDENCE_PATH": str(evidence_dir / "pytest-node-results.jsonl"),
+        "ZD_FO_COLLECTED_NODE_PATH": str(evidence_dir / "collected_node_manifest.json"),
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
         "PYTHONUTF8": "1",
@@ -131,9 +154,11 @@ def main() -> int:
     env.pop("PYTEST_PLUGINS", None)
 
     common = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider",
+              "-p", "support.pytest_evidence_plugin",
               "--confcutdir", str(TEST_DIR), "--import-mode=importlib"]
     collection_command = common + ["--collect-only", "-q"] + PORTABLE_TESTS
     started = time.time()
+    events = []
     collection = subprocess.run(collection_command, cwd=str(BASE), env=env, capture_output=True,
                                 text=True, encoding="utf-8", errors="replace", timeout=120)
     (evidence_dir / "collection.stdout.log").write_text(collection.stdout, encoding="utf-8")
@@ -151,11 +176,26 @@ def main() -> int:
             run_stderr = "node list is empty; test body was not run"
         else:
             (evidence_dir / "collected_nodes.txt").write_text("\n".join(nodes) + "\n", encoding="utf-8")
+            (evidence_dir / "collected_node_manifest.json").write_text(
+                json.dumps({"nodeids": nodes, "count": len(nodes)}, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
             command = common + ["-q", "--strict-markers"] + PORTABLE_TESTS
             result = subprocess.run(command, cwd=str(BASE), env=env, capture_output=True,
                                     text=True, encoding="utf-8", errors="replace", timeout=300)
             run_stdout, run_stderr, code = result.stdout, result.stderr, result.returncode
-            status = "PASS" if code == 0 else "FAIL"
+            event_path = evidence_dir / "pytest-node-results.jsonl"
+            events = []
+            if event_path.is_file() and not event_path.is_symlink():
+                for line in event_path.read_text(encoding="utf-8").splitlines():
+                    events.append(json.loads(line))
+            status = classify_run(nodes, events, code)
+            if status == "PASS":
+                code = 0
+            elif status == "FAIL":
+                code = 1
+            else:
+                code = 2
     (evidence_dir / "pytest.stdout.log").write_text(run_stdout, encoding="utf-8")
     (evidence_dir / "pytest.stderr.log").write_text(run_stderr, encoding="utf-8")
     post_status = subprocess.run(["git", "-C", str(PRODUCT), "status", "--porcelain=v1"], check=True,
@@ -167,6 +207,11 @@ def main() -> int:
     if post_status.strip() or post_identity != baseline:
         status, code = "ERROR", 2
         run_stderr += "\nproduct worktree or identity changed during candidate test run"
+        (evidence_dir / "pytest.stderr.log").write_text(run_stderr, encoding="utf-8")
+    candidate_hashes_after = candidate_source_hashes()
+    if candidate_hashes_after != candidate_hashes_before:
+        status, code = "ERROR", 2
+        run_stderr += "\ncandidate Python/JSON sources changed during candidate test run"
         (evidence_dir / "pytest.stderr.log").write_text(run_stderr, encoding="utf-8")
     root_present = root.is_dir()
     root_marker_valid = (root_present and (root / ".zd-tg01-owned").is_file()
@@ -190,6 +235,8 @@ def main() -> int:
         "pyside6_version": importlib.metadata.version("PySide6"),
         "qt_version": __import__("PySide6.QtCore", fromlist=["qVersion"]).qVersion(),
         "candidate_test_files": [str(Path(path).relative_to(BASE)) for path in PORTABLE_TESTS],
+        "candidate_source_hashes_sha256": candidate_hashes_before,
+        "candidate_sources_unchanged_during_run": candidate_hashes_after == candidate_hashes_before,
         "native_tests_run": False, "formal_approved_scopes_run": False,
         "synthetic_root": str(root), "synthetic_root_preserved": True,
         "synthetic_root_present_after": root_present,
@@ -199,12 +246,20 @@ def main() -> int:
         "scopes": "candidate-only; not in approved_nodes.json/test_scopes.json",
         "collection_exit_code": collection.returncode,
         "collected_node_count": len(nodes) if collection.returncode == 0 else 0,
+        "node_outcome_records": len(events) if collection.returncode == 0 else 0,
+        "scorer_status": status,
         "test_exit_code": code,
         "pin_sync_performed": False,
     }
     (evidence_dir / "run.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n",
                                              encoding="utf-8")
-    print(json.dumps(report, indent=2, ensure_ascii=False))
+    print(json.dumps({key: report.get(key) for key in (
+        "run_id", "status", "exit_code", "product_identity", "product_identity_after",
+        "python_executable", "python_version", "pytest_version", "pyside6_version", "qt_version",
+        "collected_node_count", "node_outcome_records", "scopes", "evidence_directory",
+        "synthetic_root_preserved", "pin_sync_performed",
+        "candidate_sources_unchanged_during_run",
+    )}, indent=2, ensure_ascii=False))
     return code
 
 

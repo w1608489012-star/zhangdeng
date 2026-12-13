@@ -1,0 +1,198 @@
+........................................FFF............................. [ 94%]
+....                                                                     [100%]
+================================== FAILURES ===================================
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_directory] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000001AFC7E2A060>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='dc83f40000124f5c8e57e712bdd0bbfe', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000001AFC7E177E0>
+seed_plan_factory = <function seed_plan at 0x000001AFC59FA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000001AFC7E17D80>
+mutation = 'disable_directory'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+        plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+        first = FileOrganizationExecutor(planner, fs, store)
+        second = FileOrganizationExecutor(planner, fs, store)
+        first_event, second_event = threading.Event(), threading.Event()
+        first._active[plan_id] = first_event
+        second._active[plan_id] = second_event
+    
+        if mutation == "revoke":
+            permissions.revoke_grant(source.grant_id, user_confirmed=True)
+            assert first_event.is_set() and second_event.is_set()
+        elif mutation == "disable_directory":
+            permissions.set_directory_enabled(source.directory_id, False, user_confirmed=True)
+        elif mutation == "disable_skill":
+            permissions.set_skill_enabled(False, user_confirmed=True)
+        else:
+            from domain.file_organization_windows import VerifiedDirectory, _VERIFIED_DIRECTORY_TOKEN
+            rows = store.query(
+                "SELECT canonical_path FROM organize_directories WHERE directory_id=?",
+                (source.directory_id,),
+            )
+            proof = VerifiedDirectory(
+                str(rows[0]["canonical_path"]),
+                FileIdentity(source.volume_serial_hex, source.file_id_hex),
+                "NTFS", _VERIFIED_DIRECTORY_TOKEN,
+            )
+            permissions.grant_directory(
+                proof, permissions.SOURCE, recursive_scope=False, user_confirmed=True
+            )
+    
+        with sqlite3.connect(store.path) as connection:
+            grant = connection.execute(
+                "SELECT enabled,revision,recursive_scope FROM organize_grants WHERE grant_id=?",
+                (source.grant_id,),
+            ).fetchone()
+            assert grant is not None
+            assert grant[0] == 0 or grant[2] is False or mutation == "disable_skill"
+    
+        cancel_event = threading.Event()
+        if mutation == "revoke":
+            assert first_event.is_set() and second_event.is_set()
+            cancel_event = first_event
+        else:
+            # Authorization truth is read from the committed sidecar by every guard,
+            # even when a mutation path has no affected active plan to broadcast.
+>           assert not first_event.is_set() or mutation == "revoke"
+E           AssertionError: assert (not True or 'disable_directory' == 'revoke'
+E            +  where True = <bound method Event.is_set of <threading.Event at 0x1afc7e2bec0: set>>()
+E            +    where <bound method Event.is_set of <threading.Event at 0x1afc7e2bec0: set>> = <threading.Event at 0x1afc7e2bec0: set>.is_set
+E             - revoke
+E             + disable_directory)
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:665: AssertionError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_skill] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000001AFC7E2BBF0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='a86659dfd02c43d7ad63064da04dfbe1', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000001AFC7E174C0>
+seed_plan_factory = <function seed_plan at 0x000001AFC59FA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000001AFC7E17A60>
+mutation = 'disable_skill'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+        plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+        first = FileOrganizationExecutor(planner, fs, store)
+        second = FileOrganizationExecutor(planner, fs, store)
+        first_event, second_event = threading.Event(), threading.Event()
+        first._active[plan_id] = first_event
+        second._active[plan_id] = second_event
+    
+        if mutation == "revoke":
+            permissions.revoke_grant(source.grant_id, user_confirmed=True)
+            assert first_event.is_set() and second_event.is_set()
+        elif mutation == "disable_directory":
+            permissions.set_directory_enabled(source.directory_id, False, user_confirmed=True)
+        elif mutation == "disable_skill":
+            permissions.set_skill_enabled(False, user_confirmed=True)
+        else:
+            from domain.file_organization_windows import VerifiedDirectory, _VERIFIED_DIRECTORY_TOKEN
+            rows = store.query(
+                "SELECT canonical_path FROM organize_directories WHERE directory_id=?",
+                (source.directory_id,),
+            )
+            proof = VerifiedDirectory(
+                str(rows[0]["canonical_path"]),
+                FileIdentity(source.volume_serial_hex, source.file_id_hex),
+                "NTFS", _VERIFIED_DIRECTORY_TOKEN,
+            )
+            permissions.grant_directory(
+                proof, permissions.SOURCE, recursive_scope=False, user_confirmed=True
+            )
+    
+        with sqlite3.connect(store.path) as connection:
+            grant = connection.execute(
+                "SELECT enabled,revision,recursive_scope FROM organize_grants WHERE grant_id=?",
+                (source.grant_id,),
+            ).fetchone()
+            assert grant is not None
+            assert grant[0] == 0 or grant[2] is False or mutation == "disable_skill"
+    
+        cancel_event = threading.Event()
+        if mutation == "revoke":
+            assert first_event.is_set() and second_event.is_set()
+            cancel_event = first_event
+        else:
+            # Authorization truth is read from the committed sidecar by every guard,
+            # even when a mutation path has no affected active plan to broadcast.
+>           assert not first_event.is_set() or mutation == "revoke"
+E           AssertionError: assert (not True or 'disable_skill' == 'revoke'
+E            +  where True = <bound method Event.is_set of <threading.Event at 0x1afc7e8d100: set>>()
+E            +    where <bound method Event.is_set of <threading.Event at 0x1afc7e8d100: set>> = <threading.Event at 0x1afc7e8d100: set>.is_set
+E             - revoke
+E             + disable_skill)
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:665: AssertionError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[narrow_scope] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000001AFC7E8CEF0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='93796d928b284fb99f3b28fabcf504d4', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000001AFC7E17B00>
+seed_plan_factory = <function seed_plan at 0x000001AFC59FA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000001AFC7E91D00>
+mutation = 'narrow_scope'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+        plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+        first = FileOrganizationExecutor(planner, fs, store)
+        second = FileOrganizationExecutor(planner, fs, store)
+        first_event, second_event = threading.Event(), threading.Event()
+        first._active[plan_id] = first_event
+        second._active[plan_id] = second_event
+    
+        if mutation == "revoke":
+            permissions.revoke_grant(source.grant_id, user_confirmed=True)
+            assert first_event.is_set() and second_event.is_set()
+        elif mutation == "disable_directory":
+            permissions.set_directory_enabled(source.directory_id, False, user_confirmed=True)
+        elif mutation == "disable_skill":
+            permissions.set_skill_enabled(False, user_confirmed=True)
+        else:
+            from domain.file_organization_windows import VerifiedDirectory, _VERIFIED_DIRECTORY_TOKEN
+            rows = store.query(
+                "SELECT canonical_path FROM organize_directories WHERE directory_id=?",
+                (source.directory_id,),
+            )
+            proof = VerifiedDirectory(
+                str(rows[0]["canonical_path"]),
+                FileIdentity(source.volume_serial_hex, source.file_id_hex),
+                "NTFS", _VERIFIED_DIRECTORY_TOKEN,
+            )
+            permissions.grant_directory(
+                proof, permissions.SOURCE, recursive_scope=False, user_confirmed=True
+            )
+    
+        with sqlite3.connect(store.path) as connection:
+            grant = connection.execute(
+                "SELECT enabled,revision,recursive_scope FROM organize_grants WHERE grant_id=?",
+                (source.grant_id,),
+            ).fetchone()
+            assert grant is not None
+>           assert grant[0] == 0 or grant[2] is False or mutation == "disable_skill"
+E           AssertionError: assert (1 == 0 or 0 is False or 'narrow_scope' == 'disable_skill'
+E             - disable_skill
+E             + narrow_scope)
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:656: AssertionError
+=========================== short test summary info ===========================
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_directory]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_skill]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[narrow_scope]
+3 failed, 73 passed in 8.59s

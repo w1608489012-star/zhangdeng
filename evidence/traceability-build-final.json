@@ -1,0 +1,39 @@
+{
+  "portable_nodes": 76,
+  "functional_nodes": 55,
+  "harness_nodes": 21,
+  "native_collected_nodes": 16,
+  "latest_run": "20261213T092933Z-630a3ff6",
+  "product_source_hashes": {
+    "v2/app/domain/file_organization_bridge.py": "197db1c5dc10e4702cfc569eab27cf72db2ae8703ccaaa4ae87a7dfdc6931893",
+    "v2/app/domain/file_organization_executor.py": "7fd14bb033f8ac535a3f162e815cce051352925b09508be98c8da48e7821e31a",
+    "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
+    "v2/app/domain/file_organization_plan.py": "d1510ed237ea369ffc10cbf1144fbf042e7792c16103461d5e65c944c2c32935",
+    "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
+    "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af"
+  },
+  "candidate_hashes": {
+    "candidate/contracts/fault_recovery_11.json": "b0a076d6f46f08603a5ede6fa4d1f90b6164772ce332fd75e291c127a6fbf742",
+    "candidate/contracts/native_candidate_nodes.json": "179cfd6350fd097feb8c3f96bab0e859a78f74c37175332bbe6b3f2ae5919bce",
+    "candidate/contracts/recovery_observations_8.json": "1060c115179b14309832d54b70cdb5ba1a82af2f386643ee68a313441a3e2717",
+    "candidate/contracts/security_contracts_14.json": "6f7f40ae580e8669da2781224e23f2188223c5cecb0ddae63942926cdece1ea3",
+    "candidate/contracts/security_plugin_helper_whitelist_proposal.json": "801c8c071e13f431ae4a2cc9e6a1ff221153c5781ccc38f01a85f8d12eaeda5d",
+    "candidate/helpers/file_org_latch_child.py": "56ee89a04f1fd941a3544fcbc254e62b01c316ef622f78fda2814e4ee9379986",
+    "candidate/helpers/file_org_native_crash_child.py": "d8fae42b78ed36b46b3a4d0f26ef478571c3f7366dd1c762598e50a477fbf153",
+    "candidate/helpers/file_org_sidecar_crash_child.py": "63bf31dbef76db6caf09cbb450fdc0f7c07d3e9a8083427b6ac95a2a5b4ef597",
+    "candidate/native_tests/native_support.py": "8930d30d5be8c2037d9c5df943dbcfaa74967ba32b13403c4d0dacee6ec34ffb",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py": "97b2e04c0ec48e5bb69a18c67dfdd8599a94b01b441dc8b198c86ccc41b9e6e5",
+    "candidate/support/build_traceability.py": "3b26e106a3f7354e875b2cd2521f6f246233f1ad48ef27bee2c24a915d3ced1f",
+    "candidate/support/pytest_evidence_plugin.py": "8b0fba8a797e06feebcc7f3eae29400e6fc475796653ab7c2d895e1b5252c32c",
+    "candidate/support/recalc_pin_ledger.py": "9cf48efd844cec6ca3c895bc5f29c5f86089be3e601434b539f51a5dc583eea6",
+    "candidate/support/scorer.py": "bcf58591de425938ec8b65fd0725ecb469331aab516131f8b4a8e38b3fad2842",
+    "candidate/support/synthetic_plan.py": "46c32472e0d8611b78fadaac870549a2a4b51283560bf39bfed155b83f084b09",
+    "candidate/support/write_package_manifest.py": "a5c9a3e85ad7710548b0aecc3082a2c57965a41e215d052a3e65df4787b1e336",
+    "candidate/tests/conftest.py": "04e5515e295908f834ced9629d295513af2efa6f4dab7256190edf0188d24ec8",
+    "candidate/tests/test_candidate_scorer_guard.py": "7aa846b5d08f7247559930891e0ae462b14086650eaceab9527a1df54a2acfb6",
+    "candidate/tests/test_candidate_traceability_matrices.py": "bc8e8fce433be49dc924ec85d49a8312fbc0396dc28d0b3ef5fc0394362b136b",
+    "candidate/tests/test_file_organization_central_fix01_candidate.py": "236a2bcdac53835835b8960913ecde64f172494df334184811b34c9648c5c17f",
+    "candidate/tests/test_file_organization_contracts_candidate.py": "224373aba4b9748679b1398625e4dd5973bebbea9e78893d15ab8fbc87c56ae2",
+    "candidate/tests/test_file_organization_process_recovery_candidate.py": "07c3ff7f08e65966b3ec70885a63fababce7779105dd47c4d4f76924204ddf52"
+  }
+}

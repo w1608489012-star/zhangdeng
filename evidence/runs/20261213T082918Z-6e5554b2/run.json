@@ -1,0 +1,927 @@
+{
+  "run_id": "20261213T082918Z-6e5554b2",
+  "status": "FAIL",
+  "exit_code": 1,
+  "started_epoch": 1797150558.0319867,
+  "finished_epoch": 1797150570.5264568,
+  "product_identity": {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
+  },
+  "design_sha256": "11be717596399327ed37ce267e3b2481e433626352d4d8438a89a2551dcfd511",
+  "product_identity_after": {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
+  },
+  "python_executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "python_version": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "pytest_version": "7.4.4",
+  "pyside6_version": "6.8.3",
+  "qt_version": "6.8.3",
+  "candidate_test_files": [
+    "candidate\\tests\\test_candidate_scorer_guard.py",
+    "candidate\\tests\\test_candidate_traceability_matrices.py",
+    "candidate\\tests\\test_file_organization_central_fix01_candidate.py",
+    "candidate\\tests\\test_file_organization_contracts_candidate.py",
+    "candidate\\tests\\test_file_organization_process_recovery_candidate.py"
+  ],
+  "native_tests_run": false,
+  "formal_approved_scopes_run": false,
+  "synthetic_root": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\runs\\20261213T082918Z-6e5554b2\\synthetic-root",
+  "synthetic_root_preserved": true,
+  "synthetic_root_present_after": true,
+  "synthetic_root_marker_valid_after": true,
+  "synthetic_root_snapshot": [
+    {
+      "relative_path": ".zd-tg01-owned",
+      "kind": "file",
+      "size": 32,
+      "sha256": "90860256954b90e2389260fc0736aea19180a9a7d0934570231cb18094265f8e"
+    },
+    {
+      "relative_path": "case-0339032cc0244d388fa3ab1ffd9ce225",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-0339032cc0244d388fa3ab1ffd9ce225/profile-29477950e9534165a46b3fdd86d38983",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-0339032cc0244d388fa3ab1ffd9ce225/profile-29477950e9534165a46b3fdd86d38983/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "34d0fe816db53f3a9425309e2b5d93bc1c20d1c9acc8fc19f953a5962ee8e017"
+    },
+    {
+      "relative_path": "case-0339032cc0244d388fa3ab1ffd9ce225/profile-74e85ea85be64986b3ca038f6b20f879",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-0339032cc0244d388fa3ab1ffd9ce225/profile-74e85ea85be64986b3ca038f6b20f879/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "9a01fa0649560d0177a81c79bd3455f6d16da035841f680b386558de7df4cf7e"
+    },
+    {
+      "relative_path": "case-03830627ce174ef49008e8c460fc3345",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-03830627ce174ef49008e8c460fc3345/profile-6cb4d8151fdf4332bd0c50a767c9ee2b",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-03830627ce174ef49008e8c460fc3345/profile-6cb4d8151fdf4332bd0c50a767c9ee2b/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "bc2b7359fb346775aa14c52c22257b4bdbc1b1a720f2a897ba04e84b6ea72761"
+    },
+    {
+      "relative_path": "case-03830627ce174ef49008e8c460fc3345/profile-7b66a423aa6041a3b0cb85910adc9be6",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-03830627ce174ef49008e8c460fc3345/profile-7b66a423aa6041a3b0cb85910adc9be6/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "2d79a55022b83c218185873e1210da8badd8562c80773045fef551bc991b5c88"
+    },
+    {
+      "relative_path": "case-064962a4401e4caf912219ff61e889d8",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-064962a4401e4caf912219ff61e889d8/profile-d7475206a07b46cba210fb02838db279",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-064962a4401e4caf912219ff61e889d8/profile-d7475206a07b46cba210fb02838db279/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "17ec10074a3707f99d510acc40b8476ee0011620e5e6390fe1c7ebb5f7c38c2d"
+    },
+    {
+      "relative_path": "case-0b8a2dba7510468ca2998ebab749ac8b",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-0b8a2dba7510468ca2998ebab749ac8b/negative-wal-frames",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-0b8a2dba7510468ca2998ebab749ac8b/negative-wal-frames/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "d2d93862fea070e2d2c2ea89478ddca21817025d3cdf1d59409f4f2273125ee6"
+    },
+    {
+      "relative_path": "case-171681d0219d41dfa86c93fe987ac21f",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-171681d0219d41dfa86c93fe987ac21f/profile-5b3031a485814294815c7520cefdaa4c",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-171681d0219d41dfa86c93fe987ac21f/profile-5b3031a485814294815c7520cefdaa4c/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "76050e298360375293a7ad2c82d2f0cb013d3ddccf10f3d5591684e5b35c832b"
+    },
+    {
+      "relative_path": "case-171681d0219d41dfa86c93fe987ac21f/profile-97e31b2bbf9241a5a70e00f70c9b822c",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-171681d0219d41dfa86c93fe987ac21f/profile-97e31b2bbf9241a5a70e00f70c9b822c/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "822fbcb87d601625722663a658595618580672672c0f5e396366c2dd721d261d"
+    },
+    {
+      "relative_path": "case-1e8759536e014083988133f2f33f4309",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-1e8759536e014083988133f2f33f4309/profile-ea8ea0d4cf3d4c778d912738bab9a5fc",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-1e8759536e014083988133f2f33f4309/profile-ea8ea0d4cf3d4c778d912738bab9a5fc/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "ac07891f734495e260263ef48412e94157145193d4385a6fcf559b750451c015"
+    },
+    {
+      "relative_path": "case-201ef73e387746e2a27545ae2df92721",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-201ef73e387746e2a27545ae2df92721/revoke-failure",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-201ef73e387746e2a27545ae2df92721/revoke-failure/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "01111c8f1ca102d655d8c85d3721eb05d9ed57365df39e10f7f21fd613afec76"
+    },
+    {
+      "relative_path": "case-24fbf2a9a49747b5a7b5a28aa8ecaa01",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-24fbf2a9a49747b5a7b5a28aa8ecaa01/profile-02c6f2db3a754a2f80906efd1e6762a9",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-24fbf2a9a49747b5a7b5a28aa8ecaa01/profile-02c6f2db3a754a2f80906efd1e6762a9/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "43b9ba4f104dd5aa8b2b5987adc531880218edf36e95b0802c90a749f473bffd"
+    },
+    {
+      "relative_path": "case-3964177429b5442cb970583a6702ae90",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-3964177429b5442cb970583a6702ae90/.tg01-fr08-unknown-boundary-hit",
+      "kind": "file",
+      "size": 72,
+      "sha256": "50377844e59f81bcd8d4a020f9be530a1717537a1e6a9858282f489156b7605f"
+    },
+    {
+      "relative_path": "case-3964177429b5442cb970583a6702ae90/profile-fr08-unknown",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-3964177429b5442cb970583a6702ae90/profile-fr08-unknown/tg01-6fea0009f43345e5912e33413b0e5e59",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-3964177429b5442cb970583a6702ae90/profile-fr08-unknown/tg01-6fea0009f43345e5912e33413b0e5e59/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "7d14af079e199b55c49b97ba8d6d45aced723762aeb8f51f870043ce601e3c26"
+    },
+    {
+      "relative_path": "case-3b56eb2873f040b9babd4a15559f4307",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-3b56eb2873f040b9babd4a15559f4307/profile-19a51be131e64f9db41941ff179a6fd4",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-3b56eb2873f040b9babd4a15559f4307/profile-19a51be131e64f9db41941ff179a6fd4/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "0cdea25bee9a63e3192132a167506d759e487884f39ef3c28274385d06b00c97"
+    },
+    {
+      "relative_path": "case-3e81a193a506438f9c9222ea10bf0886",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-3e81a193a506438f9c9222ea10bf0886/profile-d40f6e26717b43daae5cd5aeda5c13d6",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-3e81a193a506438f9c9222ea10bf0886/profile-d40f6e26717b43daae5cd5aeda5c13d6/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "dfd763cbc95b6d06b0f4ca21ecd083b3386a3dc4053c558100507285d93b501e"
+    },
+    {
+      "relative_path": "case-45c13f4fbab7401b89db12f2389a1118",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-45c13f4fbab7401b89db12f2389a1118/profile-d8767d81ee0642888570538fd7b3cc44",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-45c13f4fbab7401b89db12f2389a1118/profile-d8767d81ee0642888570538fd7b3cc44/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "d5692467bd2d819c9f3feaeace100dbc178461943b9bbec101869b54e3c1b117"
+    },
+    {
+      "relative_path": "case-56c8713a9f494f0ba9863f7e437fc9a1",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-56c8713a9f494f0ba9863f7e437fc9a1/profile-6361c1d2e6d7423a8271ae7b8b8a1ee1",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-56c8713a9f494f0ba9863f7e437fc9a1/profile-6361c1d2e6d7423a8271ae7b8b8a1ee1/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "44908d56f25dca6bf06e865faf163de81c9a7a13ddad77eb9090b6d2006dfb86"
+    },
+    {
+      "relative_path": "case-5a7c54e053524665af2ff393eea22de6",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-5a7c54e053524665af2ff393eea22de6/profile-2ed4a57dc9a6418daf7d9d4626670ea1",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-5a7c54e053524665af2ff393eea22de6/profile-2ed4a57dc9a6418daf7d9d4626670ea1/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "f5468c4ab982813dcd972c9b2ec24c558ab263c1ebe5d6658a010f3586b4546d"
+    },
+    {
+      "relative_path": "case-7179e741528b46bc85f5bea7d637d422",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-7179e741528b46bc85f5bea7d637d422/profile-28dfd4960755495b96a8b846c9393c51",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-7179e741528b46bc85f5bea7d637d422/profile-28dfd4960755495b96a8b846c9393c51/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "845f3a9f63d6008484d6092182c01d109f17f226872a6e5fdaa3c591ec362778"
+    },
+    {
+      "relative_path": "case-7363c14a49f444f89e7b64697f1c35c2",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-7363c14a49f444f89e7b64697f1c35c2/profile-37f504fa773448cc8c024019d61789c5",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-7363c14a49f444f89e7b64697f1c35c2/profile-37f504fa773448cc8c024019d61789c5/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "046db18a037fd5b2b1e700c1b034f119e8953f246c7394def0996d4a2fa4eebd"
+    },
+    {
+      "relative_path": "case-774e3f51be4b4c22afa37e4672848e72",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-774e3f51be4b4c22afa37e4672848e72/profile-2266301e1aec4fcab18e5e398afed107",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-774e3f51be4b4c22afa37e4672848e72/profile-2266301e1aec4fcab18e5e398afed107/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "57924956992a780fbfca4bb3ddc86aca65f53eb4519bcb622464e526f497ffa6"
+    },
+    {
+      "relative_path": "case-7a88f082f76a444a9e3c7fbd7634cc8d",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-7a88f082f76a444a9e3c7fbd7634cc8d/profile-939ca4b041a44129866693461c3135a3",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-7a88f082f76a444a9e3c7fbd7634cc8d/profile-939ca4b041a44129866693461c3135a3/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "496f81e74c24412665e76b1d5947a2fe09bd282bb15657c774b57f8cf1e25943"
+    },
+    {
+      "relative_path": "case-7bc2c4af42ab486fb0334a8571dbd535",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-7bc2c4af42ab486fb0334a8571dbd535/profile-20619576f3134f0296d45ed827d35086",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-7bc2c4af42ab486fb0334a8571dbd535/profile-20619576f3134f0296d45ed827d35086/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "cd4f8d8d71adbb7cbea18a692c8bd68a356d8e24013ef7ac7e2380618de4883c"
+    },
+    {
+      "relative_path": "case-7d2d502bc7d44ead91e8ae748f9e2ddd",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-7d2d502bc7d44ead91e8ae748f9e2ddd/profile-0fb5ce437ede41c29ee490c477442fa2",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-7d2d502bc7d44ead91e8ae748f9e2ddd/profile-0fb5ce437ede41c29ee490c477442fa2/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "df658b5bd9c84180f0150dae718c6cd28834a06cdbf71c6685ee2b25aea5e662"
+    },
+    {
+      "relative_path": "case-8303656e67e44fc3b622adfb4c190aaf",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-8303656e67e44fc3b622adfb4c190aaf/profile-21d2d321e2da4d9b90fa11d8decb846e",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-8303656e67e44fc3b622adfb4c190aaf/profile-21d2d321e2da4d9b90fa11d8decb846e/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "c21256e7a67f4df39d16824f0cb82effd3d402f8b19fafe6029347c4baeee851"
+    },
+    {
+      "relative_path": "case-846646c0dd864e7e9ec9ff8ba1fd12c6",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-846646c0dd864e7e9ec9ff8ba1fd12c6/profile-76b45b445b284a5fbc71347eb4583ca0",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-846646c0dd864e7e9ec9ff8ba1fd12c6/profile-76b45b445b284a5fbc71347eb4583ca0/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "e0e07a6abef2c77004d28e3c1e9be07c69a8cf92006285888dd6f7d3facbabfa"
+    },
+    {
+      "relative_path": "case-84c3f70e85e04a67bd26956dbc009596",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-84c3f70e85e04a67bd26956dbc009596/profile-e42cca38823b42d3a2d1d9cff109a714",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-84c3f70e85e04a67bd26956dbc009596/profile-e42cca38823b42d3a2d1d9cff109a714/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "fcaf9c45588eee7858dc951943bb6a983a74022fa9faee0a68fa98a3960af576"
+    },
+    {
+      "relative_path": "case-84c3f70e85e04a67bd26956dbc009596/profile-e975af9a72c4478d9cf396975c2dcccc",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-84c3f70e85e04a67bd26956dbc009596/profile-e975af9a72c4478d9cf396975c2dcccc/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "b18a27e88f1b8b4b3eaff2c677c7140d8f106c7ccb2bc3c9cb889520076fd083"
+    },
+    {
+      "relative_path": "case-85064969a5f04cf2b86357bf540dd359",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-85064969a5f04cf2b86357bf540dd359/profile-ba311f1c43bd44109bc0a7f58fd1d7f9",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-85064969a5f04cf2b86357bf540dd359/profile-ba311f1c43bd44109bc0a7f58fd1d7f9/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "721ab933be536872695992b51aa5edc2754bd087ed9f7dfa8947666633f6e2e1"
+    },
+    {
+      "relative_path": "case-872f23022a1342828b7690150364eb18",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-872f23022a1342828b7690150364eb18/profile-f8a3eb87bb1c4b72a60255b0e0229153",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-872f23022a1342828b7690150364eb18/profile-f8a3eb87bb1c4b72a60255b0e0229153/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "34ec9f07541a6ad407f826ced6513addfdd06fadd1d9dd1b3e850c5872592047"
+    },
+    {
+      "relative_path": "case-8c8b2bc99eaf4f97b8430daeaf9b0a95",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-8c8b2bc99eaf4f97b8430daeaf9b0a95/corrupt-sidecar",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-8c8b2bc99eaf4f97b8430daeaf9b0a95/corrupt-sidecar/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 29,
+      "sha256": "dfe798bc2d2bdfcf81abd7456f83f1c55db4b264866a31d9acd875064dabb14d"
+    },
+    {
+      "relative_path": "case-8d8d43dc43004af3a1af839570d36ef4",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-8d8d43dc43004af3a1af839570d36ef4/profile-b0c121ed9cb24c05af82fb641a2be86a",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-8d8d43dc43004af3a1af839570d36ef4/profile-b0c121ed9cb24c05af82fb641a2be86a/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "47cafb9606f6d8956a417269d56a036afa90ac80767b35dca17f684bf536e8c8"
+    },
+    {
+      "relative_path": "case-8d8d43dc43004af3a1af839570d36ef4/profile-f09a10cba0fa43468b283332b8d765d9",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-8d8d43dc43004af3a1af839570d36ef4/profile-f09a10cba0fa43468b283332b8d765d9/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "95c99e6a55084500096e0dcb72e942ab6158205c73ea0e0b05c4a39e2bfadeb6"
+    },
+    {
+      "relative_path": "case-967420c1ae074a0682803d4d49454a95",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-967420c1ae074a0682803d4d49454a95/profile-ae29c81b3cd84b4ebce9932933598933",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-967420c1ae074a0682803d4d49454a95/profile-ae29c81b3cd84b4ebce9932933598933/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "e4ad63d685a28e12ec64a3c54641a2092c53a80a1f43ca970d96ba7b21dff514"
+    },
+    {
+      "relative_path": "case-9b62735059724eb7853cd1ff52d0214d",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-9b62735059724eb7853cd1ff52d0214d/profile-d1750bf7ce444c35b3a5ddcf29a303b8",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-9b62735059724eb7853cd1ff52d0214d/profile-d1750bf7ce444c35b3a5ddcf29a303b8/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "01b863961cfa1a013198ba98598b9fd50954282461ff316b7257a7048c2cf291"
+    },
+    {
+      "relative_path": "case-9fdf13ac0a7c4077bf7c6dca2ad5b738",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-9fdf13ac0a7c4077bf7c6dca2ad5b738/profile-2ef211d5a5c74cccb5a595b92e570d2d",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-9fdf13ac0a7c4077bf7c6dca2ad5b738/profile-2ef211d5a5c74cccb5a595b92e570d2d/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "6072defc3e21524e2eb90cf9e0302cc18278a8f76a75fee62d33644937d3c166"
+    },
+    {
+      "relative_path": "case-9fdf13ac0a7c4077bf7c6dca2ad5b738/profile-ed8635a692414a1f884f6fd468a167e6",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-9fdf13ac0a7c4077bf7c6dca2ad5b738/profile-ed8635a692414a1f884f6fd468a167e6/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "1241f069607713cf13539cad8b22f84019723772297c57ecc64295fef0404620"
+    },
+    {
+      "relative_path": "case-ad91d8c61745463a965894959ae2dfcb",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-ad91d8c61745463a965894959ae2dfcb/profile-316bc0f8581f46f2af1a078f204a949d",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-ad91d8c61745463a965894959ae2dfcb/profile-316bc0f8581f46f2af1a078f204a949d/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "17c11300f2a512d9d62ada74a79fc62ab69536c0b88762fbee15f615dbbc88c9"
+    },
+    {
+      "relative_path": "case-b5621de79ada41848b69c37be5764414",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-b5621de79ada41848b69c37be5764414/profile-f9865c0bde8a4a58af50975ca5ff63f5",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-b5621de79ada41848b69c37be5764414/profile-f9865c0bde8a4a58af50975ca5ff63f5/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "22507051cc2d9f6106ac0b69e1c5ba35ffc31182a9cd30b706cc4e2df4192288"
+    },
+    {
+      "relative_path": "case-ba1f10c0caa44e78899831fc11615fd7",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-ba1f10c0caa44e78899831fc11615fd7/profile-40f2cb21e37c45d0bf50aea895827797",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-ba1f10c0caa44e78899831fc11615fd7/profile-40f2cb21e37c45d0bf50aea895827797/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "7b4860e871deea93fdb6bfec15e151fe14a6346c91272b586f3d30f1a85901a7"
+    },
+    {
+      "relative_path": "case-cdb87b87496b4ff2a6f801eaa10822a6",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-cdb87b87496b4ff2a6f801eaa10822a6/profile-76a7e0be9c9149709082ca70d6b84665",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-cdb87b87496b4ff2a6f801eaa10822a6/profile-76a7e0be9c9149709082ca70d6b84665/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "e131130760d1b8374db81e25baa3fb0ffbaf567590722de1c2e48b792e4d8c8b"
+    },
+    {
+      "relative_path": "case-d060ed689127406981693f16cecc24e5",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-d060ed689127406981693f16cecc24e5/profile-7d9f0c8162034323a8edaba1c15a5381",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-d060ed689127406981693f16cecc24e5/profile-7d9f0c8162034323a8edaba1c15a5381/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "f26968fa02ca92693531ef01cca01d493a8f15b7c049a18b2889159aa7b230df"
+    },
+    {
+      "relative_path": "case-d94fa37ce6bc4b9996a13a5e3582678e",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-d94fa37ce6bc4b9996a13a5e3582678e/profile-ca4af74254dd462aaaae745f02b6a029",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-d94fa37ce6bc4b9996a13a5e3582678e/profile-ca4af74254dd462aaaae745f02b6a029/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "f80418842c7a5531cfe1c5c97293c8265edd005af91890f4df29c11e52b8013f"
+    },
+    {
+      "relative_path": "case-d9dab35b9924473582114c1983cbfab2",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-d9dab35b9924473582114c1983cbfab2/profile-a003b3c25e1242ae90c5afe1da92e284",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-d9dab35b9924473582114c1983cbfab2/profile-a003b3c25e1242ae90c5afe1da92e284/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "48e0b228399ef0c3df34504654ad2ec1e97edf1241cb618bd07680faaa52ca11"
+    },
+    {
+      "relative_path": "case-dd1dbdabfe674cac889880bfe42685a0",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-de9ada5ed6ce4678afd3b5d5b7ba1191",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-de9ada5ed6ce4678afd3b5d5b7ba1191/profile-f7f97414d4014e83b60fa647d4cb2dbd",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-de9ada5ed6ce4678afd3b5d5b7ba1191/profile-f7f97414d4014e83b60fa647d4cb2dbd/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "e5f87844be8910e687db434a0436f60bd5be3453762acb26239680e58a994a1c"
+    },
+    {
+      "relative_path": "case-e1ba706c72a145fbb0df91f8503ae2f3",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-e1ba706c72a145fbb0df91f8503ae2f3/profile-d6ef6ecddcb0403093050c03366da74e",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-e1ba706c72a145fbb0df91f8503ae2f3/profile-d6ef6ecddcb0403093050c03366da74e/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "6a84829407a93bc5e8a8a6e0a9cd3a4e19398d1f024696fd0471eea956fe9465"
+    },
+    {
+      "relative_path": "case-e332c8944fe94b01b00e0cbe347e7f0a",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-e332c8944fe94b01b00e0cbe347e7f0a/profile-48a4d79ae6f5416689c8ed2de02bef49",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-e332c8944fe94b01b00e0cbe347e7f0a/profile-48a4d79ae6f5416689c8ed2de02bef49/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "12c64dc655f6e2179258c94d37a08848ee831ad43c2386c8e20c386f32cc25a3"
+    },
+    {
+      "relative_path": "case-e5cd0ebdffd0412cba41d11fcddd21f9",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-e5cd0ebdffd0412cba41d11fcddd21f9/profile-003c0157c445430392866877332b57a1",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-e5cd0ebdffd0412cba41d11fcddd21f9/profile-003c0157c445430392866877332b57a1/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "010eba5e0d906473e3f276ca13cd09acbdcc9ea6fffd096bbd5cbd303de2b28d"
+    },
+    {
+      "relative_path": "case-e5cd0ebdffd0412cba41d11fcddd21f9/profile-37eb3610c1084badafc624800875a370",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-e5cd0ebdffd0412cba41d11fcddd21f9/profile-37eb3610c1084badafc624800875a370/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "a8bfcc78f0fba577154ba7ce88250ae65829d532f342ded937f53daa4a01fb7a"
+    },
+    {
+      "relative_path": "case-e73a76c6ee214e22891e8e70ab828b18",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-e73a76c6ee214e22891e8e70ab828b18/profile-3e254b0556e048fda90286d2f05715f5",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-e73a76c6ee214e22891e8e70ab828b18/profile-3e254b0556e048fda90286d2f05715f5/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "70d97a4bac0e46643a9d40ed156b50df9bab19e4cf4264dbb2ef01f6a107425f"
+    },
+    {
+      "relative_path": "case-e73a76c6ee214e22891e8e70ab828b18/profile-704759b7ad864775be36f25523f8ed78",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-e73a76c6ee214e22891e8e70ab828b18/profile-704759b7ad864775be36f25523f8ed78/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "995148660898cd9a459f876633a2204f7994ee6d52fa9351dfe405c2bfda4a62"
+    },
+    {
+      "relative_path": "case-ecdcb6d44883443fa4d69d664747be1d",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-ecdcb6d44883443fa4d69d664747be1d/.tg01-fr01-claim-boundary-hit",
+      "kind": "file",
+      "size": 56,
+      "sha256": "096a7385bcccd0701fb4323def6aead15b08157086adc460ec177dc60469a46f"
+    },
+    {
+      "relative_path": "case-ecdcb6d44883443fa4d69d664747be1d/profile-fr01-claim",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-ecdcb6d44883443fa4d69d664747be1d/profile-fr01-claim/tg01-415c43b387364516b795e62010361f8b",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-ecdcb6d44883443fa4d69d664747be1d/profile-fr01-claim/tg01-415c43b387364516b795e62010361f8b/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "40b96c1e522ec3d589316a0903de9dabfc227ea52447a8fbe88098d4eb94b7f8"
+    },
+    {
+      "relative_path": "case-f0a6e7ddf0b4466ab5ac8f1de1a390bd",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-f0a6e7ddf0b4466ab5ac8f1de1a390bd/profile",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-f2f1c286f0b946b991cec3bb5a073b6e",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-f2f1c286f0b946b991cec3bb5a073b6e/profile-7e43ec2ad1444bd69e51f82aa1c4b0e4",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-f2f1c286f0b946b991cec3bb5a073b6e/profile-7e43ec2ad1444bd69e51f82aa1c4b0e4/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "6718c129c1b7c7fd3cfb92d06e7499f87cc6ae691ac505c76864b7a0259504a4"
+    },
+    {
+      "relative_path": "case-f38bbe27471f45388edd4aa98903ece5",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-f38bbe27471f45388edd4aa98903ece5/other-profile",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-f38bbe27471f45388edd4aa98903ece5/other-profile/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "90ce895d695d9701b7bb0f25c3fef9790cd3edd77c97972b57e9665d9cc35fbb"
+    },
+    {
+      "relative_path": "case-f38bbe27471f45388edd4aa98903ece5/profile-a65f236828b44816bac08aa1d23a0b90",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-f38bbe27471f45388edd4aa98903ece5/profile-a65f236828b44816bac08aa1d23a0b90/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "07973f03c38398c083a24c95a61941bfba1634671fa2c6e8e7f57c1442f15cff"
+    },
+    {
+      "relative_path": "case-f4244febe49b4d65b128a4dc701371c4",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-f4244febe49b4d65b128a4dc701371c4/profile-053aaa1befc34c97b778d43cebb9adce",
+      "kind": "directory",
+      "size": 0
+    },
+    {
+      "relative_path": "case-f4244febe49b4d65b128a4dc701371c4/profile-053aaa1befc34c97b778d43cebb9adce/file_organize_v1.sqlite3",
+      "kind": "file",
+      "size": 106496,
+      "sha256": "86a1a196479c5dd57cbf67a32d2d89494f0f62f413bd4108db16927ee1fd188d"
+    }
+  ],
+  "evidence_directory": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\runs\\20261213T082918Z-6e5554b2",
+  "scopes": "candidate-only; not in approved_nodes.json/test_scopes.json",
+  "collection_exit_code": 0,
+  "collected_node_count": 76,
+  "node_outcome_records": 228,
+  "scorer_status": "FAIL",
+  "test_exit_code": 1,
+  "pin_sync_performed": false
+}

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-import subprocess
 import sys
 import uuid
 
@@ -18,7 +17,6 @@ EXPECTED_PYTHON = Path(r"D:\codex\skill-core01-validation01-env01\venv\Scripts\p
 APP_ROOT = PRODUCT_REPO / "v2" / "app"
 CANDIDATE_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = CANDIDATE_ROOT.parent
-_IDENTITY_VALIDATED = False
 if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 if str(CANDIDATE_ROOT) not in sys.path:
@@ -47,43 +45,32 @@ def _assert_no_reparse_chain(path: Path, stop: Path) -> None:
 
 
 def validate_runtime_guard() -> Path:
-    global _IDENTITY_VALIDATED
     if sys.executable.casefold() != str(EXPECTED_PYTHON).casefold():
         raise RuntimeError("candidate requires the approved Python/PySide6 validation venv")
     if not PRODUCT_REPO.is_dir():
         raise RuntimeError("product repository path is missing")
-    if _inside(CANDIDATE_ROOT, PRODUCT_REPO) or _inside(PRODUCT_REPO, CANDIDATE_ROOT):
-        raise RuntimeError("candidate and product repository must remain separate")
-    if not _IDENTITY_VALIDATED:
-        checks = {
-            "HEAD": EXPECTED_COMMIT,
-            "HEAD^{tree}": EXPECTED_TREE,
-            "HEAD^": EXPECTED_PARENT,
-            "HEAD:v2/app": EXPECTED_APP_TREE,
-        }
-        for revision, expected in checks.items():
-            value = subprocess.run(
-                ["git", "-C", str(PRODUCT_REPO), "rev-parse", revision], check=True,
-                capture_output=True, text=True, encoding="utf-8"
-            ).stdout.strip()
-            if value != expected:
-                raise RuntimeError(f"product identity mismatch for {revision}: {value}")
-        status = subprocess.run(
-            ["git", "-C", str(PRODUCT_REPO), "status", "--porcelain=v1"], check=True,
-            capture_output=True, text=True, encoding="utf-8"
-        ).stdout
-        if status.strip():
-            raise RuntimeError("product worktree is not clean")
-        _IDENTITY_VALIDATED = True
+    if not APP_ROOT.is_dir():
+        raise RuntimeError("product application source path is missing")
+    # Git identity is checked by the external runner before pytest starts.
+    # Keeping repository inspection out of conftest makes this fixture safe
+    # to relocate under v2/app/tests after a separately approved migration.
+    if _inside(CANDIDATE_ROOT, PRODUCT_REPO):
+        if not _inside(CANDIDATE_ROOT, APP_ROOT):
+            raise RuntimeError("in-product candidate fixtures must stay under v2/app")
+    elif _inside(PRODUCT_REPO, CANDIDATE_ROOT):
+        raise RuntimeError("candidate root cannot contain the product repository")
     root_text = os.environ.get("ZD_FO_TEST_ROOT", "")
     marker_text = os.environ.get("ZD_FO_TEST_MARKER", "")
-    if not root_text or not marker_text:
+    evidence_text = os.environ.get("ZD_FO_EVIDENCE_ROOT", "")
+    if not root_text or not marker_text or not evidence_text:
         raise RuntimeError("test-owned synthetic root marker is missing")
     root = Path(root_text).absolute()
-    evidence_root = (PACKAGE_ROOT / "evidence" / "runs").resolve()
-    if not _inside(root, evidence_root) or root == evidence_root or not root.is_dir():
+    evidence_root = Path(evidence_text).absolute()
+    if root.parent != evidence_root or not root.is_dir():
         raise RuntimeError("test root must be a unique child of the external candidate evidence run")
-    _assert_no_reparse_chain(root, PACKAGE_ROOT)
+    if _inside(evidence_root, PRODUCT_REPO):
+        raise RuntimeError("synthetic evidence root must remain outside the product repository")
+    _assert_no_reparse_chain(root, evidence_root)
     marker = root / ".zd-tg01-owned"
     marker_info = marker.lstat() if marker.exists() else None
     if (marker_info is None or marker.is_symlink()
@@ -154,6 +141,41 @@ def services(test_root, make_store, grant_factory):
     destination = permissions.grant_directory(
         grant_factory("destination", volume="0000000000000002"), permissions.DESTINATION,
         recursive_scope=False, user_confirmed=True
+    )
+    return store, permissions, source, destination
+
+
+@pytest.fixture
+def same_root_services(test_root, make_store, grant_factory):
+    """Two independent role grants to one synthetic NTFS identity."""
+    from domain.file_organization_permissions import FileOrganizationPermissions
+    store = make_store(test_root)
+    permissions = FileOrganizationPermissions(store)
+    permissions.set_skill_enabled(True, user_confirmed=True)
+    proof = grant_factory("same-root")
+    source = permissions.grant_directory(
+        proof, permissions.SOURCE, recursive_scope=True, user_confirmed=True
+    )
+    destination = permissions.grant_directory(
+        proof, permissions.DESTINATION, recursive_scope=True, user_confirmed=True
+    )
+    return store, permissions, source, destination
+
+
+@pytest.fixture
+def recovery_services(test_root, make_store, grant_factory):
+    """Two independent synthetic roots with recursive scopes for observer contracts."""
+    from domain.file_organization_permissions import FileOrganizationPermissions
+    store = make_store(test_root)
+    permissions = FileOrganizationPermissions(store)
+    permissions.set_skill_enabled(True, user_confirmed=True)
+    source = permissions.grant_directory(
+        grant_factory("recovery-source"), permissions.SOURCE,
+        recursive_scope=True, user_confirmed=True,
+    )
+    destination = permissions.grant_directory(
+        grant_factory("recovery-destination", volume="0000000000000002"),
+        permissions.DESTINATION, recursive_scope=True, user_confirmed=True,
     )
     return store, permissions, source, destination
 

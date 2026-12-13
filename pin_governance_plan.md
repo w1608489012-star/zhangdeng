@@ -1,23 +1,28 @@
-# 正式测试与Pin治理后续计划（仅建议）
+# 正式测试与 Pin 治理后续计划（提案）
 
-## 当前锁定事实
+## 只读核验基线
 
-只读复算得到：29 approved scopes / 380 nodes；5 static_only / 1,002 nodes仍锁定；25个已批准范围中有Pin差异，231条差异引用，61个唯一源码文件。`runner_sha256_canonical`仍为`17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534`。另有11个外部`@v09`源码pin来源未验证。详见`evidence/pin-ledger-readonly.json`。
+基于产品提交 `bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8`，canonical runner SHA 依 `canonical_runner_hash()` 复算：
 
-本轮不修改`test_scopes.json`、`approved_nodes.json`、`test_runner.py`、安全插件、正式测试或任何pin锚点；不执行EE01或static_only。
+- 29 approved scopes / 380 nodes；
+- 25个范围 / 328节点存在源码 Pin 差异；
+- 61个唯一源码文件 / 231条实际失配引用；
+- 5个 `static_only` / 1,002节点保持锁定；
+- 11条 `@v09` 外部源码 Pin 来源未验证；
+- canonical runner SHA-256 为 `17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534`。
 
-## 申请顺序
+具体差集保存在 `evidence/pin-ledger-readonly-final.json`。失配范围、失配引用、唯一文件分别计数，不能把重复引用误算成文件数。
 
-1. Google独立审查候选测试的断言真实性、模块追溯、并发语义、恢复边界及隔离夹具；将所有反馈作为新候选，不覆盖本轮日志。
-2. 由总控批准最终测试文件路径/范围名/node IDs。把候选移入正式测试目录后重新收集，逐节点审查身份，不沿用外部包的node IDs。
-3. 对建议的`file_organization_contract01`（31节点）与`file_organization_test_harness01`（18节点）分别评估是否应纳入正式EE01；不应把测试工具自身的评分器覆盖混为产品行为节点。必要时仅保留第一个产品契约范围，把评分器/矩阵校验留作测试工程自检。
-4. 原生Windows用例必须先冻结独立脚本及精确环境要求；SEC-04/06/07/08等未取得可验证原生证据时保持未批准/ENV-BLOCKED，不能被便携测试节点抵消。
-5. 获准后，修改范围须包含严格需要的正式scope catalog、approved node inventory与runner命名白名单/锚点治理；每项差异先复算源hash，并依canonical runner合同更新catalog锚点，保证canonical hash语义和static-only锁不变。
-6. 总控精确Pin准入后，按EE01正式verify再run；任何FAIL/ERROR保留原始日志并停止晋级。不得机械替换哈希、删除断言或放宽安全条件。
-7. 完成新增合同后再按受影响依赖执行关联回归；29范围380节点完整回归与Windows原生验收由后续单独裁决授权。
+## 建议的治理顺序
 
-## 预计源码依赖
+1. Google 独立审查当前76个便携节点、16个原生候选节点、14项安全合同、11项故障边界、8项恢复观察与安全边界。
+2. 总控核准候选测试应进入产品仓的文件、scope、节点、依赖及测试工具命令白名单。候选搬迁后重新收集 exact node IDs；不得复用包内 node IDs。
+3. 将55个产品合同/恢复节点作为 `file_organization_contract01` 候选审查；21个 scorer/traceability 工程自检节点应单独判断是否留在独立测试工程而不进入 EE01。
+4. 原生16节点独立审查后再申请 `file_organization_native_windows01`。先在非提升、非 AppContainer、固定 NTFS 环境核验；跨卷必须有第二本地 NTFS 卷。
+5. 只在明确 Pin 准入后更新 approved catalog、approved node inventory、必要的 runner allowlist/canonical catalog anchor 和安全插件精确源码身份；每一项均需单独验证差分，保持 static_only 不变。
+6. 正式准入后依 EE01 先 verify 再 run；任何 FAIL/ERROR 原样留证并停止晋级。
+7. 对受影响范围完成定向关联回归后，另行申请总控是否进入29范围380节点回归及最终 Windows 原生验收。
 
-新产品范围至少显式钉定六个执行层模块：`file_organization_bridge.py`、`file_organization_executor.py`、`file_organization_permissions.py`、`file_organization_plan.py`、`file_organization_store.py`、`file_organization_windows.py`。候选基础设施还包括`conftest.py`、候选测试文件及必要的测试合同/工具文件。每个文件的最终路径和SHA须在批准的正式候选上重新计算。
+## 当前禁止事项
 
-当前范围的六模块正式Pin消费均为0；这不表示文件行覆盖率为0%，也不应通过Pin机械同步解决。新范围只能在独立审查后添加，不覆盖历史失配账本。
+本提案不代表授权。当前不改 `test_scopes.json`、`approved_nodes.json`、`test_runner.py`、安全插件、正式测试、Pin 或产品源码；不运行正式 pytest、EE01 或 static_only，不开放正式文件执行入口。

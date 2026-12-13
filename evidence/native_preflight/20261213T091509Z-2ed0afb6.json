@@ -1,0 +1,58 @@
+{
+  "python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "python_version": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "windows_version": "10.0.26300",
+  "architecture": "AMD64",
+  "token": {
+    "queryable": true,
+    "elevated": false,
+    "is_app_container": true
+  },
+  "primary_volume": {
+    "queryable": true,
+    "drive": "D:",
+    "drive_type": 3,
+    "filesystem": "NTFS",
+    "serial_32_hex": "4ede27a9",
+    "winerror": null
+  },
+  "cross_volume": null,
+  "product_identity": {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
+  },
+  "product_worktree_clean": true,
+  "native_test_file_sha256": "035791c12b49c891e17b078730ae1f2e91b8f165b44268cbd0777943c12f31d5",
+  "native_candidate_source_sha256": {
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py": "035791c12b49c891e17b078730ae1f2e91b8f165b44268cbd0777943c12f31d5",
+    "candidate/native_tests/native_support.py": "8930d30d5be8c2037d9c5df943dbcfaa74967ba32b13403c4d0dacee6ec34ffb",
+    "candidate/helpers/file_org_native_crash_child.py": "d8fae42b78ed36b46b3a4d0f26ef478571c3f7366dd1c762598e50a477fbf153"
+  },
+  "native_enabled_switch": false,
+  "status": "COLLECTED_NOT_RUN",
+  "collect_exit_code": 0,
+  "collected_node_count": 16,
+  "collected_node_ids": [
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_volume_move_identity_hash_and_no_overwrite",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_parent_move_is_rejected_without_side_effect",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_temp_cleanup_is_identity_bound_and_confirmed",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_copy_2800000_bytes_retains_source",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_cancel_after_first_chunk_cleans_only_owned_temp",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_injected_write_failure_cleans_only_unpublished_temp",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]"
+  ],
+  "collection_directory": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\native_collection\\20261213T091508Z-d0277f17",
+  "test_bodies_run": false
+}

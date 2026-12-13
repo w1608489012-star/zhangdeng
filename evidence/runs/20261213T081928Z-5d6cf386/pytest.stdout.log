@@ -1,0 +1,664 @@
+.............F........FF....F.F.F....F.FFFF............................. [ 94%]
+..F.                                                                     [100%]
+================================== FAILURES ===================================
+__________ test_run_scorer_requires_exact_nodes_and_real_pass_phases __________
+
+    def test_run_scorer_requires_exact_nodes_and_real_pass_phases():
+        nodes = ["candidate/test_a.py::test_a", "candidate/test_b.py::test_b"]
+        reports = [
+            {"nodeid": node, "when": phase, "outcome": outcome}
+            for node in nodes
+            for phase, outcome in (("setup", "passed"), ("call", "passed"), ("teardown", "passed"))
+        ]
+        assert classify_run(nodes, reports, 0) == "PASS"
+>       assert classify_run(nodes, reports[:-1], 0) == "ERROR"
+E       AssertionError: assert 'PASS' == 'ERROR'
+E         - ERROR
+E         + PASS
+
+candidate\tests\test_candidate_scorer_guard.py:107: AssertionError
+_ test_real_product_recovery_observer_classifies_synthetic_facts[source_and_target-observed_source_and_target] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BA19D90>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='a64c9ca9c5a4452a8cd430b75d98a85c', revision=1, recursive_scope=True))
+same_root_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BA1A390>, <domain.file_organization_permis...olume_serial_hex='0000000000000001', file_id_hex='4b81586ad8014bd19a5e3015cf0fb015', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA03BA0>
+case = 'source_and_target', expected = 'observed_source_and_target'
+
+    @pytest.mark.parametrize(
+        "case,expected",
+        [
+            ("no_effect", "observed_no_effect"),
+            ("source_and_target", "observed_source_and_target"),
+            ("target_only", "observed_target_only"),
+            ("temp_only", "observed_temp_only"),
+            ("identity_changed", "identity_changed"),
+            ("access_denied", "access_denied"),
+            ("unreadable", "unreadable"),
+            ("ambiguous", "ambiguous"),
+        ],
+    )
+    def test_real_product_recovery_observer_classifies_synthetic_facts(
+        recovery_services, same_root_services, seed_plan_factory, seed_item_factory, case, expected
+    ):
+        service_set = same_root_services if case in {"target_only", "ambiguous"} else recovery_services
+        store, permissions, source, destination = service_set
+        plan_id, _item_id, executor, fs = _recovery_case(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory, case
+        )
+        result = executor.inspect_incomplete_readonly(plan_id)
+        assert len(result) == 1
+>       assert result[0]["outcome"] == expected
+E       AssertionError: assert 'ambiguous' == 'observed_source_and_target'
+E         - observed_source_and_target
+E         + ambiguous
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:298: AssertionError
+_ test_real_product_recovery_observer_classifies_synthetic_facts[target_only-observed_target_only] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BA1A0F0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='fbb838f008a04a45bcc71ee08d0fcb94', revision=1, recursive_scope=True))
+same_root_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BA1BD10>, <domain.file_organization_permis...olume_serial_hex='0000000000000001', file_id_hex='1620d2f6c2be4aaea87b05e831cd7fd3', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA80540>
+case = 'target_only', expected = 'observed_target_only'
+
+    @pytest.mark.parametrize(
+        "case,expected",
+        [
+            ("no_effect", "observed_no_effect"),
+            ("source_and_target", "observed_source_and_target"),
+            ("target_only", "observed_target_only"),
+            ("temp_only", "observed_temp_only"),
+            ("identity_changed", "identity_changed"),
+            ("access_denied", "access_denied"),
+            ("unreadable", "unreadable"),
+            ("ambiguous", "ambiguous"),
+        ],
+    )
+    def test_real_product_recovery_observer_classifies_synthetic_facts(
+        recovery_services, same_root_services, seed_plan_factory, seed_item_factory, case, expected
+    ):
+        service_set = same_root_services if case in {"target_only", "ambiguous"} else recovery_services
+        store, permissions, source, destination = service_set
+>       plan_id, _item_id, executor, fs = _recovery_case(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory, case
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:293: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store = <domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BA1BD10>
+permissions = <domain.file_organization_permissions.FileOrganizationPermissions object at 0x000002CD0BA1BC50>
+source = GrantSnapshot(grant_id='b87a8364-286a-468e-82b1-8bce5ca6edc3', profile_id='synthetic-profile', permission_id='filesyst...volume_serial_hex='0000000000000001', file_id_hex='1620d2f6c2be4aaea87b05e831cd7fd3', revision=1, recursive_scope=True)
+destination = GrantSnapshot(grant_id='373a18b3-fe80-41c8-9a82-5a08a04a5783', profile_id='synthetic-profile', permission_id='filesyst...volume_serial_hex='0000000000000001', file_id_hex='1620d2f6c2be4aaea87b05e831cd7fd3', revision=1, recursive_scope=True)
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA80540>
+case = 'target_only'
+
+    def _recovery_case(store, permissions, source, destination,
+                       seed_plan_factory, seed_item_factory, case):
+        plan_id = seed_plan_factory(store, source, destination, "unknown")
+        item_id = seed_item_factory(store, plan_id, source, destination, state="unknown")
+        row = store.query("SELECT * FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
+        source_file = FileIdentity(str(row["source_file_volume_hex"]), str(row["source_file_id_hex"]))
+        changed_source = FileIdentity(source_file.volume_serial_hex, "e" * 32)
+        folder_id = FileIdentity(destination.volume_serial_hex, "c" * 32)
+        source_entry = _entry("source.txt", source_file)
+        source_entries = (source_entry,)
+        category_entries = ()
+        destination_entries = ()
+        file_data = {}
+        updates = {"operation_started_at_utc": _stamp()}
+    
+        if case == "no_effect":
+            source_entries = (source_entry,)
+        elif case == "source_and_target":
+            payload = b"synthetic cross-volume verified copy"
+            target_id = FileIdentity(destination.volume_serial_hex, "d" * 32)
+            source_entries = (source_entry,)
+            category_entries = (_entry("Sorted", folder_id, directory=True),)
+            destination_entries = (_entry("source.txt", target_id),)
+            file_data[source_file.file_id_hex] = payload
+            file_data[target_id.file_id_hex] = payload
+            updates.update(
+                operation_mode="cross_volume_copy_keep_source",
+                source_size_bytes=len(payload),
+                source_sha256=hashlib.sha256(payload).hexdigest(),
+                destination_file_identity_json=_identity_json(target_id),
+                side_effect_code="cross_volume_copy_published_source_retained",
+            )
+        elif case == "target_only":
+            source_entries = ()
+            category_entries = (_entry("Sorted", folder_id, directory=True),)
+            destination_entries = (_entry("source.txt", source_file),)
+            updates.update(
+                operation_mode="same_volume_move",
+                destination_parent_volume_hex=folder_id.volume_serial_hex,
+                destination_parent_file_id_hex=folder_id.file_id_hex,
+                created_directory_identity_json=_identity_json(folder_id),
+                side_effect_code="same_volume_move_published",
+            )
+            # A same-root fixture is required so both root identity snapshots match.
+            if source != destination:
+>               raise AssertionError("target_only case requires same_root_services")
+E               AssertionError: target_only case requires same_root_services
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:207: AssertionError
+_ test_real_product_recovery_observer_classifies_synthetic_facts[ambiguous-ambiguous] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BABE120>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='a135f1d2b8d4452bb36ab9340d76e6e7', revision=1, recursive_scope=True))
+same_root_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BABDC40>, <domain.file_organization_permis...olume_serial_hex='0000000000000001', file_id_hex='88fdfbdcb3744d85b47d549bbae01e56', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA809A0>
+case = 'ambiguous', expected = 'ambiguous'
+
+    @pytest.mark.parametrize(
+        "case,expected",
+        [
+            ("no_effect", "observed_no_effect"),
+            ("source_and_target", "observed_source_and_target"),
+            ("target_only", "observed_target_only"),
+            ("temp_only", "observed_temp_only"),
+            ("identity_changed", "identity_changed"),
+            ("access_denied", "access_denied"),
+            ("unreadable", "unreadable"),
+            ("ambiguous", "ambiguous"),
+        ],
+    )
+    def test_real_product_recovery_observer_classifies_synthetic_facts(
+        recovery_services, same_root_services, seed_plan_factory, seed_item_factory, case, expected
+    ):
+        service_set = same_root_services if case in {"target_only", "ambiguous"} else recovery_services
+        store, permissions, source, destination = service_set
+>       plan_id, _item_id, executor, fs = _recovery_case(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory, case
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:293: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store = <domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BABDC40>
+permissions = <domain.file_organization_permissions.FileOrganizationPermissions object at 0x000002CD0BABD7F0>
+source = GrantSnapshot(grant_id='6e6e0cf4-af5f-4d24-ae4a-e656585f1075', profile_id='synthetic-profile', permission_id='filesyst...volume_serial_hex='0000000000000001', file_id_hex='88fdfbdcb3744d85b47d549bbae01e56', revision=1, recursive_scope=True)
+destination = GrantSnapshot(grant_id='11f1ff97-4606-4f85-b5fe-5cee982b9b91', profile_id='synthetic-profile', permission_id='filesyst...volume_serial_hex='0000000000000001', file_id_hex='88fdfbdcb3744d85b47d549bbae01e56', revision=1, recursive_scope=True)
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA809A0>
+case = 'ambiguous'
+
+    def _recovery_case(store, permissions, source, destination,
+                       seed_plan_factory, seed_item_factory, case):
+        plan_id = seed_plan_factory(store, source, destination, "unknown")
+        item_id = seed_item_factory(store, plan_id, source, destination, state="unknown")
+        row = store.query("SELECT * FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
+        source_file = FileIdentity(str(row["source_file_volume_hex"]), str(row["source_file_id_hex"]))
+        changed_source = FileIdentity(source_file.volume_serial_hex, "e" * 32)
+        folder_id = FileIdentity(destination.volume_serial_hex, "c" * 32)
+        source_entry = _entry("source.txt", source_file)
+        source_entries = (source_entry,)
+        category_entries = ()
+        destination_entries = ()
+        file_data = {}
+        updates = {"operation_started_at_utc": _stamp()}
+    
+        if case == "no_effect":
+            source_entries = (source_entry,)
+        elif case == "source_and_target":
+            payload = b"synthetic cross-volume verified copy"
+            target_id = FileIdentity(destination.volume_serial_hex, "d" * 32)
+            source_entries = (source_entry,)
+            category_entries = (_entry("Sorted", folder_id, directory=True),)
+            destination_entries = (_entry("source.txt", target_id),)
+            file_data[source_file.file_id_hex] = payload
+            file_data[target_id.file_id_hex] = payload
+            updates.update(
+                operation_mode="cross_volume_copy_keep_source",
+                source_size_bytes=len(payload),
+                source_sha256=hashlib.sha256(payload).hexdigest(),
+                destination_file_identity_json=_identity_json(target_id),
+                side_effect_code="cross_volume_copy_published_source_retained",
+            )
+        elif case == "target_only":
+            source_entries = ()
+            category_entries = (_entry("Sorted", folder_id, directory=True),)
+            destination_entries = (_entry("source.txt", source_file),)
+            updates.update(
+                operation_mode="same_volume_move",
+                destination_parent_volume_hex=folder_id.volume_serial_hex,
+                destination_parent_file_id_hex=folder_id.file_id_hex,
+                created_directory_identity_json=_identity_json(folder_id),
+                side_effect_code="same_volume_move_published",
+            )
+            # A same-root fixture is required so both root identity snapshots match.
+            if source != destination:
+                raise AssertionError("target_only case requires same_root_services")
+        elif case == "temp_only":
+            temp_id = FileIdentity(destination.volume_serial_hex, "f" * 32)
+            source_entries = (source_entry,)
+            category_entries = (_entry("Sorted", folder_id, directory=True),)
+            temp_name = ".zd-org-tmp-synthetic.partial"
+            destination_entries = (_entry(temp_name, temp_id),)
+            updates.update(
+                operation_mode="cross_volume_copy_keep_source",
+                destination_parent_volume_hex=folder_id.volume_serial_hex,
+                destination_parent_file_id_hex=folder_id.file_id_hex,
+                created_directory_identity_json=_identity_json(folder_id),
+                temp_leaf_name=temp_name,
+                side_effect_code="temp_data_written",
+            )
+            with store.transaction() as connection:
+                connection.execute(
+                    "INSERT INTO organize_audit(profile_id,plan_id,item_id,actor_kind,action,decision,"
+                    "occurred_at_utc,details_json) VALUES (?,?,?,'system','file_operation_progress',"
+                    "'temp_created',?,?)",
+                    (store.profile_id, plan_id, item_id, _stamp(),
+                     json.dumps({"file_identity": temp_id.__dict__},
+                                sort_keys=True, separators=(",", ":"))),
+                )
+        elif case == "identity_changed":
+            source_entries = (_entry("source.txt", changed_source),)
+        elif case == "unreadable":
+            source_entries = (source_entry,)
+        elif case == "ambiguous":
+            if source != destination:
+>               raise AssertionError("ambiguous same-volume case requires same_root_services")
+E               AssertionError: ambiguous same-volume case requires same_root_services
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:237: AssertionError
+_ test_confirm_recovery_review_requires_actual_observation_and_audits[accept_observed_facts] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BABE210>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='1a8519e992514ef9b21ebaf56af5f92d', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA80D60>
+decision = 'accept_observed_facts'
+
+    @pytest.mark.parametrize("decision", ["maintain_block", "accept_observed_facts"])
+    def test_confirm_recovery_review_requires_actual_observation_and_audits(
+        recovery_services, seed_plan_factory, seed_item_factory, decision
+    ):
+        store, permissions, source, destination = recovery_services
+        plan_id, item_id, executor, _fs = _recovery_case(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory, "no_effect"
+        )
+        observation = executor.inspect_incomplete_readonly(plan_id)[0]
+        result = executor.confirm_recovery_review(
+            plan_id, decision, observation["evidence_sha256"], user_confirmed=True
+        )
+        assert result["audit_recorded"] is True
+        assert result["filesystem_changed"] is False
+        assert result["profile_blocked"] is (decision == "maintain_block")
+        audit = store.query(
+            "SELECT actor_kind,action,decision,details_json FROM organize_audit "
+            "WHERE plan_id=? AND action='recovery_review_confirmed'", (plan_id,)
+        )
+        assert len(audit) == 1
+        assert audit[0]["actor_kind"] == "recovery_reviewer"
+        assert json.loads(audit[0]["details_json"])["automatic_retry"] is False
+        row = store.query("SELECT state FROM organize_plans WHERE plan_id=?", (plan_id,))[0]
+        item = store.query("SELECT state FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
+        if decision == "maintain_block":
+            assert row["state"] == "unknown"
+            assert item["state"] == "unknown"
+        else:
+            assert row["state"] == "failed"
+            assert item["state"] == "failed_no_effect"
+>           with pytest.raises(FileOrganizationPlanError, match="尚待人工核验"):
+E           Failed: DID NOT RAISE <class 'domain.file_organization_plan.FileOrganizationPlanError'>
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:340: Failed
+_________ test_recovery_review_does_not_accept_ambiguous_observation __________
+
+same_root_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BABF410>, <domain.file_organization_permis...olume_serial_hex='0000000000000001', file_id_hex='3d1abefadaf54946812995b5d64cf63b', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA80F40>
+
+    def test_recovery_review_does_not_accept_ambiguous_observation(
+        same_root_services, seed_plan_factory, seed_item_factory
+    ):
+        store, permissions, source, destination = same_root_services
+>       plan_id, _item_id, executor, _fs = _recovery_case(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory, "ambiguous"
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:376: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store = <domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BABF410>
+permissions = <domain.file_organization_permissions.FileOrganizationPermissions object at 0x000002CD0BABD8E0>
+source = GrantSnapshot(grant_id='9bec73d1-820c-45eb-a440-978180acf3a0', profile_id='synthetic-profile', permission_id='filesyst...volume_serial_hex='0000000000000001', file_id_hex='3d1abefadaf54946812995b5d64cf63b', revision=1, recursive_scope=True)
+destination = GrantSnapshot(grant_id='273aa867-6f7a-49bd-bd16-e2e40530a951', profile_id='synthetic-profile', permission_id='filesyst...volume_serial_hex='0000000000000001', file_id_hex='3d1abefadaf54946812995b5d64cf63b', revision=1, recursive_scope=True)
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA80F40>
+case = 'ambiguous'
+
+    def _recovery_case(store, permissions, source, destination,
+                       seed_plan_factory, seed_item_factory, case):
+        plan_id = seed_plan_factory(store, source, destination, "unknown")
+        item_id = seed_item_factory(store, plan_id, source, destination, state="unknown")
+        row = store.query("SELECT * FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
+        source_file = FileIdentity(str(row["source_file_volume_hex"]), str(row["source_file_id_hex"]))
+        changed_source = FileIdentity(source_file.volume_serial_hex, "e" * 32)
+        folder_id = FileIdentity(destination.volume_serial_hex, "c" * 32)
+        source_entry = _entry("source.txt", source_file)
+        source_entries = (source_entry,)
+        category_entries = ()
+        destination_entries = ()
+        file_data = {}
+        updates = {"operation_started_at_utc": _stamp()}
+    
+        if case == "no_effect":
+            source_entries = (source_entry,)
+        elif case == "source_and_target":
+            payload = b"synthetic cross-volume verified copy"
+            target_id = FileIdentity(destination.volume_serial_hex, "d" * 32)
+            source_entries = (source_entry,)
+            category_entries = (_entry("Sorted", folder_id, directory=True),)
+            destination_entries = (_entry("source.txt", target_id),)
+            file_data[source_file.file_id_hex] = payload
+            file_data[target_id.file_id_hex] = payload
+            updates.update(
+                operation_mode="cross_volume_copy_keep_source",
+                source_size_bytes=len(payload),
+                source_sha256=hashlib.sha256(payload).hexdigest(),
+                destination_file_identity_json=_identity_json(target_id),
+                side_effect_code="cross_volume_copy_published_source_retained",
+            )
+        elif case == "target_only":
+            source_entries = ()
+            category_entries = (_entry("Sorted", folder_id, directory=True),)
+            destination_entries = (_entry("source.txt", source_file),)
+            updates.update(
+                operation_mode="same_volume_move",
+                destination_parent_volume_hex=folder_id.volume_serial_hex,
+                destination_parent_file_id_hex=folder_id.file_id_hex,
+                created_directory_identity_json=_identity_json(folder_id),
+                side_effect_code="same_volume_move_published",
+            )
+            # A same-root fixture is required so both root identity snapshots match.
+            if source != destination:
+                raise AssertionError("target_only case requires same_root_services")
+        elif case == "temp_only":
+            temp_id = FileIdentity(destination.volume_serial_hex, "f" * 32)
+            source_entries = (source_entry,)
+            category_entries = (_entry("Sorted", folder_id, directory=True),)
+            temp_name = ".zd-org-tmp-synthetic.partial"
+            destination_entries = (_entry(temp_name, temp_id),)
+            updates.update(
+                operation_mode="cross_volume_copy_keep_source",
+                destination_parent_volume_hex=folder_id.volume_serial_hex,
+                destination_parent_file_id_hex=folder_id.file_id_hex,
+                created_directory_identity_json=_identity_json(folder_id),
+                temp_leaf_name=temp_name,
+                side_effect_code="temp_data_written",
+            )
+            with store.transaction() as connection:
+                connection.execute(
+                    "INSERT INTO organize_audit(profile_id,plan_id,item_id,actor_kind,action,decision,"
+                    "occurred_at_utc,details_json) VALUES (?,?,?,'system','file_operation_progress',"
+                    "'temp_created',?,?)",
+                    (store.profile_id, plan_id, item_id, _stamp(),
+                     json.dumps({"file_identity": temp_id.__dict__},
+                                sort_keys=True, separators=(",", ":"))),
+                )
+        elif case == "identity_changed":
+            source_entries = (_entry("source.txt", changed_source),)
+        elif case == "unreadable":
+            source_entries = (source_entry,)
+        elif case == "ambiguous":
+            if source != destination:
+>               raise AssertionError("ambiguous same-volume case requires same_root_services")
+E               AssertionError: ambiguous same-volume case requires same_root_services
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:237: AssertionError
+____ test_bridge_prepare_close_distinguishes_clean_busy_and_latched_states ____
+
+services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BABEA80>, <domain.file_organization_permis...lume_serial_hex='0000000000000002', file_id_hex='24a8b25fd93a43ec9af95b8daeec6ee6', revision=1, recursive_scope=False))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002CD0BABD130>
+
+    def test_bridge_prepare_close_distinguishes_clean_busy_and_latched_states(
+        services, monkeypatch
+    ):
+        import domain.file_organization_executor as executor_module
+    
+        store, permissions, source, destination = services
+        safe_latch = SafetyLatch()
+        monkeypatch.setattr(executor_module, "PROCESS_SAFETY_LATCH", safe_latch)
+        fs = _RecoveryFactsFilesystem(
+            FileIdentity(source.volume_serial_hex, source.file_id_hex),
+            FileIdentity(destination.volume_serial_hex, destination.file_id_hex),
+        )
+        planner = FileOrganizationPlanner(store, permissions, fs)
+        executor = FileOrganizationExecutor(planner, fs, store)
+        bridge = FileOrganizationBridge(planner, executor)
+        assert bridge.prepareClose() is True
+    
+        event = threading.Event()
+        executor._active["tg01-close-guard"] = event
+        assert bridge.prepareClose() is False
+        assert bridge.statusCode == "close_blocked"
+        assert "等待结果确认" in bridge.statusText
+        del executor._active["tg01-close-guard"]
+    
+        executor._latch("synthetic handle state unknown")
+        assert bridge.prepareClose() is True
+        assert bridge.statusCode == "execution_locked_until_exit"
+>       assert "锁定至应用进程退出" in bridge.statusText
+E       AssertionError: assert '锁定至应用进程退出' in '文件整理执行能力当前关闭；没有操作文件。'
+E        +  where '文件整理执行能力当前关闭；没有操作文件。' = <domain.file_organization_bridge.FileOrganizationBridge(0x2cd09000d60) at 0x000002CD09983780>.statusText
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:531: AssertionError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[revoke] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BABE3F0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='68792aeebfee497f878601210b4c95d5', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000002CD0BA80680>
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA80C20>
+mutation = 'revoke'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+>       plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:611: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+candidate\tests\test_file_organization_central_fix01_candidate.py:591: in _seed_running_guard_plan
+    digest = planner._recompute_plan_digest(plan, items)
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:720: in _recompute_plan_digest
+    "source_parts": _decode_parts(str(item["source_relative_parts_json"]), self.fs),
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:125: in _decode_parts
+    return _safe_parts(parsed, fs)
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:114: in _safe_parts
+    parts = tuple(fs._check_component(str(part)) for part in value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <list_iterator object at 0x000002CD0BABCF10>
+
+>   parts = tuple(fs._check_component(str(part)) for part in value)
+E   AttributeError: '_RecoveryFactsFilesystem' object has no attribute '_check_component'
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:114: AttributeError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_directory] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BA1BCE0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='cd4ab9aa11e9451f9d6b1a95b5a88fbb', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000002CD0BA80E00>
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA80540>
+mutation = 'disable_directory'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+>       plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:611: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+candidate\tests\test_file_organization_central_fix01_candidate.py:591: in _seed_running_guard_plan
+    digest = planner._recompute_plan_digest(plan, items)
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:720: in _recompute_plan_digest
+    "source_parts": _decode_parts(str(item["source_relative_parts_json"]), self.fs),
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:125: in _decode_parts
+    return _safe_parts(parsed, fs)
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:114: in _safe_parts
+    parts = tuple(fs._check_component(str(part)) for part in value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <list_iterator object at 0x000002CD0BA1BFD0>
+
+>   parts = tuple(fs._check_component(str(part)) for part in value)
+E   AttributeError: '_RecoveryFactsFilesystem' object has no attribute '_check_component'
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:114: AttributeError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_skill] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BA18C20>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='a3f29735087949baa72a7d81db97cbeb', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000002CD0BA814E0>
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA832E0>
+mutation = 'disable_skill'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+>       plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:611: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+candidate\tests\test_file_organization_central_fix01_candidate.py:591: in _seed_running_guard_plan
+    digest = planner._recompute_plan_digest(plan, items)
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:720: in _recompute_plan_digest
+    "source_parts": _decode_parts(str(item["source_relative_parts_json"]), self.fs),
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:125: in _decode_parts
+    return _safe_parts(parsed, fs)
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:114: in _safe_parts
+    parts = tuple(fs._check_component(str(part)) for part in value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <list_iterator object at 0x000002CD0BA19030>
+
+>   parts = tuple(fs._check_component(str(part)) for part in value)
+E   AttributeError: '_RecoveryFactsFilesystem' object has no attribute '_check_component'
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:114: AttributeError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[narrow_scope] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BB0C620>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='1d5680debfaa4ac58d40bb42f0542132', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000002CD0BA81940>
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA839C0>
+mutation = 'narrow_scope'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+>       plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:611: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+candidate\tests\test_file_organization_central_fix01_candidate.py:591: in _seed_running_guard_plan
+    digest = planner._recompute_plan_digest(plan, items)
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:720: in _recompute_plan_digest
+    "source_parts": _decode_parts(str(item["source_relative_parts_json"]), self.fs),
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:125: in _decode_parts
+    return _safe_parts(parsed, fs)
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:114: in _safe_parts
+    parts = tuple(fs._check_component(str(part)) for part in value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <list_iterator object at 0x000002CD0BB0CD60>
+
+>   parts = tuple(fs._check_component(str(part)) for part in value)
+E   AttributeError: '_RecoveryFactsFilesystem' object has no attribute '_check_component'
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:114: AttributeError
+___________ test_fr01_real_executor_claim_interrupted_before_commit ___________
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/runs/20261213T081928Z-5d6cf386/synthetic-root/case-90c7ddd8bdf649f091c3d783e29a9ae5')
+grant_factory = <function grant_factory.<locals>.factory at 0x000002CD0BA82660>
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA83B00>
+
+    def test_fr01_real_executor_claim_interrupted_before_commit(
+        test_root, grant_factory, seed_plan_factory, seed_item_factory
+    ):
+        profile_id = "tg01-" + uuid.uuid4().hex
+        store = _create_profile(test_root, "profile-fr01-claim", profile_id)
+        permissions = FileOrganizationPermissions(store)
+        permissions.set_skill_enabled(True, user_confirmed=True)
+        source = permissions.grant_directory(
+            grant_factory("fr01-source"), permissions.SOURCE,
+            recursive_scope=True, user_confirmed=True,
+        )
+        destination = permissions.grant_directory(
+            grant_factory("fr01-destination", volume="0000000000000002"),
+            permissions.DESTINATION, recursive_scope=False, user_confirmed=True,
+        )
+>       plan_id, ticket_hash = _valid_claim_fixture(
+            store, source, destination, seed_plan_factory, seed_item_factory
+        )
+
+candidate\tests\test_file_organization_process_recovery_candidate.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store = <domain.file_organization_store.FileOrganizationStore object at 0x000002CD0BB0E180>
+source = GrantSnapshot(grant_id='19db7c15-9275-46f2-b0db-e52827d8e965', profile_id='tg01-1a3bd62ab21a4958b73cc347040bc716', per...volume_serial_hex='0000000000000001', file_id_hex='1a68ce123175430086986f76a8dbf8f9', revision=1, recursive_scope=True)
+destination = GrantSnapshot(grant_id='bb826974-049c-4706-867b-25c073f0d640', profile_id='tg01-1a3bd62ab21a4958b73cc347040bc716', per...olume_serial_hex='0000000000000002', file_id_hex='243783066bdb43059eb58832d83930eb', revision=1, recursive_scope=False)
+seed_plan_factory = <function seed_plan at 0x000002CD095DA660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002CD0BA83B00>
+
+    def _valid_claim_fixture(store, source, destination, seed_plan_factory, seed_item_factory):
+        """Create a persisted plan whose real product digest passes _claim prechecks."""
+        plan_id = seed_plan_factory(store, source, destination, "ready")
+        item_id = seed_item_factory(store, plan_id, source, destination, state="planned")
+        stamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        with store.transaction() as connection:
+            connection.execute(
+                "INSERT INTO organize_audit(profile_id,plan_id,item_id,actor_kind,action,decision,"
+                "occurred_at_utc,details_json) VALUES (?,?,NULL,'system','plan_created','ready',?,?)",
+                (store.profile_id, plan_id, stamp,
+                 json.dumps({"initial_item_states": [{"item_id": item_id, "state": "planned"}]},
+                            sort_keys=True, separators=(",", ":"))),
+            )
+        planner = FileOrganizationPlanner(store, FileOrganizationPermissions(store), _NoNativeFilesystem())
+        plan, items = planner._load_plan(plan_id)
+        digest = planner._recompute_plan_digest(plan, items)
+        assert len(digest) == 64
+        ticket_hash = hashlib.sha256(bytes.fromhex("a5" * 32)).hexdigest()
+        with store.transaction() as connection:
+>           connection.execute(
+                "UPDATE organize_plans SET plan_digest_sha256=?,ticket_hash_sha256=?,"
+                "final_confirmed_at_utc=? WHERE plan_id=?",
+                (digest, ticket_hash, stamp, plan_id),
+            )
+E           sqlite3.IntegrityError: plan_authorization_snapshot_immutable
+
+candidate\tests\test_file_organization_process_recovery_candidate.py:48: IntegrityError
+=========================== short test summary info ===========================
+FAILED candidate/tests/test_candidate_scorer_guard.py::test_run_scorer_requires_exact_nodes_and_real_pass_phases
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[source_and_target-observed_source_and_target]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[target_only-observed_target_only]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[ambiguous-ambiguous]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_confirm_recovery_review_requires_actual_observation_and_audits[accept_observed_facts]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_recovery_review_does_not_accept_ambiguous_observation
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_bridge_prepare_close_distinguishes_clean_busy_and_latched_states
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[revoke]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_directory]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_skill]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[narrow_scope]
+FAILED candidate/tests/test_file_organization_process_recovery_candidate.py::test_fr01_real_executor_claim_interrupted_before_commit
+12 failed, 64 passed in 8.29s

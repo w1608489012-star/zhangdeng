@@ -1,9 +1,36 @@
 {
   "approved_catalog_changed": false,
   "approved_nodes_changed": false,
-  "current_candidate_nodes": 49,
+  "candidate_source_hashes_sha256": {
+    "candidate/contracts/fault_recovery_11.json": "b0a076d6f46f08603a5ede6fa4d1f90b6164772ce332fd75e291c127a6fbf742",
+    "candidate/contracts/native_candidate_nodes.json": "179cfd6350fd097feb8c3f96bab0e859a78f74c37175332bbe6b3f2ae5919bce",
+    "candidate/contracts/recovery_observations_8.json": "1060c115179b14309832d54b70cdb5ba1a82af2f386643ee68a313441a3e2717",
+    "candidate/contracts/security_contracts_14.json": "6f7f40ae580e8669da2781224e23f2188223c5cecb0ddae63942926cdece1ea3",
+    "candidate/contracts/security_plugin_helper_whitelist_proposal.json": "801c8c071e13f431ae4a2cc9e6a1ff221153c5781ccc38f01a85f8d12eaeda5d",
+    "candidate/helpers/file_org_latch_child.py": "56ee89a04f1fd941a3544fcbc254e62b01c316ef622f78fda2814e4ee9379986",
+    "candidate/helpers/file_org_native_crash_child.py": "d8fae42b78ed36b46b3a4d0f26ef478571c3f7366dd1c762598e50a477fbf153",
+    "candidate/helpers/file_org_sidecar_crash_child.py": "63bf31dbef76db6caf09cbb450fdc0f7c07d3e9a8083427b6ac95a2a5b4ef597",
+    "candidate/native_tests/native_support.py": "8930d30d5be8c2037d9c5df943dbcfaa74967ba32b13403c4d0dacee6ec34ffb",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py": "97b2e04c0ec48e5bb69a18c67dfdd8599a94b01b441dc8b198c86ccc41b9e6e5",
+    "candidate/support/build_traceability.py": "3b26e106a3f7354e875b2cd2521f6f246233f1ad48ef27bee2c24a915d3ced1f",
+    "candidate/support/pytest_evidence_plugin.py": "8b0fba8a797e06feebcc7f3eae29400e6fc475796653ab7c2d895e1b5252c32c",
+    "candidate/support/recalc_pin_ledger.py": "9cf48efd844cec6ca3c895bc5f29c5f86089be3e601434b539f51a5dc583eea6",
+    "candidate/support/scorer.py": "bcf58591de425938ec8b65fd0725ecb469331aab516131f8b4a8e38b3fad2842",
+    "candidate/support/synthetic_plan.py": "46c32472e0d8611b78fadaac870549a2a4b51283560bf39bfed155b83f084b09",
+    "candidate/support/write_package_manifest.py": "a5c9a3e85ad7710548b0aecc3082a2c57965a41e215d052a3e65df4787b1e336",
+    "candidate/tests/conftest.py": "04e5515e295908f834ced9629d295513af2efa6f4dab7256190edf0188d24ec8",
+    "candidate/tests/test_candidate_scorer_guard.py": "7aa846b5d08f7247559930891e0ae462b14086650eaceab9527a1df54a2acfb6",
+    "candidate/tests/test_candidate_traceability_matrices.py": "bc8e8fce433be49dc924ec85d49a8312fbc0396dc28d0b3ef5fc0394362b136b",
+    "candidate/tests/test_file_organization_central_fix01_candidate.py": "236a2bcdac53835835b8960913ecde64f172494df334184811b34c9648c5c17f",
+    "candidate/tests/test_file_organization_contracts_candidate.py": "224373aba4b9748679b1398625e4dd5973bebbea9e78893d15ab8fbc87c56ae2",
+    "candidate/tests/test_file_organization_process_recovery_candidate.py": "07c3ff7f08e65966b3ec70885a63fababce7779105dd47c4d4f76924204ddf52"
+  },
   "formal_approval_status": "NOT_APPROVED",
+  "functional_contract_recovery_node_count": 55,
+  "native_candidate_node_count": 16,
+  "native_candidate_status": "COLLECTED_NOT_RUN",
   "official_pins_changed": false,
+  "portable_candidate_node_count": 76,
   "product_identity": {
     "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
     "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd",
@@ -13,21 +40,42 @@
   "proposal_only": true,
   "proposed_scopes": [
     {
-      "additional_pinned_dependencies": [
-        "candidate/tests/conftest.py"
-      ],
       "candidate_file_paths": [
         "candidate/tests/test_file_organization_contracts_candidate.py",
-        "candidate/tests/test_file_organization_process_recovery_candidate.py"
+        "candidate/tests/test_file_organization_process_recovery_candidate.py",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py"
       ],
-      "candidate_node_count": 32,
-      "current_external_candidate_node_ids": [
+      "candidate_node_count": 55,
+      "candidate_node_ids": [
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[no_effect-observed_no_effect]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[source_and_target-observed_source_and_target]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[target_only-observed_target_only]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[temp_only-observed_temp_only]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[identity_changed-identity_changed]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[access_denied-access_denied]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[unreadable-unreadable]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_real_product_recovery_observer_classifies_synthetic_facts[ambiguous-ambiguous]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_confirm_recovery_review_requires_actual_observation_and_audits[maintain_block]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_confirm_recovery_review_requires_actual_observation_and_audits[accept_observed_facts]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_recovery_review_rejects_stale_digest_and_unconfirmed_decision",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_recovery_review_does_not_accept_ambiguous_observation",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_batch_monotonic_deadline_is_120_seconds_and_timeout_audit_is_unique",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_temp_cleanup_requested_is_unknown_not_failed_no_effect",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_negative_wal_checkpoint_frames_latch_unknown_store",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_corrupted_sidecar_is_rejected_at_startup_integrity_check",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_bridge_prepare_close_distinguishes_clean_busy_and_latched_states",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_revocation_failure_never_notifies_and_keeps_grant_enabled",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[revoke]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_directory]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_skill]",
+        "candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[narrow_scope]",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_store_enforces_wal_full_sync_and_foreign_keys",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_sidecar_path_contract_rejects_relative_and_wrong_leaf",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_transaction_exception_rolls_back_database_facts",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_schema_rejects_invalid_state_phase_and_side_effect",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_source_and_destination_grants_are_independent",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_search_authority_does_not_create_organize_grant",
+        "candidate/tests/test_file_organization_contracts_candidate.py::test_no_native_filesystem_double_rejects_unknown_method",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_permission_changes_require_confirmation_and_valid_proof",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_recursive_scope_is_grant_scoped_and_revisioned",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_revoke_commits_invalidation_before_listener",
@@ -52,8 +100,8 @@
         "candidate/tests/test_file_organization_contracts_candidate.py::test_unknown_operation_result_is_not_downgraded_to_no_effect",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_safety_latch_is_monotonic_without_reset_api",
         "candidate/tests/test_file_organization_contracts_candidate.py::test_process_subprocess_latch_survives_executor_reconstruction",
-        "candidate/tests/test_file_organization_process_recovery_candidate.py::test_os_exit_rolls_back_uncommitted_sidecar_transaction",
-        "candidate/tests/test_file_organization_process_recovery_candidate.py::test_process_exit_cannot_commit_false_resolution_of_unknown"
+        "candidate/tests/test_file_organization_process_recovery_candidate.py::test_fr01_real_executor_claim_interrupted_before_commit",
+        "candidate/tests/test_file_organization_process_recovery_candidate.py::test_fr08_child_exit_preserves_unknown_in_synthetic_sqlite_only"
       ],
       "name": "file_organization_contract01",
       "product_source_dependencies_sha256": {
@@ -64,23 +112,16 @@
         "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
         "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af"
       },
-      "promotion_note": "Node IDs are package-local. If promoted into the product repo, move/review under an approved tests path, recollect and freeze new exact IDs before approval.",
-      "purpose": "Portable product-contract and synthetic sidecar recovery candidates"
+      "promotion_note": "Unapproved package-local IDs; review and freeze IDs after any approved in-product move.",
+      "purpose": "Portable product-contract and synthetic sidecar recovery candidate"
     },
     {
-      "additional_pinned_dependencies": [
-        "candidate/tests/conftest.py",
-        "candidate/support/scorer.py",
-        "candidate/contracts/security_contracts_14.json",
-        "candidate/contracts/fault_recovery_11.json",
-        "candidate/contracts/recovery_observations_8.json"
-      ],
       "candidate_file_paths": [
         "candidate/tests/test_candidate_scorer_guard.py",
         "candidate/tests/test_candidate_traceability_matrices.py"
       ],
-      "candidate_node_count": 17,
-      "current_external_candidate_node_ids": [
+      "candidate_node_count": 21,
+      "candidate_node_ids": [
         "candidate/tests/test_candidate_scorer_guard.py::test_complete_explicit_evidence_can_pass",
         "candidate/tests/test_candidate_scorer_guard.py::test_missing_or_empty_assertion_contract_is_error",
         "candidate/tests/test_candidate_scorer_guard.py::test_missing_evidence_never_defaults_to_pass",
@@ -91,37 +132,60 @@
         "candidate/tests/test_candidate_scorer_guard.py::test_harness_exception_takes_precedence_over_claimed_observations",
         "candidate/tests/test_candidate_scorer_guard.py::test_changed_filesystem_snapshot_cannot_pass_zero_effect_contract",
         "candidate/tests/test_candidate_scorer_guard.py::test_truthy_non_boolean_assertion_is_not_pass",
-        "candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[FAIL]",
-        "candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[ERROR]",
-        "candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[ENV-BLOCKED]",
-        "candidate/tests/test_candidate_scorer_guard.py::test_only_exact_pass_status_is_success[NOT-RUN]",
+        "candidate/tests/test_candidate_scorer_guard.py::test_wrong_expected_exception_is_a_failure",
+        "candidate/tests/test_candidate_scorer_guard.py::test_automatic_recovery_flags_must_be_explicitly_false",
+        "candidate/tests/test_candidate_scorer_guard.py::test_expected_and_observed_count_mismatch_fails",
+        "candidate/tests/test_candidate_scorer_guard.py::test_run_scorer_requires_exact_nodes_and_real_pass_phases",
+        "candidate/tests/test_candidate_scorer_guard.py::test_run_scorer_distinguishes_failure_skip_and_harness_errors[call-failed-FAIL]",
+        "candidate/tests/test_candidate_scorer_guard.py::test_run_scorer_distinguishes_failure_skip_and_harness_errors[call-skipped-NOT-RUN]",
+        "candidate/tests/test_candidate_scorer_guard.py::test_run_scorer_distinguishes_failure_skip_and_harness_errors[setup-failed-ERROR]",
+        "candidate/tests/test_candidate_scorer_guard.py::test_run_scorer_distinguishes_failure_skip_and_harness_errors[teardown-failed-ERROR]",
         "candidate/tests/test_candidate_traceability_matrices.py::test_fourteen_security_contracts_are_present_and_uniquely_named",
         "candidate/tests/test_candidate_traceability_matrices.py::test_eleven_fault_boundaries_are_distinct_and_have_evidence_modes",
         "candidate/tests/test_candidate_traceability_matrices.py::test_eight_recovery_observations_are_read_only_and_non_automatic"
       ],
       "name": "file_organization_test_harness01",
       "product_source_dependencies_sha256": {},
-      "promotion_note": "A reviewer may prefer keeping this package self-test outside EE01 rather than authorizing it as a product scope.",
-      "purpose": "Scorer negative tests and traceability matrix integrity checks; distinct from product behavior"
+      "promotion_note": "May remain outside EE01 as candidate-package self-test.",
+      "purpose": "Scorer and traceability integrity self-tests; not product behavior"
     },
     {
-      "candidate_node_count": null,
-      "candidate_node_ids": [],
+      "candidate_file_paths": [
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py"
+      ],
+      "candidate_node_count": 16,
+      "candidate_node_ids": [
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_volume_move_identity_hash_and_no_overwrite",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_parent_move_is_rejected_without_side_effect",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_temp_cleanup_is_identity_bound_and_confirmed",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_copy_2800000_bytes_retains_source",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_cancel_after_first_chunk_cleans_only_owned_temp",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_injected_write_failure_cleans_only_unpublished_temp",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]",
+        "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]"
+      ],
       "name": "file_organization_native_windows01",
-      "purpose": "Native Windows handle and file-operation acceptance",
-      "required_gate": "Independent review, exact harness and environment approval, standard non-elevated Windows local NTFS; second local NTFS volume for cross-volume cases.",
-      "status": "NOT BUILT / NOT RUN / NOT APPROVED"
+      "product_source_dependencies_sha256": {
+        "v2/app/domain/file_organization_bridge.py": "197db1c5dc10e4702cfc569eab27cf72db2ae8703ccaaa4ae87a7dfdc6931893",
+        "v2/app/domain/file_organization_executor.py": "7fd14bb033f8ac535a3f162e815cce051352925b09508be98c8da48e7821e31a",
+        "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
+        "v2/app/domain/file_organization_plan.py": "d1510ed237ea369ffc10cbf1144fbf042e7792c16103461d5e65c944c2c32935",
+        "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
+        "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af"
+      },
+      "promotion_note": "Requires separate scope approval, exact candidate pins and standard non-elevated non-AppContainer Windows; cross-volume node also requires second local NTFS volume.",
+      "purpose": "Handle-relative NTFS operation candidates",
+      "status": "COLLECTED_NOT_RUN; native environment preflight required"
     }
   ],
   "runner_changed": false,
-  "source_hashes_sha256": {
-    "candidate/support/build_traceability.py": "c3ac88e96481e2088668d3900f87a6f4f3ea05ddb40d5fecb033a9687c8ca340",
-    "candidate/support/recalc_pin_ledger.py": "9cf48efd844cec6ca3c895bc5f29c5f86089be3e601434b539f51a5dc583eea6",
-    "candidate/support/scorer.py": "e6e18e90fce0997ad871e55a402c094a6015788d8749069be1b26f3190bad855",
-    "candidate/tests/conftest.py": "a548ff709e651498e442d85e65423e0341650789c00e21945db9cf4b94cd2675",
-    "candidate/tests/test_candidate_scorer_guard.py": "30059cdd4f89a1bd92ba98a97360e943fe2c2d26e5f61499f09cc727e9638a94",
-    "candidate/tests/test_candidate_traceability_matrices.py": "e3c6c228f4861d7ee529f049c4de7c49e178484c41c2d731dffab1a0a83a9d33",
-    "candidate/tests/test_file_organization_contracts_candidate.py": "576aa35a0fc2e223b16ceac43d7ca80bd9f529327625a076e36e65f2e691a163",
-    "candidate/tests/test_file_organization_process_recovery_candidate.py": "fe643c74abb117b3299d506eba1008e27042488df032e56f5bffc4e3aec69733"
-  }
+  "test_harness_self_test_node_count": 21
 }

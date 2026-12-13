@@ -1,0 +1,1965 @@
+.......................................FFFF............................. [ 94%]
+....                                                                     [100%]
+================================== FAILURES ===================================
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[revoke] _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851D59550>
+search_adapter = <support.synthetic_plan._SearchSnapshot object at 0x0000021851D5BCE0>
+source_grant_id = '67e0a894-2c47-418c-9fa5-aa8a92bfb481'
+destination_grant_id = '6d532161-a386-4f91-8fad-962f81b0a592'
+
+    def prepare_from_search(self, search_adapter: object, source_grant_id: str,
+                            destination_grant_id: str) -> PreparedPlan:
+        """Bind the accepted read-only search plan to explicit organize grants."""
+        if self.store.faulted:
+            raise FileOrganizationPlanError("整理记录状态异常，不能生成规划")
+        self._assert_profile_recovery_clear()
+        context = getattr(search_adapter, "_organization_plan_context", None)
+        public_items = tuple(getattr(search_adapter, "organization_plan", ()))
+        # FileSearchAdapter exposes organization_plan as a property. A callable
+        # here is rejected rather than guessed at, to avoid a stale UI snapshot.
+        if callable(public_items):
+            public_items = tuple(public_items())
+        state = str(getattr(search_adapter, "organization_plan_state", ""))
+        if callable(getattr(search_adapter, "organization_plan_state", None)):
+            state = str(search_adapter.organization_plan_state)
+        if state != "ready" or not isinstance(context, dict):
+            raise FileOrganizationPlanError("当前搜索规划尚未完成或已失效")
+        expiry = float(getattr(search_adapter, "_organization_plan_expires_at", 0.0))
+        if expiry <= time.monotonic():
+            raise FileOrganizationPlanError("搜索规划已超过有效期，请重新核对")
+        if getattr(search_adapter, "_organization_plan_future", None) is not None:
+            raise FileOrganizationPlanError("搜索规划仍在核验")
+        try:
+            if not search_adapter._organization_plan_authorization_is_current(context):
+                raise FileOrganizationPlanError("文件搜索授权或身份已变化")
+        except AttributeError as exc:
+            raise FileOrganizationPlanError("无法核验当前搜索授权") from exc
+    
+        raw_context_items = context.get("items")
+        if not isinstance(raw_context_items, tuple) or len(raw_context_items) > MAX_ITEMS:
+            raise FileOrganizationPlanError("当前规划项目数量超出上限")
+        context_by_id: dict[str, Mapping[str, object]] = {}
+        for item in raw_context_items:
+            if not isinstance(item, Mapping):
+                raise FileOrganizationPlanError("搜索规划身份数据格式异常")
+            item_id = item.get("item_id")
+            if type(item_id) is not str or not item_id or item_id in context_by_id:
+                raise FileOrganizationPlanError("搜索规划项目身份重复或缺失")
+            context_by_id[item_id] = item
+        if not public_items or len(public_items) != len(context_by_id):
+            raise FileOrganizationPlanError("搜索规划显示数据与来源身份不一致")
+    
+        source_grant = self.permissions.snapshot(source_grant_id, FileOrganizationPermissions.SOURCE)
+        destination_grant = self.permissions.snapshot(
+            destination_grant_id, FileOrganizationPermissions.DESTINATION
+        )
+        if source_grant.profile_id != destination_grant.profile_id:
+            raise FileOrganizationAuthorizationError("来源与目标授权不属于同一产品档案")
+        source_dir = self._directory_record(source_grant)
+        dest_dir = self._directory_record(destination_grant)
+    
+        # The ordinary file-search permission does not become organize permission.
+        # It is only a freshness constraint on the already accepted candidate list.
+        search_root = str(context.get("root", ""))
+        if os.path.normcase(search_root) != os.path.normcase(source_dir["canonical_path"]):
+            raise FileOrganizationAuthorizationError("搜索目录与独立整理来源授权不一致")
+        search_root_identity = _native_directory_identity(context.get("root_identity"))
+        source_identity = NativeFileIdentity(source_grant.volume_serial_hex, source_grant.file_id_hex)
+        dest_identity = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                           destination_grant.file_id_hex)
+        if search_root_identity != source_identity:
+            raise FileOrganizationAuthorizationError("搜索结果根身份与来源授权身份不一致")
+    
+        # Equal source/destination roots are allowed for category folders; strict
+        # ancestor relationships are rejected using the verified, canonical paths.
+        source_path = str(source_dir["canonical_path"])
+        dest_path = str(dest_dir["canonical_path"])
+        if source_identity != dest_identity:
+            source_key, dest_key = os.path.normcase(source_path).rstrip("\\"), os.path.normcase(dest_path).rstrip("\\")
+            if source_key.startswith(dest_key + "\\") or dest_key.startswith(source_key + "\\"):
+                raise FileOrganizationAuthorizationError("来源与目标目录存在嵌套关系")
+    
+        selected_rows = []
+        for public in public_items:
+            if not isinstance(public, Mapping):
+                raise FileOrganizationPlanError("搜索规划显示数据格式异常")
+            item_id = str(public.get("item_id", ""))
+            source = context_by_id.get(item_id)
+            if source is None:
+                raise FileOrganizationPlanError("显示项目没有对应的已核验来源身份")
+            selected_rows.append((public, source))
+        if not any(public.get("included") is True and public.get("state") == "ready"
+                   for public, _ in selected_rows):
+            raise FileOrganizationPlanError("没有可纳入的新整理规划项目")
+        if len(selected_rows) > MAX_ITEMS:
+            raise FileOrganizationPlanError("整理规划超过 100 项上限")
+    
+        created = _utc_now()
+        expires = created + timedelta(seconds=PLAN_TTL_SECONDS)
+        plan_id = str(uuid.uuid4())
+        source_root_expected = NativeFileIdentity(source_grant.volume_serial_hex,
+                                                  source_grant.file_id_hex)
+        dest_root_expected = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                                destination_grant.file_id_hex)
+        plan_items: list[dict[str, object]] = []
+        cross_volume_bytes = 0
+        with self.fs.open_directory(source_path, source_root_expected) as source_root, \
+             self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+            root_entries = self.fs.enumerate_directory(destination_root)
+            dest_case_sensitive = self.fs.directory_case_sensitive(destination_root.handle)
+            category_index: dict[str, list[object]] = {}
+            for entry in root_entries:
+                category_index.setdefault(_case_key(entry.name, dest_case_sensitive), []).append(entry)
+            for ordinal, (public, source) in enumerate(selected_rows):
+                item_id = str(public["item_id"])
+                parts = _safe_parts(source.get("source_parts"), self.fs)
+                if not source_grant.recursive_scope and len(parts) != 1:
+                    raise FileOrganizationAuthorizationError("来源授权仅覆盖当前目录，不允许递归项目")
+                if len(parts) > 1 and not source_grant.recursive_scope:
+                    raise FileOrganizationAuthorizationError("来源授权不允许访问子目录")
+                filename = parts[-1]
+                category = _extension_category(filename, self.fs)
+                target_parts = (category, filename)
+                source_expected = _native_file_identity(source.get("expected_file"))
+                parent_expected = _native_directory_identity(source.get("expected_parent"))
+                include = public.get("included") is True and public.get("state") == "ready"
+                expected_size = int(getattr(source.get("expected_file"), "size"))
+                expected_mtime = int(getattr(source.get("expected_file"), "modified_ns"))
+                if include:
+                    parent_context = (self.fs.open_directory_relative(source_root, parts[:-1], parent_expected)
+                                      if parts[:-1] else nullcontext(source_root))
+                    with parent_context as source_parent:
+                        with self.fs.open_file(source_parent, filename, source_expected, 0x80) as source_handle:
+                            facts = self.fs.file_facts(source_handle)
+                            if facts["size"] != expected_size or facts["modified_ns"] != expected_mtime:
+                                raise FileOrganizationPlanError("来源文件已变化；请重新搜索")
+                            if facts["size"] > MAX_FILE_BYTES:
+                                raise FileOrganizationPlanError("来源文件超过 512 MiB 上限")
+                        source_parent_identity = source_parent.verified.identity
+                    category_key = _case_key(category, dest_case_sensitive)
+                    rows = category_index.get(category_key, [])
+                    if not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权不允许访问或创建分类子目录。", None
+                    elif len(rows) > 1:
+                        state, reason, dest_parent_id = "unknown", "目标目录存在大小写冲突，无法确认唯一目录。", None
+                    elif rows and not rows[0].is_directory:
+                        state, reason, dest_parent_id = "skipped_conflict", "建议分类目录名称已被文件占用。", None
+                    elif rows and (rows[0].attributes & 0x400):
+                        state, reason, dest_parent_id = "unknown", "建议分类目录是重解析点，不能安全使用。", None
+                    elif rows:
+                        folder_entry = rows[0]
+                        category_path = _join_components(dest_path, (folder_entry.name,))
+                        with self.fs.open_directory(category_path, folder_entry.identity,
+                                                    leaf_access=_FILE_ADD_FILE) as folder:
+                            folder_case_sensitive = self.fs.directory_case_sensitive(folder.handle)
+                            target_rows = self.fs.enumerate_directory(folder)
+                            conflicts = [entry for entry in target_rows
+                                         if _case_key(entry.name, folder_case_sensitive)
+                                         == _case_key(filename, folder_case_sensitive)]
+                            if source_parent_identity == folder.verified.identity:
+                                state, reason = "skipped_conflict", "来源和目标父目录相同；此规划不提供改名操作。"
+                            elif conflicts:
+                                state, reason = "skipped_conflict", "目标位置已经存在同名文件；不会覆盖。"
+                            else:
+                                state, reason = "planned", "目标位置可用；等待两次明确确认。"
+                            dest_parent_id = folder.verified.identity
+                    elif not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权未包含创建分类子目录所需范围。", None
+                    elif source_parent_identity == dest_root_expected:
+                        # This is the intended root-to-category move. The actual
+                        # target parent will be the newly created child directory.
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                    else:
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                else:
+                    # Unselected, already-conflicting, invalid, or unknown rows
+                    # remain visible in the durable plan but are never opened.
+                    label = str(public.get("state", ""))
+                    state = "unknown" if label == "unknown" else (
+                        "skipped_conflict" if label in {"conflict", "invalid", "already"}
+                        else "skipped_by_user")
+                    reason = str(public.get("message") or "用户未将此项目纳入本次规划。")
+                    source_parent_identity = parent_expected
+                    facts = {"size": expected_size, "modified_ns": expected_mtime}
+                    dest_parent_id = None
+    
+                op_mode = ("same_volume_move" if source_expected.volume_serial_hex
+                           == dest_root_expected.volume_serial_hex else "cross_volume_copy_keep_source")
+                if state == "planned" and op_mode == "cross_volume_copy_keep_source":
+                    cross_volume_bytes += facts["size"]
+                plan_items.append({
+                    "item_id": str(uuid.uuid4()), "source_search_item_id": item_id,
+                    "ordinal": ordinal, "operation_mode": op_mode,
+                    "state": state, "phase": "not_started",
+                    "source_parts": parts, "target_parts": target_parts,
+                    "source_root_identity": source_root_expected,
+                    "source_parent_identity": source_parent_identity,
+                    "source_file_identity": source_expected,
+                    "source_size": facts["size"], "source_modified_ns": facts["modified_ns"],
+                    "destination_root_identity": dest_root_expected,
+                    "destination_parent_identity": dest_parent_id,
+                    "reason": reason,
+                })
+        if cross_volume_bytes > MAX_CROSS_VOLUME_BYTES:
+            raise FileOrganizationPlanError("跨卷复制规划总量超过 2 GiB 上限")
+        target_groups: dict[tuple[str, str], list[dict[str, object]]] = {}
+        for item in plan_items:
+            if item["state"] == "planned":
+                parts = tuple(str(part).casefold() for part in item["target_parts"])
+                target_groups.setdefault(parts, []).append(item)
+        for group in target_groups.values():
+            if len(group) > 1:
+                for item in group:
+                    item["state"] = "skipped_conflict"
+                    item["reason"] = "本次规划中多个来源对应同一 Windows 目标名称；没有项目被选为优先项。"
+        if not any(item["state"] == "planned" for item in plan_items):
+            raise FileOrganizationPlanError("没有可执行的无冲突项目；文件未改变")
+        planned_cross_volume_bytes = sum(
+            int(item["source_size"]) for item in plan_items
+            if item["state"] == "planned" and item["operation_mode"] == "cross_volume_copy_keep_source"
+        )
+        if planned_cross_volume_bytes:
+            try:
+                with self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+>                   self._require_destination_space(destination_root, planned_cross_volume_bytes)
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851D59550>
+destination_root = <support.synthetic_plan._PlanDirectory object at 0x0000021851D5A4B0>
+planned_bytes = 37
+
+    def _require_destination_space(self, destination_root: object, planned_bytes: int) -> None:
+        required = _required_destination_free_bytes(int(planned_bytes))
+>       available = int(self.fs.volume_free_bytes(destination_root))
+E       AttributeError: '_PlanFilesystem' object has no attribute 'volume_free_bytes'
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:628: AttributeError
+
+The above exception was the direct cause of the following exception:
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000021851D59160>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='e4197459651d4cdc8a53e032ef9716ce', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x0000021851D47CE0>
+seed_plan_factory = <function seed_plan at 0x000002184F91A660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x0000021851D47600>
+mutation = 'revoke'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+>       plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:619: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+candidate\tests\test_file_organization_central_fix01_candidate.py:597: in _seed_running_guard_plan
+    plan_id, ticket_hash, planner = prepare_ready_plan(store, permissions, source, destination)
+candidate\support\synthetic_plan.py:118: in prepare_ready_plan
+    prepared = planner.prepare_from_search(search, source.grant_id, destination.grant_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851D59550>
+search_adapter = <support.synthetic_plan._SearchSnapshot object at 0x0000021851D5BCE0>
+source_grant_id = '67e0a894-2c47-418c-9fa5-aa8a92bfb481'
+destination_grant_id = '6d532161-a386-4f91-8fad-962f81b0a592'
+
+    def prepare_from_search(self, search_adapter: object, source_grant_id: str,
+                            destination_grant_id: str) -> PreparedPlan:
+        """Bind the accepted read-only search plan to explicit organize grants."""
+        if self.store.faulted:
+            raise FileOrganizationPlanError("整理记录状态异常，不能生成规划")
+        self._assert_profile_recovery_clear()
+        context = getattr(search_adapter, "_organization_plan_context", None)
+        public_items = tuple(getattr(search_adapter, "organization_plan", ()))
+        # FileSearchAdapter exposes organization_plan as a property. A callable
+        # here is rejected rather than guessed at, to avoid a stale UI snapshot.
+        if callable(public_items):
+            public_items = tuple(public_items())
+        state = str(getattr(search_adapter, "organization_plan_state", ""))
+        if callable(getattr(search_adapter, "organization_plan_state", None)):
+            state = str(search_adapter.organization_plan_state)
+        if state != "ready" or not isinstance(context, dict):
+            raise FileOrganizationPlanError("当前搜索规划尚未完成或已失效")
+        expiry = float(getattr(search_adapter, "_organization_plan_expires_at", 0.0))
+        if expiry <= time.monotonic():
+            raise FileOrganizationPlanError("搜索规划已超过有效期，请重新核对")
+        if getattr(search_adapter, "_organization_plan_future", None) is not None:
+            raise FileOrganizationPlanError("搜索规划仍在核验")
+        try:
+            if not search_adapter._organization_plan_authorization_is_current(context):
+                raise FileOrganizationPlanError("文件搜索授权或身份已变化")
+        except AttributeError as exc:
+            raise FileOrganizationPlanError("无法核验当前搜索授权") from exc
+    
+        raw_context_items = context.get("items")
+        if not isinstance(raw_context_items, tuple) or len(raw_context_items) > MAX_ITEMS:
+            raise FileOrganizationPlanError("当前规划项目数量超出上限")
+        context_by_id: dict[str, Mapping[str, object]] = {}
+        for item in raw_context_items:
+            if not isinstance(item, Mapping):
+                raise FileOrganizationPlanError("搜索规划身份数据格式异常")
+            item_id = item.get("item_id")
+            if type(item_id) is not str or not item_id or item_id in context_by_id:
+                raise FileOrganizationPlanError("搜索规划项目身份重复或缺失")
+            context_by_id[item_id] = item
+        if not public_items or len(public_items) != len(context_by_id):
+            raise FileOrganizationPlanError("搜索规划显示数据与来源身份不一致")
+    
+        source_grant = self.permissions.snapshot(source_grant_id, FileOrganizationPermissions.SOURCE)
+        destination_grant = self.permissions.snapshot(
+            destination_grant_id, FileOrganizationPermissions.DESTINATION
+        )
+        if source_grant.profile_id != destination_grant.profile_id:
+            raise FileOrganizationAuthorizationError("来源与目标授权不属于同一产品档案")
+        source_dir = self._directory_record(source_grant)
+        dest_dir = self._directory_record(destination_grant)
+    
+        # The ordinary file-search permission does not become organize permission.
+        # It is only a freshness constraint on the already accepted candidate list.
+        search_root = str(context.get("root", ""))
+        if os.path.normcase(search_root) != os.path.normcase(source_dir["canonical_path"]):
+            raise FileOrganizationAuthorizationError("搜索目录与独立整理来源授权不一致")
+        search_root_identity = _native_directory_identity(context.get("root_identity"))
+        source_identity = NativeFileIdentity(source_grant.volume_serial_hex, source_grant.file_id_hex)
+        dest_identity = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                           destination_grant.file_id_hex)
+        if search_root_identity != source_identity:
+            raise FileOrganizationAuthorizationError("搜索结果根身份与来源授权身份不一致")
+    
+        # Equal source/destination roots are allowed for category folders; strict
+        # ancestor relationships are rejected using the verified, canonical paths.
+        source_path = str(source_dir["canonical_path"])
+        dest_path = str(dest_dir["canonical_path"])
+        if source_identity != dest_identity:
+            source_key, dest_key = os.path.normcase(source_path).rstrip("\\"), os.path.normcase(dest_path).rstrip("\\")
+            if source_key.startswith(dest_key + "\\") or dest_key.startswith(source_key + "\\"):
+                raise FileOrganizationAuthorizationError("来源与目标目录存在嵌套关系")
+    
+        selected_rows = []
+        for public in public_items:
+            if not isinstance(public, Mapping):
+                raise FileOrganizationPlanError("搜索规划显示数据格式异常")
+            item_id = str(public.get("item_id", ""))
+            source = context_by_id.get(item_id)
+            if source is None:
+                raise FileOrganizationPlanError("显示项目没有对应的已核验来源身份")
+            selected_rows.append((public, source))
+        if not any(public.get("included") is True and public.get("state") == "ready"
+                   for public, _ in selected_rows):
+            raise FileOrganizationPlanError("没有可纳入的新整理规划项目")
+        if len(selected_rows) > MAX_ITEMS:
+            raise FileOrganizationPlanError("整理规划超过 100 项上限")
+    
+        created = _utc_now()
+        expires = created + timedelta(seconds=PLAN_TTL_SECONDS)
+        plan_id = str(uuid.uuid4())
+        source_root_expected = NativeFileIdentity(source_grant.volume_serial_hex,
+                                                  source_grant.file_id_hex)
+        dest_root_expected = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                                destination_grant.file_id_hex)
+        plan_items: list[dict[str, object]] = []
+        cross_volume_bytes = 0
+        with self.fs.open_directory(source_path, source_root_expected) as source_root, \
+             self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+            root_entries = self.fs.enumerate_directory(destination_root)
+            dest_case_sensitive = self.fs.directory_case_sensitive(destination_root.handle)
+            category_index: dict[str, list[object]] = {}
+            for entry in root_entries:
+                category_index.setdefault(_case_key(entry.name, dest_case_sensitive), []).append(entry)
+            for ordinal, (public, source) in enumerate(selected_rows):
+                item_id = str(public["item_id"])
+                parts = _safe_parts(source.get("source_parts"), self.fs)
+                if not source_grant.recursive_scope and len(parts) != 1:
+                    raise FileOrganizationAuthorizationError("来源授权仅覆盖当前目录，不允许递归项目")
+                if len(parts) > 1 and not source_grant.recursive_scope:
+                    raise FileOrganizationAuthorizationError("来源授权不允许访问子目录")
+                filename = parts[-1]
+                category = _extension_category(filename, self.fs)
+                target_parts = (category, filename)
+                source_expected = _native_file_identity(source.get("expected_file"))
+                parent_expected = _native_directory_identity(source.get("expected_parent"))
+                include = public.get("included") is True and public.get("state") == "ready"
+                expected_size = int(getattr(source.get("expected_file"), "size"))
+                expected_mtime = int(getattr(source.get("expected_file"), "modified_ns"))
+                if include:
+                    parent_context = (self.fs.open_directory_relative(source_root, parts[:-1], parent_expected)
+                                      if parts[:-1] else nullcontext(source_root))
+                    with parent_context as source_parent:
+                        with self.fs.open_file(source_parent, filename, source_expected, 0x80) as source_handle:
+                            facts = self.fs.file_facts(source_handle)
+                            if facts["size"] != expected_size or facts["modified_ns"] != expected_mtime:
+                                raise FileOrganizationPlanError("来源文件已变化；请重新搜索")
+                            if facts["size"] > MAX_FILE_BYTES:
+                                raise FileOrganizationPlanError("来源文件超过 512 MiB 上限")
+                        source_parent_identity = source_parent.verified.identity
+                    category_key = _case_key(category, dest_case_sensitive)
+                    rows = category_index.get(category_key, [])
+                    if not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权不允许访问或创建分类子目录。", None
+                    elif len(rows) > 1:
+                        state, reason, dest_parent_id = "unknown", "目标目录存在大小写冲突，无法确认唯一目录。", None
+                    elif rows and not rows[0].is_directory:
+                        state, reason, dest_parent_id = "skipped_conflict", "建议分类目录名称已被文件占用。", None
+                    elif rows and (rows[0].attributes & 0x400):
+                        state, reason, dest_parent_id = "unknown", "建议分类目录是重解析点，不能安全使用。", None
+                    elif rows:
+                        folder_entry = rows[0]
+                        category_path = _join_components(dest_path, (folder_entry.name,))
+                        with self.fs.open_directory(category_path, folder_entry.identity,
+                                                    leaf_access=_FILE_ADD_FILE) as folder:
+                            folder_case_sensitive = self.fs.directory_case_sensitive(folder.handle)
+                            target_rows = self.fs.enumerate_directory(folder)
+                            conflicts = [entry for entry in target_rows
+                                         if _case_key(entry.name, folder_case_sensitive)
+                                         == _case_key(filename, folder_case_sensitive)]
+                            if source_parent_identity == folder.verified.identity:
+                                state, reason = "skipped_conflict", "来源和目标父目录相同；此规划不提供改名操作。"
+                            elif conflicts:
+                                state, reason = "skipped_conflict", "目标位置已经存在同名文件；不会覆盖。"
+                            else:
+                                state, reason = "planned", "目标位置可用；等待两次明确确认。"
+                            dest_parent_id = folder.verified.identity
+                    elif not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权未包含创建分类子目录所需范围。", None
+                    elif source_parent_identity == dest_root_expected:
+                        # This is the intended root-to-category move. The actual
+                        # target parent will be the newly created child directory.
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                    else:
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                else:
+                    # Unselected, already-conflicting, invalid, or unknown rows
+                    # remain visible in the durable plan but are never opened.
+                    label = str(public.get("state", ""))
+                    state = "unknown" if label == "unknown" else (
+                        "skipped_conflict" if label in {"conflict", "invalid", "already"}
+                        else "skipped_by_user")
+                    reason = str(public.get("message") or "用户未将此项目纳入本次规划。")
+                    source_parent_identity = parent_expected
+                    facts = {"size": expected_size, "modified_ns": expected_mtime}
+                    dest_parent_id = None
+    
+                op_mode = ("same_volume_move" if source_expected.volume_serial_hex
+                           == dest_root_expected.volume_serial_hex else "cross_volume_copy_keep_source")
+                if state == "planned" and op_mode == "cross_volume_copy_keep_source":
+                    cross_volume_bytes += facts["size"]
+                plan_items.append({
+                    "item_id": str(uuid.uuid4()), "source_search_item_id": item_id,
+                    "ordinal": ordinal, "operation_mode": op_mode,
+                    "state": state, "phase": "not_started",
+                    "source_parts": parts, "target_parts": target_parts,
+                    "source_root_identity": source_root_expected,
+                    "source_parent_identity": source_parent_identity,
+                    "source_file_identity": source_expected,
+                    "source_size": facts["size"], "source_modified_ns": facts["modified_ns"],
+                    "destination_root_identity": dest_root_expected,
+                    "destination_parent_identity": dest_parent_id,
+                    "reason": reason,
+                })
+        if cross_volume_bytes > MAX_CROSS_VOLUME_BYTES:
+            raise FileOrganizationPlanError("跨卷复制规划总量超过 2 GiB 上限")
+        target_groups: dict[tuple[str, str], list[dict[str, object]]] = {}
+        for item in plan_items:
+            if item["state"] == "planned":
+                parts = tuple(str(part).casefold() for part in item["target_parts"])
+                target_groups.setdefault(parts, []).append(item)
+        for group in target_groups.values():
+            if len(group) > 1:
+                for item in group:
+                    item["state"] = "skipped_conflict"
+                    item["reason"] = "本次规划中多个来源对应同一 Windows 目标名称；没有项目被选为优先项。"
+        if not any(item["state"] == "planned" for item in plan_items):
+            raise FileOrganizationPlanError("没有可执行的无冲突项目；文件未改变")
+        planned_cross_volume_bytes = sum(
+            int(item["source_size"]) for item in plan_items
+            if item["state"] == "planned" and item["operation_mode"] == "cross_volume_copy_keep_source"
+        )
+        if planned_cross_volume_bytes:
+            try:
+                with self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+                    self._require_destination_space(destination_root, planned_cross_volume_bytes)
+            except FileOrganizationPlanError:
+                raise
+            except Exception as exc:
+>               raise FileOrganizationPlanError("目标卷空间无法安全核验；没有建立规划") from exc
+E               domain.file_organization_plan.FileOrganizationPlanError: 目标卷空间无法安全核验；没有建立规划
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:378: FileOrganizationPlanError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_directory] _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851DBCDA0>
+search_adapter = <support.synthetic_plan._SearchSnapshot object at 0x0000021851DBCF80>
+source_grant_id = 'f4a6a9f4-e245-4dd7-8544-51d442c6a081'
+destination_grant_id = 'f05e606c-7143-4c61-a38c-eaab9bb2d754'
+
+    def prepare_from_search(self, search_adapter: object, source_grant_id: str,
+                            destination_grant_id: str) -> PreparedPlan:
+        """Bind the accepted read-only search plan to explicit organize grants."""
+        if self.store.faulted:
+            raise FileOrganizationPlanError("整理记录状态异常，不能生成规划")
+        self._assert_profile_recovery_clear()
+        context = getattr(search_adapter, "_organization_plan_context", None)
+        public_items = tuple(getattr(search_adapter, "organization_plan", ()))
+        # FileSearchAdapter exposes organization_plan as a property. A callable
+        # here is rejected rather than guessed at, to avoid a stale UI snapshot.
+        if callable(public_items):
+            public_items = tuple(public_items())
+        state = str(getattr(search_adapter, "organization_plan_state", ""))
+        if callable(getattr(search_adapter, "organization_plan_state", None)):
+            state = str(search_adapter.organization_plan_state)
+        if state != "ready" or not isinstance(context, dict):
+            raise FileOrganizationPlanError("当前搜索规划尚未完成或已失效")
+        expiry = float(getattr(search_adapter, "_organization_plan_expires_at", 0.0))
+        if expiry <= time.monotonic():
+            raise FileOrganizationPlanError("搜索规划已超过有效期，请重新核对")
+        if getattr(search_adapter, "_organization_plan_future", None) is not None:
+            raise FileOrganizationPlanError("搜索规划仍在核验")
+        try:
+            if not search_adapter._organization_plan_authorization_is_current(context):
+                raise FileOrganizationPlanError("文件搜索授权或身份已变化")
+        except AttributeError as exc:
+            raise FileOrganizationPlanError("无法核验当前搜索授权") from exc
+    
+        raw_context_items = context.get("items")
+        if not isinstance(raw_context_items, tuple) or len(raw_context_items) > MAX_ITEMS:
+            raise FileOrganizationPlanError("当前规划项目数量超出上限")
+        context_by_id: dict[str, Mapping[str, object]] = {}
+        for item in raw_context_items:
+            if not isinstance(item, Mapping):
+                raise FileOrganizationPlanError("搜索规划身份数据格式异常")
+            item_id = item.get("item_id")
+            if type(item_id) is not str or not item_id or item_id in context_by_id:
+                raise FileOrganizationPlanError("搜索规划项目身份重复或缺失")
+            context_by_id[item_id] = item
+        if not public_items or len(public_items) != len(context_by_id):
+            raise FileOrganizationPlanError("搜索规划显示数据与来源身份不一致")
+    
+        source_grant = self.permissions.snapshot(source_grant_id, FileOrganizationPermissions.SOURCE)
+        destination_grant = self.permissions.snapshot(
+            destination_grant_id, FileOrganizationPermissions.DESTINATION
+        )
+        if source_grant.profile_id != destination_grant.profile_id:
+            raise FileOrganizationAuthorizationError("来源与目标授权不属于同一产品档案")
+        source_dir = self._directory_record(source_grant)
+        dest_dir = self._directory_record(destination_grant)
+    
+        # The ordinary file-search permission does not become organize permission.
+        # It is only a freshness constraint on the already accepted candidate list.
+        search_root = str(context.get("root", ""))
+        if os.path.normcase(search_root) != os.path.normcase(source_dir["canonical_path"]):
+            raise FileOrganizationAuthorizationError("搜索目录与独立整理来源授权不一致")
+        search_root_identity = _native_directory_identity(context.get("root_identity"))
+        source_identity = NativeFileIdentity(source_grant.volume_serial_hex, source_grant.file_id_hex)
+        dest_identity = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                           destination_grant.file_id_hex)
+        if search_root_identity != source_identity:
+            raise FileOrganizationAuthorizationError("搜索结果根身份与来源授权身份不一致")
+    
+        # Equal source/destination roots are allowed for category folders; strict
+        # ancestor relationships are rejected using the verified, canonical paths.
+        source_path = str(source_dir["canonical_path"])
+        dest_path = str(dest_dir["canonical_path"])
+        if source_identity != dest_identity:
+            source_key, dest_key = os.path.normcase(source_path).rstrip("\\"), os.path.normcase(dest_path).rstrip("\\")
+            if source_key.startswith(dest_key + "\\") or dest_key.startswith(source_key + "\\"):
+                raise FileOrganizationAuthorizationError("来源与目标目录存在嵌套关系")
+    
+        selected_rows = []
+        for public in public_items:
+            if not isinstance(public, Mapping):
+                raise FileOrganizationPlanError("搜索规划显示数据格式异常")
+            item_id = str(public.get("item_id", ""))
+            source = context_by_id.get(item_id)
+            if source is None:
+                raise FileOrganizationPlanError("显示项目没有对应的已核验来源身份")
+            selected_rows.append((public, source))
+        if not any(public.get("included") is True and public.get("state") == "ready"
+                   for public, _ in selected_rows):
+            raise FileOrganizationPlanError("没有可纳入的新整理规划项目")
+        if len(selected_rows) > MAX_ITEMS:
+            raise FileOrganizationPlanError("整理规划超过 100 项上限")
+    
+        created = _utc_now()
+        expires = created + timedelta(seconds=PLAN_TTL_SECONDS)
+        plan_id = str(uuid.uuid4())
+        source_root_expected = NativeFileIdentity(source_grant.volume_serial_hex,
+                                                  source_grant.file_id_hex)
+        dest_root_expected = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                                destination_grant.file_id_hex)
+        plan_items: list[dict[str, object]] = []
+        cross_volume_bytes = 0
+        with self.fs.open_directory(source_path, source_root_expected) as source_root, \
+             self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+            root_entries = self.fs.enumerate_directory(destination_root)
+            dest_case_sensitive = self.fs.directory_case_sensitive(destination_root.handle)
+            category_index: dict[str, list[object]] = {}
+            for entry in root_entries:
+                category_index.setdefault(_case_key(entry.name, dest_case_sensitive), []).append(entry)
+            for ordinal, (public, source) in enumerate(selected_rows):
+                item_id = str(public["item_id"])
+                parts = _safe_parts(source.get("source_parts"), self.fs)
+                if not source_grant.recursive_scope and len(parts) != 1:
+                    raise FileOrganizationAuthorizationError("来源授权仅覆盖当前目录，不允许递归项目")
+                if len(parts) > 1 and not source_grant.recursive_scope:
+                    raise FileOrganizationAuthorizationError("来源授权不允许访问子目录")
+                filename = parts[-1]
+                category = _extension_category(filename, self.fs)
+                target_parts = (category, filename)
+                source_expected = _native_file_identity(source.get("expected_file"))
+                parent_expected = _native_directory_identity(source.get("expected_parent"))
+                include = public.get("included") is True and public.get("state") == "ready"
+                expected_size = int(getattr(source.get("expected_file"), "size"))
+                expected_mtime = int(getattr(source.get("expected_file"), "modified_ns"))
+                if include:
+                    parent_context = (self.fs.open_directory_relative(source_root, parts[:-1], parent_expected)
+                                      if parts[:-1] else nullcontext(source_root))
+                    with parent_context as source_parent:
+                        with self.fs.open_file(source_parent, filename, source_expected, 0x80) as source_handle:
+                            facts = self.fs.file_facts(source_handle)
+                            if facts["size"] != expected_size or facts["modified_ns"] != expected_mtime:
+                                raise FileOrganizationPlanError("来源文件已变化；请重新搜索")
+                            if facts["size"] > MAX_FILE_BYTES:
+                                raise FileOrganizationPlanError("来源文件超过 512 MiB 上限")
+                        source_parent_identity = source_parent.verified.identity
+                    category_key = _case_key(category, dest_case_sensitive)
+                    rows = category_index.get(category_key, [])
+                    if not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权不允许访问或创建分类子目录。", None
+                    elif len(rows) > 1:
+                        state, reason, dest_parent_id = "unknown", "目标目录存在大小写冲突，无法确认唯一目录。", None
+                    elif rows and not rows[0].is_directory:
+                        state, reason, dest_parent_id = "skipped_conflict", "建议分类目录名称已被文件占用。", None
+                    elif rows and (rows[0].attributes & 0x400):
+                        state, reason, dest_parent_id = "unknown", "建议分类目录是重解析点，不能安全使用。", None
+                    elif rows:
+                        folder_entry = rows[0]
+                        category_path = _join_components(dest_path, (folder_entry.name,))
+                        with self.fs.open_directory(category_path, folder_entry.identity,
+                                                    leaf_access=_FILE_ADD_FILE) as folder:
+                            folder_case_sensitive = self.fs.directory_case_sensitive(folder.handle)
+                            target_rows = self.fs.enumerate_directory(folder)
+                            conflicts = [entry for entry in target_rows
+                                         if _case_key(entry.name, folder_case_sensitive)
+                                         == _case_key(filename, folder_case_sensitive)]
+                            if source_parent_identity == folder.verified.identity:
+                                state, reason = "skipped_conflict", "来源和目标父目录相同；此规划不提供改名操作。"
+                            elif conflicts:
+                                state, reason = "skipped_conflict", "目标位置已经存在同名文件；不会覆盖。"
+                            else:
+                                state, reason = "planned", "目标位置可用；等待两次明确确认。"
+                            dest_parent_id = folder.verified.identity
+                    elif not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权未包含创建分类子目录所需范围。", None
+                    elif source_parent_identity == dest_root_expected:
+                        # This is the intended root-to-category move. The actual
+                        # target parent will be the newly created child directory.
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                    else:
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                else:
+                    # Unselected, already-conflicting, invalid, or unknown rows
+                    # remain visible in the durable plan but are never opened.
+                    label = str(public.get("state", ""))
+                    state = "unknown" if label == "unknown" else (
+                        "skipped_conflict" if label in {"conflict", "invalid", "already"}
+                        else "skipped_by_user")
+                    reason = str(public.get("message") or "用户未将此项目纳入本次规划。")
+                    source_parent_identity = parent_expected
+                    facts = {"size": expected_size, "modified_ns": expected_mtime}
+                    dest_parent_id = None
+    
+                op_mode = ("same_volume_move" if source_expected.volume_serial_hex
+                           == dest_root_expected.volume_serial_hex else "cross_volume_copy_keep_source")
+                if state == "planned" and op_mode == "cross_volume_copy_keep_source":
+                    cross_volume_bytes += facts["size"]
+                plan_items.append({
+                    "item_id": str(uuid.uuid4()), "source_search_item_id": item_id,
+                    "ordinal": ordinal, "operation_mode": op_mode,
+                    "state": state, "phase": "not_started",
+                    "source_parts": parts, "target_parts": target_parts,
+                    "source_root_identity": source_root_expected,
+                    "source_parent_identity": source_parent_identity,
+                    "source_file_identity": source_expected,
+                    "source_size": facts["size"], "source_modified_ns": facts["modified_ns"],
+                    "destination_root_identity": dest_root_expected,
+                    "destination_parent_identity": dest_parent_id,
+                    "reason": reason,
+                })
+        if cross_volume_bytes > MAX_CROSS_VOLUME_BYTES:
+            raise FileOrganizationPlanError("跨卷复制规划总量超过 2 GiB 上限")
+        target_groups: dict[tuple[str, str], list[dict[str, object]]] = {}
+        for item in plan_items:
+            if item["state"] == "planned":
+                parts = tuple(str(part).casefold() for part in item["target_parts"])
+                target_groups.setdefault(parts, []).append(item)
+        for group in target_groups.values():
+            if len(group) > 1:
+                for item in group:
+                    item["state"] = "skipped_conflict"
+                    item["reason"] = "本次规划中多个来源对应同一 Windows 目标名称；没有项目被选为优先项。"
+        if not any(item["state"] == "planned" for item in plan_items):
+            raise FileOrganizationPlanError("没有可执行的无冲突项目；文件未改变")
+        planned_cross_volume_bytes = sum(
+            int(item["source_size"]) for item in plan_items
+            if item["state"] == "planned" and item["operation_mode"] == "cross_volume_copy_keep_source"
+        )
+        if planned_cross_volume_bytes:
+            try:
+                with self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+>                   self._require_destination_space(destination_root, planned_cross_volume_bytes)
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851DBCDA0>
+destination_root = <support.synthetic_plan._PlanDirectory object at 0x0000021851DBD010>
+planned_bytes = 37
+
+    def _require_destination_space(self, destination_root: object, planned_bytes: int) -> None:
+        required = _required_destination_free_bytes(int(planned_bytes))
+>       available = int(self.fs.volume_free_bytes(destination_root))
+E       AttributeError: '_PlanFilesystem' object has no attribute 'volume_free_bytes'
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:628: AttributeError
+
+The above exception was the direct cause of the following exception:
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000021851D5A3C0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='d9a16a1f468f40fcbdf121682b6bd54a', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x0000021851D474C0>
+seed_plan_factory = <function seed_plan at 0x000002184F91A660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x0000021851DC3240>
+mutation = 'disable_directory'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+>       plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:619: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+candidate\tests\test_file_organization_central_fix01_candidate.py:597: in _seed_running_guard_plan
+    plan_id, ticket_hash, planner = prepare_ready_plan(store, permissions, source, destination)
+candidate\support\synthetic_plan.py:118: in prepare_ready_plan
+    prepared = planner.prepare_from_search(search, source.grant_id, destination.grant_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851DBCDA0>
+search_adapter = <support.synthetic_plan._SearchSnapshot object at 0x0000021851DBCF80>
+source_grant_id = 'f4a6a9f4-e245-4dd7-8544-51d442c6a081'
+destination_grant_id = 'f05e606c-7143-4c61-a38c-eaab9bb2d754'
+
+    def prepare_from_search(self, search_adapter: object, source_grant_id: str,
+                            destination_grant_id: str) -> PreparedPlan:
+        """Bind the accepted read-only search plan to explicit organize grants."""
+        if self.store.faulted:
+            raise FileOrganizationPlanError("整理记录状态异常，不能生成规划")
+        self._assert_profile_recovery_clear()
+        context = getattr(search_adapter, "_organization_plan_context", None)
+        public_items = tuple(getattr(search_adapter, "organization_plan", ()))
+        # FileSearchAdapter exposes organization_plan as a property. A callable
+        # here is rejected rather than guessed at, to avoid a stale UI snapshot.
+        if callable(public_items):
+            public_items = tuple(public_items())
+        state = str(getattr(search_adapter, "organization_plan_state", ""))
+        if callable(getattr(search_adapter, "organization_plan_state", None)):
+            state = str(search_adapter.organization_plan_state)
+        if state != "ready" or not isinstance(context, dict):
+            raise FileOrganizationPlanError("当前搜索规划尚未完成或已失效")
+        expiry = float(getattr(search_adapter, "_organization_plan_expires_at", 0.0))
+        if expiry <= time.monotonic():
+            raise FileOrganizationPlanError("搜索规划已超过有效期，请重新核对")
+        if getattr(search_adapter, "_organization_plan_future", None) is not None:
+            raise FileOrganizationPlanError("搜索规划仍在核验")
+        try:
+            if not search_adapter._organization_plan_authorization_is_current(context):
+                raise FileOrganizationPlanError("文件搜索授权或身份已变化")
+        except AttributeError as exc:
+            raise FileOrganizationPlanError("无法核验当前搜索授权") from exc
+    
+        raw_context_items = context.get("items")
+        if not isinstance(raw_context_items, tuple) or len(raw_context_items) > MAX_ITEMS:
+            raise FileOrganizationPlanError("当前规划项目数量超出上限")
+        context_by_id: dict[str, Mapping[str, object]] = {}
+        for item in raw_context_items:
+            if not isinstance(item, Mapping):
+                raise FileOrganizationPlanError("搜索规划身份数据格式异常")
+            item_id = item.get("item_id")
+            if type(item_id) is not str or not item_id or item_id in context_by_id:
+                raise FileOrganizationPlanError("搜索规划项目身份重复或缺失")
+            context_by_id[item_id] = item
+        if not public_items or len(public_items) != len(context_by_id):
+            raise FileOrganizationPlanError("搜索规划显示数据与来源身份不一致")
+    
+        source_grant = self.permissions.snapshot(source_grant_id, FileOrganizationPermissions.SOURCE)
+        destination_grant = self.permissions.snapshot(
+            destination_grant_id, FileOrganizationPermissions.DESTINATION
+        )
+        if source_grant.profile_id != destination_grant.profile_id:
+            raise FileOrganizationAuthorizationError("来源与目标授权不属于同一产品档案")
+        source_dir = self._directory_record(source_grant)
+        dest_dir = self._directory_record(destination_grant)
+    
+        # The ordinary file-search permission does not become organize permission.
+        # It is only a freshness constraint on the already accepted candidate list.
+        search_root = str(context.get("root", ""))
+        if os.path.normcase(search_root) != os.path.normcase(source_dir["canonical_path"]):
+            raise FileOrganizationAuthorizationError("搜索目录与独立整理来源授权不一致")
+        search_root_identity = _native_directory_identity(context.get("root_identity"))
+        source_identity = NativeFileIdentity(source_grant.volume_serial_hex, source_grant.file_id_hex)
+        dest_identity = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                           destination_grant.file_id_hex)
+        if search_root_identity != source_identity:
+            raise FileOrganizationAuthorizationError("搜索结果根身份与来源授权身份不一致")
+    
+        # Equal source/destination roots are allowed for category folders; strict
+        # ancestor relationships are rejected using the verified, canonical paths.
+        source_path = str(source_dir["canonical_path"])
+        dest_path = str(dest_dir["canonical_path"])
+        if source_identity != dest_identity:
+            source_key, dest_key = os.path.normcase(source_path).rstrip("\\"), os.path.normcase(dest_path).rstrip("\\")
+            if source_key.startswith(dest_key + "\\") or dest_key.startswith(source_key + "\\"):
+                raise FileOrganizationAuthorizationError("来源与目标目录存在嵌套关系")
+    
+        selected_rows = []
+        for public in public_items:
+            if not isinstance(public, Mapping):
+                raise FileOrganizationPlanError("搜索规划显示数据格式异常")
+            item_id = str(public.get("item_id", ""))
+            source = context_by_id.get(item_id)
+            if source is None:
+                raise FileOrganizationPlanError("显示项目没有对应的已核验来源身份")
+            selected_rows.append((public, source))
+        if not any(public.get("included") is True and public.get("state") == "ready"
+                   for public, _ in selected_rows):
+            raise FileOrganizationPlanError("没有可纳入的新整理规划项目")
+        if len(selected_rows) > MAX_ITEMS:
+            raise FileOrganizationPlanError("整理规划超过 100 项上限")
+    
+        created = _utc_now()
+        expires = created + timedelta(seconds=PLAN_TTL_SECONDS)
+        plan_id = str(uuid.uuid4())
+        source_root_expected = NativeFileIdentity(source_grant.volume_serial_hex,
+                                                  source_grant.file_id_hex)
+        dest_root_expected = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                                destination_grant.file_id_hex)
+        plan_items: list[dict[str, object]] = []
+        cross_volume_bytes = 0
+        with self.fs.open_directory(source_path, source_root_expected) as source_root, \
+             self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+            root_entries = self.fs.enumerate_directory(destination_root)
+            dest_case_sensitive = self.fs.directory_case_sensitive(destination_root.handle)
+            category_index: dict[str, list[object]] = {}
+            for entry in root_entries:
+                category_index.setdefault(_case_key(entry.name, dest_case_sensitive), []).append(entry)
+            for ordinal, (public, source) in enumerate(selected_rows):
+                item_id = str(public["item_id"])
+                parts = _safe_parts(source.get("source_parts"), self.fs)
+                if not source_grant.recursive_scope and len(parts) != 1:
+                    raise FileOrganizationAuthorizationError("来源授权仅覆盖当前目录，不允许递归项目")
+                if len(parts) > 1 and not source_grant.recursive_scope:
+                    raise FileOrganizationAuthorizationError("来源授权不允许访问子目录")
+                filename = parts[-1]
+                category = _extension_category(filename, self.fs)
+                target_parts = (category, filename)
+                source_expected = _native_file_identity(source.get("expected_file"))
+                parent_expected = _native_directory_identity(source.get("expected_parent"))
+                include = public.get("included") is True and public.get("state") == "ready"
+                expected_size = int(getattr(source.get("expected_file"), "size"))
+                expected_mtime = int(getattr(source.get("expected_file"), "modified_ns"))
+                if include:
+                    parent_context = (self.fs.open_directory_relative(source_root, parts[:-1], parent_expected)
+                                      if parts[:-1] else nullcontext(source_root))
+                    with parent_context as source_parent:
+                        with self.fs.open_file(source_parent, filename, source_expected, 0x80) as source_handle:
+                            facts = self.fs.file_facts(source_handle)
+                            if facts["size"] != expected_size or facts["modified_ns"] != expected_mtime:
+                                raise FileOrganizationPlanError("来源文件已变化；请重新搜索")
+                            if facts["size"] > MAX_FILE_BYTES:
+                                raise FileOrganizationPlanError("来源文件超过 512 MiB 上限")
+                        source_parent_identity = source_parent.verified.identity
+                    category_key = _case_key(category, dest_case_sensitive)
+                    rows = category_index.get(category_key, [])
+                    if not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权不允许访问或创建分类子目录。", None
+                    elif len(rows) > 1:
+                        state, reason, dest_parent_id = "unknown", "目标目录存在大小写冲突，无法确认唯一目录。", None
+                    elif rows and not rows[0].is_directory:
+                        state, reason, dest_parent_id = "skipped_conflict", "建议分类目录名称已被文件占用。", None
+                    elif rows and (rows[0].attributes & 0x400):
+                        state, reason, dest_parent_id = "unknown", "建议分类目录是重解析点，不能安全使用。", None
+                    elif rows:
+                        folder_entry = rows[0]
+                        category_path = _join_components(dest_path, (folder_entry.name,))
+                        with self.fs.open_directory(category_path, folder_entry.identity,
+                                                    leaf_access=_FILE_ADD_FILE) as folder:
+                            folder_case_sensitive = self.fs.directory_case_sensitive(folder.handle)
+                            target_rows = self.fs.enumerate_directory(folder)
+                            conflicts = [entry for entry in target_rows
+                                         if _case_key(entry.name, folder_case_sensitive)
+                                         == _case_key(filename, folder_case_sensitive)]
+                            if source_parent_identity == folder.verified.identity:
+                                state, reason = "skipped_conflict", "来源和目标父目录相同；此规划不提供改名操作。"
+                            elif conflicts:
+                                state, reason = "skipped_conflict", "目标位置已经存在同名文件；不会覆盖。"
+                            else:
+                                state, reason = "planned", "目标位置可用；等待两次明确确认。"
+                            dest_parent_id = folder.verified.identity
+                    elif not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权未包含创建分类子目录所需范围。", None
+                    elif source_parent_identity == dest_root_expected:
+                        # This is the intended root-to-category move. The actual
+                        # target parent will be the newly created child directory.
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                    else:
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                else:
+                    # Unselected, already-conflicting, invalid, or unknown rows
+                    # remain visible in the durable plan but are never opened.
+                    label = str(public.get("state", ""))
+                    state = "unknown" if label == "unknown" else (
+                        "skipped_conflict" if label in {"conflict", "invalid", "already"}
+                        else "skipped_by_user")
+                    reason = str(public.get("message") or "用户未将此项目纳入本次规划。")
+                    source_parent_identity = parent_expected
+                    facts = {"size": expected_size, "modified_ns": expected_mtime}
+                    dest_parent_id = None
+    
+                op_mode = ("same_volume_move" if source_expected.volume_serial_hex
+                           == dest_root_expected.volume_serial_hex else "cross_volume_copy_keep_source")
+                if state == "planned" and op_mode == "cross_volume_copy_keep_source":
+                    cross_volume_bytes += facts["size"]
+                plan_items.append({
+                    "item_id": str(uuid.uuid4()), "source_search_item_id": item_id,
+                    "ordinal": ordinal, "operation_mode": op_mode,
+                    "state": state, "phase": "not_started",
+                    "source_parts": parts, "target_parts": target_parts,
+                    "source_root_identity": source_root_expected,
+                    "source_parent_identity": source_parent_identity,
+                    "source_file_identity": source_expected,
+                    "source_size": facts["size"], "source_modified_ns": facts["modified_ns"],
+                    "destination_root_identity": dest_root_expected,
+                    "destination_parent_identity": dest_parent_id,
+                    "reason": reason,
+                })
+        if cross_volume_bytes > MAX_CROSS_VOLUME_BYTES:
+            raise FileOrganizationPlanError("跨卷复制规划总量超过 2 GiB 上限")
+        target_groups: dict[tuple[str, str], list[dict[str, object]]] = {}
+        for item in plan_items:
+            if item["state"] == "planned":
+                parts = tuple(str(part).casefold() for part in item["target_parts"])
+                target_groups.setdefault(parts, []).append(item)
+        for group in target_groups.values():
+            if len(group) > 1:
+                for item in group:
+                    item["state"] = "skipped_conflict"
+                    item["reason"] = "本次规划中多个来源对应同一 Windows 目标名称；没有项目被选为优先项。"
+        if not any(item["state"] == "planned" for item in plan_items):
+            raise FileOrganizationPlanError("没有可执行的无冲突项目；文件未改变")
+        planned_cross_volume_bytes = sum(
+            int(item["source_size"]) for item in plan_items
+            if item["state"] == "planned" and item["operation_mode"] == "cross_volume_copy_keep_source"
+        )
+        if planned_cross_volume_bytes:
+            try:
+                with self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+                    self._require_destination_space(destination_root, planned_cross_volume_bytes)
+            except FileOrganizationPlanError:
+                raise
+            except Exception as exc:
+>               raise FileOrganizationPlanError("目标卷空间无法安全核验；没有建立规划") from exc
+E               domain.file_organization_plan.FileOrganizationPlanError: 目标卷空间无法安全核验；没有建立规划
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:378: FileOrganizationPlanError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_skill] _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851DBE3F0>
+search_adapter = <support.synthetic_plan._SearchSnapshot object at 0x0000021851DBE5D0>
+source_grant_id = '81daa25f-2f34-4dc6-8adc-2079e5dc1f61'
+destination_grant_id = '4855fa9a-687b-4704-b9b5-c2ffa6eb27a9'
+
+    def prepare_from_search(self, search_adapter: object, source_grant_id: str,
+                            destination_grant_id: str) -> PreparedPlan:
+        """Bind the accepted read-only search plan to explicit organize grants."""
+        if self.store.faulted:
+            raise FileOrganizationPlanError("整理记录状态异常，不能生成规划")
+        self._assert_profile_recovery_clear()
+        context = getattr(search_adapter, "_organization_plan_context", None)
+        public_items = tuple(getattr(search_adapter, "organization_plan", ()))
+        # FileSearchAdapter exposes organization_plan as a property. A callable
+        # here is rejected rather than guessed at, to avoid a stale UI snapshot.
+        if callable(public_items):
+            public_items = tuple(public_items())
+        state = str(getattr(search_adapter, "organization_plan_state", ""))
+        if callable(getattr(search_adapter, "organization_plan_state", None)):
+            state = str(search_adapter.organization_plan_state)
+        if state != "ready" or not isinstance(context, dict):
+            raise FileOrganizationPlanError("当前搜索规划尚未完成或已失效")
+        expiry = float(getattr(search_adapter, "_organization_plan_expires_at", 0.0))
+        if expiry <= time.monotonic():
+            raise FileOrganizationPlanError("搜索规划已超过有效期，请重新核对")
+        if getattr(search_adapter, "_organization_plan_future", None) is not None:
+            raise FileOrganizationPlanError("搜索规划仍在核验")
+        try:
+            if not search_adapter._organization_plan_authorization_is_current(context):
+                raise FileOrganizationPlanError("文件搜索授权或身份已变化")
+        except AttributeError as exc:
+            raise FileOrganizationPlanError("无法核验当前搜索授权") from exc
+    
+        raw_context_items = context.get("items")
+        if not isinstance(raw_context_items, tuple) or len(raw_context_items) > MAX_ITEMS:
+            raise FileOrganizationPlanError("当前规划项目数量超出上限")
+        context_by_id: dict[str, Mapping[str, object]] = {}
+        for item in raw_context_items:
+            if not isinstance(item, Mapping):
+                raise FileOrganizationPlanError("搜索规划身份数据格式异常")
+            item_id = item.get("item_id")
+            if type(item_id) is not str or not item_id or item_id in context_by_id:
+                raise FileOrganizationPlanError("搜索规划项目身份重复或缺失")
+            context_by_id[item_id] = item
+        if not public_items or len(public_items) != len(context_by_id):
+            raise FileOrganizationPlanError("搜索规划显示数据与来源身份不一致")
+    
+        source_grant = self.permissions.snapshot(source_grant_id, FileOrganizationPermissions.SOURCE)
+        destination_grant = self.permissions.snapshot(
+            destination_grant_id, FileOrganizationPermissions.DESTINATION
+        )
+        if source_grant.profile_id != destination_grant.profile_id:
+            raise FileOrganizationAuthorizationError("来源与目标授权不属于同一产品档案")
+        source_dir = self._directory_record(source_grant)
+        dest_dir = self._directory_record(destination_grant)
+    
+        # The ordinary file-search permission does not become organize permission.
+        # It is only a freshness constraint on the already accepted candidate list.
+        search_root = str(context.get("root", ""))
+        if os.path.normcase(search_root) != os.path.normcase(source_dir["canonical_path"]):
+            raise FileOrganizationAuthorizationError("搜索目录与独立整理来源授权不一致")
+        search_root_identity = _native_directory_identity(context.get("root_identity"))
+        source_identity = NativeFileIdentity(source_grant.volume_serial_hex, source_grant.file_id_hex)
+        dest_identity = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                           destination_grant.file_id_hex)
+        if search_root_identity != source_identity:
+            raise FileOrganizationAuthorizationError("搜索结果根身份与来源授权身份不一致")
+    
+        # Equal source/destination roots are allowed for category folders; strict
+        # ancestor relationships are rejected using the verified, canonical paths.
+        source_path = str(source_dir["canonical_path"])
+        dest_path = str(dest_dir["canonical_path"])
+        if source_identity != dest_identity:
+            source_key, dest_key = os.path.normcase(source_path).rstrip("\\"), os.path.normcase(dest_path).rstrip("\\")
+            if source_key.startswith(dest_key + "\\") or dest_key.startswith(source_key + "\\"):
+                raise FileOrganizationAuthorizationError("来源与目标目录存在嵌套关系")
+    
+        selected_rows = []
+        for public in public_items:
+            if not isinstance(public, Mapping):
+                raise FileOrganizationPlanError("搜索规划显示数据格式异常")
+            item_id = str(public.get("item_id", ""))
+            source = context_by_id.get(item_id)
+            if source is None:
+                raise FileOrganizationPlanError("显示项目没有对应的已核验来源身份")
+            selected_rows.append((public, source))
+        if not any(public.get("included") is True and public.get("state") == "ready"
+                   for public, _ in selected_rows):
+            raise FileOrganizationPlanError("没有可纳入的新整理规划项目")
+        if len(selected_rows) > MAX_ITEMS:
+            raise FileOrganizationPlanError("整理规划超过 100 项上限")
+    
+        created = _utc_now()
+        expires = created + timedelta(seconds=PLAN_TTL_SECONDS)
+        plan_id = str(uuid.uuid4())
+        source_root_expected = NativeFileIdentity(source_grant.volume_serial_hex,
+                                                  source_grant.file_id_hex)
+        dest_root_expected = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                                destination_grant.file_id_hex)
+        plan_items: list[dict[str, object]] = []
+        cross_volume_bytes = 0
+        with self.fs.open_directory(source_path, source_root_expected) as source_root, \
+             self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+            root_entries = self.fs.enumerate_directory(destination_root)
+            dest_case_sensitive = self.fs.directory_case_sensitive(destination_root.handle)
+            category_index: dict[str, list[object]] = {}
+            for entry in root_entries:
+                category_index.setdefault(_case_key(entry.name, dest_case_sensitive), []).append(entry)
+            for ordinal, (public, source) in enumerate(selected_rows):
+                item_id = str(public["item_id"])
+                parts = _safe_parts(source.get("source_parts"), self.fs)
+                if not source_grant.recursive_scope and len(parts) != 1:
+                    raise FileOrganizationAuthorizationError("来源授权仅覆盖当前目录，不允许递归项目")
+                if len(parts) > 1 and not source_grant.recursive_scope:
+                    raise FileOrganizationAuthorizationError("来源授权不允许访问子目录")
+                filename = parts[-1]
+                category = _extension_category(filename, self.fs)
+                target_parts = (category, filename)
+                source_expected = _native_file_identity(source.get("expected_file"))
+                parent_expected = _native_directory_identity(source.get("expected_parent"))
+                include = public.get("included") is True and public.get("state") == "ready"
+                expected_size = int(getattr(source.get("expected_file"), "size"))
+                expected_mtime = int(getattr(source.get("expected_file"), "modified_ns"))
+                if include:
+                    parent_context = (self.fs.open_directory_relative(source_root, parts[:-1], parent_expected)
+                                      if parts[:-1] else nullcontext(source_root))
+                    with parent_context as source_parent:
+                        with self.fs.open_file(source_parent, filename, source_expected, 0x80) as source_handle:
+                            facts = self.fs.file_facts(source_handle)
+                            if facts["size"] != expected_size or facts["modified_ns"] != expected_mtime:
+                                raise FileOrganizationPlanError("来源文件已变化；请重新搜索")
+                            if facts["size"] > MAX_FILE_BYTES:
+                                raise FileOrganizationPlanError("来源文件超过 512 MiB 上限")
+                        source_parent_identity = source_parent.verified.identity
+                    category_key = _case_key(category, dest_case_sensitive)
+                    rows = category_index.get(category_key, [])
+                    if not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权不允许访问或创建分类子目录。", None
+                    elif len(rows) > 1:
+                        state, reason, dest_parent_id = "unknown", "目标目录存在大小写冲突，无法确认唯一目录。", None
+                    elif rows and not rows[0].is_directory:
+                        state, reason, dest_parent_id = "skipped_conflict", "建议分类目录名称已被文件占用。", None
+                    elif rows and (rows[0].attributes & 0x400):
+                        state, reason, dest_parent_id = "unknown", "建议分类目录是重解析点，不能安全使用。", None
+                    elif rows:
+                        folder_entry = rows[0]
+                        category_path = _join_components(dest_path, (folder_entry.name,))
+                        with self.fs.open_directory(category_path, folder_entry.identity,
+                                                    leaf_access=_FILE_ADD_FILE) as folder:
+                            folder_case_sensitive = self.fs.directory_case_sensitive(folder.handle)
+                            target_rows = self.fs.enumerate_directory(folder)
+                            conflicts = [entry for entry in target_rows
+                                         if _case_key(entry.name, folder_case_sensitive)
+                                         == _case_key(filename, folder_case_sensitive)]
+                            if source_parent_identity == folder.verified.identity:
+                                state, reason = "skipped_conflict", "来源和目标父目录相同；此规划不提供改名操作。"
+                            elif conflicts:
+                                state, reason = "skipped_conflict", "目标位置已经存在同名文件；不会覆盖。"
+                            else:
+                                state, reason = "planned", "目标位置可用；等待两次明确确认。"
+                            dest_parent_id = folder.verified.identity
+                    elif not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权未包含创建分类子目录所需范围。", None
+                    elif source_parent_identity == dest_root_expected:
+                        # This is the intended root-to-category move. The actual
+                        # target parent will be the newly created child directory.
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                    else:
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                else:
+                    # Unselected, already-conflicting, invalid, or unknown rows
+                    # remain visible in the durable plan but are never opened.
+                    label = str(public.get("state", ""))
+                    state = "unknown" if label == "unknown" else (
+                        "skipped_conflict" if label in {"conflict", "invalid", "already"}
+                        else "skipped_by_user")
+                    reason = str(public.get("message") or "用户未将此项目纳入本次规划。")
+                    source_parent_identity = parent_expected
+                    facts = {"size": expected_size, "modified_ns": expected_mtime}
+                    dest_parent_id = None
+    
+                op_mode = ("same_volume_move" if source_expected.volume_serial_hex
+                           == dest_root_expected.volume_serial_hex else "cross_volume_copy_keep_source")
+                if state == "planned" and op_mode == "cross_volume_copy_keep_source":
+                    cross_volume_bytes += facts["size"]
+                plan_items.append({
+                    "item_id": str(uuid.uuid4()), "source_search_item_id": item_id,
+                    "ordinal": ordinal, "operation_mode": op_mode,
+                    "state": state, "phase": "not_started",
+                    "source_parts": parts, "target_parts": target_parts,
+                    "source_root_identity": source_root_expected,
+                    "source_parent_identity": source_parent_identity,
+                    "source_file_identity": source_expected,
+                    "source_size": facts["size"], "source_modified_ns": facts["modified_ns"],
+                    "destination_root_identity": dest_root_expected,
+                    "destination_parent_identity": dest_parent_id,
+                    "reason": reason,
+                })
+        if cross_volume_bytes > MAX_CROSS_VOLUME_BYTES:
+            raise FileOrganizationPlanError("跨卷复制规划总量超过 2 GiB 上限")
+        target_groups: dict[tuple[str, str], list[dict[str, object]]] = {}
+        for item in plan_items:
+            if item["state"] == "planned":
+                parts = tuple(str(part).casefold() for part in item["target_parts"])
+                target_groups.setdefault(parts, []).append(item)
+        for group in target_groups.values():
+            if len(group) > 1:
+                for item in group:
+                    item["state"] = "skipped_conflict"
+                    item["reason"] = "本次规划中多个来源对应同一 Windows 目标名称；没有项目被选为优先项。"
+        if not any(item["state"] == "planned" for item in plan_items):
+            raise FileOrganizationPlanError("没有可执行的无冲突项目；文件未改变")
+        planned_cross_volume_bytes = sum(
+            int(item["source_size"]) for item in plan_items
+            if item["state"] == "planned" and item["operation_mode"] == "cross_volume_copy_keep_source"
+        )
+        if planned_cross_volume_bytes:
+            try:
+                with self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+>                   self._require_destination_space(destination_root, planned_cross_volume_bytes)
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851DBE3F0>
+destination_root = <support.synthetic_plan._PlanDirectory object at 0x0000021851DBE840>
+planned_bytes = 37
+
+    def _require_destination_space(self, destination_root: object, planned_bytes: int) -> None:
+        required = _required_destination_free_bytes(int(planned_bytes))
+>       available = int(self.fs.volume_free_bytes(destination_root))
+E       AttributeError: '_PlanFilesystem' object has no attribute 'volume_free_bytes'
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:628: AttributeError
+
+The above exception was the direct cause of the following exception:
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000021851DBCE30>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='57d44adf1e6740fd9f0816ac9b8888cb', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x0000021851DC3CE0>
+seed_plan_factory = <function seed_plan at 0x000002184F91A660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x0000021851DC3380>
+mutation = 'disable_skill'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+>       plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:619: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+candidate\tests\test_file_organization_central_fix01_candidate.py:597: in _seed_running_guard_plan
+    plan_id, ticket_hash, planner = prepare_ready_plan(store, permissions, source, destination)
+candidate\support\synthetic_plan.py:118: in prepare_ready_plan
+    prepared = planner.prepare_from_search(search, source.grant_id, destination.grant_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851DBE3F0>
+search_adapter = <support.synthetic_plan._SearchSnapshot object at 0x0000021851DBE5D0>
+source_grant_id = '81daa25f-2f34-4dc6-8adc-2079e5dc1f61'
+destination_grant_id = '4855fa9a-687b-4704-b9b5-c2ffa6eb27a9'
+
+    def prepare_from_search(self, search_adapter: object, source_grant_id: str,
+                            destination_grant_id: str) -> PreparedPlan:
+        """Bind the accepted read-only search plan to explicit organize grants."""
+        if self.store.faulted:
+            raise FileOrganizationPlanError("整理记录状态异常，不能生成规划")
+        self._assert_profile_recovery_clear()
+        context = getattr(search_adapter, "_organization_plan_context", None)
+        public_items = tuple(getattr(search_adapter, "organization_plan", ()))
+        # FileSearchAdapter exposes organization_plan as a property. A callable
+        # here is rejected rather than guessed at, to avoid a stale UI snapshot.
+        if callable(public_items):
+            public_items = tuple(public_items())
+        state = str(getattr(search_adapter, "organization_plan_state", ""))
+        if callable(getattr(search_adapter, "organization_plan_state", None)):
+            state = str(search_adapter.organization_plan_state)
+        if state != "ready" or not isinstance(context, dict):
+            raise FileOrganizationPlanError("当前搜索规划尚未完成或已失效")
+        expiry = float(getattr(search_adapter, "_organization_plan_expires_at", 0.0))
+        if expiry <= time.monotonic():
+            raise FileOrganizationPlanError("搜索规划已超过有效期，请重新核对")
+        if getattr(search_adapter, "_organization_plan_future", None) is not None:
+            raise FileOrganizationPlanError("搜索规划仍在核验")
+        try:
+            if not search_adapter._organization_plan_authorization_is_current(context):
+                raise FileOrganizationPlanError("文件搜索授权或身份已变化")
+        except AttributeError as exc:
+            raise FileOrganizationPlanError("无法核验当前搜索授权") from exc
+    
+        raw_context_items = context.get("items")
+        if not isinstance(raw_context_items, tuple) or len(raw_context_items) > MAX_ITEMS:
+            raise FileOrganizationPlanError("当前规划项目数量超出上限")
+        context_by_id: dict[str, Mapping[str, object]] = {}
+        for item in raw_context_items:
+            if not isinstance(item, Mapping):
+                raise FileOrganizationPlanError("搜索规划身份数据格式异常")
+            item_id = item.get("item_id")
+            if type(item_id) is not str or not item_id or item_id in context_by_id:
+                raise FileOrganizationPlanError("搜索规划项目身份重复或缺失")
+            context_by_id[item_id] = item
+        if not public_items or len(public_items) != len(context_by_id):
+            raise FileOrganizationPlanError("搜索规划显示数据与来源身份不一致")
+    
+        source_grant = self.permissions.snapshot(source_grant_id, FileOrganizationPermissions.SOURCE)
+        destination_grant = self.permissions.snapshot(
+            destination_grant_id, FileOrganizationPermissions.DESTINATION
+        )
+        if source_grant.profile_id != destination_grant.profile_id:
+            raise FileOrganizationAuthorizationError("来源与目标授权不属于同一产品档案")
+        source_dir = self._directory_record(source_grant)
+        dest_dir = self._directory_record(destination_grant)
+    
+        # The ordinary file-search permission does not become organize permission.
+        # It is only a freshness constraint on the already accepted candidate list.
+        search_root = str(context.get("root", ""))
+        if os.path.normcase(search_root) != os.path.normcase(source_dir["canonical_path"]):
+            raise FileOrganizationAuthorizationError("搜索目录与独立整理来源授权不一致")
+        search_root_identity = _native_directory_identity(context.get("root_identity"))
+        source_identity = NativeFileIdentity(source_grant.volume_serial_hex, source_grant.file_id_hex)
+        dest_identity = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                           destination_grant.file_id_hex)
+        if search_root_identity != source_identity:
+            raise FileOrganizationAuthorizationError("搜索结果根身份与来源授权身份不一致")
+    
+        # Equal source/destination roots are allowed for category folders; strict
+        # ancestor relationships are rejected using the verified, canonical paths.
+        source_path = str(source_dir["canonical_path"])
+        dest_path = str(dest_dir["canonical_path"])
+        if source_identity != dest_identity:
+            source_key, dest_key = os.path.normcase(source_path).rstrip("\\"), os.path.normcase(dest_path).rstrip("\\")
+            if source_key.startswith(dest_key + "\\") or dest_key.startswith(source_key + "\\"):
+                raise FileOrganizationAuthorizationError("来源与目标目录存在嵌套关系")
+    
+        selected_rows = []
+        for public in public_items:
+            if not isinstance(public, Mapping):
+                raise FileOrganizationPlanError("搜索规划显示数据格式异常")
+            item_id = str(public.get("item_id", ""))
+            source = context_by_id.get(item_id)
+            if source is None:
+                raise FileOrganizationPlanError("显示项目没有对应的已核验来源身份")
+            selected_rows.append((public, source))
+        if not any(public.get("included") is True and public.get("state") == "ready"
+                   for public, _ in selected_rows):
+            raise FileOrganizationPlanError("没有可纳入的新整理规划项目")
+        if len(selected_rows) > MAX_ITEMS:
+            raise FileOrganizationPlanError("整理规划超过 100 项上限")
+    
+        created = _utc_now()
+        expires = created + timedelta(seconds=PLAN_TTL_SECONDS)
+        plan_id = str(uuid.uuid4())
+        source_root_expected = NativeFileIdentity(source_grant.volume_serial_hex,
+                                                  source_grant.file_id_hex)
+        dest_root_expected = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                                destination_grant.file_id_hex)
+        plan_items: list[dict[str, object]] = []
+        cross_volume_bytes = 0
+        with self.fs.open_directory(source_path, source_root_expected) as source_root, \
+             self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+            root_entries = self.fs.enumerate_directory(destination_root)
+            dest_case_sensitive = self.fs.directory_case_sensitive(destination_root.handle)
+            category_index: dict[str, list[object]] = {}
+            for entry in root_entries:
+                category_index.setdefault(_case_key(entry.name, dest_case_sensitive), []).append(entry)
+            for ordinal, (public, source) in enumerate(selected_rows):
+                item_id = str(public["item_id"])
+                parts = _safe_parts(source.get("source_parts"), self.fs)
+                if not source_grant.recursive_scope and len(parts) != 1:
+                    raise FileOrganizationAuthorizationError("来源授权仅覆盖当前目录，不允许递归项目")
+                if len(parts) > 1 and not source_grant.recursive_scope:
+                    raise FileOrganizationAuthorizationError("来源授权不允许访问子目录")
+                filename = parts[-1]
+                category = _extension_category(filename, self.fs)
+                target_parts = (category, filename)
+                source_expected = _native_file_identity(source.get("expected_file"))
+                parent_expected = _native_directory_identity(source.get("expected_parent"))
+                include = public.get("included") is True and public.get("state") == "ready"
+                expected_size = int(getattr(source.get("expected_file"), "size"))
+                expected_mtime = int(getattr(source.get("expected_file"), "modified_ns"))
+                if include:
+                    parent_context = (self.fs.open_directory_relative(source_root, parts[:-1], parent_expected)
+                                      if parts[:-1] else nullcontext(source_root))
+                    with parent_context as source_parent:
+                        with self.fs.open_file(source_parent, filename, source_expected, 0x80) as source_handle:
+                            facts = self.fs.file_facts(source_handle)
+                            if facts["size"] != expected_size or facts["modified_ns"] != expected_mtime:
+                                raise FileOrganizationPlanError("来源文件已变化；请重新搜索")
+                            if facts["size"] > MAX_FILE_BYTES:
+                                raise FileOrganizationPlanError("来源文件超过 512 MiB 上限")
+                        source_parent_identity = source_parent.verified.identity
+                    category_key = _case_key(category, dest_case_sensitive)
+                    rows = category_index.get(category_key, [])
+                    if not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权不允许访问或创建分类子目录。", None
+                    elif len(rows) > 1:
+                        state, reason, dest_parent_id = "unknown", "目标目录存在大小写冲突，无法确认唯一目录。", None
+                    elif rows and not rows[0].is_directory:
+                        state, reason, dest_parent_id = "skipped_conflict", "建议分类目录名称已被文件占用。", None
+                    elif rows and (rows[0].attributes & 0x400):
+                        state, reason, dest_parent_id = "unknown", "建议分类目录是重解析点，不能安全使用。", None
+                    elif rows:
+                        folder_entry = rows[0]
+                        category_path = _join_components(dest_path, (folder_entry.name,))
+                        with self.fs.open_directory(category_path, folder_entry.identity,
+                                                    leaf_access=_FILE_ADD_FILE) as folder:
+                            folder_case_sensitive = self.fs.directory_case_sensitive(folder.handle)
+                            target_rows = self.fs.enumerate_directory(folder)
+                            conflicts = [entry for entry in target_rows
+                                         if _case_key(entry.name, folder_case_sensitive)
+                                         == _case_key(filename, folder_case_sensitive)]
+                            if source_parent_identity == folder.verified.identity:
+                                state, reason = "skipped_conflict", "来源和目标父目录相同；此规划不提供改名操作。"
+                            elif conflicts:
+                                state, reason = "skipped_conflict", "目标位置已经存在同名文件；不会覆盖。"
+                            else:
+                                state, reason = "planned", "目标位置可用；等待两次明确确认。"
+                            dest_parent_id = folder.verified.identity
+                    elif not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权未包含创建分类子目录所需范围。", None
+                    elif source_parent_identity == dest_root_expected:
+                        # This is the intended root-to-category move. The actual
+                        # target parent will be the newly created child directory.
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                    else:
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                else:
+                    # Unselected, already-conflicting, invalid, or unknown rows
+                    # remain visible in the durable plan but are never opened.
+                    label = str(public.get("state", ""))
+                    state = "unknown" if label == "unknown" else (
+                        "skipped_conflict" if label in {"conflict", "invalid", "already"}
+                        else "skipped_by_user")
+                    reason = str(public.get("message") or "用户未将此项目纳入本次规划。")
+                    source_parent_identity = parent_expected
+                    facts = {"size": expected_size, "modified_ns": expected_mtime}
+                    dest_parent_id = None
+    
+                op_mode = ("same_volume_move" if source_expected.volume_serial_hex
+                           == dest_root_expected.volume_serial_hex else "cross_volume_copy_keep_source")
+                if state == "planned" and op_mode == "cross_volume_copy_keep_source":
+                    cross_volume_bytes += facts["size"]
+                plan_items.append({
+                    "item_id": str(uuid.uuid4()), "source_search_item_id": item_id,
+                    "ordinal": ordinal, "operation_mode": op_mode,
+                    "state": state, "phase": "not_started",
+                    "source_parts": parts, "target_parts": target_parts,
+                    "source_root_identity": source_root_expected,
+                    "source_parent_identity": source_parent_identity,
+                    "source_file_identity": source_expected,
+                    "source_size": facts["size"], "source_modified_ns": facts["modified_ns"],
+                    "destination_root_identity": dest_root_expected,
+                    "destination_parent_identity": dest_parent_id,
+                    "reason": reason,
+                })
+        if cross_volume_bytes > MAX_CROSS_VOLUME_BYTES:
+            raise FileOrganizationPlanError("跨卷复制规划总量超过 2 GiB 上限")
+        target_groups: dict[tuple[str, str], list[dict[str, object]]] = {}
+        for item in plan_items:
+            if item["state"] == "planned":
+                parts = tuple(str(part).casefold() for part in item["target_parts"])
+                target_groups.setdefault(parts, []).append(item)
+        for group in target_groups.values():
+            if len(group) > 1:
+                for item in group:
+                    item["state"] = "skipped_conflict"
+                    item["reason"] = "本次规划中多个来源对应同一 Windows 目标名称；没有项目被选为优先项。"
+        if not any(item["state"] == "planned" for item in plan_items):
+            raise FileOrganizationPlanError("没有可执行的无冲突项目；文件未改变")
+        planned_cross_volume_bytes = sum(
+            int(item["source_size"]) for item in plan_items
+            if item["state"] == "planned" and item["operation_mode"] == "cross_volume_copy_keep_source"
+        )
+        if planned_cross_volume_bytes:
+            try:
+                with self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+                    self._require_destination_space(destination_root, planned_cross_volume_bytes)
+            except FileOrganizationPlanError:
+                raise
+            except Exception as exc:
+>               raise FileOrganizationPlanError("目标卷空间无法安全核验；没有建立规划") from exc
+E               domain.file_organization_plan.FileOrganizationPlanError: 目标卷空间无法安全核验；没有建立规划
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:378: FileOrganizationPlanError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[narrow_scope] _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851DBFDD0>
+search_adapter = <support.synthetic_plan._SearchSnapshot object at 0x0000021851DBFFE0>
+source_grant_id = '92c704fc-e7fa-43e8-985e-f1394baf8f3c'
+destination_grant_id = 'c12bf8f6-f2d7-4474-a321-60117a78ac81'
+
+    def prepare_from_search(self, search_adapter: object, source_grant_id: str,
+                            destination_grant_id: str) -> PreparedPlan:
+        """Bind the accepted read-only search plan to explicit organize grants."""
+        if self.store.faulted:
+            raise FileOrganizationPlanError("整理记录状态异常，不能生成规划")
+        self._assert_profile_recovery_clear()
+        context = getattr(search_adapter, "_organization_plan_context", None)
+        public_items = tuple(getattr(search_adapter, "organization_plan", ()))
+        # FileSearchAdapter exposes organization_plan as a property. A callable
+        # here is rejected rather than guessed at, to avoid a stale UI snapshot.
+        if callable(public_items):
+            public_items = tuple(public_items())
+        state = str(getattr(search_adapter, "organization_plan_state", ""))
+        if callable(getattr(search_adapter, "organization_plan_state", None)):
+            state = str(search_adapter.organization_plan_state)
+        if state != "ready" or not isinstance(context, dict):
+            raise FileOrganizationPlanError("当前搜索规划尚未完成或已失效")
+        expiry = float(getattr(search_adapter, "_organization_plan_expires_at", 0.0))
+        if expiry <= time.monotonic():
+            raise FileOrganizationPlanError("搜索规划已超过有效期，请重新核对")
+        if getattr(search_adapter, "_organization_plan_future", None) is not None:
+            raise FileOrganizationPlanError("搜索规划仍在核验")
+        try:
+            if not search_adapter._organization_plan_authorization_is_current(context):
+                raise FileOrganizationPlanError("文件搜索授权或身份已变化")
+        except AttributeError as exc:
+            raise FileOrganizationPlanError("无法核验当前搜索授权") from exc
+    
+        raw_context_items = context.get("items")
+        if not isinstance(raw_context_items, tuple) or len(raw_context_items) > MAX_ITEMS:
+            raise FileOrganizationPlanError("当前规划项目数量超出上限")
+        context_by_id: dict[str, Mapping[str, object]] = {}
+        for item in raw_context_items:
+            if not isinstance(item, Mapping):
+                raise FileOrganizationPlanError("搜索规划身份数据格式异常")
+            item_id = item.get("item_id")
+            if type(item_id) is not str or not item_id or item_id in context_by_id:
+                raise FileOrganizationPlanError("搜索规划项目身份重复或缺失")
+            context_by_id[item_id] = item
+        if not public_items or len(public_items) != len(context_by_id):
+            raise FileOrganizationPlanError("搜索规划显示数据与来源身份不一致")
+    
+        source_grant = self.permissions.snapshot(source_grant_id, FileOrganizationPermissions.SOURCE)
+        destination_grant = self.permissions.snapshot(
+            destination_grant_id, FileOrganizationPermissions.DESTINATION
+        )
+        if source_grant.profile_id != destination_grant.profile_id:
+            raise FileOrganizationAuthorizationError("来源与目标授权不属于同一产品档案")
+        source_dir = self._directory_record(source_grant)
+        dest_dir = self._directory_record(destination_grant)
+    
+        # The ordinary file-search permission does not become organize permission.
+        # It is only a freshness constraint on the already accepted candidate list.
+        search_root = str(context.get("root", ""))
+        if os.path.normcase(search_root) != os.path.normcase(source_dir["canonical_path"]):
+            raise FileOrganizationAuthorizationError("搜索目录与独立整理来源授权不一致")
+        search_root_identity = _native_directory_identity(context.get("root_identity"))
+        source_identity = NativeFileIdentity(source_grant.volume_serial_hex, source_grant.file_id_hex)
+        dest_identity = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                           destination_grant.file_id_hex)
+        if search_root_identity != source_identity:
+            raise FileOrganizationAuthorizationError("搜索结果根身份与来源授权身份不一致")
+    
+        # Equal source/destination roots are allowed for category folders; strict
+        # ancestor relationships are rejected using the verified, canonical paths.
+        source_path = str(source_dir["canonical_path"])
+        dest_path = str(dest_dir["canonical_path"])
+        if source_identity != dest_identity:
+            source_key, dest_key = os.path.normcase(source_path).rstrip("\\"), os.path.normcase(dest_path).rstrip("\\")
+            if source_key.startswith(dest_key + "\\") or dest_key.startswith(source_key + "\\"):
+                raise FileOrganizationAuthorizationError("来源与目标目录存在嵌套关系")
+    
+        selected_rows = []
+        for public in public_items:
+            if not isinstance(public, Mapping):
+                raise FileOrganizationPlanError("搜索规划显示数据格式异常")
+            item_id = str(public.get("item_id", ""))
+            source = context_by_id.get(item_id)
+            if source is None:
+                raise FileOrganizationPlanError("显示项目没有对应的已核验来源身份")
+            selected_rows.append((public, source))
+        if not any(public.get("included") is True and public.get("state") == "ready"
+                   for public, _ in selected_rows):
+            raise FileOrganizationPlanError("没有可纳入的新整理规划项目")
+        if len(selected_rows) > MAX_ITEMS:
+            raise FileOrganizationPlanError("整理规划超过 100 项上限")
+    
+        created = _utc_now()
+        expires = created + timedelta(seconds=PLAN_TTL_SECONDS)
+        plan_id = str(uuid.uuid4())
+        source_root_expected = NativeFileIdentity(source_grant.volume_serial_hex,
+                                                  source_grant.file_id_hex)
+        dest_root_expected = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                                destination_grant.file_id_hex)
+        plan_items: list[dict[str, object]] = []
+        cross_volume_bytes = 0
+        with self.fs.open_directory(source_path, source_root_expected) as source_root, \
+             self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+            root_entries = self.fs.enumerate_directory(destination_root)
+            dest_case_sensitive = self.fs.directory_case_sensitive(destination_root.handle)
+            category_index: dict[str, list[object]] = {}
+            for entry in root_entries:
+                category_index.setdefault(_case_key(entry.name, dest_case_sensitive), []).append(entry)
+            for ordinal, (public, source) in enumerate(selected_rows):
+                item_id = str(public["item_id"])
+                parts = _safe_parts(source.get("source_parts"), self.fs)
+                if not source_grant.recursive_scope and len(parts) != 1:
+                    raise FileOrganizationAuthorizationError("来源授权仅覆盖当前目录，不允许递归项目")
+                if len(parts) > 1 and not source_grant.recursive_scope:
+                    raise FileOrganizationAuthorizationError("来源授权不允许访问子目录")
+                filename = parts[-1]
+                category = _extension_category(filename, self.fs)
+                target_parts = (category, filename)
+                source_expected = _native_file_identity(source.get("expected_file"))
+                parent_expected = _native_directory_identity(source.get("expected_parent"))
+                include = public.get("included") is True and public.get("state") == "ready"
+                expected_size = int(getattr(source.get("expected_file"), "size"))
+                expected_mtime = int(getattr(source.get("expected_file"), "modified_ns"))
+                if include:
+                    parent_context = (self.fs.open_directory_relative(source_root, parts[:-1], parent_expected)
+                                      if parts[:-1] else nullcontext(source_root))
+                    with parent_context as source_parent:
+                        with self.fs.open_file(source_parent, filename, source_expected, 0x80) as source_handle:
+                            facts = self.fs.file_facts(source_handle)
+                            if facts["size"] != expected_size or facts["modified_ns"] != expected_mtime:
+                                raise FileOrganizationPlanError("来源文件已变化；请重新搜索")
+                            if facts["size"] > MAX_FILE_BYTES:
+                                raise FileOrganizationPlanError("来源文件超过 512 MiB 上限")
+                        source_parent_identity = source_parent.verified.identity
+                    category_key = _case_key(category, dest_case_sensitive)
+                    rows = category_index.get(category_key, [])
+                    if not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权不允许访问或创建分类子目录。", None
+                    elif len(rows) > 1:
+                        state, reason, dest_parent_id = "unknown", "目标目录存在大小写冲突，无法确认唯一目录。", None
+                    elif rows and not rows[0].is_directory:
+                        state, reason, dest_parent_id = "skipped_conflict", "建议分类目录名称已被文件占用。", None
+                    elif rows and (rows[0].attributes & 0x400):
+                        state, reason, dest_parent_id = "unknown", "建议分类目录是重解析点，不能安全使用。", None
+                    elif rows:
+                        folder_entry = rows[0]
+                        category_path = _join_components(dest_path, (folder_entry.name,))
+                        with self.fs.open_directory(category_path, folder_entry.identity,
+                                                    leaf_access=_FILE_ADD_FILE) as folder:
+                            folder_case_sensitive = self.fs.directory_case_sensitive(folder.handle)
+                            target_rows = self.fs.enumerate_directory(folder)
+                            conflicts = [entry for entry in target_rows
+                                         if _case_key(entry.name, folder_case_sensitive)
+                                         == _case_key(filename, folder_case_sensitive)]
+                            if source_parent_identity == folder.verified.identity:
+                                state, reason = "skipped_conflict", "来源和目标父目录相同；此规划不提供改名操作。"
+                            elif conflicts:
+                                state, reason = "skipped_conflict", "目标位置已经存在同名文件；不会覆盖。"
+                            else:
+                                state, reason = "planned", "目标位置可用；等待两次明确确认。"
+                            dest_parent_id = folder.verified.identity
+                    elif not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权未包含创建分类子目录所需范围。", None
+                    elif source_parent_identity == dest_root_expected:
+                        # This is the intended root-to-category move. The actual
+                        # target parent will be the newly created child directory.
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                    else:
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                else:
+                    # Unselected, already-conflicting, invalid, or unknown rows
+                    # remain visible in the durable plan but are never opened.
+                    label = str(public.get("state", ""))
+                    state = "unknown" if label == "unknown" else (
+                        "skipped_conflict" if label in {"conflict", "invalid", "already"}
+                        else "skipped_by_user")
+                    reason = str(public.get("message") or "用户未将此项目纳入本次规划。")
+                    source_parent_identity = parent_expected
+                    facts = {"size": expected_size, "modified_ns": expected_mtime}
+                    dest_parent_id = None
+    
+                op_mode = ("same_volume_move" if source_expected.volume_serial_hex
+                           == dest_root_expected.volume_serial_hex else "cross_volume_copy_keep_source")
+                if state == "planned" and op_mode == "cross_volume_copy_keep_source":
+                    cross_volume_bytes += facts["size"]
+                plan_items.append({
+                    "item_id": str(uuid.uuid4()), "source_search_item_id": item_id,
+                    "ordinal": ordinal, "operation_mode": op_mode,
+                    "state": state, "phase": "not_started",
+                    "source_parts": parts, "target_parts": target_parts,
+                    "source_root_identity": source_root_expected,
+                    "source_parent_identity": source_parent_identity,
+                    "source_file_identity": source_expected,
+                    "source_size": facts["size"], "source_modified_ns": facts["modified_ns"],
+                    "destination_root_identity": dest_root_expected,
+                    "destination_parent_identity": dest_parent_id,
+                    "reason": reason,
+                })
+        if cross_volume_bytes > MAX_CROSS_VOLUME_BYTES:
+            raise FileOrganizationPlanError("跨卷复制规划总量超过 2 GiB 上限")
+        target_groups: dict[tuple[str, str], list[dict[str, object]]] = {}
+        for item in plan_items:
+            if item["state"] == "planned":
+                parts = tuple(str(part).casefold() for part in item["target_parts"])
+                target_groups.setdefault(parts, []).append(item)
+        for group in target_groups.values():
+            if len(group) > 1:
+                for item in group:
+                    item["state"] = "skipped_conflict"
+                    item["reason"] = "本次规划中多个来源对应同一 Windows 目标名称；没有项目被选为优先项。"
+        if not any(item["state"] == "planned" for item in plan_items):
+            raise FileOrganizationPlanError("没有可执行的无冲突项目；文件未改变")
+        planned_cross_volume_bytes = sum(
+            int(item["source_size"]) for item in plan_items
+            if item["state"] == "planned" and item["operation_mode"] == "cross_volume_copy_keep_source"
+        )
+        if planned_cross_volume_bytes:
+            try:
+                with self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+>                   self._require_destination_space(destination_root, planned_cross_volume_bytes)
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851DBFDD0>
+destination_root = <support.synthetic_plan._PlanDirectory object at 0x00000218522A87D0>
+planned_bytes = 37
+
+    def _require_destination_space(self, destination_root: object, planned_bytes: int) -> None:
+        required = _required_destination_free_bytes(int(planned_bytes))
+>       available = int(self.fs.volume_free_bytes(destination_root))
+E       AttributeError: '_PlanFilesystem' object has no attribute 'volume_free_bytes'
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:628: AttributeError
+
+The above exception was the direct cause of the following exception:
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000021851DBDF10>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='6f338489f37d4bef9f5132ba4fb2c38d', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x0000021851DC32E0>
+seed_plan_factory = <function seed_plan at 0x000002184F91A660>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x0000021851DC3E20>
+mutation = 'narrow_scope'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+>       plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+
+candidate\tests\test_file_organization_central_fix01_candidate.py:619: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+candidate\tests\test_file_organization_central_fix01_candidate.py:597: in _seed_running_guard_plan
+    plan_id, ticket_hash, planner = prepare_ready_plan(store, permissions, source, destination)
+candidate\support\synthetic_plan.py:118: in prepare_ready_plan
+    prepared = planner.prepare_from_search(search, source.grant_id, destination.grant_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_plan.FileOrganizationPlanner object at 0x0000021851DBFDD0>
+search_adapter = <support.synthetic_plan._SearchSnapshot object at 0x0000021851DBFFE0>
+source_grant_id = '92c704fc-e7fa-43e8-985e-f1394baf8f3c'
+destination_grant_id = 'c12bf8f6-f2d7-4474-a321-60117a78ac81'
+
+    def prepare_from_search(self, search_adapter: object, source_grant_id: str,
+                            destination_grant_id: str) -> PreparedPlan:
+        """Bind the accepted read-only search plan to explicit organize grants."""
+        if self.store.faulted:
+            raise FileOrganizationPlanError("整理记录状态异常，不能生成规划")
+        self._assert_profile_recovery_clear()
+        context = getattr(search_adapter, "_organization_plan_context", None)
+        public_items = tuple(getattr(search_adapter, "organization_plan", ()))
+        # FileSearchAdapter exposes organization_plan as a property. A callable
+        # here is rejected rather than guessed at, to avoid a stale UI snapshot.
+        if callable(public_items):
+            public_items = tuple(public_items())
+        state = str(getattr(search_adapter, "organization_plan_state", ""))
+        if callable(getattr(search_adapter, "organization_plan_state", None)):
+            state = str(search_adapter.organization_plan_state)
+        if state != "ready" or not isinstance(context, dict):
+            raise FileOrganizationPlanError("当前搜索规划尚未完成或已失效")
+        expiry = float(getattr(search_adapter, "_organization_plan_expires_at", 0.0))
+        if expiry <= time.monotonic():
+            raise FileOrganizationPlanError("搜索规划已超过有效期，请重新核对")
+        if getattr(search_adapter, "_organization_plan_future", None) is not None:
+            raise FileOrganizationPlanError("搜索规划仍在核验")
+        try:
+            if not search_adapter._organization_plan_authorization_is_current(context):
+                raise FileOrganizationPlanError("文件搜索授权或身份已变化")
+        except AttributeError as exc:
+            raise FileOrganizationPlanError("无法核验当前搜索授权") from exc
+    
+        raw_context_items = context.get("items")
+        if not isinstance(raw_context_items, tuple) or len(raw_context_items) > MAX_ITEMS:
+            raise FileOrganizationPlanError("当前规划项目数量超出上限")
+        context_by_id: dict[str, Mapping[str, object]] = {}
+        for item in raw_context_items:
+            if not isinstance(item, Mapping):
+                raise FileOrganizationPlanError("搜索规划身份数据格式异常")
+            item_id = item.get("item_id")
+            if type(item_id) is not str or not item_id or item_id in context_by_id:
+                raise FileOrganizationPlanError("搜索规划项目身份重复或缺失")
+            context_by_id[item_id] = item
+        if not public_items or len(public_items) != len(context_by_id):
+            raise FileOrganizationPlanError("搜索规划显示数据与来源身份不一致")
+    
+        source_grant = self.permissions.snapshot(source_grant_id, FileOrganizationPermissions.SOURCE)
+        destination_grant = self.permissions.snapshot(
+            destination_grant_id, FileOrganizationPermissions.DESTINATION
+        )
+        if source_grant.profile_id != destination_grant.profile_id:
+            raise FileOrganizationAuthorizationError("来源与目标授权不属于同一产品档案")
+        source_dir = self._directory_record(source_grant)
+        dest_dir = self._directory_record(destination_grant)
+    
+        # The ordinary file-search permission does not become organize permission.
+        # It is only a freshness constraint on the already accepted candidate list.
+        search_root = str(context.get("root", ""))
+        if os.path.normcase(search_root) != os.path.normcase(source_dir["canonical_path"]):
+            raise FileOrganizationAuthorizationError("搜索目录与独立整理来源授权不一致")
+        search_root_identity = _native_directory_identity(context.get("root_identity"))
+        source_identity = NativeFileIdentity(source_grant.volume_serial_hex, source_grant.file_id_hex)
+        dest_identity = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                           destination_grant.file_id_hex)
+        if search_root_identity != source_identity:
+            raise FileOrganizationAuthorizationError("搜索结果根身份与来源授权身份不一致")
+    
+        # Equal source/destination roots are allowed for category folders; strict
+        # ancestor relationships are rejected using the verified, canonical paths.
+        source_path = str(source_dir["canonical_path"])
+        dest_path = str(dest_dir["canonical_path"])
+        if source_identity != dest_identity:
+            source_key, dest_key = os.path.normcase(source_path).rstrip("\\"), os.path.normcase(dest_path).rstrip("\\")
+            if source_key.startswith(dest_key + "\\") or dest_key.startswith(source_key + "\\"):
+                raise FileOrganizationAuthorizationError("来源与目标目录存在嵌套关系")
+    
+        selected_rows = []
+        for public in public_items:
+            if not isinstance(public, Mapping):
+                raise FileOrganizationPlanError("搜索规划显示数据格式异常")
+            item_id = str(public.get("item_id", ""))
+            source = context_by_id.get(item_id)
+            if source is None:
+                raise FileOrganizationPlanError("显示项目没有对应的已核验来源身份")
+            selected_rows.append((public, source))
+        if not any(public.get("included") is True and public.get("state") == "ready"
+                   for public, _ in selected_rows):
+            raise FileOrganizationPlanError("没有可纳入的新整理规划项目")
+        if len(selected_rows) > MAX_ITEMS:
+            raise FileOrganizationPlanError("整理规划超过 100 项上限")
+    
+        created = _utc_now()
+        expires = created + timedelta(seconds=PLAN_TTL_SECONDS)
+        plan_id = str(uuid.uuid4())
+        source_root_expected = NativeFileIdentity(source_grant.volume_serial_hex,
+                                                  source_grant.file_id_hex)
+        dest_root_expected = NativeFileIdentity(destination_grant.volume_serial_hex,
+                                                destination_grant.file_id_hex)
+        plan_items: list[dict[str, object]] = []
+        cross_volume_bytes = 0
+        with self.fs.open_directory(source_path, source_root_expected) as source_root, \
+             self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+            root_entries = self.fs.enumerate_directory(destination_root)
+            dest_case_sensitive = self.fs.directory_case_sensitive(destination_root.handle)
+            category_index: dict[str, list[object]] = {}
+            for entry in root_entries:
+                category_index.setdefault(_case_key(entry.name, dest_case_sensitive), []).append(entry)
+            for ordinal, (public, source) in enumerate(selected_rows):
+                item_id = str(public["item_id"])
+                parts = _safe_parts(source.get("source_parts"), self.fs)
+                if not source_grant.recursive_scope and len(parts) != 1:
+                    raise FileOrganizationAuthorizationError("来源授权仅覆盖当前目录，不允许递归项目")
+                if len(parts) > 1 and not source_grant.recursive_scope:
+                    raise FileOrganizationAuthorizationError("来源授权不允许访问子目录")
+                filename = parts[-1]
+                category = _extension_category(filename, self.fs)
+                target_parts = (category, filename)
+                source_expected = _native_file_identity(source.get("expected_file"))
+                parent_expected = _native_directory_identity(source.get("expected_parent"))
+                include = public.get("included") is True and public.get("state") == "ready"
+                expected_size = int(getattr(source.get("expected_file"), "size"))
+                expected_mtime = int(getattr(source.get("expected_file"), "modified_ns"))
+                if include:
+                    parent_context = (self.fs.open_directory_relative(source_root, parts[:-1], parent_expected)
+                                      if parts[:-1] else nullcontext(source_root))
+                    with parent_context as source_parent:
+                        with self.fs.open_file(source_parent, filename, source_expected, 0x80) as source_handle:
+                            facts = self.fs.file_facts(source_handle)
+                            if facts["size"] != expected_size or facts["modified_ns"] != expected_mtime:
+                                raise FileOrganizationPlanError("来源文件已变化；请重新搜索")
+                            if facts["size"] > MAX_FILE_BYTES:
+                                raise FileOrganizationPlanError("来源文件超过 512 MiB 上限")
+                        source_parent_identity = source_parent.verified.identity
+                    category_key = _case_key(category, dest_case_sensitive)
+                    rows = category_index.get(category_key, [])
+                    if not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权不允许访问或创建分类子目录。", None
+                    elif len(rows) > 1:
+                        state, reason, dest_parent_id = "unknown", "目标目录存在大小写冲突，无法确认唯一目录。", None
+                    elif rows and not rows[0].is_directory:
+                        state, reason, dest_parent_id = "skipped_conflict", "建议分类目录名称已被文件占用。", None
+                    elif rows and (rows[0].attributes & 0x400):
+                        state, reason, dest_parent_id = "unknown", "建议分类目录是重解析点，不能安全使用。", None
+                    elif rows:
+                        folder_entry = rows[0]
+                        category_path = _join_components(dest_path, (folder_entry.name,))
+                        with self.fs.open_directory(category_path, folder_entry.identity,
+                                                    leaf_access=_FILE_ADD_FILE) as folder:
+                            folder_case_sensitive = self.fs.directory_case_sensitive(folder.handle)
+                            target_rows = self.fs.enumerate_directory(folder)
+                            conflicts = [entry for entry in target_rows
+                                         if _case_key(entry.name, folder_case_sensitive)
+                                         == _case_key(filename, folder_case_sensitive)]
+                            if source_parent_identity == folder.verified.identity:
+                                state, reason = "skipped_conflict", "来源和目标父目录相同；此规划不提供改名操作。"
+                            elif conflicts:
+                                state, reason = "skipped_conflict", "目标位置已经存在同名文件；不会覆盖。"
+                            else:
+                                state, reason = "planned", "目标位置可用；等待两次明确确认。"
+                            dest_parent_id = folder.verified.identity
+                    elif not destination_grant.recursive_scope:
+                        state, reason, dest_parent_id = "skipped_conflict", "目标授权未包含创建分类子目录所需范围。", None
+                    elif source_parent_identity == dest_root_expected:
+                        # This is the intended root-to-category move. The actual
+                        # target parent will be the newly created child directory.
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                    else:
+                        state, reason, dest_parent_id = "planned", "将按授权在目标根下创建分类目录。", None
+                else:
+                    # Unselected, already-conflicting, invalid, or unknown rows
+                    # remain visible in the durable plan but are never opened.
+                    label = str(public.get("state", ""))
+                    state = "unknown" if label == "unknown" else (
+                        "skipped_conflict" if label in {"conflict", "invalid", "already"}
+                        else "skipped_by_user")
+                    reason = str(public.get("message") or "用户未将此项目纳入本次规划。")
+                    source_parent_identity = parent_expected
+                    facts = {"size": expected_size, "modified_ns": expected_mtime}
+                    dest_parent_id = None
+    
+                op_mode = ("same_volume_move" if source_expected.volume_serial_hex
+                           == dest_root_expected.volume_serial_hex else "cross_volume_copy_keep_source")
+                if state == "planned" and op_mode == "cross_volume_copy_keep_source":
+                    cross_volume_bytes += facts["size"]
+                plan_items.append({
+                    "item_id": str(uuid.uuid4()), "source_search_item_id": item_id,
+                    "ordinal": ordinal, "operation_mode": op_mode,
+                    "state": state, "phase": "not_started",
+                    "source_parts": parts, "target_parts": target_parts,
+                    "source_root_identity": source_root_expected,
+                    "source_parent_identity": source_parent_identity,
+                    "source_file_identity": source_expected,
+                    "source_size": facts["size"], "source_modified_ns": facts["modified_ns"],
+                    "destination_root_identity": dest_root_expected,
+                    "destination_parent_identity": dest_parent_id,
+                    "reason": reason,
+                })
+        if cross_volume_bytes > MAX_CROSS_VOLUME_BYTES:
+            raise FileOrganizationPlanError("跨卷复制规划总量超过 2 GiB 上限")
+        target_groups: dict[tuple[str, str], list[dict[str, object]]] = {}
+        for item in plan_items:
+            if item["state"] == "planned":
+                parts = tuple(str(part).casefold() for part in item["target_parts"])
+                target_groups.setdefault(parts, []).append(item)
+        for group in target_groups.values():
+            if len(group) > 1:
+                for item in group:
+                    item["state"] = "skipped_conflict"
+                    item["reason"] = "本次规划中多个来源对应同一 Windows 目标名称；没有项目被选为优先项。"
+        if not any(item["state"] == "planned" for item in plan_items):
+            raise FileOrganizationPlanError("没有可执行的无冲突项目；文件未改变")
+        planned_cross_volume_bytes = sum(
+            int(item["source_size"]) for item in plan_items
+            if item["state"] == "planned" and item["operation_mode"] == "cross_volume_copy_keep_source"
+        )
+        if planned_cross_volume_bytes:
+            try:
+                with self.fs.open_directory(dest_path, dest_root_expected) as destination_root:
+                    self._require_destination_space(destination_root, planned_cross_volume_bytes)
+            except FileOrganizationPlanError:
+                raise
+            except Exception as exc:
+>               raise FileOrganizationPlanError("目标卷空间无法安全核验；没有建立规划") from exc
+E               domain.file_organization_plan.FileOrganizationPlanError: 目标卷空间无法安全核验；没有建立规划
+
+..\..\zhangdeng-final-batch05-layout-redesign-implement01\v2\app\domain\file_organization_plan.py:378: FileOrganizationPlanError
+=========================== short test summary info ===========================
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[revoke]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_directory]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_skill]
+FAILED candidate/tests/test_file_organization_central_fix01_candidate.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[narrow_scope]
+4 failed, 72 passed in 8.79s

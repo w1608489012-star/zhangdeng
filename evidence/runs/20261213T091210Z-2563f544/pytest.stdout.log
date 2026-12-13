@@ -1,0 +1,25 @@
+...................F.................................................... [ 94%]
+....                                                                     [100%]
+================================== FAILURES ===================================
+______ test_eleven_fault_boundaries_are_distinct_and_have_evidence_modes ______
+
+request = <FixtureRequest for <Function test_eleven_fault_boundaries_are_distinct_and_have_evidence_modes>>
+
+    def test_eleven_fault_boundaries_are_distinct_and_have_evidence_modes(request):
+        document = _read("fault_recovery_11.json")
+        entries = document["cases"]
+        assert len(entries) == 11
+        assert [entry["id"] for entry in entries] == [f"FR-{i:02d}" for i in range(1, 12)]
+        assert len({entry["boundary"] for entry in entries}) == 11
+        assert all(entry["injection"] and entry["required_observation"] and
+                   entry["evidence_kind"] and entry["candidate_status"] and
+                   entry["proposed_native_node_id"] for entry in entries)
+        assert len({entry["proposed_native_node_id"] for entry in entries}) == 11
+        assert "Real child process exits" in entries[0]["injection"]
+>       assert "native required" in entries[1]["evidence_kind"]
+E       AssertionError: assert 'native required' in 'fixed helper plus actual child-process exit at a real native operation boundary; candidate collected, body not run'
+
+candidate\tests\test_candidate_traceability_matrices.py:60: AssertionError
+=========================== short test summary info ===========================
+FAILED candidate/tests/test_candidate_traceability_matrices.py::test_eleven_fault_boundaries_are_distinct_and_have_evidence_modes
+1 failed, 75 passed in 6.30s

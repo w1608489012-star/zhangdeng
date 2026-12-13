@@ -1,0 +1,62 @@
+..................F.F................................................... [ 94%]
+....                                                                     [100%]
+================================== FAILURES ===================================
+_______ test_fourteen_security_contracts_are_present_and_uniquely_named _______
+
+request = <FixtureRequest for <Function test_fourteen_security_contracts_are_present_and_uniquely_named>>
+
+    def test_fourteen_security_contracts_are_present_and_uniquely_named(request):
+        document = _read("security_contracts_14.json")
+        entries = document["contracts"]
+        assert len(entries) == 14
+        assert [entry["id"] for entry in entries] == [f"SEC-{i:02d}" for i in range(1, 15)]
+        assert all(entry["requirement"].strip() for entry in entries)
+        assert all(entry["status"] in {
+            "partial_candidate", "native_required_env_blocked", "native_candidate_collected_not_run",
+            "partial_candidate_threaded_synthetic", "partial_candidate_native_cleanup_not_run",
+        } for entry in entries)
+        assert document["formal_status"] == "PROPOSED_NOT_APPROVED"
+        actual = _actual_candidate_nodes(request)
+        manifest_path = os.environ.get("ZD_FO_COLLECTED_NODE_PATH", "")
+        assert manifest_path, "runner must provide the exact collect-only node manifest"
+        manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+        assert set(manifest["nodeids"]) == actual
+        assert len(manifest["nodeids"]) == len(actual)
+        native_path = Path(__file__).resolve().parents[1] / "contracts" / "native_candidate_nodes.json"
+        native_nodes = set(json.loads(native_path.read_text(encoding="utf-8"))["nodeids"])
+        for entry in entries:
+            for name in entry["portable_nodes"]:
+>               assert _name_is_collected(name, actual), f"{entry['id']} references missing portable node {name}"
+E               AssertionError: SEC-11 references missing portable node test_process_exit_cannot_commit_false_resolution_of_unknown
+E               assert False
+E                +  where False = _name_is_collected('test_process_exit_cannot_commit_false_resolution_of_unknown', {'candidate/tests/test_candidate_scorer_guard.py::test_automatic_recovery_flags_must_be_explicitly_false', 'candidate/...andidate/tests/test_candidate_scorer_guard.py::test_harness_exception_takes_precedence_over_claimed_observations', ...})
+
+candidate\tests\test_candidate_traceability_matrices.py:44: AssertionError
+______ test_eight_recovery_observations_are_read_only_and_non_automatic _______
+
+request = <FixtureRequest for <Function test_eight_recovery_observations_are_read_only_and_non_automatic>>
+
+    def test_eight_recovery_observations_are_read_only_and_non_automatic(request):
+        document = _read("recovery_observations_8.json")
+        entries = document["observations"]
+        expected = {
+            "observed_no_effect", "observed_source_and_target", "observed_target_only",
+            "observed_temp_only", "identity_changed", "access_denied", "unreadable", "ambiguous",
+        }
+        assert len(entries) == 8
+        assert {entry["outcome"] for entry in entries} == expected
+        assert all(entry["writes_allowed"] is False and entry["automatic_action"] is False
+                   for entry in entries)
+        assert all(entry["candidate_node"] and entry["candidate_status"] for entry in entries)
+        actual = _actual_candidate_nodes(request)
+        for entry in entries:
+>           assert _name_is_collected(entry["candidate_node"], actual), entry["id"]
+E           AssertionError: RO-04
+E           assert False
+E            +  where False = _name_is_collected('test_real_product_recovery_observer_classifies_synthetic_facts;test_temp_cleanup_requested_is_unknown_not_failed_no_effect', {'candidate/tests/test_candidate_scorer_guard.py::test_automatic_recovery_flags_must_be_explicitly_false', 'candidate/...andidate/tests/test_candidate_scorer_guard.py::test_harness_exception_takes_precedence_over_claimed_observations', ...})
+
+candidate\tests\test_candidate_traceability_matrices.py:86: AssertionError
+=========================== short test summary info ===========================
+FAILED candidate/tests/test_candidate_traceability_matrices.py::test_fourteen_security_contracts_are_present_and_uniquely_named
+FAILED candidate/tests/test_candidate_traceability_matrices.py::test_eight_recovery_observations_are_read_only_and_non_automatic
+2 failed, 74 passed in 10.56s

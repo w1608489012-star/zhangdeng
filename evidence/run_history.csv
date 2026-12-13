@@ -1,0 +1,19 @@
+run_id,status,observed_summary,classification_note
+20261213T070154Z-28267327,ERROR,collection error,initial candidate import error; no test body
+20261213T070354Z-c9b4ef55,ERROR,collection error,initial candidate import error; no test body; original record preserved
+20261213T070446Z-4dbdf88b,FAIL,49 setup errors,fixture root guard rejected an invalid test root; harness issue, not product PASS/FAIL
+20261213T070627Z-63af5d43,FAIL,47 passed 2 failed,expectations differed from actual revoke notification and latch message contracts; candidate assertions corrected
+20261213T070710Z-1d1378f4,PASS,49 passed,earlier candidate version only; superseded by 76-node candidate
+20261213T081928Z-5d6cf386,FAIL,64 passed 12 failed,initial 76-node expansion exposed concurrency and child-process fixture issues
+20261213T082516Z-f7b1a837,FAIL,68 passed 8 failed,helper and subprocess boundary issues retained in original logs
+20261213T082918Z-6e5554b2,FAIL,72 passed 4 failed,event synchronization expectations still needed correction
+20261213T082948Z-41dd0014,FAIL,73 passed 3 failed,remaining revoke interleaving candidate issue retained
+20261213T083044Z-77e18f02,PASS,76 passed,expanded portable candidate passed; later traceability review found stale references
+20261213T083957Z-a6adb1dc,PASS,76 passed,portable candidate passed; later contract ledger edits required retest
+20261213T085530Z-51a61e8c,FAIL,74 passed 2 failed,security/recovery matrix referenced stale candidate nodes
+20261213T085657Z-45aebf2e,FAIL,75 passed 1 failed,SEC-13 reference still pointed to an absent node
+20261213T091210Z-2563f544,FAIL,75 passed 1 failed,fault matrix validator still expected old evidence wording instead of structured evidence_mode
+20261213T091446Z-3f9ae19b,PASS,76 passed,all 76 collected nodes and setup/call/teardown reports reconciled; latest pass before final source binding updates
+20261213T092453Z-ca9a07d3,PASS,76 passed,added exact candidate source hash capture; followed by excluding generated proposal output from the source identity manifest
+20261213T092538Z-21dc0898,PASS,76 passed,final 76-node run; exact candidate Python/JSON hashes recorded and unchanged during execution
+20261213T092933Z-630a3ff6,PASS,76 passed,final candidate run after package-manifest cache exclusion; candidate Python/JSON hashes recorded and unchanged during execution
