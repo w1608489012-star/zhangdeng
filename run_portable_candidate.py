@@ -66,12 +66,12 @@ def assert_clean_product_identity() -> dict[str, str]:
     for key, rev in (("HEAD", "HEAD"), ("tree", "HEAD^{tree}"),
                      ("parent", "HEAD^"), ("app_tree", "HEAD:v2/app")):
         value = subprocess.run(["git", "-C", str(PRODUCT), "rev-parse", rev], check=True,
-                               capture_output=True, text=True, encoding="utf-8").stdout.strip()
+                               capture_output=True, text=True, encoding="utf-8", shell=False).stdout.strip()
         values[key] = value
         if value != EXPECTED[key]:
             raise RuntimeError(f"product {key} changed: expected {EXPECTED[key]}, got {value}")
     status = subprocess.run(["git", "-C", str(PRODUCT), "status", "--porcelain=v1"], check=True,
-                            capture_output=True, text=True, encoding="utf-8").stdout
+                            capture_output=True, text=True, encoding="utf-8", shell=False).stdout
     if status.strip():
         raise RuntimeError("product worktree is not clean")
     return values
@@ -140,6 +140,7 @@ def main() -> int:
     env = os.environ.copy()
     env.update({
         "ZD_PRODUCT_REPO": str(PRODUCT),
+        "ZD_TG01_HELPER_ROOT": str(CANDIDATE / "helpers"),
         "ZD_FO_TEST_ROOT": str(root),
         "ZD_FO_TEST_MARKER": marker,
         "ZD_FO_EVIDENCE_ROOT": str(evidence_dir),
@@ -160,7 +161,7 @@ def main() -> int:
     started = time.time()
     events = []
     collection = subprocess.run(collection_command, cwd=str(BASE), env=env, capture_output=True,
-                                text=True, encoding="utf-8", errors="replace", timeout=120)
+                                text=True, encoding="utf-8", errors="replace", timeout=120, shell=False)
     (evidence_dir / "collection.stdout.log").write_text(collection.stdout, encoding="utf-8")
     (evidence_dir / "collection.stderr.log").write_text(collection.stderr, encoding="utf-8")
     if collection.returncode != 0 or "no tests collected" in collection.stdout.casefold():
@@ -182,7 +183,7 @@ def main() -> int:
             )
             command = common + ["-q", "--strict-markers"] + PORTABLE_TESTS
             result = subprocess.run(command, cwd=str(BASE), env=env, capture_output=True,
-                                    text=True, encoding="utf-8", errors="replace", timeout=300)
+                                    text=True, encoding="utf-8", errors="replace", timeout=300, shell=False)
             run_stdout, run_stderr, code = result.stdout, result.stderr, result.returncode
             event_path = evidence_dir / "pytest-node-results.jsonl"
             events = []
@@ -199,7 +200,7 @@ def main() -> int:
     (evidence_dir / "pytest.stdout.log").write_text(run_stdout, encoding="utf-8")
     (evidence_dir / "pytest.stderr.log").write_text(run_stderr, encoding="utf-8")
     post_status = subprocess.run(["git", "-C", str(PRODUCT), "status", "--porcelain=v1"], check=True,
-                                 capture_output=True, text=True, encoding="utf-8").stdout
+                                 capture_output=True, text=True, encoding="utf-8", shell=False).stdout
     try:
         post_identity = assert_clean_product_identity()
     except Exception as exc:

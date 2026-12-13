@@ -1,0 +1,68 @@
+D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\config\__init__.py:331: PluggyTeardownRaisedWarning: A plugin raised an exception during an old-style hookwrapper teardown.
+Plugin: helpconfig, Hook: pytest_cmdline_parse
+SyntaxError: from __future__ imports must occur at the beginning of the file (knowledge_core02_test_safety.py, line 91)
+For more information see https://pluggy.readthedocs.io/en/stable/api_reference.html#pluggy.PluggyTeardownRaisedWarning
+  config = pluginmanager.hook.pytest_cmdline_parse(
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\pytest\__main__.py", line 5, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\config\__init__.py", line 192, in console_main
+    code = main()
+           ^^^^^^
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\config\__init__.py", line 150, in main
+    config = _prepareconfig(args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\config\__init__.py", line 331, in _prepareconfig
+    config = pluginmanager.hook.pytest_cmdline_parse(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\pluggy\_callers.py", line 43, in run_old_style_hookwrapper
+    teardown.send(result)
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\helpconfig.py", line 104, in pytest_cmdline_parse
+    config: Config = outcome.get_result()
+                     ^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\pluggy\_result.py", line 103, in get_result
+    raise exc.with_traceback(tb)
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\pluggy\_callers.py", line 38, in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\config\__init__.py", line 1075, in pytest_cmdline_parse
+    self.parse(args)
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\config\__init__.py", line 1425, in parse
+    self._preparse(args, addopts=addopts)
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\config\__init__.py", line 1301, in _preparse
+    self.pluginmanager.consider_preparse(args, exclude_only=False)
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\config\__init__.py", line 709, in consider_preparse
+    self.consider_pluginarg(parg)
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\config\__init__.py", line 735, in consider_pluginarg
+    self.import_plugin(arg, consider_entry_points=True)
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\config\__init__.py", line 781, in import_plugin
+    __import__(importspec)
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\assertion\rewrite.py", line 177, in exec_module
+    source_stat, co = _rewrite_test(fn, self.config)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\skill-core01-validation01-env01\venv\Lib\site-packages\_pytest\assertion\rewrite.py", line 361, in _rewrite_test
+    co = compile(tree, strfn, "exec", dont_inherit=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\evidence\formal_admission\20261213T113653Z-537276d8\stage\v2\app\evidence\knowledge_core02_test_safety.py", line 91
+    from __future__ import annotations
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: from __future__ imports must occur at the beginning of the file

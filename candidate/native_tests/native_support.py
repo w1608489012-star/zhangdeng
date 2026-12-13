@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 import os
+import re
 import time
 import uuid
 
@@ -76,7 +77,7 @@ def build_native_plan(case_dir: Path, source_directory: Path, destination_direct
         if not candidate.is_dir() or candidate.is_symlink():
             raise AssertionError(f"native plan directory is not a regular owned directory: {candidate}")
     profile_id = profile_id or "tg01-" + uuid.uuid4().hex
-    if not profile_id.startswith("tg01-") or any(ch not in "0123456789abcdef-" for ch in profile_id[5:]):
+    if not re.fullmatch(r"tg01-[0-9a-f]{32}", profile_id):
         raise AssertionError("profile ID is not a fixed synthetic TG01 identifier")
     profile_directory = case_dir / ("profile-" + uuid.uuid4().hex)
     profile_directory.mkdir()

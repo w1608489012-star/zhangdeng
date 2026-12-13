@@ -25,14 +25,16 @@
     "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
     "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
   },
-  "native_test_file_sha256": "97b2e04c0ec48e5bb69a18c67dfdd8599a94b01b441dc8b198c86ccc41b9e6e5",
+  "native_test_file_sha256": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
+  "native_candidate_runner_sha256": "030567af04731160a787e4c32ef027b234986cabec398d11eabad666e37c8662",
   "native_candidate_source_sha256": {
-    "candidate/native_tests/test_file_organization_native_windows_candidate.py": "97b2e04c0ec48e5bb69a18c67dfdd8599a94b01b441dc8b198c86ccc41b9e6e5",
-    "candidate/native_tests/native_support.py": "8930d30d5be8c2037d9c5df943dbcfaa74967ba32b13403c4d0dacee6ec34ffb",
-    "candidate/helpers/file_org_native_crash_child.py": "d8fae42b78ed36b46b3a4d0f26ef478571c3f7366dd1c762598e50a477fbf153",
-    "run_native_candidate.py": "8e6ff013630857b303d7b61b74f4bc9077753ae9d34a377c89cb8d2e140c87e1"
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
+    "candidate/native_tests/native_support.py": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
+    "candidate/helpers/file_org_native_crash_child.py": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
+    "candidate/helpers/file_org_junction_child.py": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+    "candidate/contracts/product_source_pins.json": "4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246"
   },
   "collect_exit_code": 0,
-  "collection_directory": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\native_collection\\20261213T092444Z-7edb94e4",
+  "collection_directory": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\native_collection\\20261213T114655Z-f33d35ee",
   "test_bodies_run": false
 }

@@ -26,7 +26,8 @@ NATIVE_SOURCE_FILES = (
     TEST,
     CANDIDATE / "native_tests" / "native_support.py",
     CANDIDATE / "helpers" / "file_org_native_crash_child.py",
-    BASE / "run_native_candidate.py",
+    CANDIDATE / "helpers" / "file_org_junction_child.py",
+    CANDIDATE / "contracts" / "product_source_pins.json",
 )
 EXPECTED_PYTHON = Path(r"D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe")
 EXPECTED_PRODUCT = {
@@ -49,17 +50,74 @@ def _native_source_hashes() -> dict[str, str]:
     return {path.relative_to(BASE).as_posix(): _sha(path) for path in NATIVE_SOURCE_FILES}
 
 
+def _runner_environment(baseline: dict[str, str]) -> dict[str, str]:
+    env = os.environ.copy()
+    env.update({
+        "ZD_PRODUCT_REPO": str(PRODUCT),
+        "ZD_TG01_HELPER_ROOT": str(CANDIDATE / "helpers"),
+        "ZD_TG01_NATIVE_SOURCE_ROOT": str(BASE),
+        "ZD_TG01_NATIVE_SOURCE_SHA256_JSON": json.dumps(
+            _native_source_hashes(), sort_keys=True, separators=(",", ":")
+        ),
+        "ZD_TG01_PRODUCT_IDENTITY_JSON": json.dumps(
+            baseline, sort_keys=True, separators=(",", ":")
+        ),
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "QT_QPA_PLATFORM": "offscreen",
+        "QT_QUICK_BACKEND": "software",
+        "PYTHONPATH": os.pathsep.join((str(BASE), str(CANDIDATE), str(PRODUCT / "v2" / "app"))),
+    })
+    env.pop("PYTEST_ADDOPTS", None)
+    env.pop("PYTEST_PLUGINS", None)
+    return env
+
+
+def _child_import_smoke(baseline: dict[str, str]) -> dict[str, object]:
+    helper = CANDIDATE / "helpers" / "file_org_native_crash_child.py"
+    env = _runner_environment(baseline)
+    evidence_dir = BASE / "evidence" / "native_child_import_smoke"
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    run_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-" + uuid.uuid4().hex[:8]
+    run_dir = evidence_dir / run_id
+    run_dir.mkdir(exist_ok=False)
+    completed = subprocess.run(
+        [sys.executable, str(helper), "--import-smoke"], cwd=PRODUCT, env=env, shell=False,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=40,
+    )
+    (run_dir / "stdout.log").write_text(completed.stdout, encoding="utf-8")
+    (run_dir / "stderr.log").write_text(completed.stderr, encoding="utf-8")
+    payload = {
+        "status": "PASS" if completed.returncode == 0 and "import_smoke_passed" in completed.stdout else "FAIL",
+        "exit_code": completed.returncode,
+        "python": sys.executable,
+        "candidate_repository": str(BASE),
+        "product_identity": baseline,
+        "candidate_source_sha256": _native_source_hashes(),
+        "helper_sha256": _sha(helper),
+        "no_native_root_or_file_operation_arguments": True,
+        "evidence_directory": str(run_dir),
+        "stdout_contains_import_smoke_passed": "import_smoke_passed" in completed.stdout,
+        "filesystem_calls": 0,
+    }
+    (run_dir / "result.json").write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return payload
+
+
 def _product_identity() -> dict[str, str]:
     actual = {}
     for key, rev in (("HEAD", "HEAD"), ("tree", "HEAD^{tree}"),
                      ("parent", "HEAD^"), ("app_tree", "HEAD:v2/app")):
         actual[key] = subprocess.run(
             ["git", "-C", str(PRODUCT), "rev-parse", rev], check=True,
-            capture_output=True, text=True, encoding="utf-8",
+            capture_output=True, text=True, encoding="utf-8", shell=False,
         ).stdout.strip()
     dirty = subprocess.run(
         ["git", "-C", str(PRODUCT), "status", "--porcelain=v1"], check=True,
-        capture_output=True, text=True, encoding="utf-8",
+        capture_output=True, text=True, encoding="utf-8", shell=False,
     ).stdout
     if actual != EXPECTED_PRODUCT or dirty.strip():
         raise RuntimeError("product repository identity or clean-worktree gate failed")
@@ -225,13 +283,19 @@ def main() -> int:
                         help="explicitly permit isolated synthetic file operations")
     parser.add_argument("--collect-only", action="store_true",
                         help="collect exact native candidate node IDs; never run test bodies")
+    parser.add_argument("--child-import-smoke", action="store_true",
+                        help="verify the fixed Junction child imports and parses help only; no file operations")
     parser.add_argument("--cross-volume-parent", type=Path,
                         help="existing empty-risk-tolerant parent on a second local NTFS volume; only a unique synthetic child is created")
     args = parser.parse_args()
-    if args.enable_native and args.collect_only:
-        parser.error("--enable-native and --collect-only are separate modes")
+    if sum((args.enable_native, args.collect_only, args.child_import_smoke)) > 1:
+        parser.error("--enable-native, --collect-only and --child-import-smoke are separate modes")
 
     baseline = _product_identity()
+    if args.child_import_smoke:
+        result = _child_import_smoke(baseline)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0 if result["status"] == "PASS" else 2
     token = _token_facts()
     primary_volume = _volume_facts(BASE)
     reason = _block_reason(token, primary_volume)
@@ -258,6 +322,7 @@ def main() -> int:
         "primary_volume": primary_volume, "cross_volume": cross_volume,
         "product_identity": baseline, "product_worktree_clean": True,
         "native_test_file_sha256": _sha(TEST),
+        "native_candidate_runner_sha256": _sha(BASE / "run_native_candidate.py"),
         "native_candidate_source_sha256": _native_source_hashes(),
         "native_enabled_switch": args.enable_native,
     }
@@ -265,20 +330,12 @@ def main() -> int:
         collect_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-" + uuid.uuid4().hex[:8]
         collect_dir = BASE / "evidence" / "native_collection" / collect_id
         collect_dir.mkdir(parents=True, exist_ok=False)
-        env = os.environ.copy()
-        env.update({
-            "ZD_PRODUCT_REPO": str(PRODUCT),
-            "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTHONDONTWRITEBYTECODE": "1",
-            "PYTHONUTF8": "1",
-            "PYTHONPATH": os.pathsep.join((str(BASE), str(CANDIDATE), str(PRODUCT / "v2" / "app"))),
-        })
-        env.pop("PYTEST_ADDOPTS", None)
-        env.pop("PYTEST_PLUGINS", None)
+        env = _runner_environment(baseline)
         collect = subprocess.run(
             [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "--collect-only", "-q",
              "--confcutdir", str(CANDIDATE / "native_tests"), "--import-mode=importlib", str(TEST)],
             cwd=BASE, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=120,
+            timeout=120, shell=False,
         )
         (collect_dir / "collection.stdout.log").write_text(collect.stdout, encoding="utf-8")
         (collect_dir / "collection.stderr.log").write_text(collect.stderr, encoding="utf-8")
@@ -287,6 +344,7 @@ def main() -> int:
             "status": "COLLECTED_NOT_RUN" if collect.returncode == 0 and nodes and len(nodes) == len(set(nodes)) else "COLLECTION_ERROR",
             "nodeids": nodes, "count": len(nodes), "product_identity": baseline,
             "native_test_file_sha256": _sha(TEST),
+            "native_candidate_runner_sha256": _sha(BASE / "run_native_candidate.py"),
             "native_candidate_source_sha256": _native_source_hashes(),
             "collect_exit_code": collect.returncode,
             "collection_directory": str(collect_dir), "test_bodies_run": False,
@@ -334,9 +392,8 @@ def main() -> int:
     before_snapshot = {"primary": _snapshot_tree(primary_root),
                        "cross_volume": _snapshot_tree(cross_root) if cross_root else None}
 
-    env = os.environ.copy()
+    env = _runner_environment(baseline)
     env.update({
-        "ZD_PRODUCT_REPO": str(PRODUCT),
         "ZD_FO_TEST_ROOT": str(primary_root),
         "ZD_FO_TEST_MARKER": run_token,
         "ZD_FO_EVIDENCE_ROOT": str(evidence_dir),
@@ -346,17 +403,16 @@ def main() -> int:
         "ZD_FO_NATIVE_MARKER": primary_marker,
         "ZD_FO_NATIVE_CROSS_ROOT": str(cross_root) if cross_root else "",
         "ZD_FO_NATIVE_CROSS_MARKER": cross_marker or "",
-        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTHONDONTWRITEBYTECODE": "1",
-        "PYTHONUTF8": "1",
-        "PYTHONPATH": os.pathsep.join((str(CANDIDATE), str(PRODUCT / "v2" / "app"))),
+        "ZD_FO_NATIVE_CROSS_ROOT_PARENT": (
+            str(args.cross_volume_parent.absolute()) if args.cross_volume_parent is not None else ""
+        ),
     })
-    env.pop("PYTEST_ADDOPTS", None)
-    env.pop("PYTEST_PLUGINS", None)
     common = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider",
               "-p", "support.pytest_evidence_plugin", "--confcutdir",
               str(CANDIDATE / "native_tests"), "--import-mode=importlib"]
     collect = subprocess.run(common + ["--collect-only", "-q", str(TEST)], cwd=BASE, env=env,
-                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             timeout=120, shell=False)
     (evidence_dir / "collection.stdout.log").write_text(collect.stdout, encoding="utf-8")
     (evidence_dir / "collection.stderr.log").write_text(collect.stderr, encoding="utf-8")
     nodes = [line.strip() for line in collect.stdout.splitlines() if "::" in line]
@@ -376,7 +432,8 @@ def main() -> int:
             )
         else:
             result = subprocess.run(common + ["-q", "--strict-markers", str(TEST)], cwd=BASE, env=env,
-                                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+                                    capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                    timeout=600, shell=False)
             out, err, run_code = result.stdout, result.stderr, result.returncode
             reports = []
             report_path = evidence_dir / "pytest-node-results.jsonl"

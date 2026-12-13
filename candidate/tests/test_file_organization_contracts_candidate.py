@@ -488,10 +488,14 @@ def test_safety_latch_is_monotonic_without_reset_api():
 
 
 def test_process_subprocess_latch_survives_executor_reconstruction(test_root):
-    helper = (Path(__file__).resolve().parents[1] / "helpers" / "file_org_latch_child.py")
+    helper = Path(os.environ["ZD_TG01_HELPER_ROOT"]) / "file_org_latch_child.py"
     marker = os.environ["ZD_FO_TEST_MARKER"]
-    command = [sys.executable, str(helper), "--root", str(test_root), "--marker", marker]
-    result = subprocess.run(command, capture_output=True, text=True,
-                            encoding="utf-8", timeout=15, check=False)
+    profile_id = "tg01-" + uuid.uuid4().hex
+    command = [sys.executable, str(helper), "--root", str(test_root), "--marker", marker,
+               "--profile-id", profile_id]
+    result = subprocess.run(
+        command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+        capture_output=True, text=True, encoding="utf-8", timeout=15,
+    )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "isolated-child-latch=locked"

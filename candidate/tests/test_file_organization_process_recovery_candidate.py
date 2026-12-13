@@ -15,7 +15,7 @@ from domain.file_organization_store import FileOrganizationStore
 
 def _valid_claim_fixture(store, source, destination):
     """Create a ready plan through actual planning/review/confirmation methods."""
-    from support.synthetic_plan import prepare_ready_plan
+    from _synthetic_plan import prepare_ready_plan
     plan_id, ticket_hash, planner = prepare_ready_plan(
         store, FileOrganizationPermissions(store), source, destination
     )
@@ -53,15 +53,17 @@ def test_fr01_real_executor_claim_interrupted_before_commit(
     sidecar = store.path
     store.checkpoint_and_close()
 
-    helper = Path(__file__).resolve().parents[1] / "helpers" / "file_org_sidecar_crash_child.py"
+    helper = Path(os.environ["ZD_TG01_HELPER_ROOT"]) / "file_org_sidecar_crash_child.py"
     command = [
         sys.executable, str(helper), "--root", str(test_root),
         "--marker", os.environ["ZD_FO_TEST_MARKER"],
         "--profile-id", profile_id, "--plan-id", plan_id,
         "--scenario", "claim_precommit", "--ticket-hash", ticket_hash,
     ]
-    child = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                           timeout=20, check=False)
+    child = subprocess.run(
+        command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+        capture_output=True, text=True, encoding="utf-8", timeout=20,
+    )
     assert child.returncode == 79, child.stderr
     boundary = test_root / ".tg01-fr01-claim-boundary-hit"
     assert boundary.is_file()
@@ -110,15 +112,17 @@ def test_fr08_child_exit_preserves_unknown_in_synthetic_sqlite_only(
     sidecar = store.path
     store.checkpoint_and_close()
 
-    helper = Path(__file__).resolve().parents[1] / "helpers" / "file_org_sidecar_crash_child.py"
+    helper = Path(os.environ["ZD_TG01_HELPER_ROOT"]) / "file_org_sidecar_crash_child.py"
     command = [
         sys.executable, str(helper), "--root", str(test_root),
         "--marker", os.environ["ZD_FO_TEST_MARKER"],
         "--profile-id", profile_id, "--plan-id", plan_id,
         "--scenario", "preserve_unknown",
     ]
-    child = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                           timeout=20, check=False)
+    child = subprocess.run(
+        command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+        capture_output=True, text=True, encoding="utf-8", timeout=20,
+    )
     assert child.returncode == 79, child.stderr
     boundary = test_root / ".tg01-fr08-unknown-boundary-hit"
     assert boundary.is_file()

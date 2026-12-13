@@ -15,12 +15,15 @@ EXPECTED_PARENT = "cc6a42ac2105b95cbec4724f590dc262d2968141"
 EXPECTED_APP_TREE = "eb2eeafba489b27647fdec42fa2ce5938899efdd"
 EXPECTED_PYTHON = Path(r"D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe")
 APP_ROOT = PRODUCT_REPO / "v2" / "app"
-CANDIDATE_ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_ROOT = CANDIDATE_ROOT.parent
+TEST_ROOT = Path(__file__).resolve().parent
+CANDIDATE_ROOT = TEST_ROOT.parent if (TEST_ROOT.parent / "support").is_dir() else TEST_ROOT
+PACKAGE_ROOT = CANDIDATE_ROOT
 if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 if str(CANDIDATE_ROOT) not in sys.path:
     sys.path.insert(0, str(CANDIDATE_ROOT))
+if str(CANDIDATE_ROOT / "support") not in sys.path:
+    sys.path.insert(0, str(CANDIDATE_ROOT / "support"))
 
 
 def _inside(path: Path, root: Path) -> bool:
@@ -31,13 +34,14 @@ def _inside(path: Path, root: Path) -> bool:
         return False
 
 
-def _assert_no_reparse_chain(path: Path, stop: Path) -> None:
-    current = path
+def _assert_no_reparse_chain(path: Path) -> None:
+    current = path.absolute()
+    volume_root = Path(current.anchor)
     while True:
         info = current.lstat()
         if current.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
             raise RuntimeError(f"reparse path refused: {current}")
-        if current == stop:
+        if current == volume_root:
             return
         if current.parent == current:
             raise RuntimeError("temporary root is outside expected ancestry")
@@ -66,11 +70,25 @@ def validate_runtime_guard() -> Path:
         raise RuntimeError("test-owned synthetic root marker is missing")
     root = Path(root_text).absolute()
     evidence_root = Path(evidence_text).absolute()
+    helper_text = os.environ.get("ZD_TG01_HELPER_ROOT", "")
+    helper_root = Path(helper_text).absolute()
+    allowed_helper_roots = {
+        os.path.normcase(os.path.abspath(str(CANDIDATE_ROOT / "helpers"))),
+        os.path.normcase(os.path.abspath(str(APP_ROOT / "evidence" / "knowledge_core02_children"))),
+    }
+    if os.path.normcase(os.path.abspath(str(helper_root))) not in allowed_helper_roots:
+        raise RuntimeError("test child helper root is not one of the fixed candidate or formal paths")
+    if not helper_root.is_dir() or not (helper_root / "file_org_latch_child.py").is_file():
+        raise RuntimeError("fixed child helper package is missing")
     if root.parent != evidence_root or not root.is_dir():
         raise RuntimeError("test root must be a unique child of the external candidate evidence run")
-    if _inside(evidence_root, PRODUCT_REPO):
-        raise RuntimeError("synthetic evidence root must remain outside the product repository")
-    _assert_no_reparse_chain(root, evidence_root)
+    user_root = Path.home().absolute()
+    if _inside(evidence_root, PRODUCT_REPO) or _inside(evidence_root, user_root):
+        raise RuntimeError("synthetic evidence root must remain outside the product repository and user profile")
+    if _inside(root, PRODUCT_REPO) or _inside(root, user_root):
+        raise RuntimeError("synthetic test data root intersects product or user data")
+    _assert_no_reparse_chain(evidence_root)
+    _assert_no_reparse_chain(root)
     marker = root / ".zd-tg01-owned"
     marker_info = marker.lstat() if marker.exists() else None
     if (marker_info is None or marker.is_symlink()
@@ -84,7 +102,7 @@ def synthetic_case_dir(name: str) -> Path:
     root = validate_runtime_guard()
     path = root / f"{name}-{uuid.uuid4().hex}"
     path.mkdir()
-    _assert_no_reparse_chain(path, root)
+    _assert_no_reparse_chain(path)
     return path
 
 

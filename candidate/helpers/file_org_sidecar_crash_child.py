@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+import re
 import sqlite3
 import sys
 
@@ -46,7 +47,7 @@ def main() -> int:
     parser.add_argument("--ticket-hash")
     args = parser.parse_args()
     root = owned_root(args.root, args.marker)
-    if not args.profile_id.startswith("tg01-"):
+    if not re.fullmatch(r"tg01-[0-9a-f]{32}", args.profile_id):
         return 64
     if args.plan_id.startswith("tg01-"):
         suffix = args.plan_id[5:]

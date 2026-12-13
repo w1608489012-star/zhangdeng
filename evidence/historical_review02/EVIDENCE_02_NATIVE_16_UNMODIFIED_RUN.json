@@ -1,0 +1,535 @@
+{
+  "review_id": "FINAL-BATCH05-FILE-ORGANIZATION-TEST-GOVERNANCE-REVIEW02",
+  "evidence_type": "independent_isolated_native_16_unmodified_run",
+  "run_id": "20261213T094842Z-8613be76",
+  "runner_exit_code": 1,
+  "status": "FAIL",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "windows_version": "10.0.26300",
+    "architecture": "AMD64",
+    "python_version": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+    "token": {
+      "queryable": true,
+      "elevated": false,
+      "is_app_container": false
+    },
+    "primary_volume": {
+      "queryable": true,
+      "drive": "D:",
+      "drive_type": 3,
+      "filesystem": "NTFS",
+      "serial_32_hex": "4ede27a9",
+      "winerror": null
+    },
+    "cross_volume": {
+      "queryable": true,
+      "drive": "C:",
+      "drive_type": 3,
+      "filesystem": "NTFS",
+      "serial_32_hex": "6e383be5",
+      "winerror": null
+    }
+  },
+  "product_identity": {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd"
+  },
+  "hashes_before": {
+    "run_native_candidate.py": "8e6ff013630857b303d7b61b74f4bc9077753ae9d34a377c89cb8d2e140c87e1",
+    "candidate/native_tests/native_support.py": "8930d30d5be8c2037d9c5df943dbcfaa74967ba32b13403c4d0dacee6ec34ffb",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py": "97b2e04c0ec48e5bb69a18c67dfdd8599a94b01b441dc8b198c86ccc41b9e6e5",
+    "candidate/helpers/file_org_native_crash_child.py": "d8fae42b78ed36b46b3a4d0f26ef478571c3f7366dd1c762598e50a477fbf153",
+    "candidate/contracts/native_candidate_nodes.json": "179cfd6350fd097feb8c3f96bab0e859a78f74c37175332bbe6b3f2ae5919bce"
+  },
+  "hashes_after_unchanged": true,
+  "collected_node_count": 16,
+  "snapshot_before_counts": {
+    "primary": 2,
+    "cross_volume": 1
+  },
+  "snapshot_after_counts": {
+    "primary": 52,
+    "cross_volume": 9
+  },
+  "summary_counts": {
+    "passed": 6,
+    "skipped": 4,
+    "failed": 6,
+    "total": 16
+  },
+  "per_node_phases": {
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_volume_move_identity_hash_and_no_overwrite": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_parent_move_is_rejected_without_side_effect": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_temp_cleanup_is_identity_bound_and_confirmed": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]": {
+      "setup": "passed",
+      "call": "skipped",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]": {
+      "setup": "passed",
+      "call": "skipped",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]": {
+      "setup": "passed",
+      "call": "skipped",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]": {
+      "setup": "passed",
+      "call": "skipped",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_copy_2800000_bytes_retains_source": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_cancel_after_first_chunk_cleans_only_owned_temp": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_injected_write_failure_cleans_only_unpublished_temp": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]": {
+      "setup": "passed",
+      "call": "failed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]": {
+      "setup": "passed",
+      "call": "failed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]": {
+      "setup": "passed",
+      "call": "failed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]": {
+      "setup": "passed",
+      "call": "failed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]": {
+      "setup": "passed",
+      "call": "failed",
+      "teardown": "passed"
+    },
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]": {
+      "setup": "passed",
+      "call": "failed",
+      "teardown": "passed"
+    }
+  },
+  "phase_events": [
+    {
+      "duration_seconds": 0.002729600004386157,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_volume_move_identity_hash_and_no_overwrite",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.029207900006440468,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_volume_move_identity_hash_and_no_overwrite",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.0003102000046055764,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_volume_move_identity_hash_and_no_overwrite",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.001192399999126792,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_parent_move_is_rejected_without_side_effect",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.0130358000023989,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_parent_move_is_rejected_without_side_effect",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.00038150000909809023,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_same_parent_move_is_rejected_without_side_effect",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.0010135000047739595,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_temp_cleanup_is_identity_bound_and_confirmed",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.0027319999935571104,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_temp_cleanup_is_identity_bound_and_confirmed",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.00022470000840257853,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_temp_cleanup_is_identity_bound_and_confirmed",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.0009750000026542693,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.026488299990887754,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]",
+      "outcome": "skipped",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.00036869999894406646,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.0011505000002216548,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.02564749999146443,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]",
+      "outcome": "skipped",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.0003505000058794394,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.001101600006222725,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.024672100000316277,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]",
+      "outcome": "skipped",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.00023700000019744039,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.0009542999905534089,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.025837399996817112,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]",
+      "outcome": "skipped",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.0003480000013951212,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.00031579998903907835,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_copy_2800000_bytes_retains_source",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.5476182999991579,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_copy_2800000_bytes_retains_source",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.00020629999926313758,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_copy_2800000_bytes_retains_source",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.00024909999046940356,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_cancel_after_first_chunk_cleans_only_owned_temp",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.5186315000028117,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_cancel_after_first_chunk_cleans_only_owned_temp",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.00021910000941716135,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_cancel_after_first_chunk_cleans_only_owned_temp",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.001028400001814589,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_injected_write_failure_cleans_only_unpublished_temp",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.018623800002387725,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_injected_write_failure_cleans_only_unpublished_temp",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.00025600001390557736,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_injected_write_failure_cleans_only_unpublished_temp",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.0009141000045929104,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.13894469999650028,
+      "longrepr_type": "ExceptionChainRepr",
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]",
+      "outcome": "failed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.00027090001094620675,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.0010236000089207664,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.14184950001072139,
+      "longrepr_type": "ExceptionChainRepr",
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]",
+      "outcome": "failed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.00027889999910257757,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.0008866999996826053,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.14081789999909233,
+      "longrepr_type": "ExceptionChainRepr",
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]",
+      "outcome": "failed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.0003056999994441867,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.0008755000017117709,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.6276986000011675,
+      "longrepr_type": "ExceptionChainRepr",
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]",
+      "outcome": "failed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.00026950000028591603,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.0010083999950438738,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.6334734999982174,
+      "longrepr_type": "ExceptionChainRepr",
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]",
+      "outcome": "failed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.0002958999975817278,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    },
+    {
+      "duration_seconds": 0.0008512999920640141,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "setup"
+    },
+    {
+      "duration_seconds": 0.6274773000041023,
+      "longrepr_type": "ExceptionChainRepr",
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]",
+      "outcome": "failed",
+      "wasxfail": false,
+      "when": "call"
+    },
+    {
+      "duration_seconds": 0.0002778000052785501,
+      "longrepr_type": null,
+      "nodeid": "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]",
+      "outcome": "passed",
+      "wasxfail": false,
+      "when": "teardown"
+    }
+  ],
+  "pytest_stdout": "...ssss...FFFFFF                                                         [100%]\n================================== FAILURES ===================================\n_ test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move] _\n\nnative_root = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\nscenario = 'before_same_volume_move'\n\n    @pytest.mark.parametrize(\"scenario\", [\n        \"before_same_volume_move\", \"after_same_volume_move\", \"after_category_directory_create\",\n        \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\",\n    ])\n    def test_native_real_process_crash_boundary_is_observed_without_recovery(\n        native_root: Path, scenario: str,\n    ):\n        cross_scenarios = {\n            \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\"\n        }\n        cross_root = None\n        if scenario in cross_scenarios:\n            raw = os.environ.get(\"ZD_FO_NATIVE_CROSS_ROOT\", \"\")\n            marker = os.environ.get(\"ZD_FO_NATIVE_CROSS_MARKER\", \"\")\n            if not raw or not marker:\n                pytest.skip(\"scenario requires a separately provisioned owned second NTFS volume\")\n            cross_root = _assert_owned_root(raw, marker)\n        payload_size = 2_800_000 if scenario in cross_scenarios else 2048\n        case, source_dir, destination_dir, source_file = _create_child_case(\n            native_root, cross_root=cross_root, payload_size=payload_size\n        )\n>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:492: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncase = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root/crash-de2fe5afc2e1413989bf1c635ce16955')\nscenario = 'before_same_volume_move'\nroot = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\ncross_root = None\n\n    def _crash_boundary_child(case: Path, scenario: str, root: Path,\n                              cross_root: Path | None = None) -> dict[str, object]:\n        helper = (Path(__file__).resolve().parents[1] / \"helpers\"\n                  / \"file_org_native_crash_child.py\")\n        command = [sys.executable, str(helper), \"--scenario\", scenario,\n                   \"--root\", str(root), \"--marker\", os.environ[\"ZD_FO_NATIVE_MARKER\"],\n                   \"--case-name\", case.name]\n        if cross_root is not None:\n            command += [\"--cross-root\", str(cross_root),\n                        \"--cross-marker\", os.environ[\"ZD_FO_NATIVE_CROSS_MARKER\"]]\n        child = subprocess.run(command, capture_output=True, text=True, encoding=\"utf-8\",\n                               timeout=40)\n>       assert child.returncode == 79, (\n            f\"fixed crash child did not exit at the injected real operation boundary; \"\n            f\"return={child.returncode}; stdout={child.stdout}; stderr={child.stderr}\"\n        )\nE       AssertionError: fixed crash child did not exit at the injected real operation boundary; return=1; stdout=; stderr=Traceback (most recent call last):\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 172, in <module>\nE             raise SystemExit(main())\nE                              ^^^^^^\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 97, in main\nE             from candidate.native_tests.native_support import build_native_plan, read_plan_and_items, target_path\nE         ModuleNotFoundError: No module named 'candidate'\nE         \nE       assert 1 == 79\nE        +  where 1 = CompletedProcess(args=['D:\\\\codex\\\\skill-core01-validation01-env01\\\\venv\\\\Scripts\\\\python.exe', 'D:\\\\codex\\\\handoff\\\\_...port import build_native_plan, read_plan_and_items, target_path\\nModuleNotFoundError: No module named \\'candidate\\'\\n').returncode\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:121: AssertionError\n_ test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move] _\n\nnative_root = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\nscenario = 'after_same_volume_move'\n\n    @pytest.mark.parametrize(\"scenario\", [\n        \"before_same_volume_move\", \"after_same_volume_move\", \"after_category_directory_create\",\n        \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\",\n    ])\n    def test_native_real_process_crash_boundary_is_observed_without_recovery(\n        native_root: Path, scenario: str,\n    ):\n        cross_scenarios = {\n            \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\"\n        }\n        cross_root = None\n        if scenario in cross_scenarios:\n            raw = os.environ.get(\"ZD_FO_NATIVE_CROSS_ROOT\", \"\")\n            marker = os.environ.get(\"ZD_FO_NATIVE_CROSS_MARKER\", \"\")\n            if not raw or not marker:\n                pytest.skip(\"scenario requires a separately provisioned owned second NTFS volume\")\n            cross_root = _assert_owned_root(raw, marker)\n        payload_size = 2_800_000 if scenario in cross_scenarios else 2048\n        case, source_dir, destination_dir, source_file = _create_child_case(\n            native_root, cross_root=cross_root, payload_size=payload_size\n        )\n>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:492: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncase = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root/crash-ce5d57eed3d449d2ad8a0dca34b73da5')\nscenario = 'after_same_volume_move'\nroot = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\ncross_root = None\n\n    def _crash_boundary_child(case: Path, scenario: str, root: Path,\n                              cross_root: Path | None = None) -> dict[str, object]:\n        helper = (Path(__file__).resolve().parents[1] / \"helpers\"\n                  / \"file_org_native_crash_child.py\")\n        command = [sys.executable, str(helper), \"--scenario\", scenario,\n                   \"--root\", str(root), \"--marker\", os.environ[\"ZD_FO_NATIVE_MARKER\"],\n                   \"--case-name\", case.name]\n        if cross_root is not None:\n            command += [\"--cross-root\", str(cross_root),\n                        \"--cross-marker\", os.environ[\"ZD_FO_NATIVE_CROSS_MARKER\"]]\n        child = subprocess.run(command, capture_output=True, text=True, encoding=\"utf-8\",\n                               timeout=40)\n>       assert child.returncode == 79, (\n            f\"fixed crash child did not exit at the injected real operation boundary; \"\n            f\"return={child.returncode}; stdout={child.stdout}; stderr={child.stderr}\"\n        )\nE       AssertionError: fixed crash child did not exit at the injected real operation boundary; return=1; stdout=; stderr=Traceback (most recent call last):\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 172, in <module>\nE             raise SystemExit(main())\nE                              ^^^^^^\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 97, in main\nE             from candidate.native_tests.native_support import build_native_plan, read_plan_and_items, target_path\nE         ModuleNotFoundError: No module named 'candidate'\nE         \nE       assert 1 == 79\nE        +  where 1 = CompletedProcess(args=['D:\\\\codex\\\\skill-core01-validation01-env01\\\\venv\\\\Scripts\\\\python.exe', 'D:\\\\codex\\\\handoff\\\\_...port import build_native_plan, read_plan_and_items, target_path\\nModuleNotFoundError: No module named \\'candidate\\'\\n').returncode\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:121: AssertionError\n_ test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create] _\n\nnative_root = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\nscenario = 'after_category_directory_create'\n\n    @pytest.mark.parametrize(\"scenario\", [\n        \"before_same_volume_move\", \"after_same_volume_move\", \"after_category_directory_create\",\n        \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\",\n    ])\n    def test_native_real_process_crash_boundary_is_observed_without_recovery(\n        native_root: Path, scenario: str,\n    ):\n        cross_scenarios = {\n            \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\"\n        }\n        cross_root = None\n        if scenario in cross_scenarios:\n            raw = os.environ.get(\"ZD_FO_NATIVE_CROSS_ROOT\", \"\")\n            marker = os.environ.get(\"ZD_FO_NATIVE_CROSS_MARKER\", \"\")\n            if not raw or not marker:\n                pytest.skip(\"scenario requires a separately provisioned owned second NTFS volume\")\n            cross_root = _assert_owned_root(raw, marker)\n        payload_size = 2_800_000 if scenario in cross_scenarios else 2048\n        case, source_dir, destination_dir, source_file = _create_child_case(\n            native_root, cross_root=cross_root, payload_size=payload_size\n        )\n>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:492: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncase = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root/crash-754d7c008d3c4a519936bb16c7c7f7d6')\nscenario = 'after_category_directory_create'\nroot = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\ncross_root = None\n\n    def _crash_boundary_child(case: Path, scenario: str, root: Path,\n                              cross_root: Path | None = None) -> dict[str, object]:\n        helper = (Path(__file__).resolve().parents[1] / \"helpers\"\n                  / \"file_org_native_crash_child.py\")\n        command = [sys.executable, str(helper), \"--scenario\", scenario,\n                   \"--root\", str(root), \"--marker\", os.environ[\"ZD_FO_NATIVE_MARKER\"],\n                   \"--case-name\", case.name]\n        if cross_root is not None:\n            command += [\"--cross-root\", str(cross_root),\n                        \"--cross-marker\", os.environ[\"ZD_FO_NATIVE_CROSS_MARKER\"]]\n        child = subprocess.run(command, capture_output=True, text=True, encoding=\"utf-8\",\n                               timeout=40)\n>       assert child.returncode == 79, (\n            f\"fixed crash child did not exit at the injected real operation boundary; \"\n            f\"return={child.returncode}; stdout={child.stdout}; stderr={child.stderr}\"\n        )\nE       AssertionError: fixed crash child did not exit at the injected real operation boundary; return=1; stdout=; stderr=Traceback (most recent call last):\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 172, in <module>\nE             raise SystemExit(main())\nE                              ^^^^^^\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 97, in main\nE             from candidate.native_tests.native_support import build_native_plan, read_plan_and_items, target_path\nE         ModuleNotFoundError: No module named 'candidate'\nE         \nE       assert 1 == 79\nE        +  where 1 = CompletedProcess(args=['D:\\\\codex\\\\skill-core01-validation01-env01\\\\venv\\\\Scripts\\\\python.exe', 'D:\\\\codex\\\\handoff\\\\_...port import build_native_plan, read_plan_and_items, target_path\\nModuleNotFoundError: No module named \\'candidate\\'\\n').returncode\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:121: AssertionError\n_ test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk] _\n\nnative_root = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\nscenario = 'during_cross_volume_chunk'\n\n    @pytest.mark.parametrize(\"scenario\", [\n        \"before_same_volume_move\", \"after_same_volume_move\", \"after_category_directory_create\",\n        \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\",\n    ])\n    def test_native_real_process_crash_boundary_is_observed_without_recovery(\n        native_root: Path, scenario: str,\n    ):\n        cross_scenarios = {\n            \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\"\n        }\n        cross_root = None\n        if scenario in cross_scenarios:\n            raw = os.environ.get(\"ZD_FO_NATIVE_CROSS_ROOT\", \"\")\n            marker = os.environ.get(\"ZD_FO_NATIVE_CROSS_MARKER\", \"\")\n            if not raw or not marker:\n                pytest.skip(\"scenario requires a separately provisioned owned second NTFS volume\")\n            cross_root = _assert_owned_root(raw, marker)\n        payload_size = 2_800_000 if scenario in cross_scenarios else 2048\n        case, source_dir, destination_dir, source_file = _create_child_case(\n            native_root, cross_root=cross_root, payload_size=payload_size\n        )\n>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:492: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncase = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root/crash-a355279232674d97ae9f9a33aecb0bde')\nscenario = 'during_cross_volume_chunk'\nroot = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\ncross_root = WindowsPath('<SECOND_NTFS_PUBLIC_ROOT>/_zd_tgr02_cross_9f71c401/zd-tg01-native-20261213T094842Z-8613be76')\n\n    def _crash_boundary_child(case: Path, scenario: str, root: Path,\n                              cross_root: Path | None = None) -> dict[str, object]:\n        helper = (Path(__file__).resolve().parents[1] / \"helpers\"\n                  / \"file_org_native_crash_child.py\")\n        command = [sys.executable, str(helper), \"--scenario\", scenario,\n                   \"--root\", str(root), \"--marker\", os.environ[\"ZD_FO_NATIVE_MARKER\"],\n                   \"--case-name\", case.name]\n        if cross_root is not None:\n            command += [\"--cross-root\", str(cross_root),\n                        \"--cross-marker\", os.environ[\"ZD_FO_NATIVE_CROSS_MARKER\"]]\n        child = subprocess.run(command, capture_output=True, text=True, encoding=\"utf-8\",\n                               timeout=40)\n>       assert child.returncode == 79, (\n            f\"fixed crash child did not exit at the injected real operation boundary; \"\n            f\"return={child.returncode}; stdout={child.stdout}; stderr={child.stderr}\"\n        )\nE       AssertionError: fixed crash child did not exit at the injected real operation boundary; return=1; stdout=; stderr=Traceback (most recent call last):\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 172, in <module>\nE             raise SystemExit(main())\nE                              ^^^^^^\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 97, in main\nE             from candidate.native_tests.native_support import build_native_plan, read_plan_and_items, target_path\nE         ModuleNotFoundError: No module named 'candidate'\nE         \nE       assert 1 == 79\nE        +  where 1 = CompletedProcess(args=['D:\\\\codex\\\\skill-core01-validation01-env01\\\\venv\\\\Scripts\\\\python.exe', 'D:\\\\codex\\\\handoff\\\\_...port import build_native_plan, read_plan_and_items, target_path\\nModuleNotFoundError: No module named \\'candidate\\'\\n').returncode\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:121: AssertionError\n_ test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish] _\n\nnative_root = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\nscenario = 'after_temp_verify_before_publish'\n\n    @pytest.mark.parametrize(\"scenario\", [\n        \"before_same_volume_move\", \"after_same_volume_move\", \"after_category_directory_create\",\n        \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\",\n    ])\n    def test_native_real_process_crash_boundary_is_observed_without_recovery(\n        native_root: Path, scenario: str,\n    ):\n        cross_scenarios = {\n            \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\"\n        }\n        cross_root = None\n        if scenario in cross_scenarios:\n            raw = os.environ.get(\"ZD_FO_NATIVE_CROSS_ROOT\", \"\")\n            marker = os.environ.get(\"ZD_FO_NATIVE_CROSS_MARKER\", \"\")\n            if not raw or not marker:\n                pytest.skip(\"scenario requires a separately provisioned owned second NTFS volume\")\n            cross_root = _assert_owned_root(raw, marker)\n        payload_size = 2_800_000 if scenario in cross_scenarios else 2048\n        case, source_dir, destination_dir, source_file = _create_child_case(\n            native_root, cross_root=cross_root, payload_size=payload_size\n        )\n>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:492: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncase = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root/crash-37b01792d84840cd8460bbb29d9b8740')\nscenario = 'after_temp_verify_before_publish'\nroot = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\ncross_root = WindowsPath('<SECOND_NTFS_PUBLIC_ROOT>/_zd_tgr02_cross_9f71c401/zd-tg01-native-20261213T094842Z-8613be76')\n\n    def _crash_boundary_child(case: Path, scenario: str, root: Path,\n                              cross_root: Path | None = None) -> dict[str, object]:\n        helper = (Path(__file__).resolve().parents[1] / \"helpers\"\n                  / \"file_org_native_crash_child.py\")\n        command = [sys.executable, str(helper), \"--scenario\", scenario,\n                   \"--root\", str(root), \"--marker\", os.environ[\"ZD_FO_NATIVE_MARKER\"],\n                   \"--case-name\", case.name]\n        if cross_root is not None:\n            command += [\"--cross-root\", str(cross_root),\n                        \"--cross-marker\", os.environ[\"ZD_FO_NATIVE_CROSS_MARKER\"]]\n        child = subprocess.run(command, capture_output=True, text=True, encoding=\"utf-8\",\n                               timeout=40)\n>       assert child.returncode == 79, (\n            f\"fixed crash child did not exit at the injected real operation boundary; \"\n            f\"return={child.returncode}; stdout={child.stdout}; stderr={child.stderr}\"\n        )\nE       AssertionError: fixed crash child did not exit at the injected real operation boundary; return=1; stdout=; stderr=Traceback (most recent call last):\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 172, in <module>\nE             raise SystemExit(main())\nE                              ^^^^^^\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 97, in main\nE             from candidate.native_tests.native_support import build_native_plan, read_plan_and_items, target_path\nE         ModuleNotFoundError: No module named 'candidate'\nE         \nE       assert 1 == 79\nE        +  where 1 = CompletedProcess(args=['D:\\\\codex\\\\skill-core01-validation01-env01\\\\venv\\\\Scripts\\\\python.exe', 'D:\\\\codex\\\\handoff\\\\_...port import build_native_plan, read_plan_and_items, target_path\\nModuleNotFoundError: No module named \\'candidate\\'\\n').returncode\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:121: AssertionError\n_ test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish] _\n\nnative_root = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\nscenario = 'after_cross_volume_publish'\n\n    @pytest.mark.parametrize(\"scenario\", [\n        \"before_same_volume_move\", \"after_same_volume_move\", \"after_category_directory_create\",\n        \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\",\n    ])\n    def test_native_real_process_crash_boundary_is_observed_without_recovery(\n        native_root: Path, scenario: str,\n    ):\n        cross_scenarios = {\n            \"during_cross_volume_chunk\", \"after_temp_verify_before_publish\", \"after_cross_volume_publish\"\n        }\n        cross_root = None\n        if scenario in cross_scenarios:\n            raw = os.environ.get(\"ZD_FO_NATIVE_CROSS_ROOT\", \"\")\n            marker = os.environ.get(\"ZD_FO_NATIVE_CROSS_MARKER\", \"\")\n            if not raw or not marker:\n                pytest.skip(\"scenario requires a separately provisioned owned second NTFS volume\")\n            cross_root = _assert_owned_root(raw, marker)\n        payload_size = 2_800_000 if scenario in cross_scenarios else 2048\n        case, source_dir, destination_dir, source_file = _create_child_case(\n            native_root, cross_root=cross_root, payload_size=payload_size\n        )\n>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:492: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncase = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root/crash-8eb7b3b76b464a449ddb070485bef10e')\nscenario = 'after_cross_volume_publish'\nroot = WindowsPath('D:/codex/handoff/_tmp_tgr02_native_9f71c401/cand_copy/evidence/native_runs/20261213T094842Z-8613be76/synthetic-root')\ncross_root = WindowsPath('<SECOND_NTFS_PUBLIC_ROOT>/_zd_tgr02_cross_9f71c401/zd-tg01-native-20261213T094842Z-8613be76')\n\n    def _crash_boundary_child(case: Path, scenario: str, root: Path,\n                              cross_root: Path | None = None) -> dict[str, object]:\n        helper = (Path(__file__).resolve().parents[1] / \"helpers\"\n                  / \"file_org_native_crash_child.py\")\n        command = [sys.executable, str(helper), \"--scenario\", scenario,\n                   \"--root\", str(root), \"--marker\", os.environ[\"ZD_FO_NATIVE_MARKER\"],\n                   \"--case-name\", case.name]\n        if cross_root is not None:\n            command += [\"--cross-root\", str(cross_root),\n                        \"--cross-marker\", os.environ[\"ZD_FO_NATIVE_CROSS_MARKER\"]]\n        child = subprocess.run(command, capture_output=True, text=True, encoding=\"utf-8\",\n                               timeout=40)\n>       assert child.returncode == 79, (\n            f\"fixed crash child did not exit at the injected real operation boundary; \"\n            f\"return={child.returncode}; stdout={child.stdout}; stderr={child.stderr}\"\n        )\nE       AssertionError: fixed crash child did not exit at the injected real operation boundary; return=1; stdout=; stderr=Traceback (most recent call last):\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 172, in <module>\nE             raise SystemExit(main())\nE                              ^^^^^^\nE           File \"D:\\codex\\handoff\\_tmp_tgr02_native_9f71c401\\cand_copy\\candidate\\helpers\\file_org_native_crash_child.py\", line 97, in main\nE             from candidate.native_tests.native_support import build_native_plan, read_plan_and_items, target_path\nE         ModuleNotFoundError: No module named 'candidate'\nE         \nE       assert 1 == 79\nE        +  where 1 = CompletedProcess(args=['D:\\\\codex\\\\skill-core01-validation01-env01\\\\venv\\\\Scripts\\\\python.exe', 'D:\\\\codex\\\\handoff\\\\_...port import build_native_plan, read_plan_and_items, target_path\\nModuleNotFoundError: No module named \\'candidate\\'\\n').returncode\n\ncandidate\\native_tests\\test_file_organization_native_windows_candidate.py:121: AssertionError\n=========================== short test summary info ===========================\nFAILED candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]\nFAILED candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]\nFAILED candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]\nFAILED candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]\nFAILED candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]\nFAILED candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]\n6 failed, 6 passed, 4 skipped in 3.90s\n",
+  "pytest_stderr": "",
+  "product_repo_clean_after": true,
+  "codex_candidate_repo_clean_after": true
+}

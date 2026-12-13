@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+import re
 import sys
 
 
@@ -37,7 +38,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True)
     parser.add_argument("--marker", required=True)
+    parser.add_argument("--profile-id", required=True)
     args = parser.parse_args()
+    if not re.fullmatch(r"tg01-[0-9a-f]{32}", args.profile_id):
+        return 64
     owned_root(args.root, args.marker)
     app_root = Path(os.environ.get("ZD_PRODUCT_REPO", "")) / "v2" / "app"
     if not app_root.is_dir():
@@ -57,7 +61,7 @@ def main() -> int:
         permissions = Permissions()
 
     class Store:
-        profile_id = "tg01-synthetic-process"
+        profile_id = args.profile_id
 
     PROCESS_SAFETY_LATCH.trip("candidate process latch")
     first = FileOrganizationExecutor(Planner(), object(), Store())

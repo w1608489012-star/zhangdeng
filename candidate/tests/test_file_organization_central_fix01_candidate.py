@@ -593,7 +593,7 @@ def test_revocation_failure_never_notifies_and_keeps_grant_enabled(test_root, gr
 
 def _seed_running_guard_plan(store, permissions, source, destination, seed_plan_factory,
                              seed_item_factory):
-    from support.synthetic_plan import prepare_ready_plan
+    from _synthetic_plan import prepare_ready_plan
     plan_id, ticket_hash, planner = prepare_ready_plan(store, permissions, source, destination)
     fs = planner.fs
     item_id = str(store.query(

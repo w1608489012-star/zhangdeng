@@ -21,7 +21,10 @@ from domain.file_organization_windows import (
     FileOrganizationWindowsError,
     WindowsFileSystem,
 )
-from candidate.native_tests.native_support import (
+NATIVE_TEST_ROOT = Path(__file__).resolve().parent
+if str(NATIVE_TEST_ROOT) not in sys.path:
+    sys.path.insert(0, str(NATIVE_TEST_ROOT))
+from native_support import (
     build_native_plan,
     read_plan_and_items,
     target_path,
@@ -78,16 +81,51 @@ def _assert_plain_directory(path: Path) -> None:
         pytest.fail(f"synthetic test path is a reparse point: {path}")
 
 
-def _create_junction(link: Path, target: Path) -> None:
-    command = f'mklink /J "{link}" "{target}"'
-    result = subprocess.run(["cmd.exe", "/d", "/c", command], capture_output=True,
-                            text=True, encoding="utf-8", errors="replace", timeout=15)
-    if result.returncode != 0:
-        pytest.skip("unprivileged junction creation unavailable in this Windows environment: "
-                    + (result.stderr.strip() or result.stdout.strip() or str(result.returncode)))
-    info = link.lstat()
-    if not (getattr(info, "st_file_attributes", 0) & 0x400):
-        pytest.fail("mklink returned success but did not create a reparse-point directory")
+def _create_fixed_junction(root: Path, case: Path, placement: str) -> Path:
+    helper = Path(os.environ["ZD_TG01_HELPER_ROOT"]) / "file_org_junction_child.py"
+    source_map = json.loads(os.environ.get("ZD_TG01_NATIVE_SOURCE_SHA256_JSON", "{}"))
+    helper_rel = helper.relative_to(Path(os.environ["ZD_TG01_NATIVE_SOURCE_ROOT"]).absolute()).as_posix()
+    expected_hash = source_map.get(helper_rel)
+    assert isinstance(expected_hash, str) and len(expected_hash) == 64, (
+        "fixed Junction helper is not present in the runner's source identity map"
+    )
+    assert _digest(helper) == expected_hash, "fixed Junction helper SHA-256 changed"
+    marker = os.environ["ZD_FO_NATIVE_MARKER"]
+    case_name = case.name
+    command = [sys.executable, str(helper), "--root", str(root), "--marker", marker,
+               "--case-name", case_name, "--placement", placement]
+    result = subprocess.run(
+        command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+        capture_output=True, text=True, encoding="utf-8", timeout=15,
+    )
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        pytest.fail(f"fixed Junction helper returned invalid JSON: {result.stdout!r}; {result.stderr!r}; {exc}")
+    if result.returncode == 20 and payload.get("status") == "environment_unsupported":
+        pytest.skip(f"Junction prerequisite unsupported: {payload.get('reason', 'no reason supplied')}")
+    if result.returncode != 0 or payload.get("status") != "created":
+        pytest.fail(
+            "Junction helper failed; this is a test/helper failure, not an environment skip: "
+            f"exit={result.returncode}; payload={payload}; stderr={result.stderr}"
+        )
+    target = case / "unapproved-target"
+    expected_link = {
+        "root": case / "link",
+        "intermediate": case / "approved-root" / "intermediate-junction",
+        "leaf-parent": case / "approved-root" / "ordinary-parent" / "leaf-parent-junction",
+        "destination-category": case / "destination-root" / "category-junction",
+    }[placement]
+    assert Path(str(payload.get("link"))) == expected_link
+    assert Path(str(payload.get("target"))) == target
+    assert payload.get("placement") == placement
+    assert payload.get("reparse_tag") == "0xa0000003"
+    assert payload.get("link_file_id") and payload.get("target_file_id")
+    info = expected_link.lstat()
+    assert getattr(info, "st_file_attributes", 0) & 0x400, (
+        "helper reported creation but the actual filesystem object lacks REPARSE_POINT"
+    )
+    return expected_link
 
 
 def _create_child_case(root: Path, *, cross_root: Path | None = None,
@@ -108,16 +146,21 @@ def _create_child_case(root: Path, *, cross_root: Path | None = None,
 
 def _crash_boundary_child(case: Path, scenario: str, root: Path,
                           cross_root: Path | None = None) -> dict[str, object]:
-    helper = (Path(__file__).resolve().parents[1] / "helpers"
-              / "file_org_native_crash_child.py")
+    helper = Path(os.environ["ZD_TG01_HELPER_ROOT"]) / "file_org_native_crash_child.py"
+    source_root = Path(os.environ["ZD_TG01_NATIVE_SOURCE_ROOT"]).absolute()
+    source_map = json.loads(os.environ.get("ZD_TG01_NATIVE_SOURCE_SHA256_JSON", "{}"))
+    helper_rel = helper.relative_to(source_root).as_posix()
+    expected_hash = source_map.get(helper_rel)
+    assert isinstance(expected_hash, str) and len(expected_hash) == 64
+    assert _digest(helper) == expected_hash, "fixed crash helper SHA-256 changed"
     command = [sys.executable, str(helper), "--scenario", scenario,
                "--root", str(root), "--marker", os.environ["ZD_FO_NATIVE_MARKER"],
                "--case-name", case.name]
     if cross_root is not None:
         command += ["--cross-root", str(cross_root),
                     "--cross-marker", os.environ["ZD_FO_NATIVE_CROSS_MARKER"]]
-    child = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                           timeout=40)
+    child = subprocess.run(command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+                           capture_output=True, text=True, encoding="utf-8", timeout=40)
     assert child.returncode == 79, (
         f"fixed crash child did not exit at the injected real operation boundary; "
         f"return={child.returncode}; stdout={child.stdout}; stderr={child.stderr}"
@@ -300,9 +343,8 @@ def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Pat
     case = _case(native_root, "junction-" + placement)
     target = case / "unapproved-target"
     target.mkdir()
-    link = case / "link"
     if placement == "root":
-        _create_junction(link, target)
+        link = _create_fixed_junction(native_root, case, placement)
         with pytest.raises(FileOrganizationWindowsError):
             fs.open_directory(str(link))
         return
@@ -310,8 +352,7 @@ def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Pat
     if placement == "intermediate":
         root = case / "approved-root"
         root.mkdir()
-        link = root / "intermediate-junction"
-        _create_junction(link, target)
+        link = _create_fixed_junction(native_root, case, placement)
         with fs.open_directory(str(root)) as root_handle:
             with pytest.raises(FileOrganizationWindowsError):
                 fs.open_directory_relative(root_handle, (link.name,))
@@ -322,8 +363,7 @@ def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Pat
         root.mkdir()
         ordinary_parent = root / "ordinary-parent"
         ordinary_parent.mkdir()
-        link = ordinary_parent / "leaf-parent-junction"
-        _create_junction(link, target)
+        link = _create_fixed_junction(native_root, case, placement)
         with fs.open_directory(str(root)) as root_handle:
             with pytest.raises(FileOrganizationWindowsError):
                 fs.open_directory_relative(root_handle, (ordinary_parent.name, link.name))
@@ -331,8 +371,7 @@ def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Pat
 
     destination_root = case / "destination-root"
     destination_root.mkdir()
-    link = destination_root / "category-junction"
-    _create_junction(link, target)
+    link = _create_fixed_junction(native_root, case, placement)
     with fs.open_directory(str(destination_root)) as root_handle:
         with pytest.raises(FileOrganizationWindowsError):
             fs.open_directory_relative(root_handle, (link.name,))
@@ -489,10 +528,12 @@ def test_native_real_process_crash_boundary_is_observed_without_recovery(
     case, source_dir, destination_dir, source_file = _create_child_case(
         native_root, cross_root=cross_root, payload_size=payload_size
     )
+    # Capture content identity while the source still exists. The after-move
+    # boundary intentionally removes that path before the parent can observe it.
+    source_hash = _digest(source_file)
     facts = _crash_boundary_child(case, scenario, native_root, cross_root)
     source = Path(str(facts["source"]))
     target = Path(str(facts["destination"]))
-    source_hash = _digest(source_file)
     assert source == source_file
     sidecar = Path(str(facts["sidecar"]))
     assert sidecar.is_file() and not sidecar.is_symlink()
@@ -505,6 +546,15 @@ def test_native_real_process_crash_boundary_is_observed_without_recovery(
         ).fetchone()
     assert item is not None and item[0] == "running"
     assert source.exists() or scenario == "after_same_volume_move"
+    expected_hook = {
+        "before_same_volume_move": "before_same_volume_move",
+        "after_same_volume_move": "after_same_volume_move",
+        "after_category_directory_create": "after_category_directory_create",
+        "during_cross_volume_chunk": "after_first_temp_chunk",
+        "after_temp_verify_before_publish": "before_temp_publish",
+        "after_cross_volume_publish": "after_temp_publish",
+    }
+    assert facts.get("hook") == expected_hook[scenario]
     if scenario == "before_same_volume_move":
         assert source.exists() and not target.exists()
     elif scenario == "after_same_volume_move":
@@ -532,6 +582,15 @@ def test_native_real_process_crash_boundary_is_observed_without_recovery(
         assert item[3] is not None and not (target.parent / str(item[3])).exists()
 
     observed = _observe_without_resolution(facts, source, target)
+    expected_outcome = {
+        "before_same_volume_move": "ambiguous",
+        "after_same_volume_move": "observed_target_only",
+        "after_category_directory_create": "ambiguous",
+        "during_cross_volume_chunk": "observed_temp_only",
+        "after_temp_verify_before_publish": "observed_temp_only",
+        "after_cross_volume_publish": "observed_source_and_target",
+    }
+    assert observed["outcome"] == expected_outcome[scenario]
     assert observed["automatic_resume"] is False
     assert observed["filesystem_changed"] is False
     assert observed["database_changed"] is False

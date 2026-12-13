@@ -1,0 +1,210 @@
+{
+  "approved_catalog_modified": false,
+  "approved_nodes_modified": false,
+  "functional_nodes": 55,
+  "harness_nodes": 21,
+  "harness_scope": "candidate-only, outside product EE01; no formal product target proposed",
+  "isolated_stage_sha256": {
+    "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+    "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py": "e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e",
+    "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
+    "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
+    "v2/app/evidence/knowledge_core02_children/product_source_pins.json": "4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246",
+    "v2/app/tests/file_organization/_synthetic_plan.py": "46c32472e0d8611b78fadaac870549a2a4b51283560bf39bfed155b83f084b09",
+    "v2/app/tests/file_organization/conftest.py": "756691970a1950f0f58cef31f08792e8a4e6a05f0ed61e709b33fe8941cc98d5",
+    "v2/app/tests/file_organization/test_file_organization_central_fix01.py": "cffa6c498afd086fc2bc5e76fce7aac9f3f119cf13fa5e67aacf562773ffff7f",
+    "v2/app/tests/file_organization/test_file_organization_contracts.py": "c8524dcafca82d6ecfc4374e8fa2b260930c82a790a4bef8b7a14856d578aeda",
+    "v2/app/tests/file_organization/test_file_organization_process_recovery.py": "df20b352743bbbeacf29d11e456ae15b8f9ecd59905740bf8a4653afe895bf6c",
+    "v2/app/tests/file_organization_native/native_support.py": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
+    "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9"
+  },
+  "native_nodes": 16,
+  "official_plugin_modified": false,
+  "official_target_paths": {
+    "candidate/_synthetic_plan.py": "v2/app/tests/file_organization/_synthetic_plan.py",
+    "candidate/contracts/product_source_pins.json": "v2/app/evidence/knowledge_core02_children/product_source_pins.json",
+    "candidate/helpers/file_org_junction_child.py": "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py",
+    "candidate/helpers/file_org_latch_child.py": "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py",
+    "candidate/helpers/file_org_native_crash_child.py": "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py",
+    "candidate/helpers/file_org_sidecar_crash_child.py": "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py",
+    "candidate/native_tests/native_support.py": "v2/app/tests/file_organization_native/native_support.py",
+    "candidate/native_tests/test_file_organization_native_windows_candidate.py": "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py",
+    "candidate/tests/conftest.py": "v2/app/tests/file_organization/conftest.py",
+    "candidate/tests/test_file_organization_central_fix01_candidate.py": "v2/app/tests/file_organization/test_file_organization_central_fix01.py",
+    "candidate/tests/test_file_organization_contracts_candidate.py": "v2/app/tests/file_organization/test_file_organization_contracts.py",
+    "candidate/tests/test_file_organization_process_recovery_candidate.py": "v2/app/tests/file_organization/test_file_organization_process_recovery.py"
+  },
+  "pins_synchronized": false,
+  "product_identity": {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea"
+  },
+  "scope_node_ids": {
+    "file_organization_contract01": [
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_store_enforces_wal_full_sync_and_foreign_keys",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_sidecar_path_contract_rejects_relative_and_wrong_leaf",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_transaction_exception_rolls_back_database_facts",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_schema_rejects_invalid_state_phase_and_side_effect",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_source_and_destination_grants_are_independent",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_search_authority_does_not_create_organize_grant",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_no_native_filesystem_double_rejects_unknown_method",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_permission_changes_require_confirmation_and_valid_proof",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_recursive_scope_is_grant_scoped_and_revisioned",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_revoke_commits_invalidation_before_listener",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_revoke_of_running_plan_requests_cancel_and_notifies",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_profile_identity_isolation",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_identity_mapping_preserves_full_128_bit_file_id",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_relative_components_reject_traversal_and_separators",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_persisted_time_requires_explicit_timezone",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_destination_space_margin_is_explicit_and_does_not_overclaim",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_plan_digest_binds_grant_identity_revision_scope_and_ttl",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_profile_recovery_gate_blocks_every_unresolved_state[running]",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_profile_recovery_gate_blocks_every_unresolved_state[cancel_requested]",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_profile_recovery_gate_blocks_every_unresolved_state[unknown]",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_profile_recovery_gate_blocks_every_unresolved_state[needs_manual]",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_profile_gate_allows_terminal_history",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_recovery_observer_refuses_to_open_roots_after_revocation",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_recovery_gate_prevents_ticket_preparation",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_user_confirmation_guards_have_no_filesystem_calls",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_request_cancel_requires_confirmation_and_signals_active_worker",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_executor_and_bridge_remain_closed_by_default",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_execution_enablement_requires_isolation_before_native_calls",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_unknown_operation_result_is_not_downgraded_to_no_effect",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_safety_latch_is_monotonic_without_reset_api",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py::test_process_subprocess_latch_survives_executor_reconstruction",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_real_product_recovery_observer_classifies_synthetic_facts[no_effect-observed_no_effect]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_real_product_recovery_observer_classifies_synthetic_facts[source_and_target-observed_source_and_target]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_real_product_recovery_observer_classifies_synthetic_facts[target_only-observed_target_only]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_real_product_recovery_observer_classifies_synthetic_facts[temp_only-observed_temp_only]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_real_product_recovery_observer_classifies_synthetic_facts[identity_changed-identity_changed]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_real_product_recovery_observer_classifies_synthetic_facts[access_denied-access_denied]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_real_product_recovery_observer_classifies_synthetic_facts[unreadable-unreadable]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_real_product_recovery_observer_classifies_synthetic_facts[ambiguous-ambiguous]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_confirm_recovery_review_requires_actual_observation_and_audits[maintain_block]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_confirm_recovery_review_requires_actual_observation_and_audits[accept_observed_facts]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_recovery_review_rejects_stale_digest_and_unconfirmed_decision",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_recovery_review_does_not_accept_ambiguous_observation",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_batch_monotonic_deadline_is_120_seconds_and_timeout_audit_is_unique",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_temp_cleanup_requested_is_unknown_not_failed_no_effect",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_negative_wal_checkpoint_frames_latch_unknown_store",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_corrupted_sidecar_is_rejected_at_startup_integrity_check",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_bridge_prepare_close_distinguishes_clean_busy_and_latched_states",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_revocation_failure_never_notifies_and_keeps_grant_enabled",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[revoke]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_directory]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_skill]",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[narrow_scope]",
+      "v2/app/tests/file_organization/test_file_organization_process_recovery.py::test_fr01_real_executor_claim_interrupted_before_commit",
+      "v2/app/tests/file_organization/test_file_organization_process_recovery.py::test_fr08_child_exit_preserves_unknown_in_synthetic_sqlite_only"
+    ],
+    "file_organization_native_windows01": [
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_same_volume_move_identity_hash_and_no_overwrite",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_same_parent_move_is_rejected_without_side_effect",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_temp_cleanup_is_identity_bound_and_confirmed",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_cross_volume_copy_2800000_bytes_retains_source",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_cross_volume_cancel_after_first_chunk_cleans_only_owned_temp",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_injected_write_failure_cleans_only_unpublished_temp",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]"
+    ],
+    "file_organization_test_harness01": "21 candidate-only nodes remain outside product EE01"
+  },
+  "source_target_identity": [
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "756691970a1950f0f58cef31f08792e8a4e6a05f0ed61e709b33fe8941cc98d5",
+      "candidate_source": "candidate/tests/conftest.py",
+      "isolated_stage_sha256": "756691970a1950f0f58cef31f08792e8a4e6a05f0ed61e709b33fe8941cc98d5",
+      "proposed_target": "v2/app/tests/file_organization/conftest.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "46c32472e0d8611b78fadaac870549a2a4b51283560bf39bfed155b83f084b09",
+      "candidate_source": "candidate/_synthetic_plan.py",
+      "isolated_stage_sha256": "46c32472e0d8611b78fadaac870549a2a4b51283560bf39bfed155b83f084b09",
+      "proposed_target": "v2/app/tests/file_organization/_synthetic_plan.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "c8524dcafca82d6ecfc4374e8fa2b260930c82a790a4bef8b7a14856d578aeda",
+      "candidate_source": "candidate/tests/test_file_organization_contracts_candidate.py",
+      "isolated_stage_sha256": "c8524dcafca82d6ecfc4374e8fa2b260930c82a790a4bef8b7a14856d578aeda",
+      "proposed_target": "v2/app/tests/file_organization/test_file_organization_contracts.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "cffa6c498afd086fc2bc5e76fce7aac9f3f119cf13fa5e67aacf562773ffff7f",
+      "candidate_source": "candidate/tests/test_file_organization_central_fix01_candidate.py",
+      "isolated_stage_sha256": "cffa6c498afd086fc2bc5e76fce7aac9f3f119cf13fa5e67aacf562773ffff7f",
+      "proposed_target": "v2/app/tests/file_organization/test_file_organization_central_fix01.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "df20b352743bbbeacf29d11e456ae15b8f9ecd59905740bf8a4653afe895bf6c",
+      "candidate_source": "candidate/tests/test_file_organization_process_recovery_candidate.py",
+      "isolated_stage_sha256": "df20b352743bbbeacf29d11e456ae15b8f9ecd59905740bf8a4653afe895bf6c",
+      "proposed_target": "v2/app/tests/file_organization/test_file_organization_process_recovery.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
+      "candidate_source": "candidate/native_tests/native_support.py",
+      "isolated_stage_sha256": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
+      "proposed_target": "v2/app/tests/file_organization_native/native_support.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
+      "candidate_source": "candidate/native_tests/test_file_organization_native_windows_candidate.py",
+      "isolated_stage_sha256": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
+      "proposed_target": "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e",
+      "candidate_source": "candidate/helpers/file_org_latch_child.py",
+      "isolated_stage_sha256": "e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e",
+      "proposed_target": "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
+      "candidate_source": "candidate/helpers/file_org_sidecar_crash_child.py",
+      "isolated_stage_sha256": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
+      "proposed_target": "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
+      "candidate_source": "candidate/helpers/file_org_native_crash_child.py",
+      "isolated_stage_sha256": "3ea19d512e7db6961b745edff945e3b605487453e9780d32f5284837a4db82ec",
+      "proposed_target": "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+      "candidate_source": "candidate/helpers/file_org_junction_child.py",
+      "isolated_stage_sha256": "8257a3673c540499f975b71e7d700f5bee4469b9b5debdb2cd2d71d84bdc4eff",
+      "proposed_target": "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py"
+    },
+    {
+      "byte_identical_in_stage": true,
+      "candidate_sha256": "4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246",
+      "candidate_source": "candidate/contracts/product_source_pins.json",
+      "isolated_stage_sha256": "4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246",
+      "proposed_target": "v2/app/evidence/knowledge_core02_children/product_source_pins.json"
+    }
+  ],
+  "status": "PROPOSAL_ONLY_NOT_APPROVED",
+  "test_bodies_run": false
+}

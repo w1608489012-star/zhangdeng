@@ -158,13 +158,13 @@
     {
       "id": "FR-10",
       "boundary": "Cancellation between chunks or items",
-      "injection": "Event-synchronized worker and synthetic I/O barrier; native copy boundary cancellation not tested.",
+      "injection": "On a separately marked second local NTFS volume, the native candidate calls copy_cross_volume for a synthetic 2,800,000-byte source and sets the cancellation Event from the first temp_data_written callback; the candidate currently collects this node but has not run it in the required non-AppContainer native environment.",
       "possible_ledger": [
         "cancel_requested",
         "partial",
         "unknown"
       ],
-      "required_observation": "stop later item starts; do not describe cancellation as rollback",
+      "required_observation": "Verify the direct copy operation stops after the observed chunk, records the actual temporary cleanup result, preserves the source bytes and identity, and leaves no published target. Batch-level proof that a later item does not start remains uncovered by this direct primitive node; cancellation is not rollback.",
       "evidence_kind": "real native cross-volume copy cancellation after first completed chunk; candidate collected, body not run",
       "candidate_nodes": [
         "candidate/native_tests/test_file_organization_native_windows_candidate.py::test_native_cross_volume_cancel_after_first_chunk_cleans_only_owned_temp"
