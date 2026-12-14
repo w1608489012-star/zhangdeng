@@ -57,6 +57,8 @@ from __future__ import annotations
 
 import ast
 from collections import Counter
+import ctypes
+from ctypes import wintypes
 from datetime import datetime, timezone
 import hashlib
 import importlib.metadata
@@ -65,6 +67,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -79,7 +82,7 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "c1f894ecbd82c6afdbd29db5b06debe207c165fb88c4245a5522f650d2134246"
+EXPECTED_CATALOG_SHA256 = "0102d51ffb85e3ea1c8264df4339c2f8eedcbb9272bc34dbc3a1429d2b825e6d"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
 SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_native_windows01"})
 RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_native_windows01"})
@@ -92,10 +95,12 @@ FORBIDDEN_V1 = frozenset({
 
 
 class RunnerError(RuntimeError):
-    def __init__(self, code: str, message: str, phase: str = "preflight"):
+    def __init__(self, code: str, message: str, phase: str = "preflight",
+                 details: dict[str, Any] | None = None):
         super().__init__(message)
         self.code = code
         self.phase = phase
+        self.details = details or {}
 
 
 def digest_bytes(value: bytes) -> str:
@@ -267,6 +272,11 @@ def validate_catalog(catalog: dict[str, Any], inventory: dict[str, Any]) -> None
             raise RunnerError("source_list", f"source hash entry is malformed: {name}")
         for source_path in hashes:
             relative_source_path(source_path)
+        if name in FILE_ORGANIZATION_SCOPES:
+            if scope.get("target_app_tree") != FILE_ORGANIZATION_TARGET_APP_TREE:
+                raise RunnerError("target_app_tree", "file-organization scope is not bound to the reviewed product assembly tree")
+        elif "target_app_tree" in scope:
+            raise RunnerError("target_app_tree", f"unexpected product assembly pin: {name}")
 
 
 def repo_file(path_text: str) -> Path:
@@ -352,6 +362,273 @@ def verify_sources(catalog: dict[str, Any], scope: dict[str, Any]) -> dict[str, 
     return actual
 
 
+def _git_capture(*args: str) -> str:
+    """Read fixed Git identity fields without accepting caller-supplied Git options."""
+    raw = shutil.which("git")
+    if not raw:
+        raise RunnerError("git_identity", "the reviewed Git executable is unavailable")
+    executable = Path(raw).resolve(strict=True)
+    if executable.name.casefold() != "git.exe":
+        raise RunnerError("git_identity", "the resolved Git executable is not git.exe")
+    system_root = os.environ.get("SYSTEMROOT") or os.environ.get("WINDIR")
+    if not system_root:
+        raise RunnerError("git_identity", "Windows system runtime information is unavailable")
+    install_root = executable.parent.parent
+    env = {
+        "SYSTEMROOT": system_root,
+        "WINDIR": os.environ.get("WINDIR", system_root),
+        "PATH": os.pathsep.join([
+            str(executable.parent), str(install_root / "mingw64" / "bin"),
+            str(install_root / "usr" / "bin"), str(Path(system_root) / "System32"),
+        ]),
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_GLOBAL": "NUL",
+        "GIT_OPTIONAL_LOCKS": "0",
+    }
+    try:
+        result = subprocess.run(
+            [str(executable), "-C", str(ROOT), *args], cwd=str(ROOT), env=env,
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=15, shell=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        raise RunnerError("git_identity", "the fixed read-only Git identity query failed") from None
+    if result.returncode != 0:
+        raise RunnerError("git_identity", "the repository did not provide the requested Git identity")
+    return result.stdout.strip()
+
+
+def observe_product_git_identity() -> dict[str, Any]:
+    """Record the changing commit identity while pinning the reviewed app tree."""
+    if not (ROOT / ".git").exists():
+        raise RunnerError("git_identity", "file-organization admission requires the original Git checkout")
+    head = _git_capture("rev-parse", "--verify", "HEAD")
+    tree = _git_capture("rev-parse", "--verify", "HEAD^{tree}")
+    parent = _git_capture("rev-parse", "--verify", "HEAD^")
+    app_tree = _git_capture("rev-parse", "--verify", "HEAD:v2/app")
+    branch = _git_capture("symbolic-ref", "--quiet", "--short", "HEAD")
+    app_status = _git_capture("status", "--porcelain=v1", "--untracked-files=all", "--", "v2/app")
+    identity = {"branch": branch, "HEAD": head, "tree": tree, "parent": parent,
+                "app_tree": app_tree, "app_worktree_clean": not bool(app_status)}
+    if any(not re.fullmatch(r"[0-9a-f]{40}", identity[key])
+           for key in ("HEAD", "tree", "parent", "app_tree")):
+        raise RunnerError("git_identity", "the repository returned a malformed Git object identity")
+    return identity
+
+
+def validate_product_target(identity: dict[str, Any], scope: dict[str, Any]) -> None:
+    if identity.get("branch") != FILE_ORGANIZATION_BRANCH:
+        raise RunnerError("git_branch", "file-organization tests require the reviewed product branch")
+    if identity.get("app_tree") != scope.get("target_app_tree"):
+        raise RunnerError("target_app_tree", "the checked-out product application tree differs from the reviewed assembly target")
+    if not identity.get("app_worktree_clean"):
+        raise RunnerError("app_worktree_dirty", "the product application worktree has uncommitted or untracked files")
+
+
+def _guard_assignment(name: str) -> Any:
+    guard = repo_file(SAFETY_PLUGIN)
+    try:
+        module = ast.parse(guard.read_text(encoding="utf-8"), filename=guard.name)
+    except (OSError, SyntaxError, UnicodeError):
+        raise RunnerError("native_guard", "the pinned native safety guard cannot be parsed") from None
+    for item in module.body:
+        if isinstance(item, ast.Assign) and any(
+                isinstance(target, ast.Name) and target.id == name for target in item.targets):
+            if (isinstance(item.value, ast.Call) and isinstance(item.value.func, ast.Name)
+                    and item.value.func.id == "Path" and len(item.value.args) == 1):
+                try:
+                    return ast.literal_eval(item.value.args[0])
+                except (ValueError, TypeError):
+                    break
+            try:
+                value = ast.literal_eval(item.value)
+                if isinstance(value, dict):
+                    return value
+            except (ValueError, TypeError):
+                break
+    raise RunnerError("native_guard", f"the pinned native safety guard lacks {name}")
+
+
+def _windows_token_state() -> dict[str, int]:
+    if os.name != "nt":
+        raise RunnerError("native_platform", "native Windows execution is unavailable on this platform")
+    try:
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+        token = wintypes.HANDLE()
+        advapi.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]
+        advapi.OpenProcessToken.restype = wintypes.BOOL
+        kernel.GetCurrentProcess.argtypes = []
+        kernel.GetCurrentProcess.restype = wintypes.HANDLE
+        advapi.GetTokenInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p,
+                                                wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+        advapi.GetTokenInformation.restype = wintypes.BOOL
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel.CloseHandle.restype = wintypes.BOOL
+        if not advapi.OpenProcessToken(kernel.GetCurrentProcess(), 0x0008, ctypes.byref(token)):
+            raise RunnerError("native_token", "the current Windows token could not be queried",
+                              details={"winerror": ctypes.get_last_error()})
+        values: dict[str, int] = {}
+        try:
+            for label, information_class in (("elevation", 20), ("is_appcontainer", 29)):
+                value = wintypes.DWORD()
+                returned = wintypes.DWORD()
+                if not advapi.GetTokenInformation(token, information_class, ctypes.byref(value),
+                                                  ctypes.sizeof(value), ctypes.byref(returned)):
+                    raise RunnerError("native_token", f"the Windows token {label} field could not be queried",
+                                      details={"winerror": ctypes.get_last_error()})
+                if returned.value != ctypes.sizeof(value):
+                    raise RunnerError("native_token", f"the Windows token {label} field has an invalid size",
+                                      details={"returned_bytes": int(returned.value)})
+                values[label] = int(value.value)
+        finally:
+            if not kernel.CloseHandle(token):
+                raise RunnerError("native_token_close", "the Windows token query handle did not close cleanly",
+                                  details={"winerror": ctypes.get_last_error()})
+        return values
+    except RunnerError:
+        raise
+    except Exception:
+        raise RunnerError("native_token", "Windows token state could not be verified") from None
+
+
+def _windows_volume_info(path: Path) -> dict[str, Any]:
+    if os.name != "nt":
+        raise RunnerError("native_volume", "local NTFS volume verification requires Windows")
+    try:
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.GetVolumePathNameW.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD]
+        kernel.GetVolumePathNameW.restype = wintypes.BOOL
+        kernel.GetDriveTypeW.argtypes = [wintypes.LPCWSTR]
+        kernel.GetDriveTypeW.restype = wintypes.UINT
+        kernel.GetVolumeInformationW.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD,
+                                                 ctypes.POINTER(wintypes.DWORD), ctypes.POINTER(wintypes.DWORD),
+                                                 ctypes.POINTER(wintypes.DWORD), wintypes.LPWSTR, wintypes.DWORD]
+        kernel.GetVolumeInformationW.restype = wintypes.BOOL
+        volume = ctypes.create_unicode_buffer(32768)
+        raw = str(path.resolve(strict=True))
+        if not kernel.GetVolumePathNameW(raw, volume, len(volume)):
+            raise RunnerError("native_volume", "the path volume root could not be determined",
+                              details={"winerror": ctypes.get_last_error()})
+        drive_type = int(kernel.GetDriveTypeW(volume.value))
+        fs_name = ctypes.create_unicode_buffer(64)
+        serial, max_component, flags = wintypes.DWORD(), wintypes.DWORD(), wintypes.DWORD()
+        if not kernel.GetVolumeInformationW(volume.value, None, 0, ctypes.byref(serial),
+                                            ctypes.byref(max_component), ctypes.byref(flags),
+                                            fs_name, len(fs_name)):
+            raise RunnerError("native_volume", "volume filesystem information could not be verified",
+                              details={"winerror": ctypes.get_last_error()})
+        if drive_type != 3 or fs_name.value.upper() != "NTFS":
+            raise RunnerError("native_volume", "native fixtures require a local fixed NTFS volume",
+                              details={"drive_type": drive_type, "filesystem": fs_name.value})
+        return {"volume_root": volume.value, "drive_type": drive_type,
+                "filesystem": fs_name.value, "serial": f"{serial.value:08x}"}
+    except RunnerError:
+        raise
+    except Exception:
+        raise RunnerError("native_volume", "local NTFS volume state could not be verified") from None
+
+
+def _native_preflight(identity: dict[str, Any], scope: dict[str, Any]) -> dict[str, Any]:
+    token = _windows_token_state()
+    if token["is_appcontainer"] != 0:
+        raise RunnerError("native_appcontainer", "native Windows scope is blocked inside an AppContainer",
+                          details=token)
+    if token["elevation"] != 0:
+        raise RunnerError("native_elevated", "native Windows scope requires a standard non-elevated process",
+                          details=token)
+    expected_python = _guard_assignment("TG01_EXPECTED_PYTHON")
+    if not isinstance(expected_python, str) or not Path(expected_python).is_absolute():
+        raise RunnerError("native_python_pin", "the pinned safety guard Python path is invalid")
+    expected_python_path = Path(expected_python).resolve(strict=True)
+    current_python = Path(sys.executable).resolve(strict=True)
+    if os.path.normcase(str(expected_python_path)) != os.path.normcase(str(current_python)):
+        raise RunnerError("native_python_pin", "native tests require the exact interpreter pinned by the safety guard",
+                          details={"expected_python": str(expected_python_path),
+                                   "actual_python": str(current_python)})
+    validate_product_target(identity, scope)
+    configured_parent = os.environ.get("ZD_TG01_NATIVE_CROSS_ROOT_PARENT", "")
+    if not configured_parent:
+        raise RunnerError("native_cross_volume_config", "a separately provisioned, marked NTFS volume root is required")
+    try:
+        cross_parent = Path(configured_parent).resolve(strict=True)
+    except (OSError, RuntimeError):
+        raise RunnerError("native_cross_volume_config", "the configured cross-volume parent is unavailable") from None
+    if not cross_parent.is_dir() or cross_parent.name != ".tg01-native-cross-volume-root":
+        raise RunnerError("native_cross_volume_config", "the cross-volume parent must be the dedicated TG01 root")
+    _assert_no_reparse_chain(cross_parent)
+    protected = (ROOT.resolve(strict=True), Path.home().resolve(strict=True))
+    if any(cross_parent == root or cross_parent.is_relative_to(root) or root.is_relative_to(cross_parent)
+           for root in protected):
+        raise RunnerError("native_cross_volume_config", "the cross-volume parent intersects protected product or user data")
+    parent_marker = cross_parent / NATIVE_PARENT_MARKER
+    try:
+        parent_entries = {entry.name for entry in cross_parent.iterdir()}
+        parent_marker_value = parent_marker.read_text(encoding="ascii").strip()
+        parent_marker_valid = (parent_marker.is_file() and not parent_marker.is_symlink()
+                               and not (getattr(parent_marker.lstat(), "st_file_attributes", 0) & 0x400)
+                               and bool(re.fullmatch(r"[0-9a-f]{32}", parent_marker_value)))
+    except (OSError, UnicodeError):
+        parent_entries, parent_marker_valid = set(), False
+    if not parent_marker_valid or parent_entries != {NATIVE_PARENT_MARKER}:
+        raise RunnerError("native_cross_volume_marker", "the fresh cross-volume parent must contain only its valid ownership marker")
+    primary_volume = _windows_volume_info(ROOT.parent)
+    cross_volume = _windows_volume_info(cross_parent)
+    if (os.path.normcase(primary_volume["volume_root"]) == os.path.normcase(cross_volume["volume_root"])
+            or primary_volume["serial"] == cross_volume["serial"]):
+        raise RunnerError("native_cross_volume_same", "native cross-volume tests require two distinct local NTFS volumes",
+                          details={"primary_volume": primary_volume, "cross_volume": cross_volume})
+    return {"token": token, "python": str(current_python), "cross_parent": str(cross_parent),
+            "primary_volume": primary_volume, "cross_volume": cross_volume,
+            "safety_plugin_sha256": digest_file(repo_file(SAFETY_PLUGIN)),
+            "safety_plugin_explicitly_loaded": True}
+
+
+def _native_source_map(scope: dict[str, Any]) -> dict[str, str]:
+    mapping = _guard_assignment("TG01_FORMAL_SOURCE_HASHES")
+    if (not isinstance(mapping, dict) or not mapping
+            or any(not isinstance(key, str) or not isinstance(value, str)
+                   or scope.get("source_sha256", {}).get(key) != value for key, value in mapping.items())):
+        raise RunnerError("native_source_map", "native safety source map differs from the reviewed scope pins")
+    return mapping
+
+
+def _native_file_organization_environment(run_id: str, base: dict[str, str],
+                                          preflight: dict[str, Any],
+                                          scope: dict[str, Any]) -> dict[str, str]:
+    native_root = Path(base["ZD_FO_TEST_ROOT"]) / "native-root"
+    native_root.mkdir()
+    native_marker = uuid.uuid4().hex
+    (native_root / NATIVE_ROOT_MARKER).write_text(native_marker, encoding="ascii")
+    cross_parent = Path(preflight["cross_parent"])
+    cross_root = cross_parent / f"tg01-native-{run_id}"
+    cross_root.mkdir()
+    cross_marker = uuid.uuid4().hex
+    (cross_root / NATIVE_ROOT_MARKER).write_text(cross_marker, encoding="ascii")
+    _assert_no_reparse_chain(native_root)
+    _assert_no_reparse_chain(cross_root)
+    pins_path = ROOT / "v2" / "app" / "tests" / "file_organization_native" / "product_source_pins.json"
+    try:
+        pins = json.loads(pins_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        raise RunnerError("native_product_pins", "the frozen backend identity manifest is unavailable") from None
+    if pins.get("product") != FROZEN_BACKEND_IDENTITY:
+        raise RunnerError("native_product_pins", "the frozen backend identity manifest changed")
+    source_map = _native_source_map(scope)
+    return {
+        **base,
+        "ZD_FO_NATIVE_ENABLE": "1",
+        "ZD_FO_NATIVE_ROOT": str(native_root),
+        "ZD_FO_NATIVE_MARKER": native_marker,
+        "ZD_FO_NATIVE_CROSS_ROOT": str(cross_root),
+        "ZD_FO_NATIVE_CROSS_MARKER": cross_marker,
+        "ZD_FO_NATIVE_CROSS_ROOT_PARENT": str(cross_parent),
+        "ZD_TG01_NATIVE_SOURCE_ROOT": str(ROOT.resolve(strict=True)),
+        "ZD_TG01_NATIVE_SOURCE_SHA256_JSON": json.dumps(source_map, sort_keys=True, separators=(",", ":")),
+        "ZD_PRODUCT_IDENTITY_JSON": json.dumps(FROZEN_BACKEND_IDENTITY, sort_keys=True, separators=(",", ":")),
+    }
+
+
 def runtime_info() -> dict[str, str]:
     if not sys.version.split()[0].startswith("3.12."):
         raise RunnerError("python_version", "reviewed runner requires Python 3.12")
@@ -376,6 +653,17 @@ def runtime_info() -> dict[str, str]:
 FILE_ORGANIZATION_SCOPES = frozenset({
     "file_organization_contract01", "file_organization_native_windows01",
 })
+STRICT_COMPLETE_SCOPES = FILE_ORGANIZATION_SCOPES
+FILE_ORGANIZATION_TARGET_APP_TREE = "52fdced7f532b6d33356f69257e2ce9a6e17f584"
+FILE_ORGANIZATION_BRANCH = "v2-final-batch05-layout-redesign-implement01"
+NATIVE_PARENT_MARKER = ".zd-tg01-native-parent-owned"
+NATIVE_ROOT_MARKER = ".zd-tg01-native-owned"
+FROZEN_BACKEND_IDENTITY = {
+    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
+    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
+    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd",
+}
 
 
 def reviewed_pythonpath(info: dict[str, str], scope_id: str) -> list[str]:
@@ -456,9 +744,9 @@ def child_environment(info: dict[str, str], temp: Path, scope_id: str, action: s
         "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "software",
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTEST_ADDOPTS": "", "PYTEST_PLUGINS": "",
     }
-    if scope_id == "file_organization_contract01" and action == "run":
+    if scope_id in FILE_ORGANIZATION_SCOPES and action == "run":
         if not test_environment:
-            raise RunnerError("synthetic_root", "the portable file-organization scope requires a dedicated synthetic root")
+            raise RunnerError("synthetic_root", "the file-organization scope requires a dedicated synthetic root")
         env.update(test_environment)
     elif test_environment:
         raise RunnerError("environment_scope", "synthetic file-organization variables are not allowed for this scope")
@@ -474,9 +762,16 @@ def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: 
         "PYTHONUTF8", "PYTHONIOENCODING", "QT_QPA_PLATFORM", "QT_QUICK_BACKEND",
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD", "PYTEST_ADDOPTS", "PYTEST_PLUGINS",
     }
-    extra_keys = ({"ZD_FO_TEST_ROOT", "ZD_FO_EVIDENCE_ROOT", "ZD_FO_TEST_MARKER",
-                   "ZD_TG01_HELPER_ROOT", "ZD_PRODUCT_REPO", "USERPROFILE"}
-                  if scope_id == "file_organization_contract01" and action == "run" else set())
+    base_extra = {"ZD_FO_TEST_ROOT", "ZD_FO_EVIDENCE_ROOT", "ZD_FO_TEST_MARKER",
+                  "ZD_TG01_HELPER_ROOT", "ZD_PRODUCT_REPO", "USERPROFILE"}
+    native_extra = {
+        "ZD_FO_NATIVE_ENABLE", "ZD_FO_NATIVE_ROOT", "ZD_FO_NATIVE_MARKER",
+        "ZD_FO_NATIVE_CROSS_ROOT", "ZD_FO_NATIVE_CROSS_MARKER",
+        "ZD_FO_NATIVE_CROSS_ROOT_PARENT", "ZD_TG01_NATIVE_SOURCE_ROOT",
+        "ZD_TG01_NATIVE_SOURCE_SHA256_JSON", "ZD_PRODUCT_IDENTITY_JSON",
+    }
+    extra_keys = (base_extra | (native_extra if scope_id == "file_organization_native_windows01" else set())
+                  if scope_id in FILE_ORGANIZATION_SCOPES and action == "run" else set())
     if set(env) != required_keys | extra_keys:
         raise RunnerError("environment_keys", "child environment is not the exact reviewed allowlist")
     if env["QT_QPA_PLATFORM"] != "offscreen" or env["QT_QUICK_BACKEND"] != "software":
@@ -499,30 +794,83 @@ def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: 
     ])
     if os.path.normcase(env["PATH"]) != os.path.normcase(expected_path):
         raise RunnerError("environment_path", "child PATH differs from the reviewed minimal path")
-    if scope_id == "file_organization_contract01" and action == "run":
-        if not test_environment or any(env.get(key) != value for key, value in test_environment.items()):
-            raise RunnerError("synthetic_root", "the portable file-organization environment differs from its reviewed values")
-        if env["ZD_PRODUCT_REPO"] != str(ROOT.resolve(strict=True)):
-            raise RunnerError("synthetic_root", "the candidate product repository identity differs")
-        evidence_root = Path(env["ZD_FO_EVIDENCE_ROOT"]).resolve(strict=True)
-        test_root = Path(env["ZD_FO_TEST_ROOT"]).resolve(strict=True)
-        helper_root = Path(env["ZD_TG01_HELPER_ROOT"]).resolve(strict=True)
-        isolated_home = evidence_root.parent / f"{run_id}-home"
-        if (test_root.parent != evidence_root or evidence_root.name != run_id
-                or evidence_root.parent != (ROOT.parent / ".tg01-file-organization-runs").resolve(strict=True)
-                or Path(env["USERPROFILE"]).resolve(strict=True) != isolated_home.resolve(strict=True)
-                or isolated_home.parent != evidence_root.parent
-                or helper_root != (ROOT / "v2" / "app" / "evidence" / "knowledge_core02_children").resolve(strict=True)
-                or not re.fullmatch(r"[0-9a-f]{32}", env["ZD_FO_TEST_MARKER"])):
-            raise RunnerError("synthetic_root", "the portable file-organization root or helper escaped its fixed boundary")
-        marker = test_root / ".zd-tg01-owned"
-        if (not marker.is_file() or marker.is_symlink()
-                or marker.read_text(encoding="ascii") != env["ZD_FO_TEST_MARKER"]):
-            raise RunnerError("synthetic_root", "the portable synthetic root marker does not match")
-        if evidence_root.is_relative_to(ROOT.resolve(strict=True)) or evidence_root.is_relative_to(Path.home().resolve(strict=True)):
-            raise RunnerError("synthetic_root", "the portable synthetic root intersects protected data")
-        _assert_no_reparse_chain(evidence_root)
-        _assert_no_reparse_chain(test_root)
+    if scope_id not in FILE_ORGANIZATION_SCOPES or action != "run":
+        if test_environment:
+            raise RunnerError("environment_scope", "synthetic file-organization variables are not allowed for this scope")
+        return
+    if not test_environment or any(env.get(key) != value for key, value in test_environment.items()):
+        raise RunnerError("synthetic_root", "the file-organization environment differs from its reviewed values")
+    if env["ZD_PRODUCT_REPO"] != str(ROOT.resolve(strict=True)):
+        raise RunnerError("synthetic_root", "the candidate product repository identity differs")
+    evidence_root = Path(env["ZD_FO_EVIDENCE_ROOT"]).resolve(strict=True)
+    test_root = Path(env["ZD_FO_TEST_ROOT"]).resolve(strict=True)
+    helper_root = Path(env["ZD_TG01_HELPER_ROOT"]).resolve(strict=True)
+    isolated_home = evidence_root.parent / f"{run_id}-home"
+    if (test_root.parent != evidence_root or evidence_root.name != run_id
+            or evidence_root.parent != (ROOT.parent / ".tg01-file-organization-runs").resolve(strict=True)
+            or Path(env["USERPROFILE"]).resolve(strict=True) != isolated_home.resolve(strict=True)
+            or isolated_home.parent != evidence_root.parent
+            or helper_root != (ROOT / "v2" / "app" / "evidence" / "knowledge_core02_children").resolve(strict=True)
+            or not re.fullmatch(r"[0-9a-f]{32}", env["ZD_FO_TEST_MARKER"])):
+        raise RunnerError("synthetic_root", "the file-organization root or helper escaped its fixed boundary")
+    marker = test_root / ".zd-tg01-owned"
+    if (not marker.is_file() or marker.is_symlink()
+            or getattr(marker.lstat(), "st_file_attributes", 0) & 0x400
+            or marker.read_text(encoding="ascii") != env["ZD_FO_TEST_MARKER"]):
+        raise RunnerError("synthetic_root", "the synthetic file-organization root marker does not match")
+    if (evidence_root.is_relative_to(ROOT.resolve(strict=True))
+            or evidence_root.is_relative_to(Path.home().resolve(strict=True))):
+        raise RunnerError("synthetic_root", "the synthetic file-organization root intersects protected data")
+    _assert_no_reparse_chain(evidence_root)
+    _assert_no_reparse_chain(test_root)
+    if scope_id == "file_organization_contract01":
+        return
+
+    native_root = Path(env["ZD_FO_NATIVE_ROOT"]).resolve(strict=True)
+    cross_parent = Path(env["ZD_FO_NATIVE_CROSS_ROOT_PARENT"]).resolve(strict=True)
+    cross_root = Path(env["ZD_FO_NATIVE_CROSS_ROOT"]).resolve(strict=True)
+    if (env["ZD_FO_NATIVE_ENABLE"] != "1" or native_root.parent != test_root
+            or cross_root.parent != cross_parent
+            or env["ZD_FO_NATIVE_MARKER"] != env["ZD_FO_NATIVE_MARKER"].lower()
+            or not re.fullmatch(r"[0-9a-f]{32}", env["ZD_FO_NATIVE_MARKER"])
+            or not re.fullmatch(r"[0-9a-f]{32}", env["ZD_FO_NATIVE_CROSS_MARKER"])
+            or env["ZD_TG01_NATIVE_SOURCE_ROOT"] != str(ROOT.resolve(strict=True))):
+        raise RunnerError("native_environment", "native synthetic roots or explicit enable marker are invalid")
+    for root, marker_name, marker_value in (
+            (native_root, NATIVE_ROOT_MARKER, env["ZD_FO_NATIVE_MARKER"]),
+            (cross_root, NATIVE_ROOT_MARKER, env["ZD_FO_NATIVE_CROSS_MARKER"])):
+        ownership = root / marker_name
+        if (not ownership.is_file() or ownership.is_symlink()
+                or getattr(ownership.lstat(), "st_file_attributes", 0) & 0x400
+                or ownership.read_text(encoding="ascii") != marker_value):
+            raise RunnerError("native_environment", "a native synthetic root ownership marker is invalid")
+        _assert_no_reparse_chain(root)
+    _assert_no_reparse_chain(cross_parent)
+    parent_marker = cross_parent / NATIVE_PARENT_MARKER
+    if (not parent_marker.is_file() or parent_marker.is_symlink()
+            or not re.fullmatch(r"[0-9a-f]{32}", parent_marker.read_text(encoding="ascii").strip())):
+        raise RunnerError("native_environment", "the provisioned cross-volume marker is invalid")
+    if cross_parent.is_relative_to(ROOT.resolve(strict=True)) or cross_parent.is_relative_to(Path.home().resolve(strict=True)):
+        raise RunnerError("native_environment", "the cross-volume root intersects protected data")
+    source_map = json.loads(env["ZD_TG01_NATIVE_SOURCE_SHA256_JSON"])
+    if source_map != _native_source_map({"source_sha256": scope.get("source_sha256", {})}):
+        raise RunnerError("native_source_map", "the child native source map differs from reviewed pins")
+    identity = json.loads(env["ZD_PRODUCT_IDENTITY_JSON"])
+    if identity != FROZEN_BACKEND_IDENTITY:
+        raise RunnerError("native_backend_identity", "the frozen backend identity was not kept separate from the current app target")
+    pins_path = ROOT / "v2" / "app" / "tests" / "file_organization_native" / "product_source_pins.json"
+    try:
+        pins = json.loads(pins_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        raise RunnerError("native_product_pins", "the frozen backend identity manifest is unavailable") from None
+    if pins.get("product") != identity:
+        raise RunnerError("native_backend_identity", "frozen backend pins differ from the checked-in identity manifest")
+    primary_volume = _windows_volume_info(ROOT.parent)
+    cross_volume = _windows_volume_info(cross_parent)
+    if (os.path.normcase(primary_volume["volume_root"]) == os.path.normcase(cross_volume["volume_root"])
+            or primary_volume["serial"] == cross_volume["serial"]):
+        raise RunnerError("native_cross_volume_same", "the configured native roots are not on distinct local NTFS volumes")
+
 
 
 def pytest_command(nodes: list[str], collect: bool) -> list[str]:
@@ -546,7 +894,62 @@ def _count(output: str, label: str) -> int:
     return int(match.group(1)) if match else 0
 
 
-def parse_result(output: str, exit_code: int, collected: int) -> dict[str, Any]:
+def _strict_pytest_summary(output: str) -> tuple[dict[str, int] | None, str | None]:
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    if not lines:
+        return None, None
+    line = lines[-1]
+    label = r"passed|failed|errors?|skipped|xfailed|xpassed|warnings?"
+    match = re.fullmatch(rf"(?P<body>\d+\s+(?:{label})(?:,\s*\d+\s+(?:{label}))*)\s+in\s+\d+(?:\.\d+)?s", line)
+    if not match:
+        return None, line
+    outcome_names = ("passed", "failed", "skipped", "error", "xfailed", "xpassed")
+    counts = {name: 0 for name in (*outcome_names, "warnings")}
+    seen: set[str] = set()
+    for item in re.finditer(r"(\d+)\s+(passed|failed|errors?|skipped|xfailed|xpassed|warnings?)", match.group("body")):
+        raw_label = item.group(2)
+        name = "error" if raw_label in {"error", "errors"} else (
+            "warnings" if raw_label in {"warning", "warnings"} else raw_label
+        )
+        value = int(item.group(1))
+        if name in seen or (value <= 0 and name != "warnings"):
+            return None, line
+        seen.add(name)
+        counts[name] = value
+    return counts, line
+
+
+def parse_result(output: str, exit_code: int, collected: int,
+                 strict_complete: bool = False) -> dict[str, Any]:
+    if strict_complete:
+        counts, summary_line = _strict_pytest_summary(output)
+        failed_nodes = re.findall(r"(?m)^FAILED\s+([^\r\n]+)", output)
+        skip_reasons = re.findall(r"(?m)^SKIPPED\s+\[[^\r\n]+", output)
+        if counts is None:
+            status, normalized_exit = "BLOCKED", 2
+            accounted = 0
+            reason = "missing_or_unparseable_pytest_summary"
+            counts = {name: 0 for name in ("passed", "failed", "skipped", "error", "xfailed", "xpassed", "warnings")}
+        else:
+            accounted = sum(counts[name] for name in ("passed", "failed", "skipped", "error", "xfailed", "xpassed"))
+            if counts["failed"] or counts["error"]:
+                status, normalized_exit, reason = "FAIL", 1, "test_failure_or_error"
+            elif exit_code != 0:
+                status, normalized_exit, reason = "BLOCKED", 2, "pytest_nonzero_without_complete_failure_summary"
+            elif collected <= 0 or accounted != collected:
+                status, normalized_exit, reason = "BLOCKED", 2, "executed_count_does_not_match_collected_count"
+            elif (counts["passed"] != collected or counts["skipped"] or counts["xfailed"] or counts["xpassed"]):
+                status, normalized_exit, reason = "BLOCKED", 2, "strict_scope_requires_every_node_to_pass"
+            else:
+                status, normalized_exit, reason = "PASS", 0, None
+        return {
+            "status": status, "counts": counts, "accounted": accounted,
+            "failed_nodes": failed_nodes, "skip_reasons": skip_reasons,
+            "exit_code": normalized_exit, "pytest_exit_code": exit_code,
+            "summary_line": summary_line, "strict_reason": reason,
+        }
+
+    # Historical scopes retain the existing skip/xfail interpretation.
     counts = {name: _count(output, name) for name in ("passed", "failed", "skipped", "error", "xfailed", "xpassed")}
     accounted = sum(counts.values())
     if exit_code == 0 and accounted == collected and counts["failed"] == counts["error"] == 0:
@@ -561,6 +964,7 @@ def parse_result(output: str, exit_code: int, collected: int) -> dict[str, Any]:
         "skip_reasons": re.findall(r"(?m)^SKIPPED\s+\[[^\r\n]+", output),
         "exit_code": exit_code,
     }
+
 
 
 def collection_status(exit_code: int) -> str:
@@ -643,9 +1047,17 @@ def run_action(action: str, scope_id: str) -> tuple[int, dict[str, Any]]:
         catalog, inventory = load_manifests()
         scope = select_scope(catalog, scope_id, action)
         expected = inventory["scopes"][scope_id]
+        summary["expected_node_count"] = len(expected)
         validate_node_set(expected, expected, scope["files"], frozenset(scope.get("forbidden_signatures", [])))
         hashes = verify_sources(catalog, scope)
         summary["source"] = _source_record(scope, hashes)
+        product_identity = None
+        if scope_id in FILE_ORGANIZATION_SCOPES:
+            product_identity = observe_product_git_identity()
+            summary["product_identity"] = product_identity
+            summary["target_app_tree"] = scope["target_app_tree"]
+            summary["native_git_checkout"] = "VERIFIED"
+            validate_product_target(product_identity, scope)
         if action == "verify" and scope["execution"] == "static_only":
             summary.update({"status": "STATIC_VERIFIED", "failure_phase": None,
                             "expected_node_count": len(expected), "exit_code": 0})
@@ -655,10 +1067,20 @@ def run_action(action: str, scope_id: str) -> tuple[int, dict[str, Any]]:
         summary["runtime"] = {"python": runtime["python"], "pytest": runtime["pytest"],
                               "pyside6": runtime["pyside6"], "qt": "offscreen",
                               "autoload_plugins": "disabled"}
+        native_preflight = None
+        if action == "run" and scope_id == "file_organization_native_windows01":
+            if product_identity is None:
+                raise RunnerError("git_identity", "the native scope lacks an observed product identity")
+            native_preflight = _native_preflight(product_identity, scope)
+            summary["native_preflight"] = native_preflight
         with tempfile.TemporaryDirectory(prefix="ee01-tests-") as temp_name:
             temp = Path(temp_name).resolve(strict=True)
             test_environment = (_file_organization_test_environment(run_id)
-                                if action == "run" and scope_id == "file_organization_contract01" else None)
+                                if action == "run" and scope_id in FILE_ORGANIZATION_SCOPES else None)
+            if scope_id == "file_organization_native_windows01" and action == "run":
+                test_environment = _native_file_organization_environment(
+                    run_id, test_environment or {}, native_preflight or {}, scope)
+                summary["native_test_roots_created"] = True
             env = child_environment(runtime, temp, scope_id, action, test_environment)
             validate_child_environment(env, runtime, temp, scope_id, action, test_environment, run_id)
             summary["command"]["collect"] = _command_record(expected, True)
@@ -712,24 +1134,35 @@ def run_action(action: str, scope_id: str) -> tuple[int, dict[str, Any]]:
                     output = output.decode("utf-8", errors="replace")
                 rc = 124
             elapsed = time.monotonic() - start
-            outcome = parse_result(output, rc, len(actual))
+            strict_complete = scope_id in STRICT_COMPLETE_SCOPES
+            outcome = parse_result(output, rc, len(actual), strict_complete=strict_complete)
             summary.update({
                 "status": outcome["status"], "execution_status": outcome["status"],
                 "failure_phase": "execution" if outcome["status"] in {"FAIL", "BLOCKED"} else None,
                 "counts": outcome["counts"], "collected_node_count": len(actual),
                 "accounted_node_count": outcome["accounted"], "duration_seconds": round(elapsed, 4),
                 "durations_seconds": {**summary["durations_seconds"], "execution": round(elapsed, 4)},
-                "exit_code": rc, "skip_reasons": outcome["skip_reasons"],
-                "failure_nodes": outcome["failed_nodes"],
+                "exit_code": outcome["exit_code"] if strict_complete else rc,
+                "skip_reasons": outcome["skip_reasons"], "failure_nodes": outcome["failed_nodes"],
             })
+            if strict_complete:
+                summary["pytest_exit_code"] = rc
+                summary["strict_complete_scope"] = True
+                summary["strict_reason"] = outcome.get("strict_reason")
+                summary["pytest_summary_line"] = outcome.get("summary_line")
             summary["evidence_files"]["run_log"] = _write_log(run_id, "run", output, [(str(temp), "<TEST_TEMP>")])
             summary["evidence_files"]["summary"] = _write_summary(summary, run_id)
+            if strict_complete:
+                return outcome["exit_code"], summary
             return rc if outcome["status"] in {"PASS", "FAIL"} else 2, summary
     except RunnerError as exc:
         summary["status"] = "BLOCKED"
         summary["execution_status"] = "NOT_RUN"
         summary["failure_phase"] = exc.phase
         summary["failure_reason"] = {"code": exc.code, "message": str(exc)}
+        if exc.details:
+            summary["native_preflight"] = {"status": "BLOCKED", **exc.details}
+        summary["exit_code"] = 2
         summary["evidence_files"]["preflight_log"] = _write_log(run_id, "preflight", str(exc))
         summary["evidence_files"]["summary"] = _write_summary(summary, run_id)
         return 2, summary
@@ -742,6 +1175,7 @@ def run_action(action: str, scope_id: str) -> tuple[int, dict[str, Any]]:
             "code": "runner_internal_error", "type": type(exc).__name__,
             "message": "an unexpected runner error prevented a trustworthy result",
         }
+        summary["exit_code"] = 2
         summary["evidence_files"]["preflight_log"] = _write_log(
             run_id, "preflight", f"{type(exc).__name__}: {exc}")
         summary["evidence_files"]["summary"] = _write_summary(summary, run_id)
