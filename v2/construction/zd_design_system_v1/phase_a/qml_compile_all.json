@@ -1,0 +1,293 @@
+{
+  "python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "pythonVersion": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "platform": "offscreen",
+  "qmlFileCount": 56,
+  "readyCount": 56,
+  "failureCount": 0,
+  "failures": [],
+  "components": [
+    {
+      "file": "App.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ActionBar.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/InlineBanner.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ListRow.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/MasterDetailLayout.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/SectionCard.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/SettingsRow.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/Sidebar.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/StatusDot.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/StatusNotice.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/TopBar.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/TrendLineChart.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDButton.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDCard.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDCheckBox.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDComboBox.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDDateTimeFilterField.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDDialog.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDDialogFooter.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDEmptyState.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDIcon.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDLampMark.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDNavItem.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDPermissionCard.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDScrollBar.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDStatusBanner.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDSwitch.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDTabBar.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDTabButton.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDTextArea.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "components/ZDTextField.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/AllFeaturesPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/AppsPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/AutomationPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/ClipboardPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/CoordinationPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/DeviceHealthPanel.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/DeviceLivePanel.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/DevicePage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/DeviceSelfCheckPanel.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/DeviceTrendsPanel.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/FavoritesPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/FilesPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/HomePage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/PersonalKnowledgePage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/PersonalSkillsPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/PlaceholderPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/QuickControlPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/SettingsPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/SkillsCatalogPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/WindowSwitchPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/WorkflowCenterPage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/WorkspaceCorePage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "pages/WorkspacePage.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "theme/Metrics.qml",
+      "status": "Ready",
+      "errors": []
+    },
+    {
+      "file": "theme/Palette.qml",
+      "status": "Ready",
+      "errors": []
+    }
+  ]
+}

@@ -8,11 +8,22 @@ Rectangle {
     property string title: ""
     property string subtitle: ""
     property bool flat: false
-    property int contentSpacing: 12
+    property string variant: "standard" // standard, secondary, stage
+    property int contentSpacing: Theme.Palette.contentSpacing
     default property alias content: contentColumn.data
-    radius: flat ? 0 : Theme.Palette.panelRadius
-    color: flat ? "transparent" : Theme.Palette.surface
-    border.color: Theme.Palette.borderSubtle
+
+    radius: flat ? 0
+        : variant === "stage" ? Theme.Palette.stageRadius
+        : variant === "secondary" ? Theme.Palette.subCardRadius
+        : Theme.Palette.panelRadius
+    color: flat ? "transparent"
+        : variant === "secondary" ? Theme.Palette.surfaceSecondary
+        : variant === "stage" ? Theme.Palette.pocketStageStart
+        : Theme.Palette.surface
+    border.color: flat ? "transparent"
+        : variant === "stage" ? Theme.Palette.borderAccent
+        : variant === "secondary" ? Theme.Palette.borderSubtle
+        : Theme.Palette.borderSubtle
     border.width: flat ? 0 : 1
     implicitHeight: cardColumn.implicitHeight + (flat ? 0 : Theme.Palette.cardMargin * 2)
 
@@ -20,7 +31,7 @@ Rectangle {
         id: cardColumn
         anchors.fill: parent
         anchors.margins: root.flat ? 0 : Theme.Palette.cardMargin
-        spacing: root.flat ? 8 : Theme.Palette.cardSpacing
+        spacing: root.flat ? Theme.Palette.gap2 : Theme.Palette.cardSpacing
 
         Label {
             text: root.title

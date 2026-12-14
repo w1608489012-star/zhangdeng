@@ -13,6 +13,7 @@ Canvas {
     onInkChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
+    onVisibleChanged: if (visible) requestPaint()
 
     onPaint: {
         const ctx = getContext("2d")

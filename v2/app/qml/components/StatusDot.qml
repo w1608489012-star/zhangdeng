@@ -10,7 +10,7 @@ Rectangle {
     color: state === "success" || state === "available" ? Theme.Palette.success
          : state === "warning" || state === "unknown" ? Theme.Palette.warning
          : state === "danger" || state === "failed" ? Theme.Palette.danger
-         : state === "neutral" ? Theme.Palette.textSubtle
+         : state === "neutral" ? Theme.Palette.neutralDot
          : Theme.Palette.info
     Accessible.ignored: true
 }

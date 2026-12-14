@@ -1,11 +1,10 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import "../theme" as Theme
 
 ComboBox {
     id: control
-    // Optional page-provided guidance for an empty selection. The default keeps
-    // every existing consumer's display and interaction unchanged.
     property string emptyStateText: ""
     implicitHeight: Theme.Palette.controlHeight
     leftPadding: 13
@@ -17,8 +16,8 @@ ComboBox {
     contentItem: Text {
         text: control.displayText.length > 0 ? control.displayText : control.emptyStateText
         color: control.displayText.length > 0
-            ? (control.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk)
-            : (control.enabled ? Theme.Palette.textBody : Theme.Palette.textSubtle)
+            ? (control.enabled ? Theme.Palette.textPrimary : Theme.Palette.textSubtle)
+            : (control.enabled ? Theme.Palette.textMuted : Theme.Palette.textSubtle)
         font: control.font
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -26,7 +25,7 @@ ComboBox {
     indicator: ZDIcon {
         name: "chevron-down"
         ink: !control.enabled ? Theme.Palette.textSubtle
-            : control.visualFocus ? Theme.Palette.primary : Theme.Palette.mutedInk
+            : control.visualFocus ? Theme.Palette.primary : Theme.Palette.textIcon
         width: 16
         height: 16
         anchors.right: parent.right
@@ -35,19 +34,22 @@ ComboBox {
     }
     background: Rectangle {
         radius: Theme.Palette.controlRadius
-        color: control.enabled ? Theme.Palette.surface : Theme.Palette.surfaceRaised
+        color: !control.enabled ? Theme.Palette.surfaceRaised
+            : control.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surface
         border.width: control.visualFocus ? 2 : 1
         border.color: control.visualFocus ? Theme.Palette.focus
-            : control.enabled ? Theme.Palette.border : Theme.Palette.borderSubtle
+            : !control.enabled ? Theme.Palette.borderSubtle
+            : control.hovered ? Theme.Palette.borderAccent : Theme.Palette.border
     }
     delegate: ItemDelegate {
+        id: comboDelegate
         required property int index
         width: control.width - 8
         height: Theme.Palette.controlHeight
         highlighted: control.highlightedIndex === index
         contentItem: Text {
-            text: control.textAt(index)
-            color: highlighted ? Theme.Palette.ink : Theme.Palette.mutedInk
+            text: control.textAt(comboDelegate.index)
+            color: comboDelegate.highlighted ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
             font.family: Theme.Palette.fontFamily
             font.pixelSize: Theme.Palette.fontBody
             verticalAlignment: Text.AlignVCenter
@@ -55,7 +57,7 @@ ComboBox {
         }
         background: Rectangle {
             radius: 7
-            color: parent.highlighted ? Theme.Palette.infoSurface : "transparent"
+            color: comboDelegate.highlighted ? Theme.Palette.surfaceAccentSoft : "transparent"
         }
     }
     popup: Popup {
@@ -65,9 +67,9 @@ ComboBox {
         padding: 4
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         background: Rectangle {
-            radius: 12
-            color: Theme.Palette.surface
-            border.color: Theme.Palette.border
+            radius: Theme.Palette.subCardRadius
+            color: Theme.Palette.surfaceElevated
+            border.color: Theme.Palette.borderElevated
             border.width: 1
         }
         contentItem: ListView {

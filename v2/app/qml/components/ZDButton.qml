@@ -10,25 +10,24 @@ Button {
         tone === "auto" ? (highlighted ? "primary" : "secondary") : tone
     property string iconText: ""
     property string accessibleLabel: ""
-    // Design-sample-only overrides let offscreen checks render states that need a native pointer.
+    // Offscreen state previews are non-interactive and do not replace real focus.
     property bool visualHoverPreview: false
     property bool visualPressedPreview: false
-    implicitHeight: Theme.Metrics.buttonHeight(Theme.Palette.compactDensity)
+    implicitHeight: Theme.Palette.controlHeight
     implicitWidth: Math.max(72, Math.ceil(buttonTextMetrics.width) + 6
         + (iconText.length ? 30 : 0) + leftPadding + rightPadding)
     hoverEnabled: true
-    leftPadding: 15
-    rightPadding: 15
+    leftPadding: 14
+    rightPadding: 14
     topPadding: 0
     bottomPadding: 0
-    // The icon item remains in the layout when hidden; only reserve its gap when an icon exists.
     spacing: iconText.length > 0 ? 8 : 0
 
     Accessible.name: accessibleLabel.length ? accessibleLabel : text
     TextMetrics {
         id: buttonTextMetrics
         font.family: Theme.Palette.fontFamily
-        font.pixelSize: Theme.Metrics.bodyText
+        font.pixelSize: Theme.Palette.fontBody
         font.weight: Font.DemiBold
         text: control.text
     }
@@ -45,16 +44,27 @@ Button {
         radius: Theme.Palette.controlRadius
         color: {
             if (!control.enabled) return Theme.Palette.surfaceRaised
-            if (control.resolvedTone === "primary") return (control.down || control.visualPressedPreview) ? Qt.darker(Theme.Palette.primary, 1.12) : ((control.hovered || control.visualHoverPreview) ? Qt.lighter(Theme.Palette.primary, 1.08) : Theme.Palette.primary)
-            if (control.resolvedTone === "danger") return (control.down || control.visualPressedPreview) ? Qt.darker(Theme.Palette.danger, 1.12) : ((control.hovered || control.visualHoverPreview) ? Qt.lighter(Theme.Palette.danger, 1.04) : Theme.Palette.danger)
-            if (control.resolvedTone === "secondary") return (control.hovered || control.visualHoverPreview) ? Theme.Palette.infoSurface : Theme.Palette.surface
-            return (control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceRaised : "transparent"
+            if (control.resolvedTone === "primary") {
+                if (control.down || control.visualPressedPreview) return Theme.Palette.primaryPressed
+                if (control.hovered || control.visualHoverPreview) return Theme.Palette.primaryHover
+                return Theme.Palette.primary
+            }
+            if (control.resolvedTone === "danger") {
+                if (control.down || control.visualPressedPreview) return Qt.darker(Theme.Palette.danger, 1.12)
+                if (control.hovered || control.visualHoverPreview) return Qt.lighter(Theme.Palette.danger, 1.04)
+                return Theme.Palette.danger
+            }
+            if (control.resolvedTone === "secondary")
+                return (control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceHover : Theme.Palette.surface
+            return (control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceHover : "transparent"
         }
         border.width: control.visualFocus ? 2
-            : ((control.resolvedTone === "secondary" || control.resolvedTone === "quiet"
-                || (!control.enabled && control.resolvedTone === "primary")) ? 1 : 0)
-        border.color: control.visualFocus ? Theme.Palette.focus : Theme.Palette.border
-        opacity: control.enabled ? 1 : 0.56
+            : (control.resolvedTone === "primary" && control.enabled ? 0 : 1)
+        border.color: control.visualFocus ? Theme.Palette.focus
+            : (!control.enabled ? Theme.Palette.border
+            : control.resolvedTone === "primary" ? "transparent"
+            : control.resolvedTone === "danger" ? Theme.Palette.danger
+            : Theme.Palette.borderSubtle)
     }
 
     contentItem: RowLayout {
@@ -71,7 +81,9 @@ Button {
             text: control.iconText
             Layout.preferredWidth: visible ? 18 : 0
             Layout.preferredHeight: 18
-            color: !control.enabled ? Theme.Palette.mutedInk : (control.resolvedTone === "primary" ? Theme.Palette.primaryText : (control.resolvedTone === "danger" ? Theme.Palette.dangerText : Theme.Palette.ink))
+            color: !control.enabled ? Theme.Palette.textSubtle
+                : (control.resolvedTone === "primary" ? Theme.Palette.primaryText
+                : (control.resolvedTone === "danger" ? Theme.Palette.dangerText : Theme.Palette.textPrimary))
             font.pixelSize: 16
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
@@ -82,9 +94,11 @@ Button {
             text: control.text
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            color: !control.enabled ? Theme.Palette.mutedInk : (control.resolvedTone === "primary" ? Theme.Palette.primaryText : (control.resolvedTone === "danger" ? Theme.Palette.dangerText : Theme.Palette.ink))
+            color: !control.enabled ? Theme.Palette.textSubtle
+                : (control.resolvedTone === "primary" ? Theme.Palette.primaryText
+                : (control.resolvedTone === "danger" ? Theme.Palette.dangerText : Theme.Palette.textPrimary))
             font.family: Theme.Palette.fontFamily
-            font.pixelSize: Theme.Metrics.bodyText
+            font.pixelSize: Theme.Palette.fontBody
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
