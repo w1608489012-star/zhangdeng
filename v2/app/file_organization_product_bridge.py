@@ -28,6 +28,45 @@ _ROLE_LABELS = {
     FileOrganizationPermissions.DESTINATION: "整理目标",
 }
 
+_RECOVERY_PLAN_STATE_LABELS = {
+    "running": "操作过程中断，结果待核验",
+    "cancel_requested": "已请求取消，结果待核验",
+    "unknown": "结果尚未确认",
+    "needs_manual": "需要人工处理",
+    "planned": "尚未执行",
+    "reviewed": "已完成只读复核",
+    "ready": "等待最终确认",
+    "succeeded": "已完成",
+    "partial": "部分结果待核验",
+    "failed": "已记录失败",
+    "cancelled": "已取消",
+    "invalidated": "规划已失效",
+}
+
+_RECOVERY_OUTCOME_LABELS = {
+    "observed_no_effect": "只读核验未发现已记录的文件变化",
+    "observed_source_and_target": "来源与目标均存在，需核验实际结果",
+    "observed_target_only": "仅观察到目标，需核验实际结果",
+    "observed_temp_only": "观察到临时对象，需人工核验",
+    "identity_changed": "文件身份发生变化，无法确认结果",
+    "access_denied": "授权或目录身份无法核实",
+    "unreadable": "恢复记录或目录事实无法读取",
+    "ambiguous": "观察结果不明确，需人工核验",
+}
+
+_SAFE_PRODUCT_REJECTIONS = frozenset({
+    "目录范围与当前登记状态不一致；请刷新后重新确认",
+    "文件整理权限服务未接入",
+    "确认期间目录或身份已变化；没有授予权限",
+    "当前会话没有可用的持久化目录授权服务",
+    "请先选择已登记的本机目录",
+    "所选目录已停用或需要重新核验",
+    "所选目录已停用",
+    "整理来源必须具有独立有效的文件搜索授权",
+    "整理目标必须是已经登记并核验的本机目录",
+    "目录对象身份与登记记录不一致；没有授予权限",
+})
+
 
 def _identity_matches(directory_identity: object, native_identity: object) -> bool:
     """Compare the full legacy device/inode identity with the native 64/128-bit identity."""
@@ -72,6 +111,9 @@ class FileOrganizationProductBridge(QObject):
         self._current_plan: dict[str, Any] = {}
         self._recovery: list[dict[str, Any]] = []
         self._store_closed = store is None
+        self._search_notifier = None
+        self._search_notifier_signal = None
+        self._can_request_directory_grant = False
         if executor is not None and executor.enabled:
             raise ValueError("product file organization execution must remain disabled")
 
@@ -164,11 +206,47 @@ class FileOrganizationProductBridge(QObject):
 
     @Property(bool, notify=changed)
     def canRequestDirectoryGrant(self) -> bool:
-        try:
-            self._selected_verified_directory(FileOrganizationPermissions.DESTINATION)
-            return self.serviceAvailable and not self.busy
-        except Exception:
-            return False
+        return self._can_request_directory_grant and self.serviceAvailable and not self.busy
+
+    def bindSearchBridge(self, file_search_bridge: object) -> None:
+        """Bind the actual FileSearchBridge notification source exactly once."""
+        if file_search_bridge is self._search_notifier:
+            return
+        adapter = getattr(file_search_bridge, "adapter", None)
+        if adapter is not self._search_adapter:
+            raise ValueError("文件搜索通知源与当前档案服务不匹配")
+        self.unbindSearchBridge()
+        signal = getattr(file_search_bridge, "changed", None)
+        if signal is None:
+            raise TypeError("文件搜索通知源不可用")
+        signal.connect(self.refreshSearchContext)
+        self._search_notifier = file_search_bridge
+        self._search_notifier_signal = signal
+        self.refreshSearchContext()
+
+    def unbindSearchBridge(self) -> None:
+        signal = self._search_notifier_signal
+        if signal is not None:
+            try:
+                signal.disconnect(self.refreshSearchContext)
+            except (RuntimeError, TypeError):
+                pass
+        self._search_notifier = None
+        self._search_notifier_signal = None
+        self._can_request_directory_grant = False
+
+    @Slot()
+    def refreshSearchContext(self) -> None:
+        """Refresh the advisory gate on source changes; the action revalidates identity."""
+        available = False
+        if self.serviceAvailable and not self.busy:
+            try:
+                self._selected_verified_directory(FileOrganizationPermissions.DESTINATION)
+                available = True
+            except Exception:
+                available = False
+        self._can_request_directory_grant = available
+        self.changed.emit()
 
     @Property("QVariantList", notify=changed)
     def sourceGrants(self) -> list[dict[str, Any]]:
@@ -341,7 +419,13 @@ class FileOrganizationProductBridge(QObject):
                 safe_rows.append({
                     "planId": str(row.get("plan_id", "")),
                     "planState": str(row.get("plan_state", "unknown")),
+                    "planStateLabel": _RECOVERY_PLAN_STATE_LABELS.get(
+                        str(row.get("plan_state", "unknown")), "计划状态无法核实"
+                    ),
                     "outcome": str(row.get("outcome", "unreadable")),
+                    "outcomeLabel": _RECOVERY_OUTCOME_LABELS.get(
+                        str(row.get("outcome", "unreadable")), "观察结果无法识别，需人工核验"
+                    ),
                     "reason": str(row.get("reason", row.get("status", "恢复状态无法读取"))),
                     "profileBlocked": bool(row.get("profile_blocked", True)),
                     "automaticResume": bool(row.get("automatic_resume", False)),
@@ -366,7 +450,7 @@ class FileOrganizationProductBridge(QObject):
         if row is None or not row.get("evidenceSha256"):
             return self._error("recovery_unreadable", "没有当前有效的只读复核摘要；请重新读取恢复记录。")
         result = self._core.confirmRecoveryReview(
-            planId, decision, str(row["evidenceSha256"]), user_confirmed=userConfirmed,
+            planId, decision, str(row["evidenceSha256"]), userConfirmed,
         )
         self.refreshRecovery()
         return result
@@ -374,12 +458,14 @@ class FileOrganizationProductBridge(QObject):
     @Slot(result=bool)
     def closeSidecar(self) -> bool:
         if self._store is None or self._store_closed:
+            self.unbindSearchBridge()
             return True
         if not self._core.prepareClose():
             return False
         try:
             self._store.checkpoint_and_close()
             self._store_closed = True
+            self.unbindSearchBridge()
             self.changed.emit()
             return True
         except Exception:
@@ -431,6 +517,8 @@ class FileOrganizationProductBridge(QObject):
 
     @staticmethod
     def _safe_error(exc: BaseException) -> str:
+        if type(exc) in {ValueError, RuntimeError} and str(exc) in _SAFE_PRODUCT_REJECTIONS:
+            return str(exc)
         return FileOrganizationBridge._safe_error(exc)
 
     def _error(self, code: str, text: str) -> dict[str, Any]:

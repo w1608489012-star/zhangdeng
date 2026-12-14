@@ -838,6 +838,7 @@ def main() -> int:
     except BaseException:
         workspace_core.close()
         raise
+    file_organization.bindSearchBridge(file_search)
     if file_organization_store is not None:
         workspace_core.register_resource_closer(file_organization_store.checkpoint_and_close)
     from domain.favorites import FavoritesBridge, FavoritesStore

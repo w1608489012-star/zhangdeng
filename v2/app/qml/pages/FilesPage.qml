@@ -912,7 +912,8 @@ Item {
                             Layout.fillWidth: true
                             Label {
                                 Layout.fillWidth: true
-                                text: "待人工核验 · " + modelData.planState + " · " + modelData.outcome
+                                text: "待人工核验 · " + (modelData.planStateLabel || "计划状态无法核实")
+                                    + " · " + (modelData.outcomeLabel || "观察结果无法识别，需人工核验")
                                     + " · " + modelData.reason
                                     + (modelData.fileContentsRead ? "（核验读取了正文并计算哈希）" : "（未读取正文）")
                                 color: Theme.Palette.warningText
