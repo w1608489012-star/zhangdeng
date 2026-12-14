@@ -6,6 +6,8 @@ from pathlib import Path
 from types import SimpleNamespace
 import json
 import os
+import subprocess
+import sys
 import uuid
 
 import pytest
@@ -535,3 +537,181 @@ def test_search_bridge_rebind_disconnects_old_signal_and_close_is_idempotent(tes
     second.changed.emit()
     assert spy.count() == 0
     assert bridge.canRequestDirectoryGrant is False
+
+
+_STARTUP_PROBE = r"""
+from pathlib import Path
+import json
+import os
+import runpy
+import sqlite3
+import sys
+
+main_path = Path(sys.argv[1]).resolve(strict=True)
+main_args = sys.argv[2:]
+app_root = main_path.parent
+repo_root = main_path.parents[2]
+sys.path.insert(0, str(repo_root / "src"))
+sys.path.insert(0, str(app_root))
+
+from PySide6.QtCore import QTimer
+from PySide6.QtGui import QGuiApplication
+original_exec = QGuiApplication.exec
+def bounded_exec(self):
+    QTimer.singleShot(180, self.quit)
+    return original_exec()
+QGuiApplication.exec = bounded_exec
+
+import workspace_core_bridge
+import file_organization_product_bridge
+state = {"bind_calls": 0, "instances": [], "workspace_close_calls": 0,
+         "resource_checks": [], "error_type": None, "error": None, "exit_code": None}
+
+original_init = file_organization_product_bridge.FileOrganizationProductBridge.__init__
+def observed_init(self, *args, **kwargs):
+    original_init(self, *args, **kwargs)
+    state["instances"].append({"service_available": bool(self.serviceAvailable),
+                               "execution_enabled": bool(self.executionEnabled)})
+file_organization_product_bridge.FileOrganizationProductBridge.__init__ = observed_init
+
+original_bind = file_organization_product_bridge.FileOrganizationProductBridge.bindSearchBridge
+def observed_bind(self, search_bridge):
+    state["bind_calls"] += 1
+    state["bound_service_available"] = bool(self.serviceAvailable)
+    state["bound_execution_enabled"] = bool(self.executionEnabled)
+    state["search_adapter_matches"] = getattr(search_bridge, "adapter", None) is self._search_adapter
+    if os.environ.get("TG01_INJECT_BIND_FAILURE") == "1":
+        raise RuntimeError("TG01 synthetic bind failure")
+    return original_bind(self, search_bridge)
+file_organization_product_bridge.FileOrganizationProductBridge.bindSearchBridge = observed_bind
+
+original_close = workspace_core_bridge.WorkspaceCoreBridge.close
+def close_twice(self):
+    first = original_close(self)
+    state["workspace_close_calls"] += 1
+    second = original_close(self)
+    state["workspace_close_calls"] += 1
+    return first if first is False else second
+workspace_core_bridge.WorkspaceCoreBridge.close = close_twice
+
+sys.argv = [str(main_path), *main_args]
+try:
+    runpy.run_path(str(main_path), run_name="__main__")
+    state["exit_code"] = 0
+except SystemExit as exc:
+    state["exit_code"] = int(exc.code or 0)
+except BaseException as exc:
+    state["exit_code"] = 1
+    state["error_type"] = type(exc).__name__
+    state["error"] = str(exc)
+
+profile_root = Path(os.environ["LOCALAPPDATA"])
+state["file_organization_sidecars"] = []
+for sidecar in sorted(profile_root.rglob("file_organize_v1.sqlite3")):
+    record = {"path": str(sidecar), "readable_after_shutdown": False, "rename_after_shutdown": False}
+    try:
+        connection = sqlite3.connect(sidecar.resolve().as_uri() + "?mode=ro", uri=True)
+        connection.execute("PRAGMA schema_version").fetchone()
+        connection.close()
+        record["readable_after_shutdown"] = True
+        moved = sidecar.with_name(sidecar.name + ".tg01-probe-move")
+        os.replace(sidecar, moved)
+        os.replace(moved, sidecar)
+        record["rename_after_shutdown"] = True
+    except BaseException as exc:
+        record["error"] = type(exc).__name__ + ": " + str(exc)
+    state["file_organization_sidecars"].append(record)
+
+print("TG01_STARTUP_PROBE=" + json.dumps(state, ensure_ascii=False, sort_keys=True))
+"""
+
+
+def _run_product_startup_probe(test_root: Path, args: tuple[str, ...], *, fail_bind: bool = False):
+    run_root = test_root / ("startup-" + uuid.uuid4().hex)
+    run_root.mkdir()
+    secure_temp_root = Path(os.environ.get("TEMP") or os.environ["LOCALAPPDATA"]).resolve(strict=True)
+    app_runtime_root = secure_temp_root / ("tg" + uuid.uuid4().hex[:16])
+    app_runtime_root.mkdir()
+    profile = app_runtime_root / "p"
+    roaming = profile / "AppData" / "Roaming"
+    local = profile / "AppData" / "Local"
+    temporary = app_runtime_root / "t"
+    for directory in (profile, roaming, local, temporary):
+        directory.mkdir(parents=True, exist_ok=True)
+    environment = os.environ.copy()
+    for name in tuple(environment):
+        if name.startswith("ZD_FO_") or name.startswith("ZD_TG01_") or name == "ZD_PRODUCT_REPO":
+            environment.pop(name, None)
+    environment.update({
+        "USERPROFILE": str(profile), "HOME": str(profile),
+        "APPDATA": str(roaming), "LOCALAPPDATA": str(local),
+        "TEMP": str(temporary), "TMP": str(temporary),
+        "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "software",
+        "QML_DISABLE_DISK_CACHE": "1",
+    })
+    if fail_bind:
+        environment["TG01_INJECT_BIND_FAILURE"] = "1"
+    else:
+        environment.pop("TG01_INJECT_BIND_FAILURE", None)
+    completed = subprocess.run(
+        [sys.executable, "-c", _STARTUP_PROBE, str(APP_ROOT / "main.py"), *args],
+        cwd=str(APP_ROOT), env=environment, capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=45, shell=False,
+    )
+    marker = "TG01_STARTUP_PROBE="
+    rows = [line[len(marker):] for line in completed.stdout.splitlines() if line.startswith(marker)]
+    assert len(rows) == 1, (
+        f"product startup probe did not emit exactly one result; rc={completed.returncode}; "
+        f"stdout={completed.stdout[-2000:]}; stderr={completed.stderr[-3000:]}"
+    )
+    result = json.loads(rows[0])
+    result["process_returncode"] = completed.returncode
+    result["stdout"] = completed.stdout
+    result["stderr"] = completed.stderr
+    result["profile_root"] = str(profile)
+    result["isolated_temp_root"] = str(temporary)
+    result["isolated_runtime_root"] = str(app_runtime_root)
+    result["arguments"] = list(args)
+    result["injected_bind_failure"] = fail_bind
+    result_path = run_root / "startup_probe_result.json"
+    result["evidence_path"] = str(result_path)
+    result_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
+@pytest.mark.parametrize(("args", "expected_bind_calls", "expected_sidecars"), [
+    ((), 1, 1),
+    (("--demo-shell",), 0, 0),
+    (("--dev-isolated-db", "--dev-file-lab"), 0, 0),
+])
+def test_main_startup_binds_only_a_live_organization_service_and_keeps_execution_closed(
+        test_root, args, expected_bind_calls, expected_sidecars):
+    result = _run_product_startup_probe(test_root, args)
+    assert result["process_returncode"] == 0
+    assert result["exit_code"] == 0, result
+    assert result["error"] is None
+    assert result["bind_calls"] == expected_bind_calls
+    assert all(not item["execution_enabled"] for item in result["instances"])
+    assert len(result["file_organization_sidecars"]) == expected_sidecars
+    assert all(item["readable_after_shutdown"] and item["rename_after_shutdown"]
+               for item in result["file_organization_sidecars"])
+    assert result["workspace_close_calls"] >= 2
+    if expected_bind_calls:
+        assert result["bound_service_available"] is True
+        assert result["bound_execution_enabled"] is False
+        assert result["search_adapter_matches"] is True
+
+
+def test_main_binding_failure_preserves_error_and_releases_sidecar_and_workspace_handles(test_root):
+    result = _run_product_startup_probe(test_root, (), fail_bind=True)
+    assert result["process_returncode"] == 0
+    assert result["exit_code"] == 1, result
+    assert result["error_type"] == "RuntimeError", result
+    assert result["error"] == "TG01 synthetic bind failure", result
+    assert result["bind_calls"] == 1
+    assert result["bound_service_available"] is True
+    assert result["bound_execution_enabled"] is False
+    assert result["workspace_close_calls"] == 2
+    assert len(result["file_organization_sidecars"]) == 1
+    assert result["file_organization_sidecars"][0]["readable_after_shutdown"] is True
+    assert result["file_organization_sidecars"][0]["rename_after_shutdown"] is True

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -93,3 +94,92 @@ def test_native_appcontainer_gate_precedes_cross_volume_lookup_and_fixture_creat
         runner._native_preflight(identity, {"target_app_tree": runner.FILE_ORGANIZATION_TARGET_APP_TREE})
     assert error.value.code == "native_appcontainer"
     assert not cross_parent.exists()
+
+
+def _native_scope():
+    catalog_path = PRODUCT_ROOT / "v2" / "tools" / "test_scopes.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    return catalog["scopes"]["file_organization_native_windows01"]
+
+
+def test_native_backend_manifest_maps_six_product_fields_to_four_runtime_identity_fields():
+    manifest_path = (PRODUCT_ROOT / "v2" / "app" / "evidence" / "knowledge_core02_children"
+                     / "product_source_pins.json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    runner._validate_frozen_backend_manifest(manifest, _native_scope())
+    product = manifest["product"]
+    assert set(product) == {"branch", "commit", "tree", "parent", "app_tree", "repository"}
+    assert {
+        "HEAD": product["commit"], "tree": product["tree"],
+        "parent": product["parent"], "app_tree": product["app_tree"],
+    } == runner.FROZEN_BACKEND_IDENTITY
+
+
+@pytest.mark.parametrize("field", ["branch", "commit", "tree", "parent", "app_tree", "repository"])
+def test_native_backend_manifest_rejects_each_identity_field_drift(field: str):
+    manifest_path = (PRODUCT_ROOT / "v2" / "app" / "evidence" / "knowledge_core02_children"
+                     / "product_source_pins.json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["product"][field] = str(PRODUCT_ROOT.parent) if field == "repository" else "0" * 40
+    with pytest.raises(runner.RunnerError):
+        runner._validate_frozen_backend_manifest(manifest, _native_scope())
+
+
+def test_native_source_map_requires_all_five_guarded_dependencies():
+    scope = _native_scope()
+    source_map = runner._native_source_map(scope)
+    assert len(source_map) == 5
+    assert "v2/app/evidence/knowledge_core02_children/product_source_pins.json" in source_map
+    incomplete = dict(scope)
+    incomplete["source_sha256"] = dict(scope["source_sha256"])
+    incomplete["source_sha256"].pop("v2/app/evidence/knowledge_core02_children/product_source_pins.json")
+    with pytest.raises(runner.RunnerError) as error:
+        runner._native_source_map(incomplete)
+    assert error.value.code == "native_source_map"
+
+
+def test_fixed_native_product_identity_manifest_is_the_only_json_source_exception():
+    identity_path = "v2/app/evidence/knowledge_core02_children/product_source_pins.json"
+    assert runner.relative_source_path(identity_path) == identity_path
+    with pytest.raises(runner.RunnerError) as error:
+        runner.relative_source_path("v2/app/evidence/knowledge_core02_children/other.json")
+    assert error.value.code == "path_type"
+    with pytest.raises(runner.RunnerError) as external_error:
+        runner.relative_source_path("@v09/" + identity_path)
+    assert external_error.value.code == "path_type"
+
+
+def test_native_environment_uses_exact_owned_test_root_and_official_identity_key(tmp_path):
+    run_id = "runner-selftest-" + "a" * 32
+    evidence_root = tmp_path / run_id
+    evidence_root.mkdir()
+    test_root = evidence_root / "root"
+    test_root.mkdir()
+    test_marker = "b" * 32
+    (test_root / ".zd-tg01-owned").write_text(test_marker, encoding="ascii")
+    isolated_home = tmp_path / (run_id + "-home")
+    isolated_home.mkdir()
+    cross_parent = tmp_path / "cross-volume-parent"
+    cross_parent.mkdir()
+    (cross_parent / runner.NATIVE_PARENT_MARKER).write_text("c" * 32, encoding="ascii")
+    base = {
+        "ZD_FO_TEST_ROOT": str(test_root),
+        "ZD_FO_EVIDENCE_ROOT": str(evidence_root),
+        "ZD_FO_TEST_MARKER": test_marker,
+        "ZD_TG01_HELPER_ROOT": str(PRODUCT_ROOT / "v2" / "app" / "evidence" / "knowledge_core02_children"),
+        "ZD_PRODUCT_REPO": str(PRODUCT_ROOT),
+        "USERPROFILE": str(isolated_home),
+    }
+    environment = runner._native_file_organization_environment(
+        run_id, base, {"cross_parent": str(cross_parent)}, _native_scope(),
+    )
+    assert Path(environment["ZD_FO_NATIVE_ROOT"]).resolve() == test_root.resolve()
+    assert (test_root / ".zd-tg01-owned").read_text(encoding="ascii") == test_marker
+    assert (test_root / runner.NATIVE_ROOT_MARKER).read_text(encoding="ascii") == environment["ZD_FO_NATIVE_MARKER"]
+    assert environment["ZD_TG01_PRODUCT_IDENTITY_JSON"] == json.dumps(
+        runner.FROZEN_BACKEND_IDENTITY, sort_keys=True, separators=(",", ":")
+    )
+    assert "ZD_PRODUCT_IDENTITY_JSON" not in environment
+    assert set(json.loads(environment["ZD_TG01_NATIVE_SOURCE_SHA256_JSON"])) == set(
+        runner._native_source_map(_native_scope())
+    )

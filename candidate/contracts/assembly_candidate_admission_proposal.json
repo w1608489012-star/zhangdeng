@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "proposal_id": "file_organization_assembly_candidate_admission01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "formal_catalog_modified": false,
+  "approved_nodes_modified": false,
+  "scope_id_proposal": "file_organization_assembly01",
+  "purpose": "Direct product assembly startup, service binding, lifecycle and execution-closed regression candidates.",
+  "candidate_test_path": "candidate/tests/test_file_organization_assembly_candidate.py",
+  "candidate_test_sha256": "0b4f413b3c92c0e7cbc6ac60539a33c881a6740574f5ff13e23341c1288e1ffb",
+  "candidate_node_count": 18,
+  "candidate_node_ids": [
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_factory_accepts_only_product_and_approved_lab_profiles",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_factory_rejects_unapproved_profile_before_sidecar_creation",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_disconnected_bridge_cannot_create_or_execute_a_plan",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_planning_authorization_requires_explicit_confirmation",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_source_grant_requires_search_permission_even_if_directory_open_is_allowed",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_safe_error_allows_only_exact_reviewed_business_messages",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_direct_execution_remains_disabled_even_with_a_real_sidecar",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_recovery_confirmation_records_real_maintain_block_decision",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_recovery_confirmation_accepts_only_observed_no_effect_facts",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_recovery_refuses_user_decline_and_stale_observation",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_resolved_observation_does_not_unblock_another_unresolved_plan",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_recovery_labels_are_safe_and_files_page_renders_them_in_qt",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_search_bridge_change_refreshes_gate_without_getter_handle_reopens",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_search_bridge_rebind_disconnects_old_signal_and_close_is_idempotent",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_main_startup_binds_only_a_live_organization_service_and_keeps_execution_closed[args0-1-1]",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_main_startup_binds_only_a_live_organization_service_and_keeps_execution_closed[args1-0-0]",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_main_startup_binds_only_a_live_organization_service_and_keeps_execution_closed[args2-0-0]",
+    "candidate/tests/test_file_organization_assembly_candidate.py::test_main_binding_failure_preserves_error_and_releases_sidecar_and_workspace_handles"
+  ],
+  "proposed_formal_product_path": "v2/app/tests/file_organization_assembly/test_file_organization_assembly_candidate.py",
+  "product_identity_at_validation": {
+    "branch": "v2-final-batch05-layout-redesign-implement01",
+    "HEAD": "789c217f37633ddc221b0cb9d2416687594cdcf6",
+    "tree": "bdb4a9ec34118349ebca4f347aeeb0c9babfbe1d",
+    "parent": "14ca19548b28b5b58f52612eb0285b8309489737",
+    "app_tree": "69d7c823be8909a4e3cfd93b95c0cbe89bc1c8a0"
+  },
+  "target_app_tree": "69d7c823be8909a4e3cfd93b95c0cbe89bc1c8a0",
+  "product_source_dependencies_sha256": {
+    "v2/app/main.py": "df7aca4c6fe42282aeaa5b793d71615082f20a5c15e089d1ebc555bd386da0d3",
+    "v2/app/workspace_core_bridge.py": "e59dec6ac0ed58c4047775e866e0f5bc86605c33d461b6cd5968c214eeb4fdad",
+    "v2/app/file_organization_product_bridge.py": "233b836f04494c39d4ded2979867f588cd553fd87575af646cad1bfeb34e4723",
+    "v2/app/file_search_bridge.py": "e4c5e7b7a653c66ce06de3184209968c1f5a42e71572be0a351d38eb3b7030dc",
+    "v2/app/file_rename_preview_bridge.py": "7362eb81357a131a9cdda0de773c5588b56b563040a77afa2afe4f972554a95a",
+    "v2/app/file_task_history_bridge.py": "3201d15645b7902f69d9ef16b78d53046300b7ef2dc8277893cf5e2dc5be378c",
+    "v2/app/domain/file_organization_bridge.py": "197db1c5dc10e4702cfc569eab27cf72db2ae8703ccaaa4ae87a7dfdc6931893",
+    "v2/app/domain/file_organization_executor.py": "7fd14bb033f8ac535a3f162e815cce051352925b09508be98c8da48e7821e31a",
+    "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
+    "v2/app/domain/file_organization_plan.py": "d1510ed237ea369ffc10cbf1144fbf042e7792c16103461d5e65c944c2c32935",
+    "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
+    "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af",
+    "v2/app/domain/file_search.py": "795370f0c48375d0fd67701e2630f51eae3066a35a7537304adfc877314f742d",
+    "v2/app/domain/file_rename_preview.py": "5d1a69f07b860969945251db3ffa3b485de7c00f083f2a73a310b1aa5770c4d8",
+    "v2/app/domain/file_task_history.py": "74fa7f29549972f972c82e946b08a3807fd14328d84c3b824206ee1a7cd5b8ec",
+    "v2/app/domain/persistent_app_workspace.py": "c9dcddf6f61897e6006d92a13ade126ed4c028423fe7812219ef281642a21945",
+    "v2/app/qml/pages/FilesPage.qml": "9701d6cb6936b1e2f50b0cc987c9c562962bd7582b044ce57082f0ce4feb2d1e"
+  },
+  "frozen_v1_super_brain_tree_oid": "f531291ba9076e6bc01be460c3aaa1a197a09ce2",
+  "validation": {
+    "status": "PASS",
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "runtime": {
+      "python": "3.12.4",
+      "pytest": "7.4.4",
+      "pyside6": "6.8.3",
+      "qt": "6.8.3/offscreen"
+    },
+    "evidence_run": "D:\\codex\\handoff\\f02e\\assembly-6aa1a67f020742cebd27243d882d7497",
+    "synthetic_root_marker_required": true,
+    "formal_EE01_approval": "NOT_GRANTED",
+    "test_node_ids_change_if_moved_to_formal_path": true
+  },
+  "future_admission_conditions": [
+    "Review exact node contract and source dependencies.",
+    "Migrate under the proposed formal path only after separate approval.",
+    "Recollect and freeze node IDs and precise source pins after migration.",
+    "Keep this candidate outside approved_nodes until authorized."
+  ],
+  "candidate_source_base_commit": "2b1662efd7f32ef0975b6d3120be3bd05701f624",
+  "candidate_source_base_tree": "6634be7b3c68d88d495b2d16c2c163e258a39d0b",
+  "product_runner_admission": {
+    "scope": "file_organization_contract01",
+    "run_id": "20261214T051836348429Z",
+    "status": "PASS",
+    "passed": 55,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+  },
+  "native_scope_gate": {
+    "scope": "file_organization_native_windows01",
+    "verify_run_id": "20261214T051857007809Z",
+    "verified_nodes": 16,
+    "run_id": "20261214T051907874879Z",
+    "status": "BLOCKED",
+    "execution_status": "NOT_RUN",
+    "reason": "native Windows scope is blocked inside an AppContainer",
+    "native_root_created": false
+  },
+  "runner_selftest": {
+    "node_count": 26,
+    "status": "PASS",
+    "run_path": "D:\\codex\\handoff\\f02e\\self-3962abfc0e72426f9259d2fafe8469c2"
+  }
+}
