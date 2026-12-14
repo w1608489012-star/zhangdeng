@@ -12,10 +12,74 @@ Item {
     objectName: "filesPage"
     property string minimumSizeInputText: ""
     property string maximumSizeInputText: ""
+    property string organizationPendingGrantToken: ""
+    property string organizationPendingGrantRole: ""
+    property string organizationPendingRevokeId: ""
+    property string organizationPendingRecoveryPlanId: ""
+    property bool organizationPendingSkillValue: false
+    property var organizationBridge: typeof fileOrganization !== "undefined"
+        ? fileOrganization : disconnectedFileOrganization
+
+    QtObject {
+        id: disconnectedFileOrganization
+        readonly property bool serviceAvailable: false
+        readonly property bool connected: false
+        readonly property bool executionEnabled: false
+        readonly property bool planningAuthorizationEnabled: false
+        readonly property bool busy: false
+        readonly property bool canRequestDirectoryGrant: false
+        readonly property string statusText: "文件整理服务未接入当前会话；未操作文件。"
+        readonly property string selectedDirectoryLabel: "未接入"
+        readonly property string currentPlanId: ""
+        readonly property string currentPlanState: ""
+        readonly property string currentPlanStateText: "尚未生成文件整理规划。"
+        readonly property var sourceGrants: []
+        readonly property var destinationGrants: []
+        readonly property var currentPlanItems: []
+        readonly property var recoveryObservations: []
+        function refreshCurrentPlan() { return ({"ok": false}) }
+        function refreshRecovery() { return [] }
+        function requestDirectoryGrantConfirmation() { return ({"ok": false}) }
+        function prepareOrganizationPlan() { return ({"ok": false}) }
+        function setPlanningAuthorization() { return ({"ok": false}) }
+        function confirmDirectoryGrant() { return ({"ok": false}) }
+        function cancelDirectoryGrantConfirmation() { return false }
+        function revokeDirectoryGrant() { return ({"ok": false}) }
+        function reviewCurrentPlan() { return ({"ok": false}) }
+        function checkFinalConfirmationGate() { return ({"ok": false}) }
+        function cancelCurrentPlan() { return ({"ok": false}) }
+        function recordRecoveryReview() { return ({"ok": false}) }
+    }
 
     Component.onCompleted: {
         minimumSizeInputText = sizeFilterKilobytes(fileSearch.minimumSizeFilter)
         maximumSizeInputText = sizeFilterKilobytes(fileSearch.maximumSizeFilter)
+        if (root.organizationBridge) {
+            root.organizationBridge.refreshCurrentPlan()
+            root.organizationBridge.refreshRecovery()
+        }
+    }
+
+    function requestOrganizationGrant(role) {
+        const recursive = fileSearch.selectedScope === "包含子目录"
+        const result = root.organizationBridge.requestDirectoryGrantConfirmation(role, recursive)
+        if (result && result.ok) {
+            organizationPendingGrantToken = String(result.token || "")
+            organizationPendingGrantRole = String(result.roleLabel || "目录")
+            organizationGrantDialog.open()
+        }
+    }
+
+    function requestOrganizationPlan() {
+        return root.organizationBridge.prepareOrganizationPlan(
+            String(sourceGrantSelector.currentValue || ""),
+            String(destinationGrantSelector.currentValue || ""))
+    }
+
+    function openRecoveryReview(planId) {
+        organizationPendingRecoveryPlanId = String(planId || "")
+        recoveryDecisionSelector.currentIndex = 0
+        organizationRecoveryReviewDialog.open()
     }
 
     function sizeFilterKilobytes(value) {
@@ -622,6 +686,259 @@ Item {
             }
 
             SectionCard {
+                Layout.fillWidth: true
+                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
+                visible: root.organizationBridge && root.organizationBridge.serviceAvailable
+                title: "文件整理执行准备"
+                subtitle: "来源和目标授权分别记录。此版本可建立只读规划并复核状态；实际文件整理执行保持关闭。"
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.organizationBridge.statusText
+                        color: root.organizationBridge.executionEnabled
+                            ? Theme.Palette.warningText : Theme.Palette.infoText
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: "执行能力：" + (root.organizationBridge.executionEnabled ? "已开放" : "关闭")
+                            + "。生成建议或复核规划不会移动、复制、创建或删除文件。跨卷规划如后续获准执行，也会保留来源文件。"
+                        color: Theme.Palette.warningText
+                        wrapMode: Text.Wrap
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Label {
+                            Layout.fillWidth: true
+                            text: "整理规划授权：" + (root.organizationBridge.planningAuthorizationEnabled
+                                ? "已启用（不代表执行授权）" : "未启用")
+                            color: Theme.Palette.textBody
+                            wrapMode: Text.Wrap
+                        }
+                        ZDButton {
+                            text: root.organizationBridge.planningAuthorizationEnabled
+                                ? "停用整理规划授权" : "启用只读规划授权"
+                            enabled: root.organizationBridge.serviceAvailable && !root.organizationBridge.busy
+                            onClicked: {
+                                root.organizationPendingSkillValue = !root.organizationBridge.planningAuthorizationEnabled
+                                organizationSkillDialog.open()
+                            }
+                        }
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: "当前已登记目录：" + root.organizationBridge.selectedDirectoryLabel
+                            + "；范围：" + (fileSearch.selectedScope || "未确认")
+                        color: Theme.Palette.textSubtle
+                        wrapMode: Text.Wrap
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ZDButton {
+                            Layout.fillWidth: true
+                            text: "单独授权为整理来源"
+                            enabled: root.organizationBridge.canRequestDirectoryGrant
+                                && fileSearch.selectedRegistered && fileSearch.selectedSearchAuthorized
+                            onClicked: root.requestOrganizationGrant("filesystem.organize_source")
+                        }
+                        ZDButton {
+                            Layout.fillWidth: true
+                            text: "单独授权为整理目标"
+                            enabled: root.organizationBridge.canRequestDirectoryGrant
+                                && fileSearch.selectedRegistered
+                            onClicked: root.requestOrganizationGrant("filesystem.organize_dest")
+                        }
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: "已记录的授权（撤销需要再次确认）"
+                        color: Theme.Palette.textBody
+                        wrapMode: Text.Wrap
+                    }
+                    Repeater {
+                        model: root.organizationBridge.sourceGrants.concat(root.organizationBridge.destinationGrants)
+                        delegate: RowLayout {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            Label {
+                                Layout.fillWidth: true
+                                text: (modelData.role === "filesystem.organize_source" ? "来源" : "目标")
+                                    + " · " + modelData.label
+                                    + (modelData.recursive ? " · 含子目录" : " · 仅当前目录")
+                                    + (modelData.enabled ? " · 有效" : " · 已撤销")
+                                color: modelData.enabled ? Theme.Palette.textBody : Theme.Palette.textMuted
+                                wrapMode: Text.Wrap
+                            }
+                            ZDButton {
+                                visible: modelData.enabled
+                                text: "撤销"
+                                onClicked: {
+                                    root.organizationPendingRevokeId = String(modelData.grantId)
+                                    organizationRevokeDialog.open()
+                                }
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Label { text: "来源授权"; color: Theme.Palette.textBody }
+                            ComboBox {
+                                id: sourceGrantSelector
+                                Layout.fillWidth: true
+                                model: root.organizationBridge.sourceGrants.filter(function(item) { return item.enabled })
+                                textRole: "label"
+                                valueRole: "grantId"
+                                currentIndex: count > 0 ? 0 : -1
+                                enabled: root.organizationBridge.planningAuthorizationEnabled
+                            }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Label { text: "目标授权"; color: Theme.Palette.textBody }
+                            ComboBox {
+                                id: destinationGrantSelector
+                                Layout.fillWidth: true
+                                model: root.organizationBridge.destinationGrants.filter(function(item) { return item.enabled })
+                                textRole: "label"
+                                valueRole: "grantId"
+                                currentIndex: count > 0 ? 0 : -1
+                                enabled: root.organizationBridge.planningAuthorizationEnabled
+                            }
+                        }
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: fileSearch.hasOrganizationPlan
+                            ? "现有只读搜索规划已准备；可继续绑定独立来源和目标授权。"
+                            : "请先完成上方的只读整理建议，再生成绑定授权的执行规划。"
+                        color: Theme.Palette.textSubtle
+                        wrapMode: Text.Wrap
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ZDButton {
+                            text: "生成文件整理规划"
+                            enabled: root.organizationBridge.planningAuthorizationEnabled
+                                && fileSearch.hasOrganizationPlan
+                                && fileSearch.organizationPlanState === "ready"
+                                && sourceGrantSelector.currentValue
+                                && destinationGrantSelector.currentValue
+                            onClicked: root.requestOrganizationPlan()
+                        }
+                        ZDButton {
+                            text: "重新读取规划"
+                            visible: root.organizationBridge.currentPlanId.length > 0
+                            onClicked: root.organizationBridge.refreshCurrentPlan()
+                        }
+                        ZDButton {
+                            text: "复核此版规划"
+                            enabled: root.organizationBridge.currentPlanState === "planned"
+                            onClicked: root.organizationBridge.reviewCurrentPlan()
+                        }
+                        ZDButton {
+                            text: "进入第二次确认"
+                            enabled: root.organizationBridge.currentPlanState === "reviewed"
+                            onClicked: organizationFinalConfirmationDialog.open()
+                        }
+                        ZDButton {
+                            text: "取消规划"
+                            enabled: ["planned", "reviewed", "ready"].indexOf(root.organizationBridge.currentPlanState) >= 0
+                            onClicked: organizationCancelDialog.open()
+                        }
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.organizationBridge.currentPlanStateText + "\n" + root.organizationBridge.statusText
+                        color: Theme.Palette.warningText
+                        wrapMode: Text.Wrap
+                    }
+                    Repeater {
+                        model: root.organizationBridge.currentPlanItems
+                        delegate: Rectangle {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            implicitHeight: planItemColumn.implicitHeight + 16
+                            radius: 8
+                            color: Theme.Palette.surfaceSoft
+                            border.color: Theme.Palette.borderSubtle
+                            ColumnLayout {
+                                id: planItemColumn
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.sourceName + " → " + modelData.targetCategory
+                                        + "/" + modelData.targetName
+                                    color: Theme.Palette.textPrimary
+                                    wrapMode: Text.Wrap
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.operationText + " · " + modelData.stateText
+                                    color: Theme.Palette.warningText
+                                    wrapMode: Text.Wrap
+                                }
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ZDButton {
+                            text: "查看未决记录与恢复状态"
+                            onClicked: root.organizationBridge.refreshRecovery()
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: "恢复核验只读取授权目录事实；不会自动重试、续跑、回滚、补偿或清理。"
+                            color: Theme.Palette.warningText
+                            wrapMode: Text.Wrap
+                        }
+                    }
+                    Repeater {
+                        model: root.organizationBridge.recoveryObservations
+                        delegate: RowLayout {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            Label {
+                                Layout.fillWidth: true
+                                text: "待人工核验 · " + modelData.planState + " · " + modelData.outcome
+                                    + " · " + modelData.reason
+                                    + (modelData.fileContentsRead ? "（核验读取了正文并计算哈希）" : "（未读取正文）")
+                                color: Theme.Palette.warningText
+                                wrapMode: Text.Wrap
+                            }
+                            ZDButton {
+                                visible: modelData.planId.length > 0
+                                text: "记录人工复核"
+                                onClicked: root.openRecoveryReview(modelData.planId)
+                            }
+                        }
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: "实际执行按钮保持禁用；当前产品没有执行票据，任何调用都会被服务端拒绝。取消规划不代表已发生操作会回滚。"
+                        color: Theme.Palette.warningText
+                        wrapMode: Text.Wrap
+                    }
+                    ZDButton {
+                        text: "执行文件整理（当前关闭）"
+                        enabled: false
+                    }
+                }
+            }
+
+            SectionCard {
                 objectName: "fileRenamePreviewCard"
                 Layout.fillWidth: true
                 Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
@@ -1003,6 +1320,147 @@ Item {
                 onClicked: fileSearch.nextPage()
             }
         }
+    }
+
+    ZDDialog {
+        id: organizationSkillDialog
+        modal: true
+        title: root.organizationPendingSkillValue ? "启用只读整理规划授权" : "停用整理规划授权"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: root.organizationPendingSkillValue
+                    ? "确认后，文件整理服务可在独立来源与目标授权齐备时生成和复核规划。此确认不授予实际执行能力；当前执行器保持关闭。"
+                    : "确认后将停用整理规划授权，并使受影响规划按安全合同失效。不会操作文件。"
+            }
+            Label {
+                Layout.fillWidth: true
+                color: Theme.Palette.warningText
+                wrapMode: Text.Wrap
+                text: "授权、审批或规划均不等于文件操作许可。"
+            }
+        }
+        onAccepted: root.organizationBridge.setPlanningAuthorization(root.organizationPendingSkillValue, true)
+    }
+
+    ZDDialog {
+        id: organizationGrantDialog
+        modal: true
+        title: "确认授予" + root.organizationPendingGrantRole + "权限"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: "目录：" + root.organizationBridge.selectedDirectoryLabel
+                    + " · 范围：" + (fileSearch.selectedScope || "当前登记范围")
+            }
+            Label {
+                Layout.fillWidth: true
+                color: Theme.Palette.warningText
+                wrapMode: Text.Wrap
+                text: "确认后只记录独立的整理来源或目标授权。执行能力仍关闭；不会移动、复制、创建、删除或修改文件。"
+            }
+        }
+        onAccepted: {
+            if (root.organizationPendingGrantToken.length > 0)
+                root.organizationBridge.confirmDirectoryGrant(root.organizationPendingGrantToken, true)
+            root.organizationPendingGrantToken = ""
+        }
+        onRejected: {
+            if (root.organizationPendingGrantToken.length > 0)
+                root.organizationBridge.cancelDirectoryGrantConfirmation(root.organizationPendingGrantToken)
+            root.organizationPendingGrantToken = ""
+        }
+    }
+
+    ZDDialog {
+        id: organizationRevokeDialog
+        modal: true
+        title: "确认撤销整理目录授权"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: Label {
+            wrapMode: Text.Wrap
+            text: "撤销所选授权后，绑定该授权的规划可能失效。不会尝试执行、回滚或清理任何文件。"
+        }
+        onAccepted: {
+            if (root.organizationPendingRevokeId.length > 0)
+                root.organizationBridge.revokeDirectoryGrant(root.organizationPendingRevokeId, true)
+            root.organizationPendingRevokeId = ""
+        }
+        onRejected: root.organizationPendingRevokeId = ""
+    }
+
+    ZDDialog {
+        id: organizationFinalConfirmationDialog
+        modal: true
+        title: "第二次确认门禁"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: "你正在确认这版规划。当前产品执行能力尚未开放；继续只会检查并拒绝最终确认，不会签发执行票据或操作文件。"
+            }
+            Label {
+                Layout.fillWidth: true
+                color: Theme.Palette.warningText
+                wrapMode: Text.Wrap
+                text: "跨卷规划表示复制且保留来源文件；取消不会撤销已发生的文件操作。"
+            }
+        }
+        onAccepted: root.organizationBridge.checkFinalConfirmationGate()
+    }
+
+    ZDDialog {
+        id: organizationCancelDialog
+        modal: true
+        title: "取消当前规划"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: Label {
+            wrapMode: Text.Wrap
+            text: "确认取消这份规划？规划会被标记取消；这不是文件回滚，也不会清理文件。"
+        }
+        onAccepted: root.organizationBridge.cancelCurrentPlan()
+    }
+
+    ZDDialog {
+        id: organizationRecoveryReviewDialog
+        modal: true
+        title: "记录恢复人工复核"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: "将重新读取授权范围内的只读现场，并把本次观察摘要与决定写入审计。此操作不会重试、续跑、回滚、补偿或清理文件；执行能力仍保持关闭。"
+            }
+            ComboBox {
+                id: recoveryDecisionSelector
+                Layout.fillWidth: true
+                model: [
+                    { "label": "记录观察并保持阻断", "value": "maintain_block" },
+                    { "label": "按可核实事实记录人工处理结果", "value": "accept_observed_facts" }
+                ]
+                textRole: "label"
+                valueRole: "value"
+            }
+            Label {
+                Layout.fillWidth: true
+                color: Theme.Palette.warningText
+                wrapMode: Text.Wrap
+                text: "只有现场证据与授权、身份及逐项账本一致时，系统才会接受观察事实；否则继续阻断。"
+            }
+        }
+        onAccepted: {
+            if (root.organizationPendingRecoveryPlanId.length > 0)
+                root.organizationBridge.recordRecoveryReview(root.organizationPendingRecoveryPlanId,
+                    String(recoveryDecisionSelector.currentValue || "maintain_block"), true)
+            root.organizationPendingRecoveryPlanId = ""
+        }
+        onRejected: root.organizationPendingRecoveryPlanId = ""
     }
 
     FolderDialog {

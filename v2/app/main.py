@@ -820,6 +820,26 @@ def main() -> int:
     file_search = FileSearchBridge(file_search_adapter, bridge)
     file_rename_preview = FileRenamePreviewBridge(file_rename_adapter, file_search, bridge)
     file_task_history = FileTaskHistoryBridge(file_task_history_adapter, file_search)
+    from file_organization_product_bridge import create_file_organization_service
+    from file_organization_product_bridge import FileOrganizationProductBridge
+    try:
+        file_organization, file_organization_store = (
+            create_file_organization_service(
+                profile_root=workspace_core.isolated_root,
+                profile_id="product" if product_mode else "lab",
+                search_adapter=file_search_adapter,
+                directory_registry=directory_registry,
+            )
+            if product_mode or options.dev_app_workspace_persistent
+            else (None, None)
+        )
+        if file_organization is None:
+            file_organization = FileOrganizationProductBridge()
+    except BaseException:
+        workspace_core.close()
+        raise
+    if file_organization_store is not None:
+        workspace_core.register_resource_closer(file_organization_store.checkpoint_and_close)
     from domain.favorites import FavoritesBridge, FavoritesStore
     favorites_store = FavoritesBridge(
         FavoritesStore(preferences.store.root_dir), workspace_core, personal_skills,
@@ -845,6 +865,7 @@ def main() -> int:
     engine.rootContext().setContextProperty("fileSearch", file_search)
     engine.rootContext().setContextProperty("fileRenamePreview", file_rename_preview)
     engine.rootContext().setContextProperty("fileTaskHistory", file_task_history)
+    engine.rootContext().setContextProperty("fileOrganization", file_organization)
     engine.rootContext().setContextProperty("deviceCore04", device_core04)
     engine.rootContext().setContextProperty("deviceMonitor", device_monitor)
     engine.rootContext().setContextProperty("appCatalog", app_catalog)
@@ -877,6 +898,7 @@ def main() -> int:
         ("personal-skills", personal_skills.prepareClose),
         ("workflow", workflow_center.prepareClose),
         ("scenario-insight", scenario_insight.prepareClose),
+        ("file-organization", file_organization.prepareClose),
         # This is the last gate because an allowed result stops the timer.
         ("automation", automation_rules.prepareClose),
     ):
@@ -911,6 +933,7 @@ def main() -> int:
     lifecycle.add_closer("file-rename-preview", file_rename_preview.shutdown)
     lifecycle.add_closer("file-search", file_search.shutdown)
     lifecycle.add_closer("file-task-history", file_task_history.shutdown)
+    lifecycle.add_closer("file-organization", file_organization.closeSidecar)
     lifecycle.add_closer("personal-knowledge", close_personal_knowledge)
     lifecycle.add_closer("workspace-resource-owner", close_workspace_resource_owner)
 
