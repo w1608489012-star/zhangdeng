@@ -29,7 +29,7 @@ from file_rename_preview_bridge import FileRenamePreviewBridge
 from file_task_history_bridge import FileTaskHistoryBridge
 
 
-APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+APP_ROOT = Path(__file__).resolve().parents[2]
 FILES_PAGE = APP_ROOT / "qml" / "pages" / "FilesPage.qml"
 _QT_APP = None
 

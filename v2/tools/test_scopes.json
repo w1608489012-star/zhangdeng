@@ -1061,7 +1061,7 @@
       }
     },
     "file_organization_contract01": {
-      "target_app_tree": "497ce0fc0f94dcba11e141891eeedef29366ca2b",
+      "target_app_tree": "88a8e1777da2ea13cfaa02699b84897cdbacd173",
       "execution": "approved",
       "root_kind": "repo",
       "expected_node_count": 55,
@@ -1091,7 +1091,7 @@
       }
     },
     "file_organization_assembly01": {
-      "target_app_tree": "497ce0fc0f94dcba11e141891eeedef29366ca2b",
+      "target_app_tree": "88a8e1777da2ea13cfaa02699b84897cdbacd173",
       "execution": "approved",
       "root_kind": "repo",
       "expected_node_count": 14,
@@ -1115,12 +1115,12 @@
         "v2/app/qml/pages/FilesPage.qml": "9701d6cb6936b1e2f50b0cc987c9c562962bd7582b044ce57082f0ce4feb2d1e",
         "v2/app/evidence/knowledge_core02_test_safety.py": "4b7e5440b7aef1f0a01bcb9bae03008c5fe37177bba33df277a02d2d2e2c7c8f",
         "v2/app/tests/file_organization/conftest.py": "756691970a1950f0f58cef31f08792e8a4e6a05f0ed61e709b33fe8941cc98d5",
-        "v2/app/tests/file_organization/test_file_organization_assembly.py": "d53c44a2ab13f27011167d0599473af5804d886ef0e7bca4f1673e23cfd4a88f",
+        "v2/app/tests/file_organization/test_file_organization_assembly.py": "5cecf03a3a608cee15bde982572cb68cec91e470a216c0887d7dbaf82cd70bb5",
         "v2/tools/test_runner.py": "2677a017903dc33f2c77067320b8265b5abf14eb7c703b3187b3c20239a4f716"
       }
     },
     "file_organization_native_windows01": {
-      "target_app_tree": "497ce0fc0f94dcba11e141891eeedef29366ca2b",
+      "target_app_tree": "88a8e1777da2ea13cfaa02699b84897cdbacd173",
       "execution": "approved",
       "root_kind": "repo",
       "expected_node_count": 16,
