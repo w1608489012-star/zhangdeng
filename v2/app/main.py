@@ -822,6 +822,8 @@ def main() -> int:
     file_task_history = FileTaskHistoryBridge(file_task_history_adapter, file_search)
     from file_organization_product_bridge import create_file_organization_service
     from file_organization_product_bridge import FileOrganizationProductBridge
+    file_organization = None
+    file_organization_store = None
     try:
         file_organization, file_organization_store = (
             create_file_organization_service(
@@ -835,12 +837,49 @@ def main() -> int:
         )
         if file_organization is None:
             file_organization = FileOrganizationProductBridge()
-    except BaseException:
-        workspace_core.close()
+    except BaseException as startup_error:
+        try:
+            workspace_core.close()
+        except BaseException as cleanup_error:
+            startup_error.add_note(
+                f"文件整理服务初始化失败后的工作空间资源清理也失败：{cleanup_error!r}"
+            )
+            raise startup_error from cleanup_error
         raise
-    file_organization.bindSearchBridge(file_search)
-    if file_organization_store is not None:
-        workspace_core.register_resource_closer(file_organization_store.checkpoint_and_close)
+    try:
+        if file_organization_store is not None:
+            # Register ownership before binding so any later startup failure can
+            # release the sidecar through the workspace's established closer.
+            workspace_core.register_resource_closer(file_organization_store.checkpoint_and_close)
+        if (file_organization_store is not None
+                and file_search_adapter is not None
+                and file_search.adapter is file_search_adapter
+                and bool(file_organization.serviceAvailable)):
+            file_organization.bindSearchBridge(file_search)
+    except BaseException as startup_error:
+        cleanup_errors = []
+        if file_organization is not None:
+            try:
+                file_organization.unbindSearchBridge()
+            except BaseException as cleanup_error:
+                cleanup_errors.append(cleanup_error)
+            if file_organization_store is not None:
+                try:
+                    if not file_organization.closeSidecar():
+                        raise RuntimeError("文件整理 sidecar 拒绝关闭。")
+                except BaseException as cleanup_error:
+                    cleanup_errors.append(cleanup_error)
+        try:
+            workspace_core.close()
+        except BaseException as cleanup_error:
+            cleanup_errors.append(cleanup_error)
+        if cleanup_errors:
+            startup_error.add_note(
+                "启动失败后的资源清理存在错误："
+                + "; ".join(repr(error) for error in cleanup_errors)
+            )
+            raise startup_error from cleanup_errors[0]
+        raise
     from domain.favorites import FavoritesBridge, FavoritesStore
     favorites_store = FavoritesBridge(
         FavoritesStore(preferences.store.root_dir), workspace_core, personal_skills,
