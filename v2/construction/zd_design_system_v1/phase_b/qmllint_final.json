@@ -1,0 +1,11 @@
+{
+  "executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\pyside6-qmllint.exe",
+  "files": [
+    "v2/app/qml/components/Sidebar.qml",
+    "v2/app/qml/components/TopBar.qml",
+    "v2/app/qml/theme/Metrics.qml"
+  ],
+  "exitCode": 0,
+  "diagnosticCount": 0,
+  "diagnostics": []
+}

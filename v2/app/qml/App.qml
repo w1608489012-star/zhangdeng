@@ -1722,8 +1722,7 @@ ApplicationWindow {
         Sidebar {
             objectName: "appSidebar"
             compact: window.width < 1000
-            Layout.preferredWidth: window.width < 1000 ? Theme.Metrics.sidebarRailWidth
-                : window.width < 1600 ? Theme.Metrics.sidebarRegularWidth : Theme.Metrics.sidebarWideWidth
+            Layout.preferredWidth: Theme.Metrics.sidebarWidth(window.width, Theme.Palette.compactDensity)
             Layout.fillHeight: true
             currentPage: window.shellUiCurrentPage
             modeLabel: window.shellUiModeLabel

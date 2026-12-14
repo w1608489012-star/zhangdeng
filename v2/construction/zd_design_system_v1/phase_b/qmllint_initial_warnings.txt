@@ -1,0 +1,9 @@
+Warning: v2/app/qml/components/Sidebar.qml:172:24: Unqualified access [unqualified]
+                    : (settingsButton.hovered ? Theme.Palette.surfaceHover : "transparent")
+                       ^^^^^^^^^^^^^^
+Warning: v2/app/qml/components/Sidebar.qml:173:31: Unqualified access [unqualified]
+                border.width: settingsButton.visualFocus ? 2
+                              ^^^^^^^^^^^^^^
+Warning: v2/app/qml/components/Sidebar.qml:175:31: Unqualified access [unqualified]
+                border.color: settingsButton.visualFocus ? Theme.Palette.focus : Theme.Palette.borderSubtle
+                              ^^^^^^^^^^^^^^

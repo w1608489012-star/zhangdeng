@@ -30,6 +30,12 @@ QtObject {
     readonly property int sidebarRailWidth: 64
     readonly property int sidebarRegularWidth: 216
     readonly property int sidebarWideWidth: 216
+    readonly property int sidebarCompactWidth: 204
+
+    function sidebarWidth(logicalWidth, compactDensity) {
+        if (logicalWidth < 1000) return sidebarRailWidth
+        return compactDensity ? sidebarCompactWidth : sidebarRegularWidth
+    }
 
     function pageInset(logicalWidth) {
         const compact = Design.Palette.compactDensity

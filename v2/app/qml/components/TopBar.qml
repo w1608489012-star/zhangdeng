@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -31,24 +32,25 @@ Rectangle {
         return "全部工具"
     }
 
-    color: Theme.Palette.window
+    color: Theme.Palette.surface
     implicitHeight: Theme.Palette.topBarHeight
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theme.Palette.pageMargin
-        anchors.rightMargin: Theme.Palette.pageMargin
-        spacing: 18
+        anchors.leftMargin: Theme.Metrics.pageInset(root.width)
+        anchors.rightMargin: Theme.Metrics.pageInset(root.width)
+        spacing: Theme.Palette.gap3
 
         Label {
             objectName: "currentPageTitle"
             Accessible.role: Accessible.Heading
             Layout.minimumWidth: 116
             Layout.preferredWidth: 176
+            Layout.maximumWidth: 210
             text: root.pageTitle(root.currentPage)
             color: Theme.Palette.textPrimary
             font.family: Theme.Palette.fontFamily
-            font.pixelSize: 19
-            font.weight: Font.DemiBold
+            font.pixelSize: Theme.Metrics.pageTitle
+            font.weight: Font.Bold
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
         }
@@ -59,46 +61,66 @@ Rectangle {
             id: searchButton
             objectName: "topSearchButton"
             tone: "secondary"
-            Layout.fillWidth: false
-            Layout.maximumWidth: 440
-            Layout.minimumWidth: 280
-            Layout.preferredWidth: Math.min(420, Math.max(280, parent.width * 0.32))
+            Layout.fillWidth: true
+            Layout.maximumWidth: 420
+            Layout.minimumWidth: 220
+            Layout.preferredWidth: Math.min(420, Math.max(220, parent.width * 0.32))
             Layout.preferredHeight: Theme.Palette.controlHeight
             leftPadding: 12
             rightPadding: 12
+            accessibleLabel: "搜索功能与已登记对象，快捷键 Ctrl+K"
             contentItem: RowLayout {
-                spacing: 10
-                ZDIcon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; name: "search"; ink: Theme.Palette.textIcon }
+                spacing: Theme.Palette.gap2
+                ZDIcon {
+                    Layout.preferredWidth: 18
+                    Layout.preferredHeight: 18
+                    name: "search"
+                    ink: Theme.Palette.textIcon
+                }
                 Label {
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 0
                     text: "搜索功能与已登记对象"
                     color: Theme.Palette.textPlaceholder
                     font.family: Theme.Palette.fontFamily
                     font.pixelSize: Theme.Palette.fontSecondary
                     elide: Text.ElideRight
                 }
-                Rectangle {
-                    radius: 5
-                    color: Theme.Palette.surfaceSoft
-                    border.color: Theme.Palette.borderSubtle
-                    border.width: 1
-                    implicitWidth: shortcutHint.implicitWidth + 12
-                    implicitHeight: 23
-                    Label {
-                        id: shortcutHint
-                        anchors.centerIn: parent
-                        text: "Ctrl+K"
-                        color: Theme.Palette.textMuted
-                        font.family: Theme.Palette.fontFamily
-                        font.pixelSize: Theme.Palette.fontMetadata
+                Row {
+                    spacing: 3
+                    Rectangle {
+                        radius: 5
+                        color: Theme.Palette.surfaceSoft
+                        border.color: Theme.Palette.borderSubtle
+                        border.width: 1
+                        implicitWidth: ctrlHint.implicitWidth + 12
+                        implicitHeight: 23
+                        Label {
+                            id: ctrlHint
+                            anchors.centerIn: parent
+                            text: "Ctrl"
+                            color: Theme.Palette.textMuted
+                            font.family: Theme.Palette.fontFamily
+                            font.pixelSize: Theme.Palette.fontMetadata
+                        }
+                    }
+                    Rectangle {
+                        radius: 5
+                        color: Theme.Palette.surfaceSoft
+                        border.color: Theme.Palette.borderSubtle
+                        border.width: 1
+                        implicitWidth: keyHint.implicitWidth + 12
+                        implicitHeight: 23
+                        Label {
+                            id: keyHint
+                            anchors.centerIn: parent
+                            text: "K"
+                            color: Theme.Palette.textMuted
+                            font.family: Theme.Palette.fontFamily
+                            font.pixelSize: Theme.Palette.fontMetadata
+                        }
                     }
                 }
-            }
-            background: Rectangle {
-                radius: Theme.Palette.controlRadius
-                color: searchButton.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surface
-                border.color: searchButton.activeFocus ? Theme.Palette.focus : Theme.Palette.border
-                border.width: searchButton.activeFocus ? 2 : 1
             }
             onClicked: root.openSearch()
         }
@@ -106,18 +128,40 @@ Rectangle {
         ZDButton {
             id: sessionStatusChip
             objectName: "sessionStatusChip"
-            text: "●  " + root.sessionLabel + "  ▾"
+            text: root.sessionLabel
             accessibleLabel: "查看当前会话、数据与安全范围"
             tone: "quiet"
-            Layout.minimumWidth: sessionStatusTextMetrics.width + 38
-            Layout.preferredWidth: sessionStatusTextMetrics.width + 38
-            Layout.preferredHeight: 32
-            highlighted: true
-            background: Rectangle {
-                radius: 11
-                color: sessionStatusChip.hovered ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceAccentSoft
-                border.width: sessionStatusChip.activeFocus ? 2 : 1
-                border.color: sessionStatusChip.activeFocus ? Theme.Palette.focus : Theme.Palette.borderAccent
+            Layout.minimumWidth: sessionStatusTextMetrics.width + 72
+            Layout.preferredWidth: sessionStatusTextMetrics.width + 72
+            Layout.maximumWidth: 260
+            Layout.preferredHeight: Theme.Palette.controlHeight
+            contentItem: RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: sessionStatusChip.leftPadding
+                anchors.rightMargin: sessionStatusChip.rightPadding
+                spacing: Theme.Palette.gap2
+                StatusDot {
+                    state: "neutral"
+                    Layout.preferredWidth: 8
+                    Layout.preferredHeight: 8
+                }
+                Label {
+                    objectName: "sessionStatusLabel"
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    text: root.sessionLabel
+                    color: Theme.Palette.textSecondary
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: Theme.Palette.fontMetadata
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                }
+                ZDIcon {
+                    Layout.preferredWidth: 13
+                    Layout.preferredHeight: 13
+                    name: "chevron-down"
+                    ink: Theme.Palette.textMuted
+                }
             }
             onClicked: sessionDetailsDialog.open()
         }
@@ -125,7 +169,7 @@ Rectangle {
     TextMetrics {
         id: sessionStatusTextMetrics
         font.family: Theme.Palette.fontFamily
-        font.pixelSize: Theme.Metrics.bodyText
+        font.pixelSize: Theme.Palette.fontMetadata
         font.weight: Font.DemiBold
         text: sessionStatusChip.text
     }
