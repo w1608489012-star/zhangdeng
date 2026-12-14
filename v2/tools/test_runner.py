@@ -82,7 +82,7 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "b23a2f397422f3be4a812bbe7552d903e874e0ba0283408b37569533a2d0388a"
+EXPECTED_CATALOG_SHA256 = "0c39aba66dac32e7f3e49609958bb894600f9cbb3fc834479bc8fa8d1519517b"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
 SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01"})
 RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01"})
@@ -709,7 +709,7 @@ FILE_ORGANIZATION_SCOPES = frozenset({
     "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01",
 })
 STRICT_COMPLETE_SCOPES = FILE_ORGANIZATION_SCOPES
-FILE_ORGANIZATION_TARGET_APP_TREE = "497ce0fc0f94dcba11e141891eeedef29366ca2b"
+FILE_ORGANIZATION_TARGET_APP_TREE = "88a8e1777da2ea13cfaa02699b84897cdbacd173"
 FILE_ORGANIZATION_BRANCH = "v2-final-batch05-layout-redesign-implement01"
 NATIVE_PRODUCT_IDENTITY_REL_PATH = "v2/app/evidence/knowledge_core02_children/product_source_pins.json"
 NATIVE_PARENT_MARKER = ".zd-tg01-native-parent-owned"
