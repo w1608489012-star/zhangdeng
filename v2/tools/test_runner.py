@@ -82,7 +82,7 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "0102d51ffb85e3ea1c8264df4339c2f8eedcbb9272bc34dbc3a1429d2b825e6d"
+EXPECTED_CATALOG_SHA256 = "26b9b75ad255089105899ebb03d26e9272799fcefb3b20084d80ead47d753e36"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
 SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_native_windows01"})
 RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_native_windows01"})
@@ -176,8 +176,9 @@ def relative_source_path(value: object) -> str:
     path = PurePosixPath(value)
     if path.is_absolute() or ":" in path.parts[0] or any(p in {"", ".", ".."} for p in path.parts):
         raise RunnerError("path_escape", "absolute and traversing source paths are rejected")
-    if path.suffix.lower() not in {".py", ".qml", ".js"}:
-        raise RunnerError("path_type", "only reviewed Python or QML source files are permitted")
+    if (path.suffix.lower() not in {".py", ".qml", ".js"}
+            and (prefix or value != NATIVE_PRODUCT_IDENTITY_REL_PATH)):
+        raise RunnerError("path_type", "only reviewed source files and the fixed native identity manifest are permitted")
     return prefix + value
 
 
@@ -586,20 +587,75 @@ def _native_preflight(identity: dict[str, Any], scope: dict[str, Any]) -> dict[s
 
 def _native_source_map(scope: dict[str, Any]) -> dict[str, str]:
     mapping = _guard_assignment("TG01_FORMAL_SOURCE_HASHES")
-    if (not isinstance(mapping, dict) or not mapping
+    required_sources = {
+        "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py",
+        "v2/app/tests/file_organization_native/native_support.py",
+        "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py",
+        "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py",
+        "v2/app/evidence/knowledge_core02_children/product_source_pins.json",
+    }
+    if (not isinstance(mapping, dict) or set(mapping) != required_sources
             or any(not isinstance(key, str) or not isinstance(value, str)
                    or scope.get("source_sha256", {}).get(key) != value for key, value in mapping.items())):
         raise RunnerError("native_source_map", "native safety source map differs from the reviewed scope pins")
     return mapping
 
 
+def _validate_frozen_backend_manifest(pins: object, scope: dict[str, Any]) -> None:
+    """Validate the full identity manifest without conflating its six fields with the four-field runtime contract."""
+    if not isinstance(pins, dict) or set(pins) != {"product", "source_sha256"}:
+        raise RunnerError("native_product_pins", "the frozen backend identity manifest has an invalid shape")
+    product = pins.get("product")
+    expected_product_fields = {
+        "branch", "commit", "tree", "parent", "app_tree", "repository",
+    }
+    if not isinstance(product, dict) or set(product) != expected_product_fields:
+        raise RunnerError("native_product_pins", "the frozen backend product identity fields are incomplete")
+    expected_product = {
+        "branch": FILE_ORGANIZATION_BRANCH,
+        "commit": FROZEN_BACKEND_IDENTITY["HEAD"],
+        "tree": FROZEN_BACKEND_IDENTITY["tree"],
+        "parent": FROZEN_BACKEND_IDENTITY["parent"],
+        "app_tree": FROZEN_BACKEND_IDENTITY["app_tree"],
+    }
+    if any(product.get(key) != value for key, value in expected_product.items()):
+        raise RunnerError("native_backend_identity", "the frozen backend product identity changed")
+    try:
+        repository = Path(product["repository"]).resolve(strict=True)
+        product_root = ROOT.resolve(strict=True)
+    except (OSError, TypeError, ValueError):
+        raise RunnerError("native_backend_identity", "the frozen backend repository identity is invalid") from None
+    if os.path.normcase(str(repository)) != os.path.normcase(str(product_root)):
+        raise RunnerError("native_backend_identity", "the frozen backend repository identity changed")
+
+    source_hashes = pins.get("source_sha256")
+    required_product_sources = {
+        "v2/app/domain/file_organization_bridge.py",
+        "v2/app/domain/file_organization_executor.py",
+        "v2/app/domain/file_organization_permissions.py",
+        "v2/app/domain/file_organization_plan.py",
+        "v2/app/domain/file_organization_store.py",
+        "v2/app/domain/file_organization_windows.py",
+    }
+    if not isinstance(source_hashes, dict) or set(source_hashes) != required_product_sources:
+        raise RunnerError("native_product_pins", "the frozen backend source identity set is incomplete")
+    scope_sources = scope.get("source_sha256", {})
+    if any(not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+           or scope_sources.get(rel) != digest
+           or digest_file(ROOT / Path(*rel.split("/"))) != digest
+           for rel, digest in source_hashes.items()):
+        raise RunnerError("native_product_pins", "a frozen backend source identity differs from the reviewed scope")
+
+
 def _native_file_organization_environment(run_id: str, base: dict[str, str],
                                           preflight: dict[str, Any],
                                           scope: dict[str, Any]) -> dict[str, str]:
-    native_root = Path(base["ZD_FO_TEST_ROOT"]) / "native-root"
-    native_root.mkdir()
+    native_root = Path(base["ZD_FO_TEST_ROOT"]).resolve(strict=True)
     native_marker = uuid.uuid4().hex
-    (native_root / NATIVE_ROOT_MARKER).write_text(native_marker, encoding="ascii")
+    native_marker_path = native_root / NATIVE_ROOT_MARKER
+    if native_marker_path.exists():
+        raise RunnerError("native_environment", "the native root marker already exists in the fresh synthetic root")
+    native_marker_path.write_text(native_marker, encoding="ascii")
     cross_parent = Path(preflight["cross_parent"])
     cross_root = cross_parent / f"tg01-native-{run_id}"
     cross_root.mkdir()
@@ -607,13 +663,12 @@ def _native_file_organization_environment(run_id: str, base: dict[str, str],
     (cross_root / NATIVE_ROOT_MARKER).write_text(cross_marker, encoding="ascii")
     _assert_no_reparse_chain(native_root)
     _assert_no_reparse_chain(cross_root)
-    pins_path = ROOT / "v2" / "app" / "tests" / "file_organization_native" / "product_source_pins.json"
+    pins_path = ROOT / Path(*PurePosixPath(NATIVE_PRODUCT_IDENTITY_REL_PATH).parts)
     try:
         pins = json.loads(pins_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         raise RunnerError("native_product_pins", "the frozen backend identity manifest is unavailable") from None
-    if pins.get("product") != FROZEN_BACKEND_IDENTITY:
-        raise RunnerError("native_product_pins", "the frozen backend identity manifest changed")
+    _validate_frozen_backend_manifest(pins, scope)
     source_map = _native_source_map(scope)
     return {
         **base,
@@ -625,7 +680,7 @@ def _native_file_organization_environment(run_id: str, base: dict[str, str],
         "ZD_FO_NATIVE_CROSS_ROOT_PARENT": str(cross_parent),
         "ZD_TG01_NATIVE_SOURCE_ROOT": str(ROOT.resolve(strict=True)),
         "ZD_TG01_NATIVE_SOURCE_SHA256_JSON": json.dumps(source_map, sort_keys=True, separators=(",", ":")),
-        "ZD_PRODUCT_IDENTITY_JSON": json.dumps(FROZEN_BACKEND_IDENTITY, sort_keys=True, separators=(",", ":")),
+        "ZD_TG01_PRODUCT_IDENTITY_JSON": json.dumps(FROZEN_BACKEND_IDENTITY, sort_keys=True, separators=(",", ":")),
     }
 
 
@@ -654,8 +709,9 @@ FILE_ORGANIZATION_SCOPES = frozenset({
     "file_organization_contract01", "file_organization_native_windows01",
 })
 STRICT_COMPLETE_SCOPES = FILE_ORGANIZATION_SCOPES
-FILE_ORGANIZATION_TARGET_APP_TREE = "52fdced7f532b6d33356f69257e2ce9a6e17f584"
+FILE_ORGANIZATION_TARGET_APP_TREE = "69d7c823be8909a4e3cfd93b95c0cbe89bc1c8a0"
 FILE_ORGANIZATION_BRANCH = "v2-final-batch05-layout-redesign-implement01"
+NATIVE_PRODUCT_IDENTITY_REL_PATH = "v2/app/evidence/knowledge_core02_children/product_source_pins.json"
 NATIVE_PARENT_MARKER = ".zd-tg01-native-parent-owned"
 NATIVE_ROOT_MARKER = ".zd-tg01-native-owned"
 FROZEN_BACKEND_IDENTITY = {
@@ -768,7 +824,7 @@ def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: 
         "ZD_FO_NATIVE_ENABLE", "ZD_FO_NATIVE_ROOT", "ZD_FO_NATIVE_MARKER",
         "ZD_FO_NATIVE_CROSS_ROOT", "ZD_FO_NATIVE_CROSS_MARKER",
         "ZD_FO_NATIVE_CROSS_ROOT_PARENT", "ZD_TG01_NATIVE_SOURCE_ROOT",
-        "ZD_TG01_NATIVE_SOURCE_SHA256_JSON", "ZD_PRODUCT_IDENTITY_JSON",
+        "ZD_TG01_NATIVE_SOURCE_SHA256_JSON", "ZD_TG01_PRODUCT_IDENTITY_JSON",
     }
     extra_keys = (base_extra | (native_extra if scope_id == "file_organization_native_windows01" else set())
                   if scope_id in FILE_ORGANIZATION_SCOPES and action == "run" else set())
@@ -829,7 +885,7 @@ def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: 
     native_root = Path(env["ZD_FO_NATIVE_ROOT"]).resolve(strict=True)
     cross_parent = Path(env["ZD_FO_NATIVE_CROSS_ROOT_PARENT"]).resolve(strict=True)
     cross_root = Path(env["ZD_FO_NATIVE_CROSS_ROOT"]).resolve(strict=True)
-    if (env["ZD_FO_NATIVE_ENABLE"] != "1" or native_root.parent != test_root
+    if (env["ZD_FO_NATIVE_ENABLE"] != "1" or native_root != test_root
             or cross_root.parent != cross_parent
             or env["ZD_FO_NATIVE_MARKER"] != env["ZD_FO_NATIVE_MARKER"].lower()
             or not re.fullmatch(r"[0-9a-f]{32}", env["ZD_FO_NATIVE_MARKER"])
@@ -855,16 +911,15 @@ def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: 
     source_map = json.loads(env["ZD_TG01_NATIVE_SOURCE_SHA256_JSON"])
     if source_map != _native_source_map({"source_sha256": scope.get("source_sha256", {})}):
         raise RunnerError("native_source_map", "the child native source map differs from reviewed pins")
-    identity = json.loads(env["ZD_PRODUCT_IDENTITY_JSON"])
+    identity = json.loads(env["ZD_TG01_PRODUCT_IDENTITY_JSON"])
     if identity != FROZEN_BACKEND_IDENTITY:
         raise RunnerError("native_backend_identity", "the frozen backend identity was not kept separate from the current app target")
-    pins_path = ROOT / "v2" / "app" / "tests" / "file_organization_native" / "product_source_pins.json"
+    pins_path = ROOT / Path(*PurePosixPath(NATIVE_PRODUCT_IDENTITY_REL_PATH).parts)
     try:
         pins = json.loads(pins_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         raise RunnerError("native_product_pins", "the frozen backend identity manifest is unavailable") from None
-    if pins.get("product") != identity:
-        raise RunnerError("native_backend_identity", "frozen backend pins differ from the checked-in identity manifest")
+    _validate_frozen_backend_manifest(pins, scope)
     primary_volume = _windows_volume_info(ROOT.parent)
     cross_volume = _windows_volume_info(cross_parent)
     if (os.path.normcase(primary_volume["volume_root"]) == os.path.normcase(cross_volume["volume_root"])
