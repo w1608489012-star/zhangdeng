@@ -82,7 +82,7 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "26b9b75ad255089105899ebb03d26e9272799fcefb3b20084d80ead47d753e36"
+EXPECTED_CATALOG_SHA256 = "f6f1d3969401365ae6bc9b88436c11b04ebeb22edb82f306124df7cc7310e41b"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
 SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_native_windows01"})
 RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_native_windows01"})
@@ -811,8 +811,10 @@ def child_environment(info: dict[str, str], temp: Path, scope_id: str, action: s
 
 def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: Path,
                                scope_id: str, action: str, test_environment: dict[str, str] | None = None,
-                               run_id: str | None = None) -> None:
+                               run_id: str | None = None, *, scope: dict[str, Any]) -> None:
     """Reject ambient pytest/Qt configuration and any environment drift before collection."""
+    if scope_id in FILE_ORGANIZATION_SCOPES and action == "run" and not isinstance(scope, dict):
+        raise RunnerError("scope_identity", "the selected approved scope is required for child environment validation")
     required_keys = {
         "SYSTEMROOT", "WINDIR", "PATH", "TEMP", "TMP", "PYTHONPATH",
         "PYTHONUTF8", "PYTHONIOENCODING", "QT_QPA_PLATFORM", "QT_QUICK_BACKEND",
@@ -1137,7 +1139,7 @@ def run_action(action: str, scope_id: str) -> tuple[int, dict[str, Any]]:
                     run_id, test_environment or {}, native_preflight or {}, scope)
                 summary["native_test_roots_created"] = True
             env = child_environment(runtime, temp, scope_id, action, test_environment)
-            validate_child_environment(env, runtime, temp, scope_id, action, test_environment, run_id)
+            validate_child_environment(env, runtime, temp, scope_id, action, test_environment, run_id, scope=scope)
             summary["command"]["collect"] = _command_record(expected, True)
             summary["failure_phase"] = "collection"
             start = time.monotonic()
