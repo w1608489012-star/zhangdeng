@@ -350,7 +350,7 @@ Item {
                     visible: root.safetyDetailsExpanded
                     text: root.modeSummary() + "主题和密度保存在界面偏好设置中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不修改本地数据，也不改变 Windows 显示缩放，不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。"
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Metrics.secondaryText
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -388,7 +388,7 @@ Item {
                     Label {
                         text: "设置分类"
                         color: Theme.Palette.textSubtle
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Metrics.metadataText
                         font.weight: Font.DemiBold
                         Layout.leftMargin: 7
                         Layout.bottomMargin: 2
@@ -520,7 +520,7 @@ Item {
                                         color: parent.checked ? Theme.Palette.accentText : Theme.Palette.textSecondary
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Metrics.metadataText
                                     }
                                 }
                                 ZDButton {
@@ -543,7 +543,7 @@ Item {
                                         color: parent.checked ? Theme.Palette.accentText : Theme.Palette.textSecondary
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Metrics.metadataText
                                     }
                                 }
                             }
@@ -578,7 +578,7 @@ Item {
                                         color: parent.checked ? Theme.Palette.accentText : Theme.Palette.textSecondary
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Metrics.metadataText
                                     }
                                 }
                                 ZDButton {
@@ -601,7 +601,7 @@ Item {
                                         color: parent.checked ? Theme.Palette.accentText : Theme.Palette.textSecondary
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Metrics.metadataText
                                     }
                                 }
                             }
@@ -635,7 +635,7 @@ Item {
                                     color: Theme.Palette.textSecondary
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.Metrics.metadataText
                                 }
                             }
                         }
@@ -695,7 +695,7 @@ Item {
                                         "unreadable", "path_unavailable", "save_failed"].indexOf(
                                         root.preferenceService.statusCode) >= 0
                                 ? Theme.Palette.warningText : Theme.Palette.successText
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Metrics.metadataText
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
@@ -818,7 +818,7 @@ Item {
                         Label {
                             text: "未保存草稿和未解决计划的切换保护仍由工作空间页面处理；本页不会绕过保护。"
                             color: Theme.Palette.warningText
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Metrics.secondaryText
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
@@ -1066,7 +1066,7 @@ Item {
                 objectName: "restoreSettingsScope"
                 text: "确认后将主题和内容密度恢复为浅色、标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape。只会更新界面偏好设置，不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件或本地业务数据。若保存失败，当前显示值仍生效，但相应设置可能无法在下次启动恢复。"
                 color: Theme.Palette.textBody
-                font.pixelSize: 11
+                font.pixelSize: Theme.Metrics.secondaryText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }

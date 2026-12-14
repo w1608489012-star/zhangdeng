@@ -219,6 +219,7 @@ Item {
                     }
                     ZDButton {
                         objectName: "homeContinueWorkspace"
+                        tone: "primary"
                         text: shell.sessionMode === "demo" ? "查看演示空间"
                             : workspaceCoreState.selectedId.length > 0 ? "继续当前工作空间" : "打开工作空间列表"
                         onClicked: root.navigate("workspace")

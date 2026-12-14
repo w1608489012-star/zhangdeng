@@ -475,7 +475,18 @@ Item {
         if (state === "available") return "available"
         if (state === "failed") return "failed"
         if (state === "unknown") return "unknown"
+        if (state === "disconnected" || state === "demo" || state === "not_wired")
+            return "info"
         return "warning"
+    }
+
+    function statusTextColor(feature) {
+        const state = root.featureState(feature)
+        if (state === "available") return Theme.Palette.infoText
+        if (state === "failed") return Theme.Palette.danger
+        if (state === "disconnected" || state === "demo" || state === "not_wired")
+            return Theme.Palette.textMuted
+        return Theme.Palette.warningStatus
     }
 
     function activateFeature(feature) {
@@ -689,10 +700,7 @@ Item {
                                             Label {
                                                 objectName: "featureStatus_" + feature.id
                                                 text: root.statusFor(feature)
-                                                color: root.statusDotState(feature) === "available"
-                                                    ? Theme.Palette.infoText
-                                                    : root.statusDotState(feature) === "failed"
-                                                        ? Theme.Palette.danger : Theme.Palette.warningStatus
+                                                color: root.statusTextColor(feature)
                                                 font.pixelSize: Theme.Metrics.metadataText
                                                 font.weight: Font.DemiBold
                                                 wrapMode: Text.Wrap

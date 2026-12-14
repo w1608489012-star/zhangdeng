@@ -181,7 +181,7 @@ Item {
                 }
                 Rectangle {
                     radius: 9
-                    color: Theme.Palette.surfaceWarning
+                    color: Theme.Palette.surfaceAccentSoft
                     implicitWidth: modeLabel.implicitWidth + 18
                     implicitHeight: modeLabel.implicitHeight + 12
                     Label {
@@ -189,7 +189,7 @@ Item {
                         anchors.centerIn: parent
                         text: fileSearch.persistentMode ? "本机目录 · 明确授权"
                             : fileSearch.enabled ? "临时测试模式" : "演示模式"
-                        color: Theme.Palette.warningMuted
+                        color: Theme.Palette.textMuted
                         font.pixelSize: 10
                     }
                 }
@@ -233,6 +233,9 @@ Item {
                     ZDComboBox {
                         id: directorySelector
                         objectName: "fileSearchDirectorySelector"
+                        emptyStateText: fileSearch.enabled
+                            ? (fileSearch.persistentMode ? "选择已登记目录" : "选择合成目录")
+                            : "当前模式未连接目录服务"
                         Layout.fillWidth: true
                         enabled: fileSearch.enabled && !fileSearch.busy
                         model: fileSearch.directories
@@ -268,8 +271,9 @@ Item {
                         ? "范围：" + fileSearch.selectedAuthorizationStatus
                             + (fileSearch.selectedScope.length > 0 ? " · " + fileSearch.selectedScope : "")
                         : "默认模式没有连接文件目录服务。"
-                    color: fileSearch.canSearch ? Theme.Palette.successText : Theme.Palette.warningText
-                    font.pixelSize: 10
+                    color: fileSearch.canSearch ? Theme.Palette.successText
+                        : fileSearch.enabled ? Theme.Palette.warningText : Theme.Palette.textSubtle
+                    font.pixelSize: Theme.Metrics.metadataText
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -1292,6 +1296,7 @@ Item {
             rowSpacing: 6
             ZDButton {
                 objectName: "fileSearchButton"
+                tone: "primary"
                 text: fileSearch.busy ? "正在搜索…" : "搜索文件（只读）"
                 highlighted: true
                 enabled: fileSearch.canSearch && modifiedAfterInput.inputValid

@@ -4,6 +4,9 @@ import "../theme" as Theme
 
 ComboBox {
     id: control
+    // Optional page-provided guidance for an empty selection. The default keeps
+    // every existing consumer's display and interaction unchanged.
+    property string emptyStateText: ""
     implicitHeight: Theme.Palette.controlHeight
     leftPadding: 13
     rightPadding: 36
@@ -12,8 +15,10 @@ ComboBox {
     Accessible.description: "使用方向键选择，Enter 确认，Esc 关闭列表"
 
     contentItem: Text {
-        text: control.displayText
-        color: control.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
+        text: control.displayText.length > 0 ? control.displayText : control.emptyStateText
+        color: control.displayText.length > 0
+            ? (control.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk)
+            : Theme.Palette.textPlaceholder
         font: control.font
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
