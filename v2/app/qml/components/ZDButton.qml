@@ -50,7 +50,9 @@ Button {
             if (control.resolvedTone === "secondary") return (control.hovered || control.visualHoverPreview) ? Theme.Palette.infoSurface : Theme.Palette.surface
             return (control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceRaised : "transparent"
         }
-        border.width: control.visualFocus ? 2 : ((control.resolvedTone === "secondary" || control.resolvedTone === "quiet") ? 1 : 0)
+        border.width: control.visualFocus ? 2
+            : ((control.resolvedTone === "secondary" || control.resolvedTone === "quiet"
+                || (!control.enabled && control.resolvedTone === "primary")) ? 1 : 0)
         border.color: control.visualFocus ? Theme.Palette.focus : Theme.Palette.border
         opacity: control.enabled ? 1 : 0.56
     }

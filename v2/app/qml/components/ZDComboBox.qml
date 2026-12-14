@@ -18,14 +18,15 @@ ComboBox {
         text: control.displayText.length > 0 ? control.displayText : control.emptyStateText
         color: control.displayText.length > 0
             ? (control.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk)
-            : Theme.Palette.textPlaceholder
+            : (control.enabled ? Theme.Palette.textBody : Theme.Palette.textSubtle)
         font: control.font
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
     indicator: ZDIcon {
         name: "chevron-down"
-        ink: control.visualFocus ? Theme.Palette.primary : Theme.Palette.mutedInk
+        ink: !control.enabled ? Theme.Palette.textSubtle
+            : control.visualFocus ? Theme.Palette.primary : Theme.Palette.mutedInk
         width: 16
         height: 16
         anchors.right: parent.right
@@ -34,9 +35,10 @@ ComboBox {
     }
     background: Rectangle {
         radius: Theme.Palette.controlRadius
-        color: Theme.Palette.surface
+        color: control.enabled ? Theme.Palette.surface : Theme.Palette.surfaceRaised
         border.width: control.visualFocus ? 2 : 1
-        border.color: control.visualFocus ? Theme.Palette.focus : Theme.Palette.border
+        border.color: control.visualFocus ? Theme.Palette.focus
+            : control.enabled ? Theme.Palette.border : Theme.Palette.borderSubtle
     }
     delegate: ItemDelegate {
         required property int index

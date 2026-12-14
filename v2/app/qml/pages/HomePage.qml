@@ -503,6 +503,38 @@ Item {
                         onClicked: root.navigate("device")
                     }
                 }
+
+                SectionCard {
+                    objectName: "homeCoordinationSummaryCard"
+                    Layout.fillWidth: true
+                    title: "本地关注与建议"
+                    subtitle: "只汇总已读取的本地事实；需用户主动刷新，不会自动执行建议。"
+                    Label {
+                        objectName: "homeCoordinationSummary"
+                        Layout.fillWidth: true
+                        text: typeof scenarioInsightState !== "undefined" && scenarioInsightState
+                            ? scenarioInsightState.homeSummary : "情境与协调服务未连接；状态未知。"
+                        color: typeof scenarioInsightState !== "undefined" && scenarioInsightState
+                                && !scenarioInsightState.snapshot.readable
+                            ? Theme.Palette.warningStatus : Theme.Palette.textPrimary
+                        wrapMode: Text.Wrap
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        ZDButton {
+                            objectName: "homeRefreshCoordination"
+                            text: "刷新本地摘要"
+                            enabled: typeof scenarioInsightState !== "undefined" && scenarioInsightState.enabled
+                            onClicked: scenarioInsightState.refresh()
+                        }
+                        ZDButton {
+                            objectName: "homeOpenCoordination"
+                            text: "打开协调与洞察"
+                            onClicked: root.navigate("coordination")
+                        }
+                    }
+                }
             }
 
             SectionCard {
@@ -592,43 +624,6 @@ Item {
                 }
             }
 
-            SectionCard {
-                objectName: "homeCoordinationSummaryCard"
-                Layout.row: root.dashboardWideLayout ? 3 : 5
-                Layout.column: 0
-                Layout.columnSpan: root.dashboardWideLayout ? 2 : 1
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
-                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
-                Layout.bottomMargin: 24
-                title: "本地关注与建议"
-                subtitle: "只汇总已读取的本地事实；需用户主动刷新，不会自动执行建议。"
-                Label {
-                    objectName: "homeCoordinationSummary"
-                    Layout.fillWidth: true
-                    text: typeof scenarioInsightState !== "undefined" && scenarioInsightState
-                        ? scenarioInsightState.homeSummary : "情境与协调服务未连接；状态未知。"
-                    color: typeof scenarioInsightState !== "undefined" && scenarioInsightState
-                            && !scenarioInsightState.snapshot.readable
-                        ? Theme.Palette.warningStatus : Theme.Palette.textPrimary
-                    wrapMode: Text.Wrap
-                }
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: 8
-                    ZDButton {
-                        objectName: "homeRefreshCoordination"
-                        text: "刷新本地摘要"
-                        enabled: typeof scenarioInsightState !== "undefined" && scenarioInsightState.enabled
-                        onClicked: scenarioInsightState.refresh()
-                    }
-                    ZDButton {
-                        objectName: "homeOpenCoordination"
-                        text: "打开协调与洞察"
-                        onClicked: root.navigate("coordination")
-                    }
-                }
-            }
         }
     }
 }

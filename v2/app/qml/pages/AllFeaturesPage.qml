@@ -476,7 +476,7 @@ Item {
         if (state === "failed") return "failed"
         if (state === "unknown") return "unknown"
         if (state === "disconnected" || state === "demo" || state === "not_wired")
-            return "info"
+            return "neutral"
         return "warning"
     }
 
@@ -691,8 +691,8 @@ Item {
                                             }
                                         }
                                         RowLayout {
-                                            Layout.preferredWidth: 118
-                                            Layout.minimumWidth: 104
+                                            Layout.preferredWidth: 152
+                                            Layout.minimumWidth: 152
                                             spacing: 5
                                             StatusDot {
                                                 state: root.statusDotState(feature)

@@ -182,6 +182,8 @@ Item {
                 Rectangle {
                     radius: 9
                     color: Theme.Palette.surfaceAccentSoft
+                    border.color: Theme.Palette.borderAccent
+                    border.width: 1
                     implicitWidth: modeLabel.implicitWidth + 18
                     implicitHeight: modeLabel.implicitHeight + 12
                     Label {
@@ -189,8 +191,9 @@ Item {
                         anchors.centerIn: parent
                         text: fileSearch.persistentMode ? "本机目录 · 明确授权"
                             : fileSearch.enabled ? "临时测试模式" : "演示模式"
-                        color: Theme.Palette.textMuted
-                        font.pixelSize: 10
+                        color: Theme.Palette.textSecondary
+                        font.pixelSize: Theme.Metrics.metadataText
+                        font.weight: Font.DemiBold
                     }
                 }
             }
@@ -1276,6 +1279,13 @@ Item {
                     }
                 }
             }
+            Item {
+                objectName: "fileSearchScrollEndInset"
+                Layout.fillWidth: true
+                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
+                Layout.preferredHeight: Theme.Palette.compactDensity
+                    ? Theme.Metrics.space2 : Theme.Metrics.space8
+            }
         }
     }
 
@@ -1284,6 +1294,8 @@ Item {
         objectName: "fileSearchActionBar"
         fixed: true
         height: fileSearchActionGrid.width >= 900 ? 56 : 102
+        border.color: Theme.Palette.divider
+        border.width: 1
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom

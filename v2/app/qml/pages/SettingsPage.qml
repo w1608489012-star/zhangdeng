@@ -362,7 +362,7 @@ Item {
             objectName: "settingsMasterDetailLayout"
             Layout.fillWidth: true
             Layout.fillHeight: true
-            breakpoint: 1000
+            breakpoint: 780
             masterWidth: 232
             detailMinimumWidth: 380
 
@@ -512,8 +512,9 @@ Item {
                                     background: Rectangle {
                                         radius: 7
                                         color: parent.checked ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
-                                        border.color: parent.checked ? Theme.Palette.borderAccent : Theme.Palette.border
-                                        border.width: 1
+                                        border.color: parent.visualFocus ? Theme.Palette.focus
+                                            : parent.checked ? Theme.Palette.primary : Theme.Palette.border
+                                        border.width: parent.visualFocus ? 2 : parent.checked ? 2 : 1
                                     }
                                     contentItem: Label {
                                         text: parent.text
@@ -521,6 +522,7 @@ Item {
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
                                         font.pixelSize: Theme.Metrics.metadataText
+                                        font.weight: parent.checked ? Font.DemiBold : Font.Normal
                                     }
                                 }
                                 ZDButton {
@@ -535,8 +537,9 @@ Item {
                                     background: Rectangle {
                                         radius: 7
                                         color: parent.checked ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
-                                        border.color: parent.checked ? Theme.Palette.borderAccent : Theme.Palette.border
-                                        border.width: 1
+                                        border.color: parent.visualFocus ? Theme.Palette.focus
+                                            : parent.checked ? Theme.Palette.primary : Theme.Palette.border
+                                        border.width: parent.visualFocus ? 2 : parent.checked ? 2 : 1
                                     }
                                     contentItem: Label {
                                         text: parent.text
@@ -544,6 +547,7 @@ Item {
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
                                         font.pixelSize: Theme.Metrics.metadataText
+                                        font.weight: parent.checked ? Font.DemiBold : Font.Normal
                                     }
                                 }
                             }
@@ -570,8 +574,9 @@ Item {
                                     background: Rectangle {
                                         radius: 7
                                         color: parent.checked ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
-                                        border.color: parent.checked ? Theme.Palette.borderAccent : Theme.Palette.border
-                                        border.width: 1
+                                        border.color: parent.visualFocus ? Theme.Palette.focus
+                                            : parent.checked ? Theme.Palette.primary : Theme.Palette.border
+                                        border.width: parent.visualFocus ? 2 : parent.checked ? 2 : 1
                                     }
                                     contentItem: Label {
                                         text: parent.text
@@ -579,6 +584,7 @@ Item {
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
                                         font.pixelSize: Theme.Metrics.metadataText
+                                        font.weight: parent.checked ? Font.DemiBold : Font.Normal
                                     }
                                 }
                                 ZDButton {
@@ -593,8 +599,9 @@ Item {
                                     background: Rectangle {
                                         radius: 7
                                         color: parent.checked ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
-                                        border.color: parent.checked ? Theme.Palette.borderAccent : Theme.Palette.border
-                                        border.width: 1
+                                        border.color: parent.visualFocus ? Theme.Palette.focus
+                                            : parent.checked ? Theme.Palette.primary : Theme.Palette.border
+                                        border.width: parent.visualFocus ? 2 : parent.checked ? 2 : 1
                                     }
                                     contentItem: Label {
                                         text: parent.text
@@ -602,6 +609,7 @@ Item {
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
                                         font.pixelSize: Theme.Metrics.metadataText
+                                        font.weight: parent.checked ? Font.DemiBold : Font.Normal
                                     }
                                 }
                             }
@@ -620,22 +628,26 @@ Item {
                             controlWidth: 156
                             ZDButton {
                                 objectName: "restoreSettingsButton"
+                                tone: "primary"
                                 text: "恢复默认界面设置"
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 32
                                 onClicked: restoreSettingsDialog.open()
                                 background: Rectangle {
                                     radius: 7
-                                    color: parent.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft
-                                    border.color: Theme.Palette.border
-                                    border.width: 1
+                                    color: parent.down ? Qt.darker(Theme.Palette.primary, 1.12)
+                                        : parent.hovered ? Qt.lighter(Theme.Palette.primary, 1.08)
+                                        : Theme.Palette.primary
+                                    border.color: parent.visualFocus ? Theme.Palette.focus : Theme.Palette.borderAccent
+                                    border.width: parent.visualFocus ? 2 : 1
                                 }
                                 contentItem: Label {
                                     text: parent.text
-                                    color: Theme.Palette.textSecondary
+                                    color: Theme.Palette.primaryText
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
                                     font.pixelSize: Theme.Metrics.metadataText
+                                    font.weight: Font.DemiBold
                                 }
                             }
                         }
