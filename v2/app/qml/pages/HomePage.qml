@@ -239,6 +239,9 @@ Item {
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 title: "四次元口袋"
                 subtitle: "快速进入常用工作领域。导航不代替授权或启动确认。"
+                color: Theme.Palette.surfaceAccentSoft
+                border.color: Theme.Palette.borderAccent
+                border.width: 1
                 Item {
                     Layout.fillWidth: true
                     implicitHeight: homePocketGrid.implicitHeight
@@ -493,7 +496,7 @@ Item {
                                 ? "CPU、内存与供电状态等待用户开始监测。"
                                 : "CPU、内存与设备趋势：尚未采样"
                         color: Theme.Palette.metricMuted
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Metrics.metadataText
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }

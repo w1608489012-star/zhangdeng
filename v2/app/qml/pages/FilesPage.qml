@@ -213,6 +213,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
                 Layout.bottomMargin: 24
+                contentSpacing: Theme.Palette.compactDensity ? 6 : 8
                 title: "选择搜索范围"
                 subtitle: fileSearch.persistentMode
                     ? "登记只记录所选目录；搜索及打开所在文件夹分别授权，并在操作时重新核验。"
@@ -340,12 +341,13 @@ Item {
                 }
 
                 GridLayout {
+                    id: fileSearchFilterGrid
                     Layout.fillWidth: true
                     columns: width >= 620 ? 2 : 1
                     columnSpacing: 12
                     rowSpacing: 8
-                    Label { text: "文件名关键词（可留空）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    Label { text: "扩展名（可选，逗号分隔）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "文件名关键词（可留空）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Metrics.metadataText }
+                    Label { text: "扩展名（可选，逗号分隔）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Metrics.metadataText }
                     ZDTextField {
                         id: keywordInput
                         objectName: "fileSearchKeywordInput"
@@ -370,8 +372,16 @@ Item {
                         Keys.onReturnPressed: root.searchFiles()
                         Keys.onEnterPressed: root.searchFiles()
                     }
-                    Label { text: "最小大小（KB）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    Label { text: "最大大小（KB）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label {
+                        text: "可选筛选 · 文件大小与修改时间"
+                        color: Theme.Palette.textMuted
+                        font.pixelSize: Theme.Metrics.secondaryText
+                        font.weight: Font.DemiBold
+                        Layout.columnSpan: fileSearchFilterGrid.columns
+                        Layout.topMargin: Theme.Metrics.space2
+                    }
+                    Label { text: "最小大小（KB）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Metrics.metadataText }
+                    Label { text: "最大大小（KB）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Metrics.metadataText }
                     ZDTextField {
                         id: minimumSizeInput
                         objectName: "fileSearchMinimumSizeInput"
@@ -398,8 +408,8 @@ Item {
                         Keys.onReturnPressed: root.searchFiles()
                         Keys.onEnterPressed: root.searchFiles()
                     }
-                    Label { text: "修改时间起点（本机时间）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    Label { text: "修改时间终点（本机时间）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "修改时间起点（本机时间）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Metrics.metadataText }
+                    Label { text: "修改时间终点（本机时间）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Metrics.metadataText }
                     ZDDateTimeFilterField {
                         id: modifiedAfterInput
                         objectName: "fileSearchModifiedAfterControl"

@@ -633,6 +633,7 @@ Item {
                         Layout.alignment: Qt.AlignTop
                         title: group.title + " · " + group.items.length
                         subtitle: ""
+                        contentSpacing: Theme.Palette.compactDensity ? 7 : 9
 
                         Repeater {
                             model: group.items

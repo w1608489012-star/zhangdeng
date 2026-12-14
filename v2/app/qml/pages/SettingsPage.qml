@@ -628,27 +628,11 @@ Item {
                             controlWidth: 156
                             ZDButton {
                                 objectName: "restoreSettingsButton"
-                                tone: "primary"
+                                tone: "secondary"
                                 text: "恢复默认界面设置"
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 32
                                 onClicked: restoreSettingsDialog.open()
-                                background: Rectangle {
-                                    radius: 7
-                                    color: parent.down ? Qt.darker(Theme.Palette.primary, 1.12)
-                                        : parent.hovered ? Qt.lighter(Theme.Palette.primary, 1.08)
-                                        : Theme.Palette.primary
-                                    border.color: parent.visualFocus ? Theme.Palette.focus : Theme.Palette.borderAccent
-                                    border.width: parent.visualFocus ? 2 : 1
-                                }
-                                contentItem: Label {
-                                    text: parent.text
-                                    color: Theme.Palette.primaryText
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
-                                    font.pixelSize: Theme.Metrics.metadataText
-                                    font.weight: Font.DemiBold
-                                }
                             }
                         }
                         SettingsRow {

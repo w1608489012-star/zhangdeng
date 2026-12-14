@@ -8,6 +8,7 @@ Rectangle {
     property string title: ""
     property string subtitle: ""
     property bool flat: false
+    property int contentSpacing: 12
     default property alias content: contentColumn.data
     radius: flat ? 0 : Theme.Palette.panelRadius
     color: flat ? "transparent" : Theme.Palette.surface
@@ -43,7 +44,7 @@ Rectangle {
         ColumnLayout {
             id: contentColumn
             Layout.fillWidth: true
-            spacing: 12
+            spacing: root.contentSpacing
         }
     }
 }
