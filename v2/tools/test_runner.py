@@ -69,6 +69,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,10 +79,10 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "fb5a49b909c8ac23bf196bde632c493f133283cd0c03f108f320149923500073"
+EXPECTED_CATALOG_SHA256 = "c1f894ecbd82c6afdbd29db5b06debe207c165fb88c4245a5522f650d2134246"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
-SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01"})
-RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01"})
+SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_native_windows01"})
+RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_native_windows01"})
 FORBIDDEN_V1 = frozenset({
     "tests/test_sb005e_navigation.py::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive",
     "tests/test_sb005e_navigation.py::test_navigation_layout_adapts_and_keeps_full_selected_name_and_status",
@@ -372,21 +373,82 @@ def runtime_info() -> dict[str, str]:
             "pytest_site": pytest_site, "pyside_site": pyside_site}
 
 
-def reviewed_pythonpath(info: dict[str, str]) -> list[str]:
+FILE_ORGANIZATION_SCOPES = frozenset({
+    "file_organization_contract01", "file_organization_native_windows01",
+})
+
+
+def reviewed_pythonpath(info: dict[str, str], scope_id: str) -> list[str]:
     pythonpath = []
-    for item in [info["pyside_site"], info["pytest_site"], str(ROOT),
-                 str(ROOT / "v2" / "app" / "evidence"), str(TOOLS)]:
+    paths = [info["pyside_site"], info["pytest_site"], str(ROOT),
+             str(ROOT / "v2" / "app" / "evidence"), str(TOOLS)]
+    if scope_id in FILE_ORGANIZATION_SCOPES:
+        paths.append(str(ROOT / "v2" / "app"))
+    for item in paths:
         if os.path.normcase(os.path.abspath(item)) not in {os.path.normcase(os.path.abspath(x)) for x in pythonpath}:
             pythonpath.append(item)
     return pythonpath
 
 
-def child_environment(info: dict[str, str], temp: Path) -> dict[str, str]:
+def _assert_no_reparse_chain(path: Path) -> None:
+    current = path.absolute()
+    while True:
+        try:
+            info = current.lstat()
+        except OSError:
+            raise RunnerError("synthetic_root", "a synthetic test path component is unavailable") from None
+        if current.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
+            raise RunnerError("synthetic_root", "a synthetic test path contains a reparse point")
+        if current.parent == current:
+            return
+        current = current.parent
+
+
+def _file_organization_test_environment(run_id: str) -> dict[str, str]:
+    base = ROOT.parent / ".tg01-file-organization-runs"
+    repo = ROOT.resolve(strict=True)
+    user_root = Path.home().resolve(strict=True)
+    if base.resolve(strict=False).is_relative_to(repo) or base.resolve(strict=False).is_relative_to(user_root):
+        raise RunnerError("synthetic_root", "synthetic test data would overlap the product repository or user profile")
+    _assert_no_reparse_chain(ROOT.parent)
+    try:
+        base.mkdir(exist_ok=True)
+    except OSError:
+        raise RunnerError("synthetic_root", "cannot create the dedicated synthetic test root") from None
+    _assert_no_reparse_chain(base)
+    evidence_root = base / run_id
+    root = evidence_root / "root"
+    isolated_home = base / f"{run_id}-home"
+    marker_value = uuid.uuid4().hex
+    try:
+        evidence_root.mkdir()
+        root.mkdir()
+        isolated_home.mkdir()
+        (root / ".zd-tg01-owned").write_text(marker_value, encoding="ascii")
+    except OSError:
+        raise RunnerError("synthetic_root", "cannot initialize the unique synthetic test root") from None
+    _assert_no_reparse_chain(evidence_root)
+    _assert_no_reparse_chain(root)
+    helper_root = ROOT / "v2" / "app" / "evidence" / "knowledge_core02_children"
+    if not (helper_root / "file_org_latch_child.py").is_file():
+        raise RunnerError("synthetic_helper", "the fixed latch helper is unavailable")
+    return {
+        "ZD_FO_TEST_ROOT": str(root),
+        "ZD_FO_EVIDENCE_ROOT": str(evidence_root),
+        "ZD_FO_TEST_MARKER": marker_value,
+        "ZD_TG01_HELPER_ROOT": str(helper_root),
+        "ZD_PRODUCT_REPO": str(repo),
+        "USERPROFILE": str(isolated_home),
+    }
+
+
+def child_environment(info: dict[str, str], temp: Path, scope_id: str, action: str,
+                      test_environment: dict[str, str] | None = None) -> dict[str, str]:
     system_root = os.environ.get("SYSTEMROOT") or os.environ.get("WINDIR")
     if not system_root:
         raise RunnerError("environment", "Windows runtime variables are unavailable")
-    pythonpath = reviewed_pythonpath(info)
-    return {
+    pythonpath = reviewed_pythonpath(info, scope_id)
+    env = {
         "SYSTEMROOT": system_root, "WINDIR": os.environ.get("WINDIR", system_root),
         "PATH": os.pathsep.join([str(Path(sys.executable).resolve().parent), str(Path(system_root) / "System32")]),
         "TEMP": str(temp), "TMP": str(temp), "PYTHONPATH": os.pathsep.join(pythonpath),
@@ -394,16 +456,28 @@ def child_environment(info: dict[str, str], temp: Path) -> dict[str, str]:
         "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "software",
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTEST_ADDOPTS": "", "PYTEST_PLUGINS": "",
     }
+    if scope_id == "file_organization_contract01" and action == "run":
+        if not test_environment:
+            raise RunnerError("synthetic_root", "the portable file-organization scope requires a dedicated synthetic root")
+        env.update(test_environment)
+    elif test_environment:
+        raise RunnerError("environment_scope", "synthetic file-organization variables are not allowed for this scope")
+    return env
 
 
-def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: Path) -> None:
+def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: Path,
+                               scope_id: str, action: str, test_environment: dict[str, str] | None = None,
+                               run_id: str | None = None) -> None:
     """Reject ambient pytest/Qt configuration and any environment drift before collection."""
     required_keys = {
         "SYSTEMROOT", "WINDIR", "PATH", "TEMP", "TMP", "PYTHONPATH",
         "PYTHONUTF8", "PYTHONIOENCODING", "QT_QPA_PLATFORM", "QT_QUICK_BACKEND",
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD", "PYTEST_ADDOPTS", "PYTEST_PLUGINS",
     }
-    if set(env) != required_keys:
+    extra_keys = ({"ZD_FO_TEST_ROOT", "ZD_FO_EVIDENCE_ROOT", "ZD_FO_TEST_MARKER",
+                   "ZD_TG01_HELPER_ROOT", "ZD_PRODUCT_REPO", "USERPROFILE"}
+                  if scope_id == "file_organization_contract01" and action == "run" else set())
+    if set(env) != required_keys | extra_keys:
         raise RunnerError("environment_keys", "child environment is not the exact reviewed allowlist")
     if env["QT_QPA_PLATFORM"] != "offscreen" or env["QT_QUICK_BACKEND"] != "software":
         raise RunnerError("environment_qt", "only the reviewed offscreen test environment is permitted")
@@ -414,7 +488,7 @@ def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: 
     if Path(env["TEMP"]).resolve() != temp.resolve() or Path(env["TMP"]).resolve() != temp.resolve():
         raise RunnerError("environment_temp", "test temporary paths are not isolated")
     pythonpath = env["PYTHONPATH"].split(os.pathsep)
-    expected_pythonpath = reviewed_pythonpath(info)
+    expected_pythonpath = reviewed_pythonpath(info, scope_id)
     if len(pythonpath) != len(expected_pythonpath) or any(
             Path(actual).resolve() != Path(expected).resolve()
             for actual, expected in zip(pythonpath, expected_pythonpath)):
@@ -425,6 +499,30 @@ def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: 
     ])
     if os.path.normcase(env["PATH"]) != os.path.normcase(expected_path):
         raise RunnerError("environment_path", "child PATH differs from the reviewed minimal path")
+    if scope_id == "file_organization_contract01" and action == "run":
+        if not test_environment or any(env.get(key) != value for key, value in test_environment.items()):
+            raise RunnerError("synthetic_root", "the portable file-organization environment differs from its reviewed values")
+        if env["ZD_PRODUCT_REPO"] != str(ROOT.resolve(strict=True)):
+            raise RunnerError("synthetic_root", "the candidate product repository identity differs")
+        evidence_root = Path(env["ZD_FO_EVIDENCE_ROOT"]).resolve(strict=True)
+        test_root = Path(env["ZD_FO_TEST_ROOT"]).resolve(strict=True)
+        helper_root = Path(env["ZD_TG01_HELPER_ROOT"]).resolve(strict=True)
+        isolated_home = evidence_root.parent / f"{run_id}-home"
+        if (test_root.parent != evidence_root or evidence_root.name != run_id
+                or evidence_root.parent != (ROOT.parent / ".tg01-file-organization-runs").resolve(strict=True)
+                or Path(env["USERPROFILE"]).resolve(strict=True) != isolated_home.resolve(strict=True)
+                or isolated_home.parent != evidence_root.parent
+                or helper_root != (ROOT / "v2" / "app" / "evidence" / "knowledge_core02_children").resolve(strict=True)
+                or not re.fullmatch(r"[0-9a-f]{32}", env["ZD_FO_TEST_MARKER"])):
+            raise RunnerError("synthetic_root", "the portable file-organization root or helper escaped its fixed boundary")
+        marker = test_root / ".zd-tg01-owned"
+        if (not marker.is_file() or marker.is_symlink()
+                or marker.read_text(encoding="ascii") != env["ZD_FO_TEST_MARKER"]):
+            raise RunnerError("synthetic_root", "the portable synthetic root marker does not match")
+        if evidence_root.is_relative_to(ROOT.resolve(strict=True)) or evidence_root.is_relative_to(Path.home().resolve(strict=True)):
+            raise RunnerError("synthetic_root", "the portable synthetic root intersects protected data")
+        _assert_no_reparse_chain(evidence_root)
+        _assert_no_reparse_chain(test_root)
 
 
 def pytest_command(nodes: list[str], collect: bool) -> list[str]:
@@ -559,8 +657,10 @@ def run_action(action: str, scope_id: str) -> tuple[int, dict[str, Any]]:
                               "autoload_plugins": "disabled"}
         with tempfile.TemporaryDirectory(prefix="ee01-tests-") as temp_name:
             temp = Path(temp_name).resolve(strict=True)
-            env = child_environment(runtime, temp)
-            validate_child_environment(env, runtime, temp)
+            test_environment = (_file_organization_test_environment(run_id)
+                                if action == "run" and scope_id == "file_organization_contract01" else None)
+            env = child_environment(runtime, temp, scope_id, action, test_environment)
+            validate_child_environment(env, runtime, temp, scope_id, action, test_environment, run_id)
             summary["command"]["collect"] = _command_record(expected, True)
             summary["failure_phase"] = "collection"
             start = time.monotonic()

@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
-  "runner_sha256_canonical": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
-  "approved_nodes_sha256": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268",
+  "runner_sha256_canonical": "c717187beea15335f56c4897498238e81707149471c608e22012457a3340c59a",
+  "approved_nodes_sha256": "44a487e30f7d0917396856ec1592c140c319792f5d8bd8654f2319c7d25ab10b",
   "pytest_config_sha256": "713f986ee48be06ad4bff2a700d39514a9f69e34b3547af52366c0a274e30e5b",
   "safety_plugin": {
     "path": "v2/app/evidence/knowledge_core02_test_safety.py",
-    "sha256": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d"
+    "sha256": "4b7e5440b7aef1f0a01bcb9bae03008c5fe37177bba33df277a02d2d2e2c7c8f"
   },
   "forbidden_v1_node_count": 7,
   "forbidden_v1_signatures": [
@@ -1058,6 +1058,59 @@
         "src/super_brain/ui_preferences.py": "dcc3cc851ddad0f0e9df4975692df0e656102dddeea67c8e0bc796d6b82aac25",
         "src/super_brain/config.py": "abf63950166a7dad3a9e4b8cf85a0a16f882f0af755aa9595491411571b391d6",
         "v2/app/evidence/knowledge_core02_children/final_batch01_migration_conpty.py": "c8af1c0edf1b95903e25b6ca20e1378ac11b4744613b604b50d5bef18b517a1b"
+      }
+    },
+    "file_organization_contract01": {
+      "execution": "approved",
+      "root_kind": "repo",
+      "expected_node_count": 55,
+      "files": [
+        "v2/app/tests/file_organization/test_file_organization_central_fix01.py",
+        "v2/app/tests/file_organization/test_file_organization_contracts.py",
+        "v2/app/tests/file_organization/test_file_organization_process_recovery.py"
+      ],
+      "source_sha256": {
+        "v2/app/domain/file_organization_bridge.py": "197db1c5dc10e4702cfc569eab27cf72db2ae8703ccaaa4ae87a7dfdc6931893",
+        "v2/app/domain/file_organization_executor.py": "7fd14bb033f8ac535a3f162e815cce051352925b09508be98c8da48e7821e31a",
+        "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
+        "v2/app/domain/file_organization_plan.py": "d1510ed237ea369ffc10cbf1144fbf042e7792c16103461d5e65c944c2c32935",
+        "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
+        "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af",
+        "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
+        "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py": "e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e",
+        "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
+        "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
+        "v2/app/evidence/knowledge_core02_test_safety.py": "4b7e5440b7aef1f0a01bcb9bae03008c5fe37177bba33df277a02d2d2e2c7c8f",
+        "v2/app/tests/file_organization/_synthetic_plan.py": "46c32472e0d8611b78fadaac870549a2a4b51283560bf39bfed155b83f084b09",
+        "v2/app/tests/file_organization/conftest.py": "756691970a1950f0f58cef31f08792e8a4e6a05f0ed61e709b33fe8941cc98d5",
+        "v2/app/tests/file_organization/test_file_organization_central_fix01.py": "cffa6c498afd086fc2bc5e76fce7aac9f3f119cf13fa5e67aacf562773ffff7f",
+        "v2/app/tests/file_organization/test_file_organization_contracts.py": "c8524dcafca82d6ecfc4374e8fa2b260930c82a790a4bef8b7a14856d578aeda",
+        "v2/app/tests/file_organization/test_file_organization_process_recovery.py": "df20b352743bbbeacf29d11e456ae15b8f9ecd59905740bf8a4653afe895bf6c",
+        "v2/tools/test_runner.py": "c717187beea15335f56c4897498238e81707149471c608e22012457a3340c59a"
+      }
+    },
+    "file_organization_native_windows01": {
+      "execution": "approved",
+      "root_kind": "repo",
+      "expected_node_count": 16,
+      "files": [
+        "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py"
+      ],
+      "source_sha256": {
+        "v2/app/domain/file_organization_bridge.py": "197db1c5dc10e4702cfc569eab27cf72db2ae8703ccaaa4ae87a7dfdc6931893",
+        "v2/app/domain/file_organization_executor.py": "7fd14bb033f8ac535a3f162e815cce051352925b09508be98c8da48e7821e31a",
+        "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
+        "v2/app/domain/file_organization_plan.py": "d1510ed237ea369ffc10cbf1144fbf042e7792c16103461d5e65c944c2c32935",
+        "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
+        "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af",
+        "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
+        "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py": "e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e",
+        "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
+        "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
+        "v2/app/evidence/knowledge_core02_test_safety.py": "4b7e5440b7aef1f0a01bcb9bae03008c5fe37177bba33df277a02d2d2e2c7c8f",
+        "v2/app/tests/file_organization_native/native_support.py": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
+        "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
+        "v2/tools/test_runner.py": "c717187beea15335f56c4897498238e81707149471c608e22012457a3340c59a"
       }
     }
   }
