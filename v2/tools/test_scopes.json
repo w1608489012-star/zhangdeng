@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
-  "runner_sha256_canonical": "4b7fdbca93463b61331398227a05855e5d3eda2fee3703990c5f3d1bec296c54",
-  "approved_nodes_sha256": "44a487e30f7d0917396856ec1592c140c319792f5d8bd8654f2319c7d25ab10b",
+  "runner_sha256_canonical": "2677a017903dc33f2c77067320b8265b5abf14eb7c703b3187b3c20239a4f716",
+  "approved_nodes_sha256": "f56a4d0e0e40d67c225e43e6b6d41f7001b5288d819ec5be7fdf3921bd891130",
   "pytest_config_sha256": "713f986ee48be06ad4bff2a700d39514a9f69e34b3547af52366c0a274e30e5b",
   "safety_plugin": {
     "path": "v2/app/evidence/knowledge_core02_test_safety.py",
@@ -1061,7 +1061,7 @@
       }
     },
     "file_organization_contract01": {
-      "target_app_tree": "69d7c823be8909a4e3cfd93b95c0cbe89bc1c8a0",
+      "target_app_tree": "497ce0fc0f94dcba11e141891eeedef29366ca2b",
       "execution": "approved",
       "root_kind": "repo",
       "expected_node_count": 55,
@@ -1087,11 +1087,40 @@
         "v2/app/tests/file_organization/test_file_organization_central_fix01.py": "cffa6c498afd086fc2bc5e76fce7aac9f3f119cf13fa5e67aacf562773ffff7f",
         "v2/app/tests/file_organization/test_file_organization_contracts.py": "c8524dcafca82d6ecfc4374e8fa2b260930c82a790a4bef8b7a14856d578aeda",
         "v2/app/tests/file_organization/test_file_organization_process_recovery.py": "df20b352743bbbeacf29d11e456ae15b8f9ecd59905740bf8a4653afe895bf6c",
-        "v2/tools/test_runner.py": "4b7fdbca93463b61331398227a05855e5d3eda2fee3703990c5f3d1bec296c54"
+        "v2/tools/test_runner.py": "2677a017903dc33f2c77067320b8265b5abf14eb7c703b3187b3c20239a4f716"
+      }
+    },
+    "file_organization_assembly01": {
+      "target_app_tree": "497ce0fc0f94dcba11e141891eeedef29366ca2b",
+      "execution": "approved",
+      "root_kind": "repo",
+      "expected_node_count": 14,
+      "files": [
+        "v2/app/tests/file_organization/test_file_organization_assembly.py"
+      ],
+      "source_sha256": {
+        "v2/app/file_organization_product_bridge.py": "233b836f04494c39d4ded2979867f588cd553fd87575af646cad1bfeb34e4723",
+        "v2/app/file_search_bridge.py": "e4c5e7b7a653c66ce06de3184209968c1f5a42e71572be0a351d38eb3b7030dc",
+        "v2/app/file_rename_preview_bridge.py": "7362eb81357a131a9cdda0de773c5588b56b563040a77afa2afe4f972554a95a",
+        "v2/app/file_task_history_bridge.py": "3201d15645b7902f69d9ef16b78d53046300b7ef2dc8277893cf5e2dc5be378c",
+        "v2/app/domain/file_organization_bridge.py": "197db1c5dc10e4702cfc569eab27cf72db2ae8703ccaaa4ae87a7dfdc6931893",
+        "v2/app/domain/file_organization_executor.py": "7fd14bb033f8ac535a3f162e815cce051352925b09508be98c8da48e7821e31a",
+        "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
+        "v2/app/domain/file_organization_plan.py": "d1510ed237ea369ffc10cbf1144fbf042e7792c16103461d5e65c944c2c32935",
+        "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
+        "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af",
+        "v2/app/domain/file_search.py": "795370f0c48375d0fd67701e2630f51eae3066a35a7537304adfc877314f742d",
+        "v2/app/domain/file_rename_preview.py": "5d1a69f07b860969945251db3ffa3b485de7c00f083f2a73a310b1aa5770c4d8",
+        "v2/app/domain/file_task_history.py": "74fa7f29549972f972c82e946b08a3807fd14328d84c3b824206ee1a7cd5b8ec",
+        "v2/app/qml/pages/FilesPage.qml": "9701d6cb6936b1e2f50b0cc987c9c562962bd7582b044ce57082f0ce4feb2d1e",
+        "v2/app/evidence/knowledge_core02_test_safety.py": "4b7e5440b7aef1f0a01bcb9bae03008c5fe37177bba33df277a02d2d2e2c7c8f",
+        "v2/app/tests/file_organization/conftest.py": "756691970a1950f0f58cef31f08792e8a4e6a05f0ed61e709b33fe8941cc98d5",
+        "v2/app/tests/file_organization/test_file_organization_assembly.py": "d53c44a2ab13f27011167d0599473af5804d886ef0e7bca4f1673e23cfd4a88f",
+        "v2/tools/test_runner.py": "2677a017903dc33f2c77067320b8265b5abf14eb7c703b3187b3c20239a4f716"
       }
     },
     "file_organization_native_windows01": {
-      "target_app_tree": "69d7c823be8909a4e3cfd93b95c0cbe89bc1c8a0",
+      "target_app_tree": "497ce0fc0f94dcba11e141891eeedef29366ca2b",
       "execution": "approved",
       "root_kind": "repo",
       "expected_node_count": 16,
@@ -1113,7 +1142,7 @@
         "v2/app/evidence/knowledge_core02_test_safety.py": "4b7e5440b7aef1f0a01bcb9bae03008c5fe37177bba33df277a02d2d2e2c7c8f",
         "v2/app/tests/file_organization_native/native_support.py": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
         "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
-        "v2/tools/test_runner.py": "4b7fdbca93463b61331398227a05855e5d3eda2fee3703990c5f3d1bec296c54"
+        "v2/tools/test_runner.py": "2677a017903dc33f2c77067320b8265b5abf14eb7c703b3187b3c20239a4f716"
       }
     }
   }

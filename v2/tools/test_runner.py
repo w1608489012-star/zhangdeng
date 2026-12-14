@@ -82,10 +82,10 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "f6f1d3969401365ae6bc9b88436c11b04ebeb22edb82f306124df7cc7310e41b"
+EXPECTED_CATALOG_SHA256 = "d3f08aac90770a526c62bfac84743fcab0b971beff74c75613195a8721ad9211"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
-SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_native_windows01"})
-RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_native_windows01"})
+SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01"})
+RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01"})
 FORBIDDEN_V1 = frozenset({
     "tests/test_sb005e_navigation.py::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive",
     "tests/test_sb005e_navigation.py::test_navigation_layout_adapts_and_keeps_full_selected_name_and_status",
@@ -706,10 +706,10 @@ def runtime_info() -> dict[str, str]:
 
 
 FILE_ORGANIZATION_SCOPES = frozenset({
-    "file_organization_contract01", "file_organization_native_windows01",
+    "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01",
 })
 STRICT_COMPLETE_SCOPES = FILE_ORGANIZATION_SCOPES
-FILE_ORGANIZATION_TARGET_APP_TREE = "69d7c823be8909a4e3cfd93b95c0cbe89bc1c8a0"
+FILE_ORGANIZATION_TARGET_APP_TREE = "497ce0fc0f94dcba11e141891eeedef29366ca2b"
 FILE_ORGANIZATION_BRANCH = "v2-final-batch05-layout-redesign-implement01"
 NATIVE_PRODUCT_IDENTITY_REL_PATH = "v2/app/evidence/knowledge_core02_children/product_source_pins.json"
 NATIVE_PARENT_MARKER = ".zd-tg01-native-parent-owned"
@@ -881,7 +881,7 @@ def validate_child_environment(env: dict[str, str], info: dict[str, str], temp: 
         raise RunnerError("synthetic_root", "the synthetic file-organization root intersects protected data")
     _assert_no_reparse_chain(evidence_root)
     _assert_no_reparse_chain(test_root)
-    if scope_id == "file_organization_contract01":
+    if scope_id in {"file_organization_contract01", "file_organization_assembly01"}:
         return
 
     native_root = Path(env["ZD_FO_NATIVE_ROOT"]).resolve(strict=True)
