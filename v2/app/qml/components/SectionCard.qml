@@ -20,12 +20,19 @@ Rectangle {
         : variant === "secondary" ? Theme.Palette.surfaceSecondary
         : variant === "stage" ? Theme.Palette.pocketStageStart
         : Theme.Palette.surface
+    gradient: !flat && variant === "stage" ? stageGradient : null
     border.color: flat ? "transparent"
         : variant === "stage" ? Theme.Palette.borderAccent
         : variant === "secondary" ? Theme.Palette.borderSubtle
         : Theme.Palette.borderSubtle
     border.width: flat ? 0 : 1
     implicitHeight: cardColumn.implicitHeight + (flat ? 0 : Theme.Palette.cardMargin * 2)
+
+    Gradient {
+        id: stageGradient
+        GradientStop { position: 0.0; color: Theme.Palette.pocketStageStart }
+        GradientStop { position: 1.0; color: Theme.Palette.pocketStageEnd }
+    }
 
     ColumnLayout {
         id: cardColumn

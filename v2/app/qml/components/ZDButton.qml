@@ -6,6 +6,7 @@ import "../theme" as Theme
 Button {
     id: control
     property string tone: "auto" // auto, primary, secondary, quiet, danger
+    property bool elevated: false // Optional L4 surface for branded floating entries.
     readonly property string resolvedTone:
         tone === "auto" ? (highlighted ? "primary" : "secondary") : tone
     property string iconText: ""
@@ -54,6 +55,9 @@ Button {
                 if (control.hovered || control.visualHoverPreview) return Qt.lighter(Theme.Palette.danger, 1.04)
                 return Theme.Palette.danger
             }
+            if (control.elevated)
+                return (control.hovered || control.visualHoverPreview)
+                    ? Theme.Palette.surfaceHover : Theme.Palette.surfaceElevated
             if (control.resolvedTone === "secondary")
                 return (control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceHover : Theme.Palette.surface
             return (control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceHover : "transparent"
@@ -62,6 +66,7 @@ Button {
             : (control.resolvedTone === "primary" && control.enabled ? 0 : 1)
         border.color: control.visualFocus ? Theme.Palette.focus
             : (!control.enabled ? Theme.Palette.border
+            : control.elevated ? Theme.Palette.borderElevated
             : control.resolvedTone === "primary" ? "transparent"
             : control.resolvedTone === "danger" ? Theme.Palette.danger
             : Theme.Palette.borderSubtle)

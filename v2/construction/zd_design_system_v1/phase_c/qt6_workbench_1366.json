@@ -1,0 +1,847 @@
+{
+  "runId": "0bb4aa79d1b14180bfdc966bdf152468",
+  "pythonExecutable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "pythonVersion": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "platform": "windows",
+  "quickBackend": "software",
+  "isolatedProfileRoot": "D:\\codex\\zd-v1-phase-c-0bb4aa79d1b14180bfdc966bdf152468-6cful8d3",
+  "expectedSessionMode": "product",
+  "requestedLogicalViewport": [
+    1366,
+    768
+  ],
+  "screenshots": [
+    {
+      "file": "home-1366x768-light-standard.png",
+      "sha256": "99a88ddff184ccb706996c0bf52e1fc0f123979437f4aeee3320775a550282ae",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "themeReadBack": "light",
+      "densityReadBack": "standard",
+      "windowColor": "#eaf3fa",
+      "geometry": {
+        "pageVisible": true,
+        "pocketCard": {
+          "x": 24.0,
+          "y": 112.0,
+          "width": 730.0,
+          "height": 411.0,
+          "variant": "stage"
+        },
+        "grid": {
+          "width": 694.0,
+          "height": 310.0,
+          "centerXInCard": 365.0
+        },
+        "centerContainerSize": [
+          96.0,
+          96.0
+        ],
+        "illustrationFrameSize": [
+          96.0,
+          96.0
+        ],
+        "illustrationScale": 1.6458333333333333,
+        "renderedArtworkSize": 158.0,
+        "renderedArtworkBoundsInGrid": [
+          268.0,
+          76.0,
+          426.0,
+          234.0
+        ],
+        "entryButtons": {
+          "homePocketWork": {
+            "x": 249.0,
+            "y": 0.0,
+            "width": 196.0,
+            "height": 62.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "工作空间"
+          },
+          "homePocketKnowledge": {
+            "x": 0.0,
+            "y": 124.0,
+            "width": 196.0,
+            "height": 62.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "资料与技能"
+          },
+          "homePocketAutomation": {
+            "x": 498.0,
+            "y": 124.0,
+            "width": 196.0,
+            "height": 62.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "自动化与工作流"
+          },
+          "homePocketTools": {
+            "x": 249.0,
+            "y": 248.0,
+            "width": 196.0,
+            "height": 62.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "设备与协同"
+          }
+        },
+        "renderedArtworkOverlapsEntry": {
+          "homePocketWork": false,
+          "homePocketKnowledge": false,
+          "homePocketAutomation": false,
+          "homePocketTools": false
+        },
+        "statusRail": {
+          "homeDeviceStatusPill": true,
+          "homeCoordinationStatusPill": true,
+          "homeRecentTasksStatusPill": true
+        },
+        "emptyWellVisible": true
+      }
+    },
+    {
+      "file": "home-1366x768-light-compact.png",
+      "sha256": "053d9dd719f015ad5c3e4fcd3dd3ef2e6dbf16dec84e5c3bea2266631798d55b",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "themeReadBack": "light",
+      "densityReadBack": "compact",
+      "windowColor": "#eaf3fa",
+      "geometry": {
+        "pageVisible": true,
+        "pocketCard": {
+          "x": 18.0,
+          "y": 89.0,
+          "width": 757.0,
+          "height": 389.0,
+          "variant": "stage"
+        },
+        "grid": {
+          "width": 729.0,
+          "height": 304.0,
+          "centerXInCard": 378.5
+        },
+        "centerContainerSize": [
+          96.0,
+          96.0
+        ],
+        "illustrationFrameSize": [
+          96.0,
+          96.0
+        ],
+        "illustrationScale": 1.4791666666666667,
+        "renderedArtworkSize": 142.0,
+        "renderedArtworkBoundsInGrid": [
+          293.5,
+          81.0,
+          435.5,
+          223.0
+        ],
+        "entryButtons": {
+          "homePocketWork": {
+            "x": 271.5,
+            "y": 0.0,
+            "width": 186.0,
+            "height": 56.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "工作空间"
+          },
+          "homePocketKnowledge": {
+            "x": 0.0,
+            "y": 124.0,
+            "width": 186.0,
+            "height": 56.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "资料与技能"
+          },
+          "homePocketAutomation": {
+            "x": 543.0,
+            "y": 124.0,
+            "width": 186.0,
+            "height": 56.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "自动化与工作流"
+          },
+          "homePocketTools": {
+            "x": 271.5,
+            "y": 248.0,
+            "width": 186.0,
+            "height": 56.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "设备与协同"
+          }
+        },
+        "renderedArtworkOverlapsEntry": {
+          "homePocketWork": false,
+          "homePocketKnowledge": false,
+          "homePocketAutomation": false,
+          "homePocketTools": false
+        },
+        "statusRail": {
+          "homeDeviceStatusPill": true,
+          "homeCoordinationStatusPill": true,
+          "homeRecentTasksStatusPill": true
+        },
+        "emptyWellVisible": true
+      }
+    },
+    {
+      "file": "home-1366x768-dark-standard.png",
+      "sha256": "234d6e01860cec1b87508e66c10cb303475c9998e3f3a1d87b32f05b5a558978",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "themeReadBack": "dark",
+      "densityReadBack": "standard",
+      "windowColor": "#0c1726",
+      "geometry": {
+        "pageVisible": true,
+        "pocketCard": {
+          "x": 24.0,
+          "y": 112.0,
+          "width": 730.0,
+          "height": 411.0,
+          "variant": "stage"
+        },
+        "grid": {
+          "width": 694.0,
+          "height": 310.0,
+          "centerXInCard": 365.0
+        },
+        "centerContainerSize": [
+          96.0,
+          96.0
+        ],
+        "illustrationFrameSize": [
+          96.0,
+          96.0
+        ],
+        "illustrationScale": 1.6458333333333333,
+        "renderedArtworkSize": 158.0,
+        "renderedArtworkBoundsInGrid": [
+          268.0,
+          76.0,
+          426.0,
+          234.0
+        ],
+        "entryButtons": {
+          "homePocketWork": {
+            "x": 249.0,
+            "y": 0.0,
+            "width": 196.0,
+            "height": 62.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "工作空间"
+          },
+          "homePocketKnowledge": {
+            "x": 0.0,
+            "y": 124.0,
+            "width": 196.0,
+            "height": 62.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "资料与技能"
+          },
+          "homePocketAutomation": {
+            "x": 498.0,
+            "y": 124.0,
+            "width": 196.0,
+            "height": 62.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "自动化与工作流"
+          },
+          "homePocketTools": {
+            "x": 249.0,
+            "y": 248.0,
+            "width": 196.0,
+            "height": 62.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "设备与协同"
+          }
+        },
+        "renderedArtworkOverlapsEntry": {
+          "homePocketWork": false,
+          "homePocketKnowledge": false,
+          "homePocketAutomation": false,
+          "homePocketTools": false
+        },
+        "statusRail": {
+          "homeDeviceStatusPill": true,
+          "homeCoordinationStatusPill": true,
+          "homeRecentTasksStatusPill": true
+        },
+        "emptyWellVisible": true
+      }
+    },
+    {
+      "file": "home-1366x768-dark-compact.png",
+      "sha256": "810b5005b4b5905bfc7ca20b5779d5d306da2c272b780a6e5ca26c582c051a41",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "pixelScale": 1.2504,
+      "themeReadBack": "dark",
+      "densityReadBack": "compact",
+      "windowColor": "#0c1726",
+      "geometry": {
+        "pageVisible": true,
+        "pocketCard": {
+          "x": 18.0,
+          "y": 89.0,
+          "width": 757.0,
+          "height": 389.0,
+          "variant": "stage"
+        },
+        "grid": {
+          "width": 729.0,
+          "height": 304.0,
+          "centerXInCard": 378.5
+        },
+        "centerContainerSize": [
+          96.0,
+          96.0
+        ],
+        "illustrationFrameSize": [
+          96.0,
+          96.0
+        ],
+        "illustrationScale": 1.4791666666666667,
+        "renderedArtworkSize": 142.0,
+        "renderedArtworkBoundsInGrid": [
+          293.5,
+          81.0,
+          435.5,
+          223.0
+        ],
+        "entryButtons": {
+          "homePocketWork": {
+            "x": 271.5,
+            "y": 0.0,
+            "width": 186.0,
+            "height": 56.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "工作空间"
+          },
+          "homePocketKnowledge": {
+            "x": 0.0,
+            "y": 124.0,
+            "width": 186.0,
+            "height": 56.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "资料与技能"
+          },
+          "homePocketAutomation": {
+            "x": 543.0,
+            "y": 124.0,
+            "width": 186.0,
+            "height": 56.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "自动化与工作流"
+          },
+          "homePocketTools": {
+            "x": 271.5,
+            "y": 248.0,
+            "width": 186.0,
+            "height": 56.0,
+            "visible": true,
+            "enabled": true,
+            "accessibleName": "设备与协同"
+          }
+        },
+        "renderedArtworkOverlapsEntry": {
+          "homePocketWork": false,
+          "homePocketKnowledge": false,
+          "homePocketAutomation": false,
+          "homePocketTools": false
+        },
+        "statusRail": {
+          "homeDeviceStatusPill": true,
+          "homeCoordinationStatusPill": true,
+          "homeRecentTasksStatusPill": true
+        },
+        "emptyWellVisible": true
+      }
+    }
+  ],
+  "settingsControlEvents": [
+    {
+      "objectName": "densityCompactButton",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        115.0,
+        32.0
+      ],
+      "sceneCenter": [
+        1185.5,
+        317.0
+      ],
+      "actualValue": "compact"
+    },
+    {
+      "objectName": "themeDarkButton",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        122.0,
+        28.0
+      ],
+      "sceneCenter": [
+        1182.0,
+        211.0
+      ],
+      "actualValue": "dark"
+    },
+    {
+      "objectName": "densityStandardButton",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        125.0,
+        28.0
+      ],
+      "sceneCenter": [
+        1050.5,
+        276.0
+      ],
+      "actualValue": "standard"
+    },
+    {
+      "objectName": "densityCompactButton",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        115.0,
+        32.0
+      ],
+      "sceneCenter": [
+        1185.5,
+        317.0
+      ],
+      "actualValue": "compact"
+    }
+  ],
+  "navigationMouseEvents": [
+    {
+      "objectName": "homePocketWork",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        196.0,
+        62.0
+      ],
+      "sceneCenter": [
+        605.0,
+        280.0
+      ],
+      "actualValue": "workspace",
+      "events": [
+        "workspace"
+      ]
+    },
+    {
+      "objectName": "homePocketKnowledge",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        196.0,
+        62.0
+      ],
+      "sceneCenter": [
+        356.0,
+        404.0
+      ],
+      "actualValue": "personal-knowledge",
+      "events": [
+        "personal-knowledge"
+      ]
+    },
+    {
+      "objectName": "homePocketAutomation",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        196.0,
+        62.0
+      ],
+      "sceneCenter": [
+        854.0,
+        404.0
+      ],
+      "actualValue": "automation",
+      "events": [
+        "automation"
+      ]
+    },
+    {
+      "objectName": "homePocketTools",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        196.0,
+        62.0
+      ],
+      "sceneCenter": [
+        605.0,
+        528.0
+      ],
+      "actualValue": "device",
+      "events": [
+        "device"
+      ]
+    }
+  ],
+  "warnings": [],
+  "limitations": [
+    "Real Qt 6 product composition in a newly created isolated Windows profile under D:\\codex.",
+    "Theme and density are changed through visible SettingsPage controls and read back from Preferences.",
+    "No files, tasks, workflows, device sampling, clipboard reads, or other business operations were invoked.",
+    "Physical keyboard, manual mouse, DPI scaling, IME, and UI Automation remain outside this probe."
+  ],
+  "fontFamilies": 230,
+  "chineseFontFamilies": [
+    "DengXian",
+    "Microsoft YaHei",
+    "Microsoft YaHei UI",
+    "NSimSun",
+    "SimHei",
+    "SimSun",
+    "SimSun-ExtB",
+    "SimSun-ExtG"
+  ],
+  "actualSessionMode": "product",
+  "actualLogicalViewport": [
+    1366,
+    768
+  ],
+  "normalCloseRequested": true,
+  "applicationExitCode": 0,
+  "isolatedProfileInventory": [
+    {
+      "path": "LOCALAPPDATA\\ZhangdengV2\\profile\\file_organize_v1.sqlite3",
+      "size": 106496,
+      "sha256": "c7d116c6a8e2ae2957ff74aa1762ca18c8b98985f070f6581563c995792acea7"
+    },
+    {
+      "path": "LOCALAPPDATA\\ZhangdengV2\\profile\\preferences.json",
+      "size": 56,
+      "sha256": "ee20f8a86bffbeb7805cf181613e78054a2210e01af973935113f25ef56ed2f3"
+    },
+    {
+      "path": "LOCALAPPDATA\\ZhangdengV2\\profile\\session.lock",
+      "size": 1,
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "LOCALAPPDATA\\ZhangdengV2\\profile\\workspace.sqlite3",
+      "size": 634880,
+      "sha256": "06f74e37d7245c5eff5e374a7cdb1e4f27c4062df9a0d4fe00d73c186500e248"
+    },
+    {
+      "path": "LOCALAPPDATA\\ZhangdengV2\\profile\\scenario-insight\\config.ini",
+      "size": 147,
+      "sha256": "d336ac201ff4ae54db0c708d023c629cb5587b7d59cb06cd2e545dc685c2d737"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\087a3d8278ff10fb374fc4a057e2e64abc985375.qmlc",
+      "size": 9204,
+      "sha256": "ae335c791008ccbfe62f5484864921086a48e91f33a45119e0d87e1cc029c07a"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\1669cb0a1c0ddf2f02c1cf51c0f2a44a53d2889e.qmlc",
+      "size": 166752,
+      "sha256": "4ac1d1c0c55c71e4be967f63af91bfd84ad5e1abf1a6a5c8a2c8847fde904309"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\186edc6e308fa1d5dd2ce2f11d9446473272824c.qmlc",
+      "size": 14420,
+      "sha256": "1a14b471712919d1c45cc648c150270266d9bf77ed455f75eeea1dd49cb6bbfd"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\1b60132a20de2acd30f2beca3e1a946e5cf2f26a.qmlc",
+      "size": 36468,
+      "sha256": "c1103e72c482e6907e2d01832f56ac60eccc79fd3fd2d5c613be0f28ab248c62"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\27b95428e6d4d88d5ceeeb1a02137f7549f701c7.qmlc",
+      "size": 14852,
+      "sha256": "7e665d9395362a6a8f12ada9729fc8e1960387f5f549c39f74c4b8223720f574"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\2c54474cfa6e4539f7b97d1bb7ec0a3a92efa548.qmlc",
+      "size": 14880,
+      "sha256": "fc322f725e7aa4696fc1f3926c7760d1814a08f1a24f281a3e6092b365b35612"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\329d816c4a724d2d9a66aa4bfc0fcf55acb1c50e.qmlc",
+      "size": 148756,
+      "sha256": "8639a2ea60e95613c6fc96cca7e5ca827774a7ede8635b2f43fccd4956abe5a0"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\3b6c87add652508db99caa0fbafe7e6f4ada95a8.qmlc",
+      "size": 55244,
+      "sha256": "447ce7fa5aa3bcc09c6757bed9c85886853775fc178e7150fb6e317a01dad4d3"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\3e4986e65d0fcdd6489055d1497140f57a0cbf9b.qmlc",
+      "size": 106996,
+      "sha256": "8674656cd983510371ab59969de2bf065eb04fbb0c38139c7e718fb7a21dc4e1"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\44052a2794a5fcbaa92e99e7001f5c8514727594.qmlc",
+      "size": 48844,
+      "sha256": "e29118c365e75441abeed3ddf65d4f33edf5b38746793ffbc2c5b11acd1f9eea"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\482735b8c59911d760de46795857300cce1c9fa2.qmlc",
+      "size": 31788,
+      "sha256": "af62c94b1c8ce325c99b34d2f9bed5870ceda0b78777add453f792f0327801d6"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\4c5dcc71c56d8c24df466b6fb2cdaf0f9384af13.qmlc",
+      "size": 115532,
+      "sha256": "dbe4f32312ff217280272f51944b327be74398bfd2a6dc0e4a029a2f3e033fd2"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\4e551c5f60b8de3c1b87753e5f89568822f2904c.qmlc",
+      "size": 5248,
+      "sha256": "4e56c514649cfd051c41e10cc72080bcba663d21ed7471de0354ef8ebdeee589"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\532ed3c9e96625251b12d8352d0ed05045d6321d.qmlc",
+      "size": 2140,
+      "sha256": "d37eab531089d21d7b55f736d10aacc008d9261ce2578ca29ca565b72d397260"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\5d8e1baef3a1568e3c3d2ca1da3e1905cfc71af5.qmlc",
+      "size": 4924,
+      "sha256": "cd558d6c608a09f0839a7a0233c69246d361b61981c9ca9d9d8a62dc1ffe5930"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\61422db605a3f5a90b9f709cc43b1a2280bc958f.qmlc",
+      "size": 3868,
+      "sha256": "378b9a6942f87431ddf90e2c5cdb7f25ac53e856d75e40c64fce504e0a7fae46"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\6183af58c578ef0ccaad629e9a5630ac8a920063.qmlc",
+      "size": 5920,
+      "sha256": "4c45b9093568cdafd4e4c8545e3b7ee9e7e67d11f1caff529c17187a3208f285"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\673e75e104163f62acc1f07d594c0a091627ec40.qmlc",
+      "size": 3972,
+      "sha256": "3ae4e23f1ade8a35398cae0dcce87828e84b072bf9fc0e1bb677ae4ea9430174"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\6aef50dbcb26cc6ec594a3d516a16600b24c23ff.qmlc",
+      "size": 61896,
+      "sha256": "155779c79d04c8f0e87257eabf6799db83f03b5d16cd55c3871077659c274b95"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\6c180bd845cc0bef8f871e6f1c5e28c11d33d16b.qmlc",
+      "size": 2080,
+      "sha256": "fb7bf4a50a27a07f992a05087018f07a1794364e65b18b2041130dc49e438a1b"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\6cb39da3d14bb7a5717c41cc00515b0520f34b14.qmlc",
+      "size": 148772,
+      "sha256": "a201979704cd7230ab14b3841bc86365d8c350cfd7dc973797370f983ce8b2bd"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\6cb604875166d2a16763bc7a034a209d6fa1cd84.qmlc",
+      "size": 48508,
+      "sha256": "7dada6df73e354443ef74008f3a5c5b4ce73da968a770e5fa96b951a14d71328"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\6fb5d495a413afc2e3439bf9c087910096f964f9.qmlc",
+      "size": 12400,
+      "sha256": "78bc6d08f9bb14fc718e842f902df4ef7af9307d044ea9e61b4aa708c2342058"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\70c43f704c57adab22c925771703f0d7b50a81e5.qmlc",
+      "size": 2924,
+      "sha256": "1d0d023aea13dc938a915b71bafdaea1e58cdc4401fb17fcea7f4ad7a3dcce16"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\7522e465c9efc7380ad9577d1752279aabfe0c6e.qmlc",
+      "size": 34580,
+      "sha256": "064da2342e734d35ab659d1435f429e82bc7f2b5113a56ba9524964eb964fbfc"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\7972054c3b44914fffce71c6cecf1a1e588f458a.qmlc",
+      "size": 7452,
+      "sha256": "77afa2b3c030805ecdae63ae5d5d2ec4c1d2da67a45ccd089292e946cd19c225"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\7fc31e04436545014c1e46f56ee83a308e9b1b5e.qmlc",
+      "size": 11436,
+      "sha256": "75e6fbb516ac9ffc396d60efcfd0d01afedeede6b532601378f3a0d10423b2ca"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\80e97357d49e6cd85816c52bb730fefd391b2b35.jsc",
+      "size": 6504,
+      "sha256": "e437333d812a0f5887ff73341886b7f7091be0a7c357b771071e348c85567acd"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\8213ee583d2bd68ff4751d54af512e43a28f6f83.qmlc",
+      "size": 23216,
+      "sha256": "2612918bc66bf68bad4ae37ac1885dba79ddb3e1e09b87e182706a7d350aa0eb"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\88aa6b773dddfee7f9ff70bad2754ca646bb7f67.qmlc",
+      "size": 17248,
+      "sha256": "a6882711a6485860af20e5864bfdcf95c7659f6becf97eeec4ed8cc86f0486cf"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\88b4dc5d83c1a58c52c9a8d352ebe6ada2081fd1.qmlc",
+      "size": 35584,
+      "sha256": "bd30d5ee55acdb276076d2f281373e34f294ce50e0a33fa70c915577e5c0d146"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\8901a9f687748e04a9c5d528a31b78fcae6d389e.qmlc",
+      "size": 23848,
+      "sha256": "d685127e7f1e8d9b21e88a87931fc721ba3ef79e63cb3b7325a0ab6c600a967b"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\9844f45f49e18c5c8c12b365d55aebbd5d4d9389.qmlc",
+      "size": 5780,
+      "sha256": "e6c0b325b5bc928b186fb3d4657b6bb1bc1024f57681e96080c235caf8dd3def"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\997b9df87886d8bc3f9a8091554966da99b05cd6.qmlc",
+      "size": 11184,
+      "sha256": "0fe161bcf15c65757486d1f46ccb399726ddb2583c8eeb9adb2fcb2963c65901"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\a5b72e8bf9d3c9593473adc7ad99a38754ff3a3e.qmlc",
+      "size": 26856,
+      "sha256": "6c01d57d1d279026d9b1719057d9980d93519e2e66d3188fdbf37eb4753a4f11"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\aaf56badd07c1ce843d75972e880856f63b22950.qmlc",
+      "size": 40704,
+      "sha256": "ffcdc29384319bdcc7e468a67d6db74904a8ff3a2c4a3e613a532d71ebe61ed7"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\af8c850880b1993dcd6f23ab7fa01ffb213b4509.qmlc",
+      "size": 12180,
+      "sha256": "4719e00a1dbcd6bcd0fff0b55becd9e83a38eedf057f690c0f6cc35be11bd0c5"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\afff8cc500fd75b7923a5beb167a89c63af61d07.qmlc",
+      "size": 160160,
+      "sha256": "1d6ee5dee9524213ab437cadaeedabc818348af81ffa443dbeb88ad491e5d47e"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\b1b950c91a0af4e7ce388248eb7546d4071dba55.qmlc",
+      "size": 4976,
+      "sha256": "ef7f6d7f6ddc35c5a0d96218d79fb22bfb451ccf27cbe3a3db2c6b67e72e1e9c"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\b44ec7e6c8b1d87fee13e8511cd8d6e82055e3ed.qmlc",
+      "size": 165796,
+      "sha256": "02cd9748973ee5fd18012a2fc3e4d9bf740c13f9951996d9c13058fae3047e63"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\b51ad9143e33b0359221e0d145999fc636cca54d.qmlc",
+      "size": 37068,
+      "sha256": "f7b6171efc78820ecbfeb47c93d6ed73301f12bc02046133f39e83643f3a63d4"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\bcbc4f0a37e1a4da548ba2cdef046826372c8e31.qmlc",
+      "size": 2796,
+      "sha256": "a368a51ec448cd6d4c87583a5d02e80a0c01b0cd71a99bbe72f044343bea36c6"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\c67306af248e50ced8ce70632fd74f1340bc5134.qmlc",
+      "size": 3072,
+      "sha256": "5de792c766486b16916dc96b9e756331cf92b398f324db9606544c0a5ba915df"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\c8e6bebb930cf4fdd34871214493bd53215872b1.qmlc",
+      "size": 9992,
+      "sha256": "ed6c12408a57c948d7367823c5d32863ef8318dc6abab6b49c55980a4d50c0e7"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\d02c155040a491fc61176d441c7fb0969c6be837.qmlc",
+      "size": 7044,
+      "sha256": "2403fb45b72348e752d4fe2616863115e81498bc6bfeca6a7217762c0940606e"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\d704b29ebc71b74685cd7bd126d2f8b3591a0971.qmlc",
+      "size": 105548,
+      "sha256": "fe799bca6916527e13b01227d775d44cf237684e956aa3e00e9ed41b7b829f98"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\d7c5718c6b792149994b4212e0fe289d93d2a523.qmlc",
+      "size": 100812,
+      "sha256": "309d165c3d4b8aa11ef53e1d5f5057cc6250ee89a2d7872943bdb71239db28fb"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\e9105a98a32796e2244366220099470c37db5f37.jsc",
+      "size": 4200,
+      "sha256": "78ff582beced32e4a189a92e5aa2ddb4e3610f1689cef504c0674449331a58c3"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\facbdf036b11b4ebea5a11023f18bcb443cebf02.qmlc",
+      "size": 93264,
+      "sha256": "70ada8a5ec5e424901bc89a3b905644a6af407c9689a2f82ff4f59997e8c63ad"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\fc02385706018849a1e3994e16eb5db73125f1f9.qmlc",
+      "size": 26616,
+      "sha256": "0c1dd7b7fe8bbee609c34e15b1c6b816f66a5fc9473ca4f5f80894f80322b214"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\fde6bcae235541be7c062b13e375007b402f9619.qmlc",
+      "size": 192604,
+      "sha256": "fdafe920652f13ab481d4b7f9a2d9bb56262cc38a4f72f612ec1c677a8b5d22c"
+    },
+    {
+      "path": "USERPROFILE\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c80c495a-6c44-4280-868c-a07aeff14a27}\\python\\cache\\qmlcache\\fe1c548338fc001874acde35bd4fb6276719f439.jsc",
+      "size": 14224,
+      "sha256": "e2b16e4639d7b3bad1d0b3609921bae4903e11c3ff95f2f5bb490354fb559e8f"
+    }
+  ],
+  "isolatedProfileCleanup": "removed after normal product shutdown",
+  "screenshotCount": 4
+}
