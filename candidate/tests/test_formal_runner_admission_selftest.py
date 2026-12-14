@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import uuid
 from pathlib import Path
 
 import pytest
@@ -183,3 +184,77 @@ def test_native_environment_uses_exact_owned_test_root_and_official_identity_key
     assert set(json.loads(environment["ZD_TG01_NATIVE_SOURCE_SHA256_JSON"])) == set(
         runner._native_source_map(_native_scope())
     )
+
+
+def test_run_action_passes_approved_scope_to_real_child_environment_validation(
+        tmp_path, monkeypatch):
+    """Exercise run_action through the real validator, stopping before pytest launch."""
+    import subprocess as subprocess_module
+    from pathlib import Path
+
+    catalog, _inventory = runner.load_manifests()
+    scope_id = "file_organization_native_windows01"
+    approved_scope = runner.select_scope(catalog, scope_id, "run")
+    run_parent = runner.ROOT.parent / ".tg01-file-organization-runs"
+    run_parent.mkdir(exist_ok=True)
+    cross_parent = run_parent / ("runner-scope-selftest-" + uuid.uuid4().hex) / ".tg01-native-cross-volume-root"
+    cross_parent.mkdir(parents=True)
+    marker = uuid.uuid4().hex
+    (cross_parent / runner.NATIVE_PARENT_MARKER).write_text(marker, encoding="ascii")
+
+    preflight_scopes = []
+    validated_scopes = []
+    volume_queries = []
+    def controlled_preflight(_identity, selected_scope):
+        preflight_scopes.append(selected_scope)
+        assert selected_scope == approved_scope
+        return {"cross_parent": str(cross_parent), "selftest_environment_only": True}
+
+    original_volume_info = runner._windows_volume_info
+    def controlled_volume_info(path):
+        resolved = Path(path).resolve()
+        volume_queries.append(resolved)
+        if resolved == cross_parent.resolve():
+            return {"volume_root": "C:\\", "serial": "selftest-cross", "filesystem": "NTFS"}
+        actual = original_volume_info(path)
+        return {"volume_root": actual["volume_root"], "serial": actual["serial"],
+                "filesystem": actual.get("filesystem", "NTFS")}
+
+    original_validator = runner.validate_child_environment
+    def observe_validator(env, info, temp, sid, action, test_environment=None, run_id=None, *, scope):
+        validated_scopes.append(scope)
+        assert scope == approved_scope
+        return original_validator(env, info, temp, sid, action, test_environment, run_id, scope=scope)
+
+    child_attempts = []
+    original_run = subprocess_module.run
+    class StopBeforePytestLaunch(RuntimeError):
+        pass
+
+    def stop_before_pytest(*args, **kwargs):
+        command = args[0] if args else kwargs.get("args")
+        if isinstance(command, (list, tuple)) and len(command) >= 3 and command[1:3] == ["-m", "pytest"]:
+            child_attempts.append(command)
+            raise StopBeforePytestLaunch("selftest stopped at the child-process boundary")
+        return original_run(*args, **kwargs)
+
+    monkeypatch.setattr(runner, "_native_preflight", controlled_preflight)
+    monkeypatch.setattr(runner, "_windows_volume_info", controlled_volume_info)
+    monkeypatch.setattr(runner, "validate_child_environment", observe_validator)
+    monkeypatch.setattr(runner, "EVIDENCE", tmp_path / "runner-evidence")
+    monkeypatch.setattr(subprocess_module, "run", stop_before_pytest)
+
+    exit_code, summary = runner.run_action("run", scope_id)
+
+    assert preflight_scopes == [approved_scope]
+    assert validated_scopes == [approved_scope]
+    assert len(volume_queries) == 2
+    assert len(child_attempts) == 1
+    assert exit_code == 2
+    assert summary["status"] == "BLOCKED"
+    assert summary["execution_status"] == "NOT_RUN"
+    assert summary["failure_phase"] == "collection"
+    assert summary["failure_reason"]["type"] == "StopBeforePytestLaunch"
+    assert summary["command"].get("collect")
+    assert "run" not in summary["command"]
+    assert summary["collected_node_count"] == 0
