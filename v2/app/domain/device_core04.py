@@ -51,6 +51,17 @@ _CASE_STATES = ("open", "monitoring", "resolved")
 _PROVENANCE = ("automatic", "manual", "inferred")
 
 
+def _category_tuple(value: object) -> tuple[str, ...]:
+    """The legacy manifest may contain a single description or a sequence."""
+    if value is None:
+        return ()
+    if isinstance(value, str):
+        return (value,) if value else ()
+    if not isinstance(value, (list, tuple)):
+        raise ValueError("diagnostic_category_format_invalid")
+    return tuple(str(item) for item in value)
+
+
 class DeviceCore04Adapter:
     """Use only the current temporary database and output folder."""
 
@@ -74,8 +85,8 @@ class DeviceCore04Adapter:
     def diagnostic_package_preview() -> dict[str, object]:
         """Return V1's fixed package manifest with no chosen path or data values."""
         source = v1_export_preview()
-        included = tuple(str(item) for item in source.get("included_categories", ()))
-        excluded = tuple(str(item) for item in source.get("excluded_categories", ()))
+        included = _category_tuple(source.get("included_categories"))
+        excluded = _category_tuple(source.get("excluded_categories"))
         return {
             "files": tuple(str(item) for item in source.get("files", ())),
             "includedCategories": included,
