@@ -199,7 +199,7 @@ class RecoveryReview:
                 return None
         def progress(item):
             rows = db.execute("SELECT decision,details_json,occurred_at_utc FROM organize_audit "
-                              "WHERE plan_id=? AND item_id=? AND profile_id=? AND action='file_operation_progress' "
+                              "WHERE plan_id=? AND item_id=? AND profile_id=? AND actor_kind='system' AND action='file_operation_progress' "
                               "ORDER BY audit_id", (p["plan_id"], item["item_id"], self.store.profile_id)).fetchall()
             records = []
             for row in rows:
