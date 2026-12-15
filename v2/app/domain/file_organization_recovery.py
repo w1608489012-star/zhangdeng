@@ -77,7 +77,7 @@ class RecoveryReview:
         items = db.execute("SELECT * FROM organize_plan_items WHERE plan_id=? ORDER BY ordinal",
                            (plan_id,)).fetchall()
         if not items:
-            raise FileOrganizationExecutionError("计划没有可核对项目")
+            raise FileOrganizationExecutionError("规划缺少项目记录，无法核验；请保留记录，继续阻止执行并联系支持。")
         return dict(p), [dict(i) for i in items]
 
     def _audit(self, db, plan, action, decision, details):
@@ -114,6 +114,8 @@ class RecoveryReview:
             with self.store.transaction() as db:
                 p, items = self._rows(db, plan_id)
                 owner = db.execute("SELECT * FROM organize_execution_owners WHERE plan_id=?", (plan_id,)).fetchone()
+                if owner is None:
+                    raise FileOrganizationExecutionError("历史执行进程身份记录缺失")
                 if not _review_owner_safe(p, owner, self.x):
                     raise FileOrganizationExecutionError("无法确认原执行进程已退出")
                 i = items[0]
