@@ -7,6 +7,8 @@ import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "工作空间"
     id: root
     objectName: "workspaceCorePage"
     signal openAssociatedFavorite(string route, string kind, string token)

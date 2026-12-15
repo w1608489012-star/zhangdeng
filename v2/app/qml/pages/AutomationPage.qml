@@ -478,6 +478,8 @@ Item {
                         }
                         ColumnLayout {
                             objectName: "automationOnceScheduleStatusPanel"
+                            Accessible.role: Accessible.Grouping
+                            Accessible.name: "单次计划状态"
                             visible: root.automationBridge.scheduleMode
                             Layout.fillWidth: true
                             StatusNotice {

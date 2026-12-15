@@ -6,6 +6,8 @@ import "../theme" as Theme
 import "FeatureCatalog.js" as FeatureCatalog
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "全部工具"
     id: root
     objectName: "allFeaturesPage"
     signal openFeature(string route)

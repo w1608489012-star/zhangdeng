@@ -5,6 +5,8 @@ import "../components"
 import "../theme" as Theme
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "设置"
     id: root
     objectName: "settingsPage"
     readonly property var preferenceService: typeof preferences === "undefined" ? null : preferences
@@ -369,6 +371,8 @@ Item {
             Rectangle {
                 id: settingsCategoryPanel
                 objectName: "settingsCategoryPanel"
+                Accessible.role: Accessible.Grouping
+                Accessible.name: "设置分类"
                 property int innerMargins: Theme.Palette.compactDensity ? 8 : 11
                 implicitHeight: categoryContent.implicitHeight + innerMargins * 2
                 Layout.preferredWidth: settingsLayout.sideBySide ? 224 : settingsLayout.width
