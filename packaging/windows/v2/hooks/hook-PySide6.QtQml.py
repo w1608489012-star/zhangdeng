@@ -22,3 +22,9 @@ for module in modules:
             folder = relative if item.is_dir() else relative.parent
             target = Path(pyside6_library_info.qt_rel_dir) / "qml" / folder
             destination.append((str(item), str(target)))
+
+# Debugging plugins are not part of the product's QML imports.
+binaries = [(source, dest) for source, dest in binaries
+            if "qmltooling" not in {part.casefold() for part in Path(source).parts}]
+datas = [(source, dest) for source, dest in datas
+         if "qmltooling" not in {part.casefold() for part in Path(source).parts}]

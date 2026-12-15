@@ -42,7 +42,8 @@ def inventory(stage: Path, version: str | None) -> None:
         if not path.is_file() or marker not in path.read_text(encoding="utf-8").upper():
             raise ValueError(f"Required license text missing or invalid: {name}")
     forbidden = ("qt6charts.dll", "qt6datavisualization.dll", "qt6virtualkeyboard.dll",
-                 "qt6quick3d.dll", "qt6webenginecore.dll", "qt6webenginequick.dll",
+                 "qt6quick3d.dll", "qt6quick3dutils.dll", "qt6pdf.dll", "qpdf.dll",
+                 "qmldbg_quick3dprofiler.dll", "qt6webenginecore.dll", "qt6webenginequick.dll",
                  "qt6webenginewidgets.dll", "qtwebengineprocess.exe")
     unexpected = [str(p.relative_to(stage)) for p in stage.rglob("*")
                   if p.is_file() and p.name.casefold() in forbidden]
