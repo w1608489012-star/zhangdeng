@@ -478,9 +478,7 @@ class FileOrganizationProductBridge(QObject):
     def checkFinalConfirmationGate(self) -> dict[str, Any]:
         if not self._last_plan_id:
             return self._error("plan_missing", "没有可确认的文件整理规划。")
-        result = self._core.prepareFinalConfirmation(self._last_plan_id, True)
-        if result.get("ok") and self._activation_key is not None:
-            self._executor._register_product_ticket(self._activation_key, self._core._tickets[self._last_plan_id])
+        result = self.prepareFinalConfirmation(self._last_plan_id, True)
         self.refreshCurrentPlan()
         return result
 
@@ -602,9 +600,15 @@ class FileOrganizationProductBridge(QObject):
 
     @Slot(str, bool, result="QVariantMap")
     def prepareFinalConfirmation(self, planId: str, userConfirmed: bool) -> dict[str, Any]:
+        if self._activation_key is not None and not self.executionEnabled:
+            return self._error("execution_disabled", "请先单独启用本次执行能力；没有操作文件。")
         result = self._core.prepareFinalConfirmation(planId, userConfirmed)
         if result.get("ok") and self._activation_key is not None:
-            self._executor._register_product_ticket(self._activation_key, self._core._tickets[planId])
+            try:
+                self._executor._register_product_ticket(self._activation_key, self._core._tickets[planId])
+            except RuntimeError as exc:
+                self._core._tickets.pop(planId, None)
+                return self._error("final_confirmation_rejected", self._safe_error(exc))
         return result
 
     @Slot(str, bool, result="QVariantMap")
