@@ -391,7 +391,8 @@ Item {
 
                                 ctx.setLineDash([3, 7])
                                 ctx.beginPath()
-                                ctx.ellipse(centerX, centerY, orbitX, orbitY, 0, 0, Math.PI * 2)
+                                ctx.ellipse(centerX - orbitX, centerY - orbitY,
+                                            orbitX * 2, orbitY * 2)
                                 ctx.strokeStyle = Theme.Palette.pocketOrbit
                                 ctx.lineWidth = 1.1
                                 ctx.globalAlpha = 0.54
@@ -607,8 +608,11 @@ Item {
                                     ctx.globalAlpha = 0.30
                                     ctx.strokeStyle = Theme.Palette.primary
                                     ctx.lineWidth = 1.2
+                                    ctx.save()
+                                    ctx.translate(48, 48)
+                                    ctx.rotate(-0.12)
                                     ctx.beginPath()
-                                    ctx.ellipse(48, 48, 43, 39, -0.12, 0, Math.PI * 2)
+                                    ctx.ellipse(-43, -39, 86, 78)
                                     ctx.stroke()
                                     ctx.restore()
 
