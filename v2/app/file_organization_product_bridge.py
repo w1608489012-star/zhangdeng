@@ -10,6 +10,7 @@ from __future__ import annotations
 import ntpath
 import os
 import secrets
+import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -423,62 +424,57 @@ class FileOrganizationProductBridge(QObject):
     @Slot(result="QVariantList")
     def refreshRecovery(self) -> list[dict[str, Any]]:
         try:
-            raw = self._core.inspectRecovery()
-            safe_rows = []
-            for row in raw:
-                safe_rows.append({
-                    "planId": str(row.get("plan_id", "")),
-                    "planState": str(row.get("plan_state", "unknown")),
-                    "planStateLabel": _RECOVERY_PLAN_STATE_LABELS.get(
-                        str(row.get("plan_state", "unknown")), "计划状态无法核实"
-                    ),
-                    "outcome": str(row.get("outcome", "unreadable")),
-                    "outcomeLabel": _RECOVERY_OUTCOME_LABELS.get(
-                        str(row.get("outcome", "unreadable")), "观察结果无法识别，需人工核验"
-                    ),
-                    "reason": str(row.get("reason", row.get("status", "恢复状态无法读取"))),
-                    "profileBlocked": bool(row.get("profile_blocked", True)),
-                    "automaticResume": bool(row.get("automatic_resume", False)),
-                    "filesystemChanged": bool(row.get("filesystem_changed", False)),
-                    "databaseChanged": bool(row.get("database_changed", False)),
-                    "fileContentsRead": bool(row.get("file_contents_read", False)),
-                    "evidenceSha256": str(row.get("evidence_sha256", "")),
-                    "canAcceptFacts": bool(row.get("evidence_sha256"))
-                        and row.get("outcome") in {"observed_no_effect", "observed_target_only", "observed_source_and_target"}
-                        and bool(row.get("items"))
-                        and all(item.get("outcome") in {"observed_no_effect", "observed_target_only", "observed_source_and_target"}
-                                for item in row.get("items", [])),
-                    "itemCount": len(row.get("items", [])) if isinstance(row.get("items", []), list) else 0,
-                })
-            self._recovery = safe_rows
+            rows = self._store.query(
+                "SELECT plan_id,state FROM organize_plans WHERE profile_id=? "
+                "AND state IN ('running','cancel_requested','unknown','needs_manual') "
+                "ORDER BY created_at_utc,plan_id", (self._store.profile_id,)
+            ) if self._store and not self._store_closed else []
+            self._recovery = [{"planId": str(r["plan_id"]), "planState": str(r["state"]),
+                               "planStateLabel": _RECOVERY_PLAN_STATE_LABELS.get(r["state"], "结果尚未确认"),
+                               "reason": "请先授权一次只读核查；软件不会自动处理文件。"} for r in rows]
         except Exception:
-            self._recovery = [{"planId": "", "outcome": "unreadable",
-                               "reason": "恢复记录无法安全读取；文件整理执行保持锁定。",
-                               "profileBlocked": True, "automaticResume": False}]
+            self._recovery = [{"planId": "", "planStateLabel": "记录无法读取",
+                               "reason": "恢复记录无法安全读取；文件整理执行保持锁定。"}]
         self.changed.emit()
         return [dict(item) for item in self._recovery]
 
     @Slot(str, str, bool, result="QVariantMap")
-    def recordRecoveryReview(self, planId: str, decision: str,
-                             userConfirmed: bool) -> dict[str, Any]:
-        row = next((item for item in self._recovery if item.get("planId") == planId), None)
-        if row is None or not row.get("evidenceSha256"):
-            return self._error("recovery_unreadable", "没有当前有效的只读复核摘要；请重新读取恢复记录。")
-        return self.recordRecoveryReviewForObservation(
-            planId, decision, str(row["evidenceSha256"]), userConfirmed
-        )
+    def recordRecoveryReview(self, planId, decision, userConfirmed):
+        return self._error("recovery_review_rejected", "请先申请一次只读核查。")
 
     @Slot(str, str, str, bool, result="QVariantMap")
-    def recordRecoveryReviewForObservation(self, planId: str, decision: str, receipt: str,
-                                           userConfirmed: bool) -> dict[str, Any]:
-        row = next((item for item in self._recovery if item.get("planId") == planId), None)
-        if row is None or not receipt or row.get("evidenceSha256") != receipt:
-            return self._error("recovery_unreadable", "复核观察已变化；请关闭对话框并重新读取。")
-        if decision == "accept_observed_facts" and not row.get("canAcceptFacts"):
-            return self._error("recovery_review_rejected", "现场或授权无法核实；必须保持阻断。")
-        result = self._core.confirmRecoveryReview(planId, decision, receipt, userConfirmed)
-        self.refreshRecovery()
-        return result
+    def recordRecoveryReviewForObservation(self, planId, decision, receipt, userConfirmed):
+        return self._error("recovery_review_rejected", "请先申请一次只读核查。")
+
+    @Slot(str, bool, result="QVariantMap")
+    def inspectRecoveryWithConsent(self, planId, confirmed):
+        if not self._executor:
+            return self._error("service_unavailable", "恢复审查服务未连接。")
+        try:
+            return dict(self._executor.recovery_review.inspect(planId, user_confirmed=confirmed), ok=True)
+        except (OSError, RuntimeError, ValueError, sqlite3.Error):
+            return self._error("recovery_review_rejected", "无法安全核对；保持阻断。")
+
+    @Slot(str, str, str, bool, bool, str, result="QVariantMap")
+    def confirmLimitedRecovery(self, planId, token, decision, confirmed, acknowledged, phrase):
+        if not self._executor:
+            return self._error("service_unavailable", "恢复审查服务未连接。")
+        try:
+            result = self._executor.recovery_review.confirm(planId, token, decision,
+                user_confirmed=confirmed, acknowledged=acknowledged, phrase=phrase)
+            self.refreshRecovery()
+            return result
+        except (OSError, RuntimeError, ValueError, sqlite3.Error):
+            return self._error("recovery_review_rejected", "复核条件不满足；保持阻断。")
+
+    @Slot(str, bool, result=bool)
+    def revokeLimitedRecovery(self, grantId, confirmed):
+        if not self._executor: return False
+        try:
+            self._executor.recovery_review.revoke(grantId, user_confirmed=confirmed)
+            return True
+        except (OSError, RuntimeError, ValueError, sqlite3.Error):
+            return False
 
     @Slot(result=bool)
     def closeSidecar(self) -> bool:

@@ -144,6 +144,8 @@ class FileOrganizationExecutor:
         self._lock = threading.RLock()
         self._active: dict[str, threading.Event] = {}
         # One receipt per plan, valid only in this executor and this process.
+        from .file_organization_recovery import RecoveryReview
+        self.recovery_review = RecoveryReview(self)
         self._review_receipts: dict[str, tuple[str, str, float]] = {}
         self._latched_reason: str | None = None
         self._allowlisted: dict[str, FileIdentity] = {}
@@ -1001,6 +1003,10 @@ class FileOrganizationExecutor:
             ).rowcount
             if changed != 1:
                 raise FileOrganizationExecutionError("执行票据未能唯一领取")
+            from .file_organization_store import PROCESS_INSTANCE
+            import os
+            connection.execute("INSERT INTO organize_execution_owners VALUES (?,?,?)",
+                               (plan_id, PROCESS_INSTANCE, os.getpid()))
             connection.execute(
                 "INSERT INTO organize_audit(profile_id,plan_id,actor_kind,action,decision,occurred_at_utc,details_json) "
                 "VALUES (?,?,'user','execution_ticket_claimed','running',?,?)",

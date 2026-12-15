@@ -18,6 +18,8 @@ Item {
     property string organizationPendingRecoveryPlanId: ""
     property string organizationPendingRecoveryReceipt: ""
     property bool organizationPendingRecoveryCanAccept: false
+    property var limitedReview: ({})
+    property string limitedReviewMessage: ""
     property bool organizationPendingSkillValue: false
     property var organizationBridge: typeof fileOrganization !== "undefined"
         ? fileOrganization : disconnectedFileOrganization
@@ -52,6 +54,8 @@ Item {
         function checkFinalConfirmationGate() { return ({"ok": false}) }
         function cancelCurrentPlan() { return ({"ok": false}) }
         function recordRecoveryReview() { return ({"ok": false}) }
+        function inspectRecoveryWithConsent() { return ({"ok": false}) }
+        function confirmLimitedRecovery() { return ({"ok": false}) }
     }
 
     Component.onCompleted: {
@@ -79,12 +83,47 @@ Item {
             String(destinationGrantSelector.currentValue || ""))
     }
 
-    function openRecoveryReview(planId, receipt, canAccept) {
+    function openRecoveryReview(planId) {
         organizationPendingRecoveryPlanId = String(planId || "")
-        organizationPendingRecoveryReceipt = String(receipt || "")
-        organizationPendingRecoveryCanAccept = canAccept === true
-        recoveryDecisionSelector.currentIndex = 0
-        organizationRecoveryReviewDialog.open()
+        limitedReview = ({})
+        limitedReviewMessage = ""
+        recoveryConsentDialog.open()
+    }
+
+    function inspectLimitedRecovery() {
+        const r = organizationBridge.inspectRecoveryWithConsent(organizationPendingRecoveryPlanId, true)
+        if (!r || !r.ok || !r.review_token) {
+            limitedReviewMessage = "无法安全核查；保持阻断。"
+            return
+        }
+        limitedReview = r
+        recoveryAcknowledgement.checked = false
+        recoveryPhrase.text = ""
+        limitedDecision.currentIndex = 0
+        recoveryFactsDialog.open()
+    }
+
+    function recoveryOutcomeText(item) {
+        if (!item) return "无法核实当前状态"
+        const labels = {
+            observed_no_effect: "来源仍在，未发现目标文件",
+            observed_target_only: "仅发现身份匹配的同卷目标",
+            observed_temp_only: "发现临时文件，需人工核对",
+            identity_changed: "文件或目录身份发生变化",
+            access_denied: "无法取得核查许可",
+            unreadable: "无法读取目录状态",
+            ambiguous: "软件无法确认该文件当前状态"
+        }
+        return labels[item.outcome] || "软件无法确认该文件当前状态"
+    }
+
+    function submitLimitedRecovery() {
+        const r = organizationBridge.confirmLimitedRecovery(organizationPendingRecoveryPlanId,
+            String(limitedReview.review_token || ""), String(limitedDecision.currentValue || "maintain_block"),
+            true, recoveryAcknowledgement.checked, recoveryPhrase.text)
+        limitedReviewMessage = r && r.ok ? "人工核对决定已记录。" : "复核条件不满足；保持阻断，请重新核查。"
+        limitedReview = ({})
+        recoveryFactsDialog.close()
     }
 
     function sizeFilterKilobytes(value) {
@@ -957,11 +996,16 @@ Item {
                             }
                             ZDButton {
                                 visible: modelData.planId.length > 0
-                                text: "记录人工复核"
-                                onClicked: root.openRecoveryReview(modelData.planId, modelData.evidenceSha256,
-                                                                   modelData.canAcceptFacts)
+                                text: "申请只读核查"
+                                onClicked: root.openRecoveryReview(modelData.planId)
                             }
                         }
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: root.limitedReviewMessage.length > 0
+                        text: root.limitedReviewMessage
+                        wrapMode: Text.Wrap
                     }
                     Label {
                         Layout.fillWidth: true
@@ -1475,47 +1519,99 @@ Item {
     }
 
     ZDDialog {
-        id: organizationRecoveryReviewDialog
+        id: recoveryConsentDialog
         modal: true
-        title: "记录恢复人工复核"
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        title: "授权一次只读核查"
+        standardButtons: Dialog.NoButton
         contentItem: ColumnLayout {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: "将重新读取授权范围内的只读现场，并把本次观察摘要与决定写入审计。此操作不会重试、续跑、回滚、补偿或清理文件；执行能力仍保持关闭。"
+                text: "允许本次核查原规划关联目录的身份及文件元数据，许可最多持续120秒。不会读取正文、修改文件或恢复执行。"
             }
-            ComboBox {
-                id: recoveryDecisionSelector
+            RowLayout {
+                ZDButton { text: "取消"; onClicked: recoveryConsentDialog.close() }
+                ZDButton {
+                    text: "授权并核查"
+                    onClicked: { recoveryConsentDialog.close(); root.inspectLimitedRecovery() }
+                }
+            }
+        }
+    }
+
+    ZDDialog {
+        id: recoveryFactsDialog
+        modal: true
+        width: Math.min(540, Math.max(280, root.width - 32))
+        title: "人工核对未决整理"
+        standardButtons: Dialog.NoButton
+        contentItem: ColumnLayout {
+            ScrollView {
                 Layout.fillWidth: true
-                model: root.organizationPendingRecoveryCanAccept ? [
-                    { "label": "记录观察并保持阻断", "value": "maintain_block" },
-                    { "label": "按可核实事实记录人工处理结果", "value": "accept_observed_facts" }
-                ] : [
-                    { "label": "记录观察并保持阻断", "value": "maintain_block" }
-                ]
-                textRole: "label"
-                valueRole: "value"
+                Layout.preferredHeight: Math.min(200, Math.max(70, (root.limitedReview.file_names || []).length * 34))
+                contentWidth: availableWidth
+                ColumnLayout {
+                    width: parent.width
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        text: "原规划涉及 " + (root.limitedReview.file_names || []).length + " 个文件。"
+                    }
+                    Repeater {
+                        model: root.limitedReview.file_names || []
+                        delegate: Label {
+                            required property string modelData
+                            required property int index
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            text: modelData + " · " + root.recoveryOutcomeText(
+                                (root.limitedReview.items || [])[index])
+                        }
+                    }
+                }
             }
             Label {
                 Layout.fillWidth: true
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
-                text: "只有现场证据与授权、身份及逐项账本一致时，系统才会接受观察事实；否则继续阻断。"
+                text: "部分文件状态可能无法确认。软件不会自动重试、删除或还原。归档未决记录仅解除后续阻断，不代表旧文件已修复。"
+            }
+            ComboBox {
+                id: limitedDecision
+                Layout.fillWidth: true
+                model: {
+                    let choices = [{label: "保持阻断并记录核查", value: "maintain_block"}]
+                    if (root.limitedReview.can_accept)
+                        choices.push({label: "按已核实事实收敛", value: "accept_observed_facts"})
+                    if (root.limitedReview.can_archive)
+                        choices.push({label: "归档未决记录并解除阻断", value: "acknowledge_unresolved_archive"})
+                    return choices
+                }
+                textRole: "label"
+                valueRole: "value"
+            }
+            CheckBox {
+                id: recoveryAcknowledgement
+                visible: limitedDecision.currentValue === "acknowledge_unresolved_archive"
+                text: "我已自行检查本地文件并知悉软件不会自动修复"
+            }
+            TextField {
+                id: recoveryPhrase
+                Layout.fillWidth: true
+                visible: limitedDecision.currentValue === "acknowledge_unresolved_archive"
+                placeholderText: "请输入：已人工核对归档"
+            }
+            RowLayout {
+                ZDButton { text: "取消"; onClicked: recoveryFactsDialog.close() }
+                ZDButton {
+                    text: "记录决定"
+                    enabled: limitedDecision.currentValue !== "acknowledge_unresolved_archive"
+                        || (recoveryAcknowledgement.checked && recoveryPhrase.text === "已人工核对归档")
+                    onClicked: root.submitLimitedRecovery()
+                }
             }
         }
-        onAccepted: {
-            if (root.organizationPendingRecoveryPlanId.length > 0)
-                root.organizationBridge.recordRecoveryReviewForObservation(root.organizationPendingRecoveryPlanId,
-                    String(recoveryDecisionSelector.currentValue || "maintain_block"),
-                    root.organizationPendingRecoveryReceipt, true)
-            root.organizationPendingRecoveryPlanId = ""
-            root.organizationPendingRecoveryReceipt = ""
-        }
-        onRejected: {
-            root.organizationPendingRecoveryPlanId = ""
-            root.organizationPendingRecoveryReceipt = ""
-        }
+        onClosed: root.limitedReview = ({})
     }
 
     FolderDialog {

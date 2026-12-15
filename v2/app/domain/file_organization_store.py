@@ -8,9 +8,14 @@ from __future__ import annotations
 from contextlib import contextmanager
 from pathlib import Path
 import re
+import os
+import uuid
 import sqlite3
 import threading
 from typing import Iterator
+
+
+PROCESS_INSTANCE = uuid.uuid4().hex
 
 
 class FileOrganizationStoreError(RuntimeError):
@@ -22,7 +27,7 @@ class StoreOutcomeUnknown(FileOrganizationStoreError):
 
 
 class FileOrganizationStore:
-    SCHEMA_VERSION = 1
+    SCHEMA_VERSION = 2
     DATABASE_NAME = "file_organize_v1.sqlite3"
     _SCHEMA_SQL = r"""
 CREATE TABLE organize_meta (
@@ -269,6 +274,82 @@ BEGIN
 END;
 """
 
+
+    _SCHEMA_V1 = _SCHEMA_SQL
+    _SCHEMA_SQL = (_SCHEMA_V1
+        .replace("'partial','failed','cancelled','invalidated','unknown','needs_manual'",
+                 "'partial','failed','cancelled','invalidated','unknown','needs_manual','archived_unresolved'")
+        .replace("schema_version INTEGER NOT NULL CHECK (schema_version = 1)",
+                 "schema_version INTEGER NOT NULL CHECK (schema_version IN (1,2))")) + """
+CREATE TABLE organize_recovery_grants (
+    grant_id TEXT PRIMARY KEY, profile_id TEXT NOT NULL, plan_id TEXT NOT NULL REFERENCES organize_plans(plan_id),
+    permission_id TEXT NOT NULL CHECK(permission_id='filesystem.organize_recovery_inspect'),
+    revision INTEGER NOT NULL CHECK(revision=1), source_directory_id TEXT NOT NULL,
+    destination_directory_id TEXT NOT NULL, source_volume TEXT NOT NULL, source_file_id TEXT NOT NULL,
+    destination_volume TEXT NOT NULL, destination_file_id TEXT NOT NULL,
+    issued_at REAL NOT NULL, expires_at REAL NOT NULL CHECK(expires_at>issued_at AND expires_at<=issued_at+120),
+    process_instance TEXT NOT NULL
+);
+CREATE TABLE organize_recovery_revocations (
+    grant_id TEXT PRIMARY KEY REFERENCES organize_recovery_grants(grant_id), revoked_at REAL NOT NULL
+);
+CREATE TABLE organize_recovery_uses (
+    grant_id TEXT PRIMARY KEY REFERENCES organize_recovery_grants(grant_id), used_at REAL NOT NULL
+);
+CREATE TABLE organize_execution_owners (
+    plan_id TEXT PRIMARY KEY REFERENCES organize_plans(plan_id), process_instance TEXT NOT NULL,
+    process_id INTEGER NOT NULL CHECK(process_id>0)
+);
+CREATE TRIGGER immutable_recovery_grants BEFORE UPDATE ON organize_recovery_grants
+BEGIN SELECT RAISE(ABORT,'immutable_recovery_grant'); END;
+CREATE TRIGGER no_delete_recovery_grants BEFORE DELETE ON organize_recovery_grants
+BEGIN SELECT RAISE(ABORT,'immutable_recovery_grant'); END;
+CREATE TRIGGER no_delete_recovery_revocations BEFORE DELETE ON organize_recovery_revocations
+BEGIN SELECT RAISE(ABORT,'immutable_recovery_revocation'); END;
+CREATE TRIGGER no_update_recovery_revocations BEFORE UPDATE ON organize_recovery_revocations
+BEGIN SELECT RAISE(ABORT,'immutable_recovery_revocation'); END;
+"""
+
+    def _upgrade_v1(self, connection: sqlite3.Connection) -> None:
+        reference = sqlite3.connect(":memory:")
+        try:
+            for statement in self._iter_sql(self._SCHEMA_V1):
+                reference.execute(statement)
+            if self._schema_signature(reference) != self._schema_signature(connection):
+                raise FileOrganizationStoreError("legacy schema differs from approved v1")
+        finally:
+            reference.close()
+        connection.execute("PRAGMA foreign_keys=OFF")
+        connection.execute("PRAGMA legacy_alter_table=ON")
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            triggers = connection.execute("SELECT name FROM sqlite_master WHERE type='trigger'").fetchall()
+            for row in triggers:
+                name = str(row[0])
+                if not re.fullmatch(r"[a-z_]+", name):
+                    raise FileOrganizationStoreError("unexpected trigger name")
+                connection.execute("DROP TRIGGER " + name)
+            statements = list(self._iter_sql(self._SCHEMA_SQL))
+            plan_sql = next(x for x in statements if x.startswith("CREATE TABLE organize_plans ("))
+            connection.execute(plan_sql.replace("CREATE TABLE organize_plans (", "CREATE TABLE organize_plans_v2 (", 1))
+            connection.execute("INSERT INTO organize_plans_v2 SELECT * FROM organize_plans")
+            connection.execute("DROP TABLE organize_plans")
+            connection.execute("ALTER TABLE organize_plans_v2 RENAME TO organize_plans")
+            for statement in statements:
+                if "CREATE TRIGGER " in statement or statement.startswith("CREATE TABLE organize_recovery_") or statement.startswith("CREATE TABLE organize_execution_owners"):
+                    connection.execute(statement)
+            connection.execute("UPDATE organize_meta SET value='2' WHERE key='schema_version'")
+            if connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
+                raise FileOrganizationStoreError("migration foreign key check failed")
+            connection.execute("COMMIT")
+        except BaseException:
+            if connection.in_transaction:
+                connection.execute("ROLLBACK")
+            raise
+        finally:
+            connection.execute("PRAGMA legacy_alter_table=OFF")
+            connection.execute("PRAGMA foreign_keys=ON")
+
     def __init__(self, database_path: str | Path, profile_id: str) -> None:
         if not profile_id or not profile_id.strip():
             raise ValueError("profile_id is required")
@@ -377,7 +458,7 @@ END;
             "WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name"
         ).fetchall()
         return tuple((str(row[0]), str(row[1]), str(row[2]),
-                      re.sub(r"\s+", " ", str(row[3] or "")).strip()) for row in rows)
+                      re.sub(r"\s+", " ", str(row[3] or "")).replace('"organize_plans"', "organize_plans").strip()) for row in rows)
 
     @classmethod
     def _expected_schema_signature(cls) -> tuple[tuple[str, str, str, str], ...]:
@@ -413,7 +494,7 @@ END;
                     for statement in self._iter_sql(self._SCHEMA_SQL):
                         connection.execute(statement)
                     connection.execute(
-                        "INSERT INTO organize_meta(key,value) VALUES ('schema_version','1'),('profile_id',?)",
+                        "INSERT INTO organize_meta(key,value) VALUES ('schema_version','2'),('profile_id',?)",
                         (self.profile_id,),
                     )
                     connection.execute(
@@ -437,6 +518,11 @@ END;
                     raise FileOrganizationStoreError("partial or unknown sidecar schema; fail-closed")
                 meta = {str(row[0]): str(row[1]) for row in connection.execute(
                     "SELECT key,value FROM organize_meta").fetchall()}
+                if meta.get("profile_id") != self.profile_id or set(meta) != {"schema_version", "profile_id"}:
+                    raise FileOrganizationStoreError("sidecar identity mismatch")
+                if meta.get("schema_version") == "1":
+                    self._upgrade_v1(connection)
+                    meta["schema_version"] = "2"
                 if meta.get("schema_version") != str(self.SCHEMA_VERSION):
                     raise FileOrganizationStoreError("unsupported sidecar schema version")
                 if meta.get("profile_id") != self.profile_id:
