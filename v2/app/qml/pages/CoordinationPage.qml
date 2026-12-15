@@ -926,6 +926,7 @@ Item {
                         Layout.fillWidth: true
                         spacing: 8
                         ZDComboBox {
+                            accessibleLabel: "任务类型筛选"
                             objectName: "coordinationTaskHistoryTypeFilter"
                             model: ["全部类型", "应用启动", "工作空间启动", "文件搜索", "文件预览",
                                 "工作流", "自动化规则", "设备监测", "私人资料", "本地任务"]
@@ -934,6 +935,7 @@ Item {
                             onActivated: scenarioInsight.setTaskHistoryTypeFilter(currentText)
                         }
                         ZDComboBox {
+                            accessibleLabel: "任务状态筛选"
                             objectName: "coordinationTaskHistoryStatusFilter"
                             model: ["全部状态", "等待处理", "等待授权", "正在执行", "已完成记录",
                                 "失败记录", "已取消记录", "等待资源", "需核查"]
@@ -1307,6 +1309,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.columnSpan: scenarioEditorGrid.columns
                         ZDComboBox {
+                            accessibleLabel: "情境目标"
                             id: scenarioTarget
                             objectName: "scenarioTargetSelector"
                             Layout.fillWidth: true
@@ -1345,6 +1348,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.columnSpan: scenarioEditorGrid.columns
                             ZDComboBox {
+                                accessibleLabel: "条件类型"
                                 objectName: index === 0 ? "scenarioConditionType" : "scenarioConditionType_" + index
                                 Layout.fillWidth: true
                                 model: root.conditionTypeOptions(index)
@@ -1358,6 +1362,7 @@ Item {
                                 }
                             }
                             ZDComboBox {
+                                accessibleLabel: "条件取值"
                                 objectName: index === 0 ? "scenarioConditionValue" : "scenarioConditionValue_" + index
                                 Layout.fillWidth: true
                                 model: root.conditionValueOptions(index)

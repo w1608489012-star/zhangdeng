@@ -107,6 +107,7 @@ Item {
                         onClicked: root.lab.refresh()
                     }
                     ZDComboBox {
+                        accessibleLabel: "窗口切换场景"
                         id: scenarioBox
                         objectName: "windowScenarioSelector"
                         Layout.fillWidth: true

@@ -545,6 +545,7 @@ Item {
                                 }
                             }
                             ZDComboBox {
+                                accessibleLabel: "工作流类别"
                                 objectName: "workflowCategory"
                                 enabled: root.workflowBridge.enabled
                                 model: root.workflowCategoryOptions
@@ -869,6 +870,7 @@ Item {
                             RowLayout {
                                 Layout.fillWidth: true
                                 ZDComboBox {
+                                    accessibleLabel: "步骤类型"
                                     id: stepTypeChoice
                                     objectName: "workflowDraftStepChoice"
                                     Layout.fillWidth: true
@@ -1157,6 +1159,7 @@ Item {
                                     objectName: "workflowWorkspaceFlowLayout"
                                     Layout.fillWidth: true
                                     ZDComboBox {
+                                        accessibleLabel: "工作流关联空间"
                                         id: workspaceFlowChoice
                                         objectName: "workflowWorkspaceChoice"
                                         Layout.fillWidth: true

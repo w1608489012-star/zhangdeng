@@ -112,6 +112,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     ZDComboBox {
+                        accessibleLabel: "历史记录保留天数"
                         objectName: "deviceHistoryRetentionSelector"
                         model: [30, 90, 180, 365]
                         currentIndex: [30, 90, 180, 365].indexOf(root.cleanupRetentionDays)

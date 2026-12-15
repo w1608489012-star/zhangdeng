@@ -301,6 +301,7 @@ Item {
                 spacing: 8
 
                 ZDComboBox {
+                    accessibleLabel: "选择工作空间"
                     objectName: "workspaceCompactSelector"
                     Layout.fillWidth: true
                     visible: workspaceCore.workspaces.length > 0
@@ -511,6 +512,7 @@ Item {
                         Label { text: "名称"; color: Theme.Palette.textBody; font.pixelSize: 11 }
                         ZDTextField {
                             objectName: "coreWorkspaceNameInput"
+                            accessibleLabel: "工作空间名称"
                             Layout.fillWidth: true
                             enabled: workspaceCore.selectedId.length > 0
                                 && workspaceCore.selectedEnabled
@@ -797,6 +799,7 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             ZDComboBox {
+                                accessibleLabel: "关联收藏"
                                 id: workspaceFavoriteChoice
                                 objectName: "workspaceFavoriteChoice"
                                 Layout.fillWidth: true
@@ -828,6 +831,7 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             ZDComboBox {
+                                accessibleLabel: "剪贴板预设操作"
                                 id: workspacePresetOperation
                                 objectName: "workspaceClipboardPresetOperation"
                                 Layout.fillWidth: true
@@ -855,6 +859,7 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             ZDComboBox {
+                                accessibleLabel: "关联快捷入口"
                                 id: workspaceShortcutChoice
                                 objectName: "workspaceShortcutChoice"
                                 Layout.fillWidth: true

@@ -391,6 +391,7 @@ Item {
                                 onTextEdited: root.ruleSearch = text
                             }
                             ZDComboBox {
+                                accessibleLabel: "规则类型筛选"
                                 objectName: "automationRuleCategory"
                                 model: ["全部", "手动", "一次性", "每日", "每周", "设备事件"]
                                 currentIndex: ["all", "manual", "once", "daily", "weekly", "device_event"].indexOf(root.ruleCategory)
@@ -576,6 +577,7 @@ Item {
                             onTextEdited: root.ruleName = text
                         }
                         ZDComboBox {
+                            accessibleLabel: "规则触发条件"
                             objectName: "automationRuleTriggerDraft"
                             Layout.fillWidth: true
                             model: ["手动条件草稿", "设备状态条件草稿", "时间条件草稿"]
@@ -670,6 +672,7 @@ Item {
                             }
                         }
                         ZDComboBox {
+                            accessibleLabel: "触发方式"
                             objectName: "automationTriggerType"
                             visible: root.automationBridge.scheduleMode
                             Layout.fillWidth: true
@@ -681,6 +684,7 @@ Item {
                                 index === 0 ? "manual" : (index === 1 ? "schedule" : "device_event"))
                         }
                         ZDComboBox {
+                            accessibleLabel: "设备事件类型"
                             objectName: "automationDeviceEvent"
                             visible: root.automationBridge.deviceEventEnabled
                                 && root.automationBridge.draftTriggerType === "device_event"
@@ -701,6 +705,7 @@ Item {
                             wrapMode: Text.Wrap
                         }
                         ZDComboBox {
+                            accessibleLabel: "定时方式"
                             objectName: "automationScheduleKind"
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftTriggerType === "schedule"
@@ -765,6 +770,7 @@ Item {
                             wrapMode: Text.Wrap
                         }
                         ZDComboBox {
+                            accessibleLabel: "自动化动作类型"
                             objectName: "automationLabActionType"
                             visible: root.automationBridge.manualRunEnabled || root.automationBridge.scheduleMode
                             Layout.fillWidth: true
@@ -793,6 +799,7 @@ Item {
                             }
                         }
                         ZDComboBox {
+                            accessibleLabel: "确认计划工作空间"
                             objectName: "automationWorkspaceConfirmationTarget"
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftActionType === "workspace_confirmation"
@@ -820,6 +827,7 @@ Item {
                             text: "此动作只生成待确认工作空间计划。自动化不会授权或启动工作空间；实际启动仍须回到工作空间页面复核当前版本、权限并单独确认。"
                         }
                         ZDComboBox {
+                            accessibleLabel: "关联工作流"
                             objectName: "automationWorkflowBinding"
                             visible: root.automationBridge.workflowLinkEnabled
                                 && root.automationBridge.draftActionType === "start_workflow"

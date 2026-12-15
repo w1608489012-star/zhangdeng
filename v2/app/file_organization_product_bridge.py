@@ -16,13 +16,28 @@ from domain.file_organization_bridge import FileOrganizationBridge
 from domain.file_organization_permissions import FileOrganizationPermissions
 from domain.file_organization_plan import FileOrganizationPlanner
 from domain.file_organization_store import FileOrganizationStore
-from domain.file_organization_executor import FileOrganizationExecutor
+from domain.file_organization_executor import FileOrganizationExecutor, FileOrganizationExecutionError
 from domain.file_organization_windows import WindowsFileSystem
 
 
 _ROLE_LABELS = {
     FileOrganizationPermissions.SOURCE: "整理来源",
     FileOrganizationPermissions.DESTINATION: "整理目标",
+}
+
+_RECOVERY_BLOCK_REASONS = {
+    "规划缺少项目记录，无法核验；请保留记录，继续阻止执行并联系支持。":
+        ("empty_plan", "记录缺少可核对的文件项，执行仍被阻止。请保留现场，人工检查目录并联系支持。"),
+    "历史执行进程身份记录缺失":
+        ("owner_missing", "缺少原执行进程身份记录，执行仍被阻止。请确认旧实例已关闭，人工检查并保留目录现场。"),
+    "计划仍在处理": ("plan_active", "本次整理仍在处理或安全锁存已触发。请等待处理结束后重新检查。"),
+    "无法确认原执行进程已退出":
+        ("owner_unconfirmed", "无法确认原执行进程已退出，执行仍被阻止。请确认旧实例已关闭并保留现场。"),
+    "需要明确授予一次只读恢复审查许可":
+        ("consent_required", "需要单独确认一次只读核查；执行仍被阻止。"),
+    "恢复审查许可已失效": ("consent_expired", "核查许可已失效，请重新申请只读核查。"),
+    "恢复审查目录身份不一致": ("identity_changed", "目录身份与历史记录不一致，请保留现场并人工检查。"),
+    "原执行进程状态已变化": ("owner_unconfirmed", "原执行进程状态已变化，执行仍被阻止。请保留现场并重新核查。"),
 }
 
 _RECOVERY_PLAN_STATE_LABELS = {
@@ -417,7 +432,8 @@ class FileOrganizationProductBridge(QObject):
                 user_confirmed=True,
             )
             self._status_code = "directory_granted"
-            self._status = _ROLE_LABELS[str(pending["role"])] + "授权已记录；实际文件执行仍保持关闭。"
+            self._status = _ROLE_LABELS[str(pending["role"])] + "授权已记录；" + (
+                "执行能力已启用，仍需逐份确认规划。" if self.executionEnabled else "实际文件执行仍保持关闭。")
             self.changed.emit()
             return {"ok": True, "grantId": grant.grant_id,
                     "permission": grant.permission_id, "status": self._status}
@@ -439,7 +455,8 @@ class FileOrganizationProductBridge(QObject):
         try:
             changed = self._permissions.revoke_grant(grantId, user_confirmed=userConfirmed)
             self._status_code = "grant_revoked" if changed else "grant_unchanged"
-            self._status = "目录授权已撤销；已有规划可能失效，执行能力仍保持关闭。" if changed else "目录授权没有变化。"
+            self._status = ("目录授权已撤销；相关规划可能失效。" + (
+                "执行能力仍已启用。" if self.executionEnabled else "执行能力保持关闭。")) if changed else "目录授权没有变化。"
             self.changed.emit()
             return {"ok": True, "changed": changed, "status": self._status}
         except Exception as exc:
@@ -521,8 +538,12 @@ class FileOrganizationProductBridge(QObject):
             return self._error("service_unavailable", "恢复审查服务未连接。")
         try:
             return dict(self._executor.recovery_review.inspect(planId, user_confirmed=confirmed), ok=True)
+        except FileOrganizationExecutionError as exc:
+            code, message = _RECOVERY_BLOCK_REASONS.get(
+                str(exc), ("recovery_review_rejected", "无法安全核查；保持阻断。"))
+            return self._error(code, message)
         except (OSError, RuntimeError, ValueError, sqlite3.Error):
-            return self._error("recovery_review_rejected", "无法安全核对；保持阻断。")
+            return self._error("recovery_review_rejected", "无法安全核查；保持阻断。")
 
     @Slot(str, str, str, bool, bool, str, result="QVariantMap")
     def confirmLimitedRecovery(self, planId, token, decision, confirmed, acknowledged, phrase):
@@ -579,12 +600,12 @@ class FileOrganizationProductBridge(QObject):
 
     @Slot(result="QVariantList")
     def inspectRecovery(self) -> list[dict[str, Any]]:
-        return self._core.inspectRecovery()
+        return []
 
     @Slot(str, str, str, bool, result="QVariantMap")
     def confirmRecoveryReview(self, planId: str, decision: str, evidenceSha256: str,
                               userConfirmed: bool) -> dict[str, Any]:
-        return self._core.confirmRecoveryReview(planId, decision, evidenceSha256, userConfirmed)
+        return self._error("recovery_review_rejected", "请使用单独授权的只读核查与受限恢复确认。")
 
     @Slot(str, str, result="QVariantMap")
     def preparePlan(self, sourceGrantId: str, destinationGrantId: str) -> dict[str, Any]:
@@ -610,6 +631,17 @@ class FileOrganizationProductBridge(QObject):
                 self._core._tickets.pop(planId, None)
                 return self._error("final_confirmation_rejected", self._safe_error(exc))
         return result
+
+    @Slot(str, result=bool)
+    def cancelFinalConfirmation(self, planId: str) -> bool:
+        ticket = self._core._tickets.pop(planId, None)
+        if ticket is None:
+            return False
+        if self._activation_key is not None:
+            self._executor._discard_product_ticket(self._activation_key, ticket)
+        self._status = "已取消本次执行确认；文件未因此改变。"
+        self.changed.emit()
+        return True
 
     @Slot(str, bool, result="QVariantMap")
     def executePlan(self, planId: str, userConfirmed: bool) -> dict[str, Any]:

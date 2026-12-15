@@ -90,6 +90,7 @@ Item {
                     font.pixelSize: 10
                 }
                 ZDComboBox {
+                    accessibleLabel: "观察类别"
                     id: categoryBox
                     objectName: "deviceObservationCategory"
                     Layout.fillWidth: true
@@ -341,6 +342,7 @@ Item {
                     title: "继续记录"
                     subtitle: "记录人工观察、处理动作、结果或待确认问题；不会代你执行处理动作。未保存草稿按记录分别暂存于本次运行，关闭应用后清空。"
                     ZDComboBox {
+                        accessibleLabel: "自检备注类别"
                         id: noteKindBox
                         objectName: "deviceHealthNoteKind"
                         Layout.fillWidth: true

@@ -118,6 +118,7 @@ Item {
                         onClicked: shell.pauseDeviceMonitoring()
                     }
                     ZDComboBox {
+                        accessibleLabel: "设备采样间隔"
                         objectName: "deviceSampleIntervalSelector"
                         model: [
                             { display: "每 5 秒", seconds: 5 },

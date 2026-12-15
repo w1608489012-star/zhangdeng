@@ -6,11 +6,13 @@ import "../theme" as Theme
 ComboBox {
     id: control
     property string emptyStateText: ""
+    property string accessibleLabel: ""
     implicitHeight: Theme.Palette.controlHeight
     leftPadding: 13
     rightPadding: 36
     font.family: Theme.Palette.fontFamily
     font.pixelSize: Theme.Palette.fontBody
+    Accessible.name: control.accessibleLabel
     Accessible.description: "使用方向键选择，Enter 确认，Esc 关闭列表"
 
     contentItem: Text {

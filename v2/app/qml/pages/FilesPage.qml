@@ -55,6 +55,8 @@ Item {
         function cancelExecutionActivation() {}
         function disableExecution() { return false }
         function executeCurrentPlan(confirmed) { return ({"ok": false}) }
+        function executePlan(planId, confirmed) { return ({"ok": false}) }
+        function cancelFinalConfirmation(planId) { return false }
         function confirmDirectoryGrant() { return ({"ok": false}) }
         function cancelDirectoryGrantConfirmation() { return false }
         function revokeDirectoryGrant() { return ({"ok": false}) }
@@ -102,7 +104,7 @@ Item {
     function inspectLimitedRecovery() {
         const r = organizationBridge.inspectRecoveryWithConsent(organizationPendingRecoveryPlanId, true)
         if (!r || !r.ok || !r.review_token) {
-            limitedReviewMessage = "无法安全核查；保持阻断。"
+            limitedReviewMessage = r && r.status ? String(r.status) : "无法安全核查；保持阻断。"
             return
         }
         limitedReview = r
@@ -301,6 +303,7 @@ Item {
                         onClicked: directoryPicker.open()
                     }
                     ZDComboBox {
+                        accessibleLabel: "搜索目录"
                         id: directorySelector
                         objectName: "fileSearchDirectorySelector"
                         emptyStateText: fileSearch.enabled
@@ -1092,6 +1095,7 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             ZDComboBox {
+                                accessibleLabel: "重命名规则"
                                 id: renameRuleSelector
                                 objectName: "fileRenameRuleSelector"
                                 model: ["前缀", "后缀", "替换"]
@@ -1545,6 +1549,7 @@ Item {
 
     ZDDialog {
         id: organizationExecuteDialog
+        property string planId: ""
         modal: true
         title: "确认执行这份规划"
         standardButtons: Dialog.Ok | Dialog.Cancel
@@ -1552,7 +1557,14 @@ Item {
             wrapMode: Text.Wrap
             text: "同卷文件将移至目标，跨卷文件将复制并保留来源。已有目标不会覆盖。取消不会撤销已发生的操作。"
         }
-        onAccepted: root.organizationBridge.executeCurrentPlan(true)
+        onAccepted: {
+            root.organizationBridge.executePlan(planId, true)
+            planId = ""
+        }
+        onRejected: {
+            root.organizationBridge.cancelFinalConfirmation(planId)
+            planId = ""
+        }
     }
 
     ZDDialog {
@@ -1575,7 +1587,10 @@ Item {
         }
         onAccepted: {
             var result = root.organizationBridge.checkFinalConfirmationGate()
-            if (result.ok) organizationExecuteDialog.open()
+            if (result.ok) {
+                organizationExecuteDialog.planId = root.organizationBridge.lastPlanId
+                organizationExecuteDialog.open()
+            }
         }
     }
 

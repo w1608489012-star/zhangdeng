@@ -341,12 +341,14 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             ZDComboBox {
+                                accessibleLabel: "技能类别筛选"
                                 objectName: "personalSkillCategory"
                                 Layout.fillWidth: true
                                 model: ["全部类型", "工作空间型", "工作流模板"]
                                 onCurrentTextChanged: root.skillCategory = currentText
                             }
                             ZDComboBox {
+                                accessibleLabel: "技能排序"
                                 objectName: "personalSkillSort"
                                 Layout.fillWidth: true
                                 model: ["名称", "最近更新"]
@@ -475,6 +477,7 @@ Item {
                                     enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
                                 }
                                 ZDComboBox {
+                                    accessibleLabel: "工作流工作空间"
                                     id: workflowWorkspace
                                     objectName: "workflowWorkspaceChoice"
                                     visible: root.selectedCard() && root.selectedCard().typeKey === "workflow" && root.selectedCard().requiresWorkspace
@@ -537,6 +540,7 @@ Item {
         contentItem: ColumnLayout {
             spacing: 9
             ZDComboBox {
+                accessibleLabel: "技能模板类型"
                 id: templateCombo
                 objectName: "skillTemplateKind"
                 Layout.fillWidth: true
@@ -569,6 +573,7 @@ Item {
                 visible: root.editorTypeKey === "custom_workflow"
                 Layout.fillWidth: true
                 ZDComboBox {
+                    accessibleLabel: "添加工作流步骤"
                     id: workflowTemplateStepChoice
                     objectName: "skillWorkflowStepChoice"
                     Layout.fillWidth: true
@@ -609,6 +614,7 @@ Item {
                         ZDButton { text: "移除"; enabled: root.editWorkflowSteps.length > 2; onClicked: root.removeWorkflowStep(index) }
                     }
                     ZDComboBox {
+                        accessibleLabel: "步骤类型"
                         objectName: "skillWorkflowStepType_" + index
                         Layout.fillWidth: true
                         textRole: "label"
@@ -675,12 +681,17 @@ Item {
                 color: Theme.Palette.textMuted; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
             RowLayout {
                 Layout.fillWidth: true
-                ZDComboBox { id: targetCombo; objectName: "skillTargetChoice"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; Layout.fillWidth: true; model: personalSkills.targetChoices; textRole: "displayLabel"; valueRole: "token" }
+                ZDComboBox {
+                    accessibleLabel: "技能目标"
+                    id: targetCombo; objectName: "skillTargetChoice"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; Layout.fillWidth: true; model: personalSkills.targetChoices; textRole: "displayLabel"; valueRole: "token" }
                 ZDButton { objectName: "addSkillTarget"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; text: "添加"; enabled: targetCombo.currentIndex >= 0 && root.targetAvailable(String(targetCombo.currentValue || "")) && root.editTargetTokens.indexOf(String(targetCombo.currentValue || "")) < 0; onClicked: root.editTargetTokens = root.editTargetTokens.concat([String(targetCombo.currentValue)]) }
-                ZDComboBox { id: editorWorkspaceChoice; objectName: "skillWorkspaceChoice"; visible: root.editorTypeKey === "workspace_approval" || (root.editorTypeKey === "custom_workflow" && root.workflowStepsRequireWorkspace(root.editWorkflowSteps)); Layout.fillWidth: true; model: personalSkills.workspaceChoices; textRole: "label"; valueRole: "token" }
+                ZDComboBox {
+                    accessibleLabel: "技能工作空间"
+                    id: editorWorkspaceChoice; objectName: "skillWorkspaceChoice"; visible: root.editorTypeKey === "workspace_approval" || (root.editorTypeKey === "custom_workflow" && root.workflowStepsRequireWorkspace(root.editWorkflowSteps)); Layout.fillWidth: true; model: personalSkills.workspaceChoices; textRole: "label"; valueRole: "token" }
                 ZDButton { objectName: "addSkillWorkspace"; visible: root.editorTypeKey === "workspace_approval" || (root.editorTypeKey === "custom_workflow" && root.workflowStepsRequireWorkspace(root.editWorkflowSteps)); text: "绑定"; enabled: editorWorkspaceChoice.currentIndex >= 0 && root.workspaceAvailable(String(editorWorkspaceChoice.currentValue || "")) && root.editWorkspaceTokens.indexOf(String(editorWorkspaceChoice.currentValue || "")) < 0; onClicked: root.editWorkspaceTokens = root.editWorkspaceTokens.concat([String(editorWorkspaceChoice.currentValue)]) }
             }
             ZDComboBox {
+                accessibleLabel: "绑定工作空间"
                 id: boundWorkspaceChoice
                 objectName: "personalSkillWorkspaceBindingChoice"
                 visible: personalSkills.persistentWorkspaceBinding && root.editorTypeKey === "workspace"

@@ -292,6 +292,7 @@ Item {
                 wrapMode: Text.Wrap
             }
             ZDComboBox {
+                accessibleLabel: "选择收藏入口"
                 objectName: "favoriteRouteChoice"
                 Layout.fillWidth: true
                 model: root.favoritesBridge ? root.candidateRows : root.choices

@@ -7,6 +7,7 @@ CheckBox {
     spacing: 9
     font.family: Theme.Palette.fontFamily
     font.pixelSize: Theme.Palette.fontBody
+    Accessible.name: control.text
     Accessible.description: "空格键切换"
     contentItem: Text {
         text: control.text

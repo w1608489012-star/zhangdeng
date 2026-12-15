@@ -821,6 +821,7 @@ Item {
                     Layout.fillWidth: true
                     spacing: 8
                     ZDComboBox {
+                        accessibleLabel: "应用启动演示场景"
                         id: simulationScenario
                         objectName: "appExecutionScenario"
                         width: Math.min(360, Math.max(240, root.width - 64))

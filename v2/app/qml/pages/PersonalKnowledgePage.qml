@@ -460,6 +460,7 @@ Item {
                     color: Theme.Palette.textLabel
                 }
                 ZDComboBox {
+                    accessibleLabel: "资料索引目录"
                     id: indexDirectoryChoice
                     objectName: "knowledgeIndexDirectoryChoice"
                     Layout.fillWidth: true

@@ -9,6 +9,7 @@ TabButton {
     rightPadding: 13
     font.family: Theme.Palette.fontFamily
     font.pixelSize: Theme.Palette.fontBody
+    Accessible.name: control.text
     contentItem: Text {
         text: control.text
         color: control.checked ? Theme.Palette.ink : Theme.Palette.mutedInk
