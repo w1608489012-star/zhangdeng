@@ -23,16 +23,16 @@ Item {
         clip: true
         contentWidth: availableWidth
         GridLayout {
-            x: Theme.Palette.pageMargin
-            width: Math.max(0, parent.width - Theme.Palette.pageMargin * 2)
+            x: Theme.Metrics.pageInset(root.width)
+            width: Math.max(0, parent.width - Theme.Metrics.pageInset(root.width) * 2)
             columns: root.width >= 960 ? 2 : 1
             rowSpacing: Theme.Palette.contentSpacing
             columnSpacing: Theme.Palette.contentSpacing
             RowLayout {
                 Layout.fillWidth: true
                 Layout.columnSpan: root.width >= 960 ? 2 : 1
-                Layout.topMargin: Theme.Palette.pageMargin
-                Label { Layout.fillWidth: true; text: "快捷控制"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
+                Layout.topMargin: Theme.Metrics.pageInset(root.width)
+                Item { Layout.fillWidth: true }
                 ZDButton { objectName: "quickControlBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {

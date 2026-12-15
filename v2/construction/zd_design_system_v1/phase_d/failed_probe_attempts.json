@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-15",
+  "productDefect": false,
+  "attempt1": "Page QML Item was wrapped as QObject; isVisible() not exposed",
+  "validBaseline": false,
+  "disposition": "Preserved as failed probe evidence; capture script changed to query the QML visible property and use run-specific output folders.",
+  "category": "probe adaptation failure",
+  "movedScreenshots": 11,
+  "attempt2": "generic page QObject isVisible() not exposed after 11 actual page captures"
+}

@@ -700,26 +700,26 @@ Item {
             spacing: Theme.Palette.contentSpacing
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
-                Layout.topMargin: Theme.Palette.pageMargin
-                Label { Layout.fillWidth: true; text: "协调与洞察"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                Layout.topMargin: Theme.Metrics.pageInset(root.width)
+                Item { Layout.fillWidth: true }
                 ZDButton { objectName: "coordinationRefresh"; text: "刷新本地状态"; enabled: root.scenarioServiceEnabled(); onClicked: { if (root.scenarioServiceEnabled()) { scenarioInsight.refresh(); actionStatus = root.insightStatus() } } }
                 ZDButton { objectName: "coordinationBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 objectName: "coordinationServiceNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 warning: !root.scenarioServiceEnabled() || !root.insightSnapshot().readable
                 text: ProductText.statusMessage(root.insightStatus()) + " 建议只提供入口，不是授权或执行。"
             }
             Label {
                 objectName: "coordinationEvidenceStatus"
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 wrapMode: Text.Wrap
                 color: root.insightSnapshot().readable
                     ? Theme.Palette.textMuted : Theme.Palette.warningStatus
@@ -731,16 +731,16 @@ Item {
                 objectName: "coordinationActionStatus"
                 visible: root.actionStatus.length > 0 || root.insightLastError().length > 0
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 wrapMode: Text.Wrap
                 color: Theme.Palette.warningStatus
                 text: ProductText.statusMessage(root.actionStatus.length > 0 ? root.actionStatus : root.insightLastError())
             }
             SectionCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 flat: true
                 Flow {
                     Layout.fillWidth: true

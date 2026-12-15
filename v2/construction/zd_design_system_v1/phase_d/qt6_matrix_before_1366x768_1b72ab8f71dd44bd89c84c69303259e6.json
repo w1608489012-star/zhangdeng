@@ -1,0 +1,1158 @@
+{
+  "stage": "before",
+  "runId": "1b72ab8f71dd44bd89c84c69303259e6",
+  "pythonExecutable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "pythonVersion": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "platform": "windows",
+  "quickBackend": "software",
+  "isolatedProfileRoot": "D:\\codex\\zd-v1-phase-d-1b72ab8f71dd44bd89c84c69303259e6-7d8hzieh",
+  "actualSessionMode": "product",
+  "logicalViewport": [
+    1366,
+    768
+  ],
+  "fontFamilies": 230,
+  "chineseFontFamilies": [
+    "DengXian",
+    "Microsoft YaHei",
+    "Microsoft YaHei UI",
+    "NSimSun",
+    "SimHei",
+    "SimSun",
+    "SimSun-ExtB",
+    "SimSun-ExtG"
+  ],
+  "scenes": [
+    {
+      "id": "home",
+      "route": "home",
+      "state": "default",
+      "pageObjectName": "homePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "home-light-standard-1366x768.png",
+      "sha256": "62f3fba4d58a916b8e133912b3ecc37e452267875a7a925a5a8d6b656de5b979",
+      "sizeBytes": 224279,
+      "interaction": {}
+    },
+    {
+      "id": "workspace",
+      "route": "workspace",
+      "state": "default",
+      "pageObjectName": "workspaceCorePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "workspace-light-standard-1366x768.png",
+      "sha256": "db565d7d5be1d31861c25d9fac04c0186bd50a38e504bfe9077858d88881889b",
+      "sizeBytes": 111378,
+      "interaction": {}
+    },
+    {
+      "id": "clipboard",
+      "route": "clipboard",
+      "state": "default",
+      "pageObjectName": "clipboardTextPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "clipboard-light-standard-1366x768.png",
+      "sha256": "8e19cad8a1e9e36a1c91e352652aab0607610e651421fbb49ddd85434f94272b",
+      "sizeBytes": 134282,
+      "interaction": {}
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "state": "default",
+      "pageObjectName": "filesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "files-light-standard-1366x768.png",
+      "sha256": "e89c06daed3490f0b86771023aaef9366649ab7e3f44d670f13405f7dc8a80f1",
+      "sizeBytes": 128081,
+      "interaction": {}
+    },
+    {
+      "id": "apps",
+      "route": "apps",
+      "state": "default",
+      "pageObjectName": "appsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "apps-light-standard-1366x768.png",
+      "sha256": "7859c48d5c4b8c0642ec76389ef22d220bec492765c4aa71443319af3045ee77",
+      "sizeBytes": 129472,
+      "interaction": {}
+    },
+    {
+      "id": "personal-notes",
+      "route": "personal-knowledge",
+      "state": "default",
+      "pageObjectName": "personalKnowledgePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "personal-notes-light-standard-1366x768.png",
+      "sha256": "2b9a9d21bc199606f9046b5eca7beb340fd34d4c2415d2477bbb944513ae1956",
+      "sizeBytes": 110408,
+      "interaction": {}
+    },
+    {
+      "id": "local-index",
+      "route": "personal-knowledge",
+      "state": "local-index",
+      "pageObjectName": "personalKnowledgePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "local-index-light-standard-1366x768.png",
+      "sha256": "fa19efc25b0136cfcbb5863b70147235a079a35949abc2d4cb1634e76d35c1c6",
+      "sizeBytes": 114196,
+      "interaction": {
+        "tabClick": {
+          "objectName": "textIndexTab",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            552.5,
+            36.0
+          ],
+          "sceneCenter": [
+            1067.75,
+            94.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "personal-skills",
+      "route": "personal-skills",
+      "state": "default",
+      "pageObjectName": "personalSkillsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "personal-skills-light-standard-1366x768.png",
+      "sha256": "226de75ed5af4b392336b185efd9b256f2b51161a66803f48d022075c6e03603",
+      "sizeBytes": 116165,
+      "interaction": {}
+    },
+    {
+      "id": "favorites",
+      "route": "favorites",
+      "state": "default",
+      "pageObjectName": "favoritesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "favorites-light-standard-1366x768.png",
+      "sha256": "829779d2013420153523f7087d981944ea82d75bf139b94522723d1d150455fe",
+      "sizeBytes": 63994,
+      "interaction": {}
+    },
+    {
+      "id": "all-features",
+      "route": "all",
+      "state": "default",
+      "pageObjectName": "allFeaturesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "all-features-light-standard-1366x768.png",
+      "sha256": "b6ed3963672268623bd90a0dc06c7ac07f65c818aab5141f9538777cf9f49c6d",
+      "sizeBytes": 151339,
+      "interaction": {}
+    },
+    {
+      "id": "command-palette",
+      "route": "home",
+      "state": "default",
+      "pageObjectName": "commandPalette",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "command-palette-light-standard-1366x768.png",
+      "sha256": "f5b13a89bbf5e54594238d676c0bc3ce49eda7150c9e8d46c812ee977dd49f20",
+      "sizeBytes": 155060,
+      "interaction": {
+        "commandOpen": {
+          "objectName": "topSearchButton",
+          "purpose": "open navigation palette",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            420.0,
+            36.0
+          ],
+          "sceneCenter": [
+            1000.0,
+            27.0
+          ]
+        }
+      },
+      "commandPaletteVisible": true
+    },
+    {
+      "id": "quick-control",
+      "route": "quick-control",
+      "state": "default",
+      "pageObjectName": "quickControlPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "quick-control-light-standard-1366x768.png",
+      "sha256": "935ee280a0df9eb3b2a4a2c93496932e8d92df2c0801689aef6ccccfb7405e7b",
+      "sizeBytes": 91056,
+      "interaction": {}
+    },
+    {
+      "id": "running-windows",
+      "route": "running-windows",
+      "state": "default",
+      "pageObjectName": "runningWindowsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "running-windows-light-standard-1366x768.png",
+      "sha256": "6d4e32522ce622f18997fc0ad08c161c622210210f42e535946d7afd7279532e",
+      "sizeBytes": 108451,
+      "interaction": {}
+    },
+    {
+      "id": "skills-catalog",
+      "route": "skills-catalog",
+      "state": "default",
+      "pageObjectName": "genericSkillsCatalogPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "skills-catalog-light-standard-1366x768.png",
+      "sha256": "6e2e9b6b46066b7de3a3e7dcf6ffe7e7c501989512ef1b8960b82784f5b43d89",
+      "sizeBytes": 159808,
+      "interaction": {}
+    },
+    {
+      "id": "automation",
+      "route": "automation",
+      "state": "default",
+      "pageObjectName": "automationCenterPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "automation-light-standard-1366x768.png",
+      "sha256": "ee766be1771f06e2c6380454282586b5a2d71088d4ec4ff9a78a4e734b355a36",
+      "sizeBytes": 115550,
+      "interaction": {}
+    },
+    {
+      "id": "workflow-list",
+      "route": "workflow-center",
+      "state": "default",
+      "pageObjectName": "workflowCenterPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "workflow-list-light-standard-1366x768.png",
+      "sha256": "342e86242c8f1c4358f3fad4109bd615e7169e3f0265cbc59daaa5282cd882e3",
+      "sizeBytes": 109119,
+      "interaction": {}
+    },
+    {
+      "id": "workflow-editor",
+      "route": "workflow-center",
+      "state": "editor",
+      "pageObjectName": "workflowCenterPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "workflow-editor-light-standard-1366x768.png",
+      "sha256": "d28ae21a2ee87e6286539828949e1fb56e93861117dfbc2721fbce5519d1e24a",
+      "sizeBytes": 127466,
+      "interaction": {
+        "tabClick": {
+          "objectName": "workflowTab_editor",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            91.65625,
+            32.0
+          ],
+          "sceneCenter": [
+            381.25,
+            136.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "coordination",
+      "route": "coordination",
+      "state": "default",
+      "pageObjectName": "coordinationInsightsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "coordination-light-standard-1366x768.png",
+      "sha256": "5baa0397b4187342cb577c84bd1ae1dbce86790fd4d961dca5cd7c60f3056ff6",
+      "sizeBytes": 80982,
+      "interaction": {}
+    },
+    {
+      "id": "read-only-insights",
+      "route": "coordination",
+      "state": "insights",
+      "pageObjectName": "coordinationInsightsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "read-only-insights-light-standard-1366x768.png",
+      "sha256": "916ea859c0b01fc188e6820058cade9f369347f6528add48ccac0def0f35014d",
+      "sizeBytes": 91668,
+      "interaction": {
+        "tabClick": {
+          "objectName": "coordinationTab_insights",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            90.0,
+            36.0
+          ],
+          "sceneCenter": [
+            589.0,
+            232.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "proactive-coordination",
+      "route": "coordination",
+      "state": "proactive",
+      "pageObjectName": "coordinationInsightsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "proactive-coordination-light-standard-1366x768.png",
+      "sha256": "7844863a872e68bda2c9a170bd23fa93ad289ac9d0933cd06c5df1c88760187f",
+      "sizeBytes": 82250,
+      "interaction": {
+        "tabClick": {
+          "objectName": "coordinationTab_proactive",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            89.0,
+            36.0
+          ],
+          "sceneCenter": [
+            685.5,
+            232.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "scenario-rules",
+      "route": "coordination",
+      "state": "scenarios",
+      "pageObjectName": "coordinationInsightsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "scenario-rules-light-standard-1366x768.png",
+      "sha256": "430f598f07c62170911870bdc35ff3709a7f429b33f8210dbd02a99dae1ac3c9",
+      "sizeBytes": 81186,
+      "interaction": {
+        "tabClick": {
+          "objectName": "coordinationTab_scenarios",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            76.0,
+            36.0
+          ],
+          "sceneCenter": [
+            775.0,
+            232.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "device-profile",
+      "route": "device",
+      "state": "default",
+      "pageObjectName": "devicePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "device-profile-light-standard-1366x768.png",
+      "sha256": "9c12c05d93e997bbaf95f67a2068e354af2fe61ab5e1ec612892b854e95ce174",
+      "sizeBytes": 118927,
+      "interaction": {}
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "state": "trends",
+      "pageObjectName": "devicePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "device-trends-light-standard-1366x768.png",
+      "sha256": "0784537238bbbcfc0ed4f68f08391d653a1b5f38effea458a0abefc054f14a94",
+      "sizeBytes": 115232,
+      "interaction": {
+        "tabClick": {
+          "objectName": "deviceTrendsTab",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            276.75,
+            48.0
+          ],
+          "sceneCenter": [
+            652.125,
+            84.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "device-health",
+      "route": "device",
+      "state": "health",
+      "pageObjectName": "devicePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "device-health-light-standard-1366x768.png",
+      "sha256": "85abdd6f735500273be8175de80990eceb5a7300d705e9047362621c3eba90fa",
+      "sizeBytes": 102118,
+      "interaction": {
+        "tabClick": {
+          "objectName": "deviceHealthTab",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            276.75,
+            48.0
+          ],
+          "sceneCenter": [
+            929.875,
+            84.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "device-self-check",
+      "route": "device",
+      "state": "self-check",
+      "pageObjectName": "devicePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "device-self-check-light-standard-1366x768.png",
+      "sha256": "b49949ce967fe03fba04b91436d04c169a2cdf66dd8c6b5b3fef3bc8f3e46304",
+      "sizeBytes": 104639,
+      "interaction": {
+        "tabClick": {
+          "objectName": "deviceSelfCheckTab",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            276.75,
+            48.0
+          ],
+          "sceneCenter": [
+            1207.625,
+            84.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "settings",
+      "route": "settings",
+      "state": "default",
+      "pageObjectName": "settingsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "settings-light-standard-1366x768.png",
+      "sha256": "5258bcd1cce0d378dfe44e8e8fc8541a05d8d50cbe911734afd32c7ca86dc36f",
+      "sizeBytes": 131385,
+      "interaction": {}
+    },
+    {
+      "id": "home",
+      "route": "home",
+      "state": "default",
+      "pageObjectName": "homePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "home-light-compact-1366x768.png",
+      "sha256": "0c564cba920193b804779f9603954e71f5512880aa07ea2a346d4224b5cf96c4",
+      "sizeBytes": 232119,
+      "interaction": {}
+    },
+    {
+      "id": "workspace",
+      "route": "workspace",
+      "state": "default",
+      "pageObjectName": "workspaceCorePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "workspace-light-compact-1366x768.png",
+      "sha256": "6dc0322861c2ee139cb9f101b8457fc75aac0f47fa244206068efcc2f3e6949a",
+      "sizeBytes": 127993,
+      "interaction": {}
+    },
+    {
+      "id": "clipboard",
+      "route": "clipboard",
+      "state": "default",
+      "pageObjectName": "clipboardTextPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "clipboard-light-compact-1366x768.png",
+      "sha256": "d12b0919e8c2f3f85ac6ea447bbc49ad650d16d7b1142b420248dc50517527f2",
+      "sizeBytes": 133722,
+      "interaction": {}
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "state": "default",
+      "pageObjectName": "filesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "files-light-compact-1366x768.png",
+      "sha256": "a9542352b33947de421e1377fd30f6a224d34938a80ee894415e8d8fc0be1366",
+      "sizeBytes": 131782,
+      "interaction": {}
+    },
+    {
+      "id": "apps",
+      "route": "apps",
+      "state": "default",
+      "pageObjectName": "appsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "apps-light-compact-1366x768.png",
+      "sha256": "bcd775a831c5c38def0ad997514e3f8acc665e21515112811d31dcfe60478136",
+      "sizeBytes": 129590,
+      "interaction": {}
+    },
+    {
+      "id": "personal-notes",
+      "route": "personal-knowledge",
+      "state": "default",
+      "pageObjectName": "personalKnowledgePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "personal-notes-light-compact-1366x768.png",
+      "sha256": "07f8bd4b2b34b3505a4385519edd92030c3fb1fa46713440f344289ebf661f73",
+      "sizeBytes": 114328,
+      "interaction": {}
+    },
+    {
+      "id": "local-index",
+      "route": "personal-knowledge",
+      "state": "local-index",
+      "pageObjectName": "personalKnowledgePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "local-index-light-compact-1366x768.png",
+      "sha256": "d277f7962a389673aadb382e16acd038ce9138b8100fce0bbb39d69383a6882d",
+      "sizeBytes": 114630,
+      "interaction": {
+        "tabClick": {
+          "objectName": "textIndexTab",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            558.5,
+            32.0
+          ],
+          "sceneCenter": [
+            1064.75,
+            86.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "personal-skills",
+      "route": "personal-skills",
+      "state": "default",
+      "pageObjectName": "personalSkillsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "personal-skills-light-compact-1366x768.png",
+      "sha256": "55d01ddc4e96874d686ed20911eaee02b2ccff18b7b7b6bab78e8ba20e1fec44",
+      "sizeBytes": 116209,
+      "interaction": {}
+    },
+    {
+      "id": "favorites",
+      "route": "favorites",
+      "state": "default",
+      "pageObjectName": "favoritesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "favorites-light-compact-1366x768.png",
+      "sha256": "2fad22cf041e56d23f9572fde5ac8c7989eb3af1e5f55d31b1de4dfc7095ef29",
+      "sizeBytes": 63989,
+      "interaction": {}
+    },
+    {
+      "id": "all-features",
+      "route": "all",
+      "state": "default",
+      "pageObjectName": "allFeaturesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "all-features-light-compact-1366x768.png",
+      "sha256": "5a72930ee8f97c8ca9cc45a584bc82629bd6d4bc8a14a53e993528f9b538f113",
+      "sizeBytes": 182440,
+      "interaction": {}
+    }
+  ],
+  "settingsControlEvents": [
+    {
+      "objectName": "densityCompactButton",
+      "purpose": "set density",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        125.0,
+        28.0
+      ],
+      "sceneCenter": [
+        1185.5,
+        317.0
+      ]
+    }
+  ],
+  "warnings": [],
+  "limitations": [
+    "Real Qt 6 product composition in a freshly created isolated Windows profile.",
+    "Theme and density are set only through visible SettingsPage controls and read back from Preferences.",
+    "No save, authorization, task, workflow, file operation, clipboard read, or device sampling was initiated.",
+    "QtTest generated UI mouse events for route tabs and controls; physical input, UIA, IME, and 100%/150% DPI remain outside this run."
+  ],
+  "activeSettingsTokens": [
+    {
+      "theme": "light",
+      "density": "standard",
+      "pageTheme": "light",
+      "pageDensity": "standard"
+    },
+    {
+      "theme": "light",
+      "density": "compact",
+      "pageTheme": "light",
+      "pageDensity": "compact"
+    }
+  ],
+  "applicationExitCode": 0,
+  "callbackErrors": [
+    "Traceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\zd_design_system_v1\\phase_d\\capture_template_matrix_qt6.py\", line 261, in run\n    capture(root, shell, preferences, scene, theme, density)\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\zd_design_system_v1\\phase_d\\capture_template_matrix_qt6.py\", line 182, in capture\n    raise AssertionError({\"scene\": scene[\"id\"], \"pageVisible\": False,\nAssertionError: {'scene': 'command-palette', 'pageVisible': False, 'pageObjectName': 'commandPalette'}\n"
+  ],
+  "status": "FAILED"
+}

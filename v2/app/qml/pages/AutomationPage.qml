@@ -268,9 +268,9 @@ Item {
             spacing: Theme.Palette.contentSpacing
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
-                Layout.topMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                Layout.topMargin: Theme.Metrics.pageInset(root.width)
                 Label {
                     Layout.fillWidth: true
                     text: "自动化规则"
@@ -284,8 +284,8 @@ Item {
                 objectName: "automationServiceNotice"
                 visible: !root.automationLabEnabled
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 warning: true
                 text: "自动化规则服务未接入。此页不保存规则、不申请权限、不启停或触发执行；当前规则仅作为可校验、可取消的页面草稿。"
             }
@@ -293,8 +293,8 @@ Item {
                 objectName: "automationLabNotice"
                 visible: root.automationLabEnabled
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 warning: true
                 text: root.automationBridge.scheduleMode
                     ? (root.productSession
@@ -311,8 +311,8 @@ Item {
             SectionCard {
                 objectName: "automationSectionsCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 flat: true
                 Flow {
                     Layout.fillWidth: true

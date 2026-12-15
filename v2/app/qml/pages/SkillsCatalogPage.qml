@@ -68,17 +68,17 @@ Item {
             spacing: Theme.Palette.contentSpacing
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
-                Layout.topMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                Layout.topMargin: Theme.Metrics.pageInset(root.width)
                 Label { Layout.fillWidth: true; text: "通用技能目录"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
                 ZDButton { objectName: "skillsCatalogBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 objectName: "skillsCatalogNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 warning: true
                 text: root.bridge && root.bridge.connected
                     ? "目录状态来自掌灯内置技能清单。启用或停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由相应功能单独核对。个人技能卡在独立页面管理。"
@@ -87,8 +87,8 @@ Item {
             Flow {
                 objectName: "skillsCatalogCardFlow"
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 spacing: 16
                 Repeater {
                     model: root.entries
@@ -128,16 +128,16 @@ Item {
             StatusNotice {
                 visible: root.actionStatus.length > 0 || Boolean(root.bridge && root.bridge.connected)
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 text: root.actionStatus.length > 0 ? ProductText.statusMessage(root.actionStatus)
                     : (root.bridge && root.bridge.status ? String(root.bridge.status) : "技能状态不可用。")
             }
             StatusNotice {
                 visible: root.entries.length === 0
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 warning: true
                 text: "技能清单不可用；当前无法读取声明。"
             }

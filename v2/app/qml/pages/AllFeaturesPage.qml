@@ -704,7 +704,11 @@ Item {
                                                 color: root.statusTextColor(feature)
                                                 font.pixelSize: Theme.Metrics.metadataText
                                                 font.weight: Font.DemiBold
-                                                wrapMode: Text.Wrap
+                                                wrapMode: Text.NoWrap
+                                                elide: Text.ElideRight
+                                                Accessible.name: root.statusFor(feature)
+                                                ToolTip.text: root.statusFor(feature)
+                                                ToolTip.visible: rowAction.hovered || rowAction.activeFocus
                                                 Layout.fillWidth: true
                                             }
                                         }

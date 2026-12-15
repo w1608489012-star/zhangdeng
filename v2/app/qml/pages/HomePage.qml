@@ -977,63 +977,14 @@ Item {
                                 String(modelData.route), String(modelData.kind), String(modelData.token))
                         }
                     }
-                    Rectangle {
+                    FavoriteEmptyWell {
                         objectName: "homeFavoritesEmptyWell"
                         visible: root.favoriteRows.length === 0
                         Layout.fillWidth: true
-                        implicitHeight: Math.max(54, homeFavoritesEmpty.implicitHeight + 20)
-                        radius: Theme.Palette.subCardRadius
-                        color: Theme.Palette.surfaceSecondary
-                        border.width: 0
-                        Canvas {
-                            id: favoritesEmptyBorderCanvas
-                            anchors.fill: parent
-                            antialiasing: true
-                            onPaint: {
-                                const ctx = getContext("2d")
-                                const inset = 0.5
-                                const radius = 10
-                                ctx.reset()
-                                ctx.setLineDash([4, 4])
-                                ctx.lineWidth = 1
-                                ctx.strokeStyle = Theme.Palette.borderAccent
-                                ctx.beginPath()
-                                ctx.moveTo(inset + radius, inset)
-                                ctx.lineTo(width - inset - radius, inset)
-                                ctx.quadraticCurveTo(width - inset, inset, width - inset, inset + radius)
-                                ctx.lineTo(width - inset, height - inset - radius)
-                                ctx.quadraticCurveTo(width - inset, height - inset,
-                                                     width - inset - radius, height - inset)
-                                ctx.lineTo(inset + radius, height - inset)
-                                ctx.quadraticCurveTo(inset, height - inset, inset, height - inset - radius)
-                                ctx.lineTo(inset, inset + radius)
-                                ctx.quadraticCurveTo(inset, inset, inset + radius, inset)
-                                ctx.closePath()
-                                ctx.stroke()
-                                ctx.setLineDash([])
-                            }
-                            onWidthChanged: requestPaint()
-                            onHeightChanged: requestPaint()
-                            Connections {
-                                target: Theme.Palette
-                                function onThemeModeChanged() { favoritesEmptyBorderCanvas.requestPaint() }
-                            }
-                        }
-                        Label {
-                            id: homeFavoritesEmpty
-                            objectName: "homeFavoritesEmpty"
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            visible: parent.visible
-                            text: typeof favoritesStore !== "undefined" && favoritesStore
-                                ? "还没有已保存的常用入口。"
-                                : "收藏服务未连接；没有显示虚构入口。"
-                            color: Theme.Palette.textMuted
-                            font.family: Theme.Palette.fontFamily
-                            font.pixelSize: Theme.Metrics.secondaryText
-                            wrapMode: Text.Wrap
-                            verticalAlignment: Text.AlignVCenter
-                        }
+                        labelObjectName: "homeFavoritesEmpty"
+                        message: typeof favoritesStore !== "undefined" && favoritesStore
+                            ? "还没有已保存的常用入口。"
+                            : "收藏服务未连接；没有显示虚构入口。"
                     }
                     ZDButton {
                         objectName: "homeManageFavorites"

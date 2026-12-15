@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "checkedAtLocal": "2026-12-15",
+  "tool": "Python hashlib/json in official Qt 6 venv",
+  "pythonExecutable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "sessionMode": "product",
+  "matrices": {
+    "qt6_matrix_before_1366x768_886b8583590e4ce78ef2d516d895c1a3.json": {
+      "sceneCount": 104,
+      "viewport": "1366x768",
+      "warnings": 0
+    },
+    "qt6_matrix_before_900x650_d97cd868bca44df4871e2c7dd9a7e4d5.json": {
+      "sceneCount": 104,
+      "viewport": "900x650",
+      "warnings": 0
+    },
+    "qt6_matrix_after_1366x768_21045fd455ba4b26a0d52465f7e4eeef.json": {
+      "sceneCount": 104,
+      "viewport": "1366x768",
+      "warnings": 0
+    },
+    "qt6_matrix_after_900x650_5973b9fda84e4a3485895d6302dfc141.json": {
+      "sceneCount": 104,
+      "viewport": "900x650",
+      "warnings": 0
+    },
+    "qt6_matrix_focus_1366x768_3e08b8e6c5374882b66e4e0cb001a8eb.json": {
+      "sceneCount": 16,
+      "viewport": "1366x768",
+      "warnings": 0
+    },
+    "qt6_matrix_focus_900x650_ccdf024df02e40ceac2c5c8d080f4db9.json": {
+      "sceneCount": 16,
+      "viewport": "900x650",
+      "warnings": 0
+    }
+  },
+  "screenshotRecordsChecked": 448,
+  "uniqueScreenshotSHA256": 392,
+  "focusRecords": 32,
+  "focusPositive": 32,
+  "allScreenshotHashesMatched": true,
+  "qmlWarnings": 0
+}

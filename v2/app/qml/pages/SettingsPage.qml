@@ -295,7 +295,7 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.Palette.pageMargin
+        anchors.margins: Theme.Metrics.pageInset(root.width)
         spacing: Theme.Palette.compactDensity ? 8 : 13
 
         RowLayout {
@@ -363,7 +363,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             breakpoint: 780
-            masterWidth: 232
+            masterWidth: 224
             detailMinimumWidth: 380
 
             Rectangle {
@@ -371,7 +371,7 @@ Item {
                 objectName: "settingsCategoryPanel"
                 property int innerMargins: Theme.Palette.compactDensity ? 8 : 11
                 implicitHeight: categoryContent.implicitHeight + innerMargins * 2
-                Layout.preferredWidth: settingsLayout.sideBySide ? 220 : settingsLayout.width
+                Layout.preferredWidth: settingsLayout.sideBySide ? 224 : settingsLayout.width
                 Layout.preferredHeight: settingsLayout.sideBySide ? 0 : implicitHeight
                 Layout.minimumWidth: 0
                 Layout.fillHeight: settingsLayout.sideBySide

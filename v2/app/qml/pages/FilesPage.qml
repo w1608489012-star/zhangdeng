@@ -372,13 +372,21 @@ Item {
                         Keys.onReturnPressed: root.searchFiles()
                         Keys.onEnterPressed: root.searchFiles()
                     }
+                    Rectangle {
+                        objectName: "fileSearchOptionalFilterDivider"
+                        Layout.fillWidth: true
+                        Layout.columnSpan: fileSearchFilterGrid.columns
+                        Layout.topMargin: Theme.Metrics.space2
+                        height: 1
+                        color: Theme.Palette.borderSubtle
+                    }
                     Label {
                         text: "可选筛选 · 文件大小与修改时间"
                         color: Theme.Palette.textMuted
                         font.pixelSize: Theme.Metrics.secondaryText
                         font.weight: Font.DemiBold
                         Layout.columnSpan: fileSearchFilterGrid.columns
-                        Layout.topMargin: Theme.Metrics.space2
+                        Layout.topMargin: Theme.Metrics.space1
                     }
                     Label { text: "最小大小（KB）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Metrics.metadataText }
                     Label { text: "最大大小（KB）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Metrics.metadataText }

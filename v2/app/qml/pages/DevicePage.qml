@@ -38,15 +38,25 @@ Item {
                 text: "实时监测与档案"
                 Layout.fillWidth: true
                 implicitHeight: 48
-                font.pixelSize: 10
+                font.pixelSize: Theme.Metrics.secondaryText
                 contentItem: Text {
                     text: deviceMonitorTab.text
-                    font: deviceMonitorTab.font
-                    color: deviceMonitorTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textMuted
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: deviceMonitorTab.font.pixelSize
+                    color: deviceMonitorTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
+                    font.weight: deviceMonitorTab.checked ? Font.DemiBold : Font.Medium
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: deviceMonitorTab.checked ? Theme.Palette.surfaceAccentSoft
+                        : (deviceMonitorTab.hovered ? Theme.Palette.surfaceHover : "transparent")
+                    border.width: deviceMonitorTab.visualFocus || deviceMonitorTab.checked ? 2 : 0
+                    border.color: deviceMonitorTab.visualFocus ? Theme.Palette.focus
+                        : (deviceMonitorTab.checked ? Theme.Palette.primary : "transparent")
                 }
             }
             ZDTabButton {
@@ -55,15 +65,25 @@ Item {
                 text: "历史趋势"
                 Layout.fillWidth: true
                 implicitHeight: 48
-                font.pixelSize: 10
+                font.pixelSize: Theme.Metrics.secondaryText
                 contentItem: Text {
                     text: deviceTrendsTab.text
-                    font: deviceTrendsTab.font
-                    color: deviceTrendsTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textMuted
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: deviceTrendsTab.font.pixelSize
+                    color: deviceTrendsTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
+                    font.weight: deviceTrendsTab.checked ? Font.DemiBold : Font.Medium
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: deviceTrendsTab.checked ? Theme.Palette.surfaceAccentSoft
+                        : (deviceTrendsTab.hovered ? Theme.Palette.surfaceHover : "transparent")
+                    border.width: deviceTrendsTab.visualFocus || deviceTrendsTab.checked ? 2 : 0
+                    border.color: deviceTrendsTab.visualFocus ? Theme.Palette.focus
+                        : (deviceTrendsTab.checked ? Theme.Palette.primary : "transparent")
                 }
             }
             ZDTabButton {
@@ -72,15 +92,25 @@ Item {
                 text: "故障与健康记录"
                 Layout.fillWidth: true
                 implicitHeight: 48
-                font.pixelSize: 10
+                font.pixelSize: Theme.Metrics.secondaryText
                 contentItem: Text {
                     text: deviceHealthTab.text
-                    font: deviceHealthTab.font
-                    color: deviceHealthTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textMuted
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: deviceHealthTab.font.pixelSize
+                    color: deviceHealthTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
+                    font.weight: deviceHealthTab.checked ? Font.DemiBold : Font.Medium
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: deviceHealthTab.checked ? Theme.Palette.surfaceAccentSoft
+                        : (deviceHealthTab.hovered ? Theme.Palette.surfaceHover : "transparent")
+                    border.width: deviceHealthTab.visualFocus || deviceHealthTab.checked ? 2 : 0
+                    border.color: deviceHealthTab.visualFocus ? Theme.Palette.focus
+                        : (deviceHealthTab.checked ? Theme.Palette.primary : "transparent")
                 }
             }
             ZDTabButton {
@@ -89,15 +119,25 @@ Item {
                 text: "本地自检与报告"
                 Layout.fillWidth: true
                 implicitHeight: 48
-                font.pixelSize: 10
+                font.pixelSize: Theme.Metrics.secondaryText
                 contentItem: Text {
                     text: deviceSelfCheckTab.text
-                    font: deviceSelfCheckTab.font
-                    color: deviceSelfCheckTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textMuted
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: deviceSelfCheckTab.font.pixelSize
+                    color: deviceSelfCheckTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
+                    font.weight: deviceSelfCheckTab.checked ? Font.DemiBold : Font.Medium
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: deviceSelfCheckTab.checked ? Theme.Palette.surfaceAccentSoft
+                        : (deviceSelfCheckTab.hovered ? Theme.Palette.surfaceHover : "transparent")
+                    border.width: deviceSelfCheckTab.visualFocus || deviceSelfCheckTab.checked ? 2 : 0
+                    border.color: deviceSelfCheckTab.visualFocus ? Theme.Palette.focus
+                        : (deviceSelfCheckTab.checked ? Theme.Palette.primary : "transparent")
                 }
             }
             onCurrentIndexChanged: {

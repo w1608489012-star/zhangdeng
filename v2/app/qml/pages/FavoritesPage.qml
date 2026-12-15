@@ -148,33 +148,33 @@ Item {
             spacing: Theme.Palette.contentSpacing
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
-                Layout.topMargin: Theme.Palette.pageMargin
-                Label { Layout.fillWidth: true; text: "常用入口"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                Layout.topMargin: Theme.Metrics.pageInset(root.width)
+                Item { Layout.fillWidth: true }
                 ZDButton { objectName: "favoritesBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 objectName: "favoritesSessionNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 text: root.favoritesBridge
                     ? ProductText.statusMessage(root.favoritesBridge.diskStatus) + " 收藏仅保存入口身份与显示名称；打开目标仍经过页面安全守卫，不授予权限。"
                     : "选择、排序和移除只改变本次页面会话中的入口列表。当前页面不连接持久化收藏；导航仍由统一守卫处理，不改变目标权限。"
             }
             SectionCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 flat: true
                 ZDButton { objectName: "openAddFavoriteDialog"; text: "添加常用入口"; onClicked: addFavoriteDialog.open() }
-                Label {
-                    objectName: "favoritesEmptyState"
+                FavoriteEmptyWell {
+                    objectName: "favoritesEmptyWell"
                     visible: root.favoriteEntries.length === 0
                     Layout.fillWidth: true
-                    text: root.favoritesBridge ? "还没有已保存的常用入口。" : "本次会话尚未添加入口。"
-                    color: Theme.Palette.textMuted
+                    labelObjectName: "favoritesEmptyState"
+                    message: root.favoritesBridge ? "还没有已保存的常用入口。" : "本次会话尚未添加入口。"
                 }
                 StatusNotice {
                     objectName: "favoritesActionStatus"

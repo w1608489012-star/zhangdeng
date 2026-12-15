@@ -1,0 +1,497 @@
+{
+  "stage": "before",
+  "runId": "52e32cc4fa2f4606b9184c6805b43e06",
+  "pythonExecutable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "pythonVersion": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "platform": "windows",
+  "quickBackend": "software",
+  "isolatedProfileRoot": "D:\\codex\\zd-v1-phase-d-52e32cc4fa2f4606b9184c6805b43e06-zyvpujzk",
+  "actualSessionMode": "product",
+  "logicalViewport": [
+    1366,
+    768
+  ],
+  "fontFamilies": 230,
+  "chineseFontFamilies": [
+    "DengXian",
+    "Microsoft YaHei",
+    "Microsoft YaHei UI",
+    "NSimSun",
+    "SimHei",
+    "SimSun",
+    "SimSun-ExtB",
+    "SimSun-ExtG"
+  ],
+  "scenes": [
+    {
+      "id": "home",
+      "route": "home",
+      "state": "default",
+      "pageObjectName": "homePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "home-light-standard-1366x768.png",
+      "sha256": "e12a80941ce312d4d9e5f53556840741c7a4692294935c14b75a6d8fb13f88b7",
+      "sizeBytes": 224402,
+      "interaction": {}
+    },
+    {
+      "id": "workspace",
+      "route": "workspace",
+      "state": "default",
+      "pageObjectName": "workspaceCorePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "workspace-light-standard-1366x768.png",
+      "sha256": "c65365ca8c967a49c2b646949c853b032e51614d07fbb876a58291be8cd4b464",
+      "sizeBytes": 111576,
+      "interaction": {}
+    },
+    {
+      "id": "clipboard",
+      "route": "clipboard",
+      "state": "default",
+      "pageObjectName": "clipboardTextPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "clipboard-light-standard-1366x768.png",
+      "sha256": "8e19cad8a1e9e36a1c91e352652aab0607610e651421fbb49ddd85434f94272b",
+      "sizeBytes": 134282,
+      "interaction": {}
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "state": "default",
+      "pageObjectName": "filesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "files-light-standard-1366x768.png",
+      "sha256": "e89c06daed3490f0b86771023aaef9366649ab7e3f44d670f13405f7dc8a80f1",
+      "sizeBytes": 128081,
+      "interaction": {}
+    },
+    {
+      "id": "apps",
+      "route": "apps",
+      "state": "default",
+      "pageObjectName": "appsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "apps-light-standard-1366x768.png",
+      "sha256": "7859c48d5c4b8c0642ec76389ef22d220bec492765c4aa71443319af3045ee77",
+      "sizeBytes": 129472,
+      "interaction": {}
+    },
+    {
+      "id": "personal-notes",
+      "route": "personal-knowledge",
+      "state": "default",
+      "pageObjectName": "personalKnowledgePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "personal-notes-light-standard-1366x768.png",
+      "sha256": "2b9a9d21bc199606f9046b5eca7beb340fd34d4c2415d2477bbb944513ae1956",
+      "sizeBytes": 110408,
+      "interaction": {}
+    },
+    {
+      "id": "local-index",
+      "route": "personal-knowledge",
+      "state": "local-index",
+      "pageObjectName": "personalKnowledgePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "local-index-light-standard-1366x768.png",
+      "sha256": "fa19efc25b0136cfcbb5863b70147235a079a35949abc2d4cb1634e76d35c1c6",
+      "sizeBytes": 114196,
+      "interaction": {
+        "tabClick": {
+          "objectName": "textIndexTab",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            552.5,
+            36.0
+          ],
+          "sceneCenter": [
+            1067.75,
+            94.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "personal-skills",
+      "route": "personal-skills",
+      "state": "default",
+      "pageObjectName": "personalSkillsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "personal-skills-light-standard-1366x768.png",
+      "sha256": "226de75ed5af4b392336b185efd9b256f2b51161a66803f48d022075c6e03603",
+      "sizeBytes": 116165,
+      "interaction": {}
+    },
+    {
+      "id": "favorites",
+      "route": "favorites",
+      "state": "default",
+      "pageObjectName": "favoritesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "favorites-light-standard-1366x768.png",
+      "sha256": "829779d2013420153523f7087d981944ea82d75bf139b94522723d1d150455fe",
+      "sizeBytes": 63994,
+      "interaction": {}
+    },
+    {
+      "id": "all-features",
+      "route": "all",
+      "state": "default",
+      "pageObjectName": "allFeaturesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "all-features-light-standard-1366x768.png",
+      "sha256": "b6ed3963672268623bd90a0dc06c7ac07f65c818aab5141f9538777cf9f49c6d",
+      "sizeBytes": 151339,
+      "interaction": {}
+    },
+    {
+      "id": "command-palette",
+      "route": "home",
+      "state": "default",
+      "pageObjectName": "commandPalette",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "command-palette-light-standard-1366x768.png",
+      "sha256": "a4b19b6e74ecb465f3e7c92e702e2a46896b6e09888899a42f824c95d63d6433",
+      "sizeBytes": 155192,
+      "interaction": {
+        "commandOpen": {
+          "objectName": "topSearchButton",
+          "purpose": "open navigation palette",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            420.0,
+            36.0
+          ],
+          "sceneCenter": [
+            1000.0,
+            27.0
+          ]
+        }
+      },
+      "commandPaletteVisible": true
+    },
+    {
+      "id": "quick-control",
+      "route": "quick-control",
+      "state": "default",
+      "pageObjectName": "quickControlPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "quick-control-light-standard-1366x768.png",
+      "sha256": "935ee280a0df9eb3b2a4a2c93496932e8d92df2c0801689aef6ccccfb7405e7b",
+      "sizeBytes": 91056,
+      "interaction": {}
+    },
+    {
+      "id": "running-windows",
+      "route": "running-windows",
+      "state": "default",
+      "pageObjectName": "runningWindowsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "running-windows-light-standard-1366x768.png",
+      "sha256": "6d4e32522ce622f18997fc0ad08c161c622210210f42e535946d7afd7279532e",
+      "sizeBytes": 108451,
+      "interaction": {}
+    },
+    {
+      "id": "skills-catalog",
+      "route": "skills-catalog",
+      "state": "default",
+      "pageObjectName": "genericSkillsCatalogPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "skills-catalog-light-standard-1366x768.png",
+      "sha256": "6e2e9b6b46066b7de3a3e7dcf6ffe7e7c501989512ef1b8960b82784f5b43d89",
+      "sizeBytes": 159808,
+      "interaction": {}
+    },
+    {
+      "id": "automation",
+      "route": "automation",
+      "state": "default",
+      "pageObjectName": "automationCenterPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "automation-light-standard-1366x768.png",
+      "sha256": "ee766be1771f06e2c6380454282586b5a2d71088d4ec4ff9a78a4e734b355a36",
+      "sizeBytes": 115550,
+      "interaction": {}
+    },
+    {
+      "id": "workflow-list",
+      "route": "workflow-center",
+      "state": "default",
+      "pageObjectName": "workflowCenterPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "workflow-list-light-standard-1366x768.png",
+      "sha256": "342e86242c8f1c4358f3fad4109bd615e7169e3f0265cbc59daaa5282cd882e3",
+      "sizeBytes": 109119,
+      "interaction": {}
+    }
+  ],
+  "settingsControlEvents": [],
+  "warnings": [],
+  "limitations": [
+    "Real Qt 6 product composition in a freshly created isolated Windows profile.",
+    "Theme and density are set only through visible SettingsPage controls and read back from Preferences.",
+    "No save, authorization, task, workflow, file operation, clipboard read, or device sampling was initiated.",
+    "QtTest generated UI mouse events for route tabs and controls; physical input, UIA, IME, and 100%/150% DPI remain outside this run."
+  ],
+  "activeSettingsTokens": [
+    {
+      "theme": "light",
+      "density": "standard",
+      "pageTheme": "light",
+      "pageDensity": "standard"
+    }
+  ],
+  "applicationExitCode": 0,
+  "callbackErrors": [
+    "Traceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\zd_design_system_v1\\phase_d\\capture_template_matrix_qt6.py\", line 238, in run\n    capture(root, shell, preferences, scene, theme, density)\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\zd_design_system_v1\\phase_d\\capture_template_matrix_qt6.py\", line 153, in capture\n    tab = find(root, scene[\"tab\"])\n          ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\zd_design_system_v1\\phase_d\\capture_template_matrix_qt6.py\", line 124, in find\n    raise AssertionError({\"missingProductControl\": name, \"relatedObjectNames\": related[:80]})\nAssertionError: {'missingProductControl': 'workflowTab_editor', 'relatedObjectNames': ['workflowTab_overflow']}\n"
+  ],
+  "status": "FAILED"
+}

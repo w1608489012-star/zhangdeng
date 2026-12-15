@@ -1,0 +1,32 @@
+{
+  "stage": "after",
+  "runId": "a15ffbb27c2f4d39bc2a895c28360ff8",
+  "pythonExecutable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "pythonVersion": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "platform": "windows",
+  "quickBackend": "software",
+  "isolatedProfileRoot": "D:\\codex\\zd-v1-phase-d-a15ffbb27c2f4d39bc2a895c28360ff8-l0ovvncg",
+  "actualSessionMode": "",
+  "logicalViewport": [
+    1366,
+    768
+  ],
+  "fontFamilies": 0,
+  "chineseFontFamilies": [],
+  "scenes": [],
+  "settingsControlEvents": [],
+  "warnings": [
+    "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/App.qml:1840:38: Type DevicePage unavailable",
+    "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/DevicePage.qml:46:26: Property has already been assigned a value"
+  ],
+  "limitations": [
+    "Real Qt 6 product composition in a freshly created isolated Windows profile.",
+    "Theme and density are set only through visible SettingsPage controls and read back from Preferences.",
+    "No save, authorization, task, workflow, file operation, clipboard read, or device sampling was initiated.",
+    "QtTest generated UI mouse events for route tabs and controls; physical input, UIA, IME, and 100%/150% DPI remain outside this run."
+  ],
+  "applicationExitCode": 2,
+  "status": "FAILED"
+}

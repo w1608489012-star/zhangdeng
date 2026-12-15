@@ -1,0 +1,41 @@
+{
+  "stage": "before",
+  "runId": "0f1f91ba52ef40b7b517473cf62a1a0a",
+  "pythonExecutable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "pythonVersion": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "platform": "windows",
+  "quickBackend": "software",
+  "isolatedProfileRoot": "D:\\codex\\zd-v1-phase-d-0f1f91ba52ef40b7b517473cf62a1a0a-2ahtyleb",
+  "actualSessionMode": "product",
+  "logicalViewport": [
+    1366,
+    768
+  ],
+  "fontFamilies": 230,
+  "chineseFontFamilies": [
+    "DengXian",
+    "Microsoft YaHei",
+    "Microsoft YaHei UI",
+    "NSimSun",
+    "SimHei",
+    "SimSun",
+    "SimSun-ExtB",
+    "SimSun-ExtG"
+  ],
+  "scenes": [],
+  "settingsControlEvents": [],
+  "warnings": [],
+  "limitations": [
+    "Real Qt 6 product composition in a freshly created isolated Windows profile.",
+    "Theme and density are set only through visible SettingsPage controls and read back from Preferences.",
+    "No save, authorization, task, workflow, file operation, clipboard read, or device sampling was initiated.",
+    "QtTest generated UI mouse events for route tabs and controls; physical input, UIA, IME, and 100%/150% DPI remain outside this run."
+  ],
+  "applicationExitCode": 0,
+  "callbackErrors": [
+    "Traceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\zd_design_system_v1\\phase_d\\capture_template_matrix_qt6.py\", line 242, in run\n    page = find(root, \"settingsPage\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\zd_design_system_v1\\phase_d\\capture_template_matrix_qt6.py\", line 143, in find\n    raise AssertionError({\"missingProductControl\": name, \"relatedObjectNames\": related[:80]})\nAssertionError: {'missingProductControl': 'settingsPage', 'relatedObjectNames': []}\n"
+  ],
+  "status": "FAILED"
+}

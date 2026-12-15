@@ -1,0 +1,874 @@
+{
+  "stage": "focus",
+  "runId": "3e08b8e6c5374882b66e4e0cb001a8eb",
+  "pythonExecutable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "pythonVersion": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "platform": "windows",
+  "quickBackend": "software",
+  "isolatedProfileRoot": "D:\\codex\\zd-v1-phase-d-3e08b8e6c5374882b66e4e0cb001a8eb-11z6onbe",
+  "actualSessionMode": "product",
+  "logicalViewport": [
+    1366,
+    768
+  ],
+  "fontFamilies": 230,
+  "chineseFontFamilies": [
+    "DengXian",
+    "Microsoft YaHei",
+    "Microsoft YaHei UI",
+    "NSimSun",
+    "SimHei",
+    "SimSun",
+    "SimSun-ExtB",
+    "SimSun-ExtG"
+  ],
+  "scenes": [
+    {
+      "id": "files",
+      "route": "files",
+      "state": "default",
+      "pageObjectName": "filesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "files-light-standard-1366x768.png",
+      "sha256": "3b59c260e705c9e54f708348ea8b8add65e5f51990b22547869f9403b40a7451",
+      "sizeBytes": 128986,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_home",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              184.0,
+              36.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "all-features",
+      "route": "all",
+      "state": "default",
+      "pageObjectName": "allFeaturesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "all-features-light-standard-1366x768.png",
+      "sha256": "8a5d1ebc62a0c92d256e3953dcef169e8f597ad424a8dce9606c0cb8eb88c005",
+      "sizeBytes": 146636,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_workspace",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              184.0,
+              36.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "state": "trends",
+      "pageObjectName": "devicePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "device-trends-light-standard-1366x768.png",
+      "sha256": "017c9933b5590d4a87a7ef8e9b967b93a25b535cc7009a97342a2a27754f1f6b",
+      "sizeBytes": 116836,
+      "interaction": {
+        "tabClick": {
+          "objectName": "deviceTrendsTab",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            276.75,
+            48.0
+          ],
+          "sceneCenter": [
+            652.125,
+            84.0
+          ]
+        }
+      },
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "deviceHealthTab",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              276.75,
+              48.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "settings",
+      "route": "settings",
+      "state": "default",
+      "pageObjectName": "settingsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "settings-light-standard-1366x768.png",
+      "sha256": "08cfea344950f88aee038604ab19130af5916027ceb0bd2b756860ccc1cf5561",
+      "sizeBytes": 132196,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_home",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              184.0,
+              36.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "state": "default",
+      "pageObjectName": "filesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "files-light-compact-1366x768.png",
+      "sha256": "b5ded8c30148a9716d4b7a1f1d1e3a1c316f8b1c561f5420328e62d5cf6e9d63",
+      "sizeBytes": 132525,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_home",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              180.0,
+              32.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "all-features",
+      "route": "all",
+      "state": "default",
+      "pageObjectName": "allFeaturesPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "all-features-light-compact-1366x768.png",
+      "sha256": "9f800d0655662b97ea2fd9e0bcd91570778fb739fb51949c57dde61683792dab",
+      "sizeBytes": 179514,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_workspace",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              180.0,
+              32.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "state": "trends",
+      "pageObjectName": "devicePage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "device-trends-light-compact-1366x768.png",
+      "sha256": "e80512d0c7bde607ffd49f4834482dee01614dfabfdc7d09fded4b75b730e09c",
+      "sizeBytes": 123658,
+      "interaction": {
+        "tabClick": {
+          "objectName": "deviceTrendsTab",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            279.75,
+            48.0
+          ],
+          "sceneCenter": [
+            644.625,
+            78.0
+          ]
+        }
+      },
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "deviceHealthTab",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              279.75,
+              48.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "settings",
+      "route": "settings",
+      "state": "default",
+      "pageObjectName": "settingsPage",
+      "pageVisible": true,
+      "theme": "light",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#eaf3fa",
+      "screenshot": "settings-light-compact-1366x768.png",
+      "sha256": "7b753bf0a4ad7c9e6e11a778d495f4d528dc67195c5a7fc2a6d65ee1cb2ddc4d",
+      "sizeBytes": 126113,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_home",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              180.0,
+              32.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "state": "default",
+      "pageObjectName": "filesPage",
+      "pageVisible": true,
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#0c1726",
+      "screenshot": "files-dark-standard-1366x768.png",
+      "sha256": "2c5726603d2c92c4c9830bdd9d4ca327974d2ab038f3f2fc16d3c965c7e975ac",
+      "sizeBytes": 128573,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_home",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              184.0,
+              36.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "all-features",
+      "route": "all",
+      "state": "default",
+      "pageObjectName": "allFeaturesPage",
+      "pageVisible": true,
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#0c1726",
+      "screenshot": "all-features-dark-standard-1366x768.png",
+      "sha256": "65ddf57e51af3df5ce5368202f0977e786d42654b0a232540708be0e54755f0f",
+      "sizeBytes": 154891,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_workspace",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              184.0,
+              36.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "state": "trends",
+      "pageObjectName": "devicePage",
+      "pageVisible": true,
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#0c1726",
+      "screenshot": "device-trends-dark-standard-1366x768.png",
+      "sha256": "eef835cbf6727dc18b4ca3261836218e92ecf1458c94c5ff44b2a73142c46a80",
+      "sizeBytes": 116195,
+      "interaction": {
+        "tabClick": {
+          "objectName": "deviceTrendsTab",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            276.75,
+            48.0
+          ],
+          "sceneCenter": [
+            652.125,
+            84.0
+          ]
+        }
+      },
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "deviceHealthTab",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              276.75,
+              48.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "settings",
+      "route": "settings",
+      "state": "default",
+      "pageObjectName": "settingsPage",
+      "pageVisible": true,
+      "theme": "dark",
+      "density": "standard",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#0c1726",
+      "screenshot": "settings-dark-standard-1366x768.png",
+      "sha256": "5b2d35dff7ee39ce85af0e864980e39ef4471074a3eb8e00d5c0f8a081ebb1d9",
+      "sizeBytes": 128156,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_home",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              184.0,
+              36.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "state": "default",
+      "pageObjectName": "filesPage",
+      "pageVisible": true,
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#0c1726",
+      "screenshot": "files-dark-compact-1366x768.png",
+      "sha256": "e6fc19619374d8ca35cfa9d8ba53f18bac102a13f621cdb22d387c24e6c29354",
+      "sizeBytes": 132245,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_home",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              180.0,
+              32.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "all-features",
+      "route": "all",
+      "state": "default",
+      "pageObjectName": "allFeaturesPage",
+      "pageVisible": true,
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#0c1726",
+      "screenshot": "all-features-dark-compact-1366x768.png",
+      "sha256": "93d5b007a4fb8ebb9526fb69aee93d68fad6fed21069090b6f8697bd7b2e2ee1",
+      "sizeBytes": 178959,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_workspace",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              180.0,
+              32.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "state": "trends",
+      "pageObjectName": "devicePage",
+      "pageVisible": true,
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#0c1726",
+      "screenshot": "device-trends-dark-compact-1366x768.png",
+      "sha256": "ab781be7fd5c4674a271cca619ae7f22fd6fb2f488c3f65029c2fc2ddd65da71",
+      "sizeBytes": 123032,
+      "interaction": {
+        "tabClick": {
+          "objectName": "deviceTrendsTab",
+          "purpose": "select visual section",
+          "visible": true,
+          "enabled": true,
+          "size": [
+            279.75,
+            48.0
+          ],
+          "sceneCenter": [
+            644.625,
+            78.0
+          ]
+        }
+      },
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "deviceHealthTab",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              279.75,
+              48.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    },
+    {
+      "id": "settings",
+      "route": "settings",
+      "state": "default",
+      "pageObjectName": "settingsPage",
+      "pageVisible": true,
+      "theme": "dark",
+      "density": "compact",
+      "logicalViewport": [
+        1366,
+        768
+      ],
+      "pixelSize": [
+        1708,
+        960
+      ],
+      "scale": [
+        1.2504,
+        1.25
+      ],
+      "windowColor": "#0c1726",
+      "screenshot": "settings-dark-compact-1366x768.png",
+      "sha256": "549396a9cb11531a66ed64db1541d4794c8c344ab1070d2f455d8b39bcc5ead2",
+      "sizeBytes": 125724,
+      "interaction": {},
+      "focusProbe": {
+        "keyEvent": "QtTest Tab",
+        "events": [
+          {
+            "tabPress": 1,
+            "objectName": "nav_home",
+            "visible": true,
+            "enabled": true,
+            "activeFocus": true,
+            "size": [
+              180.0,
+              32.0
+            ]
+          }
+        ],
+        "status": "visible-active-focus"
+      }
+    }
+  ],
+  "settingsControlEvents": [
+    {
+      "objectName": "densityCompactButton",
+      "purpose": "set density",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        125.0,
+        28.0
+      ],
+      "sceneCenter": [
+        1187.5,
+        317.0
+      ]
+    },
+    {
+      "objectName": "themeDarkButton",
+      "purpose": "set theme",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        122.0,
+        28.0
+      ],
+      "sceneCenter": [
+        1184.0,
+        211.0
+      ]
+    },
+    {
+      "objectName": "densityStandardButton",
+      "purpose": "set density",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        115.0,
+        32.0
+      ],
+      "sceneCenter": [
+        1052.5,
+        276.0
+      ]
+    },
+    {
+      "objectName": "densityCompactButton",
+      "purpose": "set density",
+      "visible": true,
+      "enabled": true,
+      "size": [
+        125.0,
+        28.0
+      ],
+      "sceneCenter": [
+        1187.5,
+        317.0
+      ]
+    }
+  ],
+  "warnings": [],
+  "limitations": [
+    "Real Qt 6 product composition in a freshly created isolated Windows profile.",
+    "Theme and density are set only through visible SettingsPage controls and read back from Preferences.",
+    "No save, authorization, task, workflow, file operation, clipboard read, or device sampling was initiated.",
+    "QtTest generated UI mouse events for route tabs and controls; physical input, UIA, IME, and 100%/150% DPI remain outside this run."
+  ],
+  "activeSettingsTokens": [
+    {
+      "theme": "light",
+      "density": "standard",
+      "pageTheme": "light",
+      "pageDensity": "standard"
+    },
+    {
+      "theme": "light",
+      "density": "compact",
+      "pageTheme": "light",
+      "pageDensity": "compact"
+    },
+    {
+      "theme": "dark",
+      "density": "standard",
+      "pageTheme": "dark",
+      "pageDensity": "standard"
+    },
+    {
+      "theme": "dark",
+      "density": "compact",
+      "pageTheme": "dark",
+      "pageDensity": "compact"
+    }
+  ],
+  "applicationExitCode": 0,
+  "sceneCount": 16,
+  "focusComplete": true,
+  "status": "PASS",
+  "isolatedProfileFileCount": 58,
+  "isolatedProfileCleanup": "removed after normal product shutdown"
+}

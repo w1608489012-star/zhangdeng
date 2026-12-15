@@ -191,8 +191,8 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 Layout.topMargin: 20
                 spacing: 12
                 ColumnLayout {
@@ -269,8 +269,8 @@ Item {
                 objectName: "workspaceSessionNotice"
                 compact: true
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 tone: workspaceCore.stale || root.executionLab.enabled ? "warning" : "info"
                 text: workspaceCore.persistentWorkspaceMode
                     ? "保存仅更新工作空间配置；不会授予权限或启动目标。"
@@ -294,8 +294,8 @@ Item {
                 objectName: "workspaceCompactSelectorRow"
                 visible: !coreGrid.sideBySide
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 spacing: 8
 
                 ZDComboBox {
@@ -343,9 +343,9 @@ Item {
                 id: coreGrid
                 objectName: "workspaceCoreGrid"
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
-                Layout.bottomMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                Layout.bottomMargin: Theme.Metrics.pageInset(root.width)
                 breakpoint: 960
                 masterWidth: 268
                 detailMinimumWidth: 420

@@ -413,8 +413,8 @@ Item {
                 objectName: "workflowServiceNotice"
                 compact: false
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 tone: !root.workflowBridge.enabled || root.workflowCurrentStateIsWarning() ? "warning" : "info"
                 text: root.workflowBannerSummary()
                 detailText: (root.workflowBridge.enabled
@@ -444,8 +444,8 @@ Item {
             SectionCard {
                 flat: true
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 RowLayout {
                     Layout.fillWidth: true
                     ZDTabBar {
