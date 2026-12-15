@@ -67,6 +67,48 @@ class SafetyLatch:
 
 
 PROCESS_SAFETY_LATCH = SafetyLatch()
+
+
+def is_appcontainer_process() -> bool:
+    """Query the current process primary token; an unverified result is an error."""
+    if os.name != "nt":
+        raise NativeApiUnavailable("Windows process token is unavailable")
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    security = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel.GetCurrentProcess.argtypes = []
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.CloseHandle.restype = wintypes.BOOL
+    security.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]
+    security.OpenProcessToken.restype = wintypes.BOOL
+    security.GetTokenInformation.argtypes = [
+        wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)
+    ]
+    security.GetTokenInformation.restype = wintypes.BOOL
+    token = wintypes.HANDLE()
+    if not security.OpenProcessToken(kernel.GetCurrentProcess(), 0x0008, ctypes.byref(token)):  # TOKEN_QUERY
+        raise NativeApiUnavailable("OpenProcessToken failed", winerror=ctypes.get_last_error())
+    try:
+        def query_dword(info_class: int) -> int:
+            value, size = wintypes.DWORD(), wintypes.DWORD()
+            if not security.GetTokenInformation(token, info_class, ctypes.byref(value),
+                                                ctypes.sizeof(value), ctypes.byref(size)):
+                raise NativeApiUnavailable("GetTokenInformation failed", winerror=ctypes.get_last_error())
+            if size.value != ctypes.sizeof(value):
+                raise NativeApiUnavailable("Unexpected token information length")
+            return int(value.value)
+        # OpenProcessToken returns the process primary token. Reject any unexpected type.
+        if query_dword(8) != 1:  # TokenType == TokenPrimary
+            raise NativeApiUnavailable("Process token type cannot be verified")
+        value = query_dword(29)  # TokenIsAppContainer
+        if value not in (0, 1):
+            raise NativeApiUnavailable("Unexpected AppContainer token value")
+        return bool(value)
+    finally:
+        if not kernel.CloseHandle(token):
+            error = ctypes.get_last_error()
+            PROCESS_SAFETY_LATCH.trip("process token handle close outcome unknown")
+            raise NativeApiUnavailable("Process token handle close failed", winerror=error)
 _VERIFIED_DIRECTORY_TOKEN = object()
 _FILETIME_TO_UNIX_EPOCH_100NS = 116444736000000000
 _FILE_ADD_FILE = 0x00000002

@@ -34,6 +34,7 @@ from .file_organization_windows import (
     FileOrganizationWindowsError,
     FileIdentity,
     WindowsFileSystem,
+    is_appcontainer_process,
     _FILE_ADD_FILE,
     _FILE_ADD_SUBDIRECTORY,
     _FILE_READ_DATA,
@@ -230,6 +231,22 @@ class FileOrganizationExecutor:
         self._require_before_deadline(deadline)
         plan, items = self.planner._load_plan(plan_id)
         self._assert_isolated_plan(plan)
+        # Both native modes publish through a handle-based rename. Reject before
+        # claiming the ticket or recording operation_started in restricted hosts.
+        if any(row["operation_mode"] in {"same_volume_move", "cross_volume_copy_keep_source"} for row in items):
+            try:
+                restricted = is_appcontainer_process()
+            except (OSError, AttributeError, ValueError) as exc:
+                self._record_environment_rejection(plan_id, "identity_unconfirmed",
+                                                   getattr(exc, "winerror", None))
+                raise FileOrganizationExecutionError(
+                    "无法核实 Windows 进程安全环境；尚未开始任何文件操作。"
+                ) from exc
+            if restricted is not False:
+                self._record_environment_rejection(plan_id, "appcontainer_unsupported", None)
+                raise FileOrganizationExecutionError(
+                    "当前运行环境处于 Windows 受限沙箱（AppContainer），不支持句柄式文件操作；未开始任何文件操作。"
+                )
         event = threading.Event()
         with self._lock:
             if plan_id in self._active:
@@ -1579,6 +1596,15 @@ class FileOrganizationExecutor:
         }[state]
         self.planner._session_sources.pop(plan_id, None)
         return ExecutionReceipt(plan_id, state, int(completed), int(failed), int(not_attempted), status)
+
+    def _record_environment_rejection(self, plan_id: str, decision: str, error_code: int | None) -> None:
+        # An audit is the only write on this path. Failure to record also rejects.
+        try:
+            with self.store.transaction() as connection:
+                self._audit(connection, plan_id, None, "execution_environment_rejected", decision,
+                            {"winerror": error_code, "file_operation_started": False})
+        except (OSError, sqlite3.Error, FileOrganizationStoreError) as exc:
+            raise FileOrganizationExecutionError("环境拒绝记录未能确认；没有开始文件操作。") from exc
 
     def _audit(self, connection: object, plan_id: str, item_id: str | None,
                action: str, decision: str, details: Mapping[str, object]) -> None:
