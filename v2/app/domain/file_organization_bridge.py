@@ -188,6 +188,9 @@ class FileOrganizationBridge(QObject):
                             facts = parsed
                     except (TypeError, ValueError):
                         pass
+                # Old failed rows did not carry proof that the source was checked.
+                if row["state"] == "failed_no_effect" and "source_retention_status" not in facts:
+                    facts = {}
                 retention = source_retention_facts(str(row["state"]), facts)
                 expected = retention["source_retention_status"]
                 if "source_retention_status" in facts and facts["source_retention_status"] != expected:

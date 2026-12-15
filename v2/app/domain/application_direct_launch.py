@@ -385,7 +385,7 @@ class ApplicationDirectLaunchAdapter:
     def _apply_verified_facts(self, facts: dict[str, Any]) -> bool:
         if not facts.get("verified"):
             self._state = "unknown"
-            self._status = "独立 V1 任务、事件和权限事实无法相互核对；保持 UNKNOWN，不会重试。"
+            self._status = "启动结果无法核对，请人工检查；不会自动重试。"
             self._public["execution_text"] = self._status
             return False
         self._process_created = facts.get("process_created")
