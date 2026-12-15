@@ -600,7 +600,8 @@ class FileOrganizationProductBridge(QObject):
 
     @Slot(result="QVariantList")
     def inspectRecovery(self) -> list[dict[str, Any]]:
-        return []
+        rejection = self._error("recovery_review_rejected", "旧恢复入口已停用，请使用单独授权的只读核查。")
+        return [dict(rejection, automaticResume=False)]
 
     @Slot(str, str, str, bool, result="QVariantMap")
     def confirmRecoveryReview(self, planId: str, decision: str, evidenceSha256: str,
