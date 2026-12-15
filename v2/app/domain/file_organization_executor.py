@@ -72,6 +72,23 @@ _RECOVERY_ITEM_FIELDS = (
 )
 
 
+def source_retention_facts(state: str, result: Mapping[str, object]) -> dict[str, object]:
+    """Only explicit, consistent terminal evidence can confirm source retention."""
+    retained = result.get("source_retained")
+    if (state == "succeeded_move" and retained is False
+            and result.get("side_effect", result.get("side_effect_code")) == "same_volume_move_published"):
+        status = "confirmed_not_retained"
+    elif (state == "succeeded_copy_source_retained" and retained is True
+          and result.get("side_effect", result.get("side_effect_code")) == "cross_volume_copy_published_source_retained"):
+        status = "confirmed_retained"
+    elif (state == "failed_no_effect" and retained is True
+          and result.get("side_effect", result.get("side_effect_code")) in {"none", "temp_cleanup_confirmed"}):
+        status = "confirmed_retained"
+    else:
+        retained, status = None, "unknown"
+    return {"source_retained": retained, "source_retention_status": status}
+
+
 def _recovery_row_sha256(row: Mapping[str, object], fields: Sequence[str]) -> str:
     return hashlib.sha256(_canonical_json({name: row[name] for name in fields}).encode("utf-8")).hexdigest()
 
@@ -1082,7 +1099,7 @@ class FileOrganizationExecutor:
                                 )
                                 operation_result = {
                                     "state": "succeeded_move", "side_effect": "same_volume_move_published",
-                                    "identity": identity,
+                                    "identity": identity, "source_retained": False,
                                 }
                                 self._record_operation_progress(
                                     plan_id, item_id, "same_volume_move_published", operation_result,
@@ -1485,7 +1502,7 @@ class FileOrganizationExecutor:
                          "destination_identity": dest_json,
                          "temp_identity": (result.get("temp_identity").__dict__
                                            if isinstance(result.get("temp_identity"), FileIdentity) else None),
-                         "source_retained": bool(result.get("source_retained", False))})
+                         **source_retention_facts(state, {**result, "side_effect": side_effect})})
         if state == "unknown":
             self._latch("operation outcome unknown")
 

@@ -1105,8 +1105,7 @@ else:
             target_name = self._check_component(target_name)
             # No digest exists before the source bytes have been read; omit it
             # from early progress records instead of persisting a fake empty hash.
-            result: dict[str, object] = {"side_effect": "none", "bytes_copied": 0,
-                                         "source_retained": True}
+            result: dict[str, object] = {"side_effect": "none", "bytes_copied": 0}
 
             def report(event: str, connection: object | None = None) -> None:
                 if progress_callback is None:
@@ -1251,6 +1250,7 @@ else:
                                 or after_source["modified_ns"] != source_facts["modified_ns"]):
                             raise FileOrganizationWindowsError("source changed; copy outcome requires review", outcome_unknown=True)
                     result["state"] = "succeeded_copy_source_retained"
+                    result["source_retained"] = True
                     return result
                 except Exception as exc:
                     if getattr(exc, "stop_file_actions", False):

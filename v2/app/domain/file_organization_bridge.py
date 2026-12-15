@@ -11,7 +11,7 @@ from typing import Any, Mapping
 
 from PySide6.QtCore import QObject, Property, Signal, Slot
 
-from .file_organization_executor import FileOrganizationExecutionError, FileOrganizationExecutor
+from .file_organization_executor import FileOrganizationExecutionError, FileOrganizationExecutor, source_retention_facts
 from .file_organization_permissions import FileOrganizationAuthorizationError
 from .file_organization_plan import FileOrganizationPlanner, FileOrganizationPlanError
 from .file_organization_windows import FileOrganizationWindowsError
@@ -163,6 +163,12 @@ class FileOrganizationBridge(QObject):
             return self._error("service_unavailable", self._status)
         try:
             plan, rows = self._planner._load_plan(planId)
+            audits = self._planner.store.query(
+                "SELECT item_id,decision,details_json FROM organize_audit "
+                "WHERE plan_id=? AND action='operation_finished' ORDER BY audit_id DESC", (planId,))
+            latest = {}
+            for audit in audits:
+                latest.setdefault(str(audit["item_id"]), audit)
             items = []
             for row in rows:
                 try:
@@ -172,13 +178,38 @@ class FileOrganizationBridge(QObject):
                         raise ValueError
                 except (TypeError, ValueError, json.JSONDecodeError):
                     return self._error("unknown", "规划记录无法完整读取；请停止操作并联系支持人员。")
+                audit = latest.get(str(row["item_id"]))
+                facts = {}
+                if audit is not None and audit["decision"] == row["state"]:
+                    try:
+                        parsed = json.loads(audit["details_json"])
+                        if isinstance(parsed, dict):
+                            # Legacy UNKNOWN false never proves source removal.
+                            facts = parsed
+                    except (TypeError, ValueError):
+                        pass
+                retention = source_retention_facts(str(row["state"]), facts)
+                expected = retention["source_retention_status"]
+                if "source_retention_status" in facts and facts["source_retention_status"] != expected:
+                    retention = source_retention_facts("unknown", {})
+                retention_text = {
+                    "confirmed_retained": "已确认保留原文件",
+                    "confirmed_not_retained": "已移至目标位置（原位置已移除）",
+                    "unknown": "原文件状态尚未确认，请人工核对（软件不会自动重试或删改）",
+                }[retention["source_retention_status"]]
                 items.append({
+                    "sourceRetained": retention["source_retained"],
+                    "sourceRetentionStatus": retention["source_retention_status"],
+                    "sourceRetentionText": retention_text,
                     "itemId": str(row["item_id"]), "ordinal": int(row["ordinal"]),
                     "sourceName": source_parts[-1] if source_parts else "",
                     "targetName": target_parts[-1] if target_parts else "",
                     "targetCategory": target_parts[0] if len(target_parts) > 1 else "",
                     "state": str(row["state"]),
-                    "stateText": _ITEM_STATE.get(str(row["state"]), "状态未知；已停止操作"),
+                    "stateText": (_ITEM_STATE.get(str(row["state"]), "状态未知；已停止操作")
+                                  + (" · " + retention_text if row["state"] in {
+                                      "succeeded_move", "succeeded_copy_source_retained", "failed_no_effect",
+                                      "unknown", "needs_manual"} else "")),
                     "operationMode": str(row["operation_mode"]),
                     "operationText": ("移至目标位置" if row["operation_mode"] == "same_volume_move"
                                       else "复制到目标位置，原文件保留"),
@@ -190,8 +221,11 @@ class FileOrganizationBridge(QObject):
                       "expiresAtUtc": str(plan["expires_at_utc"]),
                       "items": items,
                       "status": str(plan["terminal_detail_safe"] or _PLAN_STATE.get(str(plan["state"]), "状态未知"))}
+            if any(item["state"] in {"unknown", "needs_manual"} for item in items):
+                result["stateText"] = "结果尚未确认，已停止后续操作"
+                result["status"] = result["stateText"]
             return result
-        except (FileOrganizationPlanError, PermissionError, OSError, RuntimeError) as exc:
+        except (FileOrganizationPlanError, PermissionError, OSError, RuntimeError, sqlite3.Error) as exc:
             return self._error("plan_unavailable", self._safe_error(exc))
 
     @Slot(str, bool, result="QVariantMap")
