@@ -1,0 +1,14 @@
+掌灯 V2 第三方组件说明
+
+Python: https://docs.python.org/3/license.html
+PySide6 / Qt for Python 6.8.3: https://doc.qt.io/qtforpython-6.8/licenses.html
+Qt: https://www.qt.io/licensing/
+Shiboken6: https://doc.qt.io/qtforpython-6.8/licenses.html
+PyInstaller: https://pyinstaller.org/en/stable/license.html
+
+Qt 和 Qt for Python 的适用许可取决于所用模块和分发方式。发行前须核查
+具体模块、版本、许可证选择、版权声明、源代码提供方式、可重新链接及
+其他适用义务。商业许可须由有权方确认。此说明不授予掌灯产品许可证。
+
+构建时生成的 sbom.cdx.json 与 licenses/ 记录可发现的组件及许可证文件。
+它们不能替代对实际打包文件、图标素材来源和分发义务的人工核对。

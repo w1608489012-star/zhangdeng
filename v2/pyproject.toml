@@ -1,0 +1,9 @@
+[project]
+name = "zhangdeng-v2"
+version = "2"
+description = "掌灯 V2 桌面产品"
+requires-python = ">=3.12"
+dependencies = ["PySide6==6.8.3"]
+
+# The major product name is established. A release version must be supplied
+# explicitly to the Windows build after product-owner approval.

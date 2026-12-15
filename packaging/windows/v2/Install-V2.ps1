@@ -9,6 +9,35 @@ $payloadSource = Join-Path $packageRoot "payload/src"
 $appExe = Join-Path $payloadApp "ZhangdengV2.exe"
 $migrationExe = Join-Path $payloadMigration "MigrationWizard.exe"
 
+function Assert-OrdinaryAncestor([string]$Path) {
+    $current = [IO.DirectoryInfo]::new([IO.Path]::GetFullPath($Path))
+    while ($null -ne $current) {
+        if ($current.Exists -and ($current.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "安装路径包含重解析点；没有开始安装。"
+        }
+        $current = $current.Parent
+    }
+}
+
+function Assert-OrdinaryPayload([string]$Path) {
+    $pending = [Collections.Generic.Stack[string]]::new()
+    $pending.Push($Path)
+    while ($pending.Count -gt 0) {
+        $entry = Get-Item -LiteralPath $pending.Pop() -Force
+        if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "安装包包含重解析点；没有开始安装。"
+        }
+        if ($entry.PSIsContainer) {
+            foreach ($child in Get-ChildItem -LiteralPath $entry.FullName -Force) {
+                if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                    throw "安装包包含重解析点；没有开始安装。"
+                }
+                if ($child.PSIsContainer) { $pending.Push($child.FullName) }
+            }
+        }
+    }
+}
+
 if ($env:OS -ne "Windows_NT") { throw "此安装包仅支持 Windows。" }
 if ($installLeaf -ne "ZhangdengV2" -or $installFull -eq [IO.Path]::GetPathRoot($installFull)) {
     throw "当前用户的安装位置无效；没有复制任何文件。"
@@ -22,6 +51,10 @@ if (-not (Test-Path -LiteralPath (Join-Path $payloadSource "super_brain/storage.
 if (Test-Path -LiteralPath $installFull) {
     throw "安装目标已存在。为避免覆盖或合并现有内容，安装已停止：$installFull"
 }
+Assert-OrdinaryAncestor (Split-Path -Parent $installFull)
+foreach ($payloadPath in @($payloadApp, $payloadMigration, $payloadSource)) {
+    Assert-OrdinaryPayload $payloadPath
+}
 $startMenuFull = [IO.Path]::GetFullPath((Join-Path $env:APPDATA "Microsoft/Windows/Start Menu/Programs/掌灯 V2"))
 $desktopFull = [IO.Path]::GetFullPath([Environment]::GetFolderPath("Desktop"))
 $shortcutPaths = @(
@@ -33,12 +66,18 @@ if ($shortcutPaths | Where-Object { Test-Path -LiteralPath $_ }) {
     throw "同名快捷方式已存在。为避免覆盖，安装已停止。"
 }
 
-New-Item -ItemType Directory -Path $installFull | Out-Null
+$stageFull = Join-Path (Split-Path -Parent $installFull) (".ZhangdengV2-install-" + [Guid]::NewGuid().ToString("N"))
+$published = $false
+New-Item -ItemType Directory -Path $stageFull -ErrorAction Stop | Out-Null
 try {
-    Copy-Item -LiteralPath $payloadApp -Destination (Join-Path $installFull "app") -Recurse
-    Copy-Item -LiteralPath $payloadMigration -Destination (Join-Path $installFull "migration") -Recurse
-    Copy-Item -LiteralPath $payloadSource -Destination (Join-Path $installFull "src") -Recurse
-    Copy-Item -LiteralPath (Join-Path $packageRoot "Uninstall-V2.ps1") -Destination (Join-Path $installFull "Uninstall-V2.ps1")
+    # Publish only after all application files have been staged. Directory.Move
+    # refuses an existing destination, including one created after the check.
+    Copy-Item -LiteralPath $payloadApp -Destination (Join-Path $stageFull "app") -Recurse
+    Copy-Item -LiteralPath $payloadMigration -Destination (Join-Path $stageFull "migration") -Recurse
+    Copy-Item -LiteralPath $payloadSource -Destination (Join-Path $stageFull "src") -Recurse
+    Copy-Item -LiteralPath (Join-Path $packageRoot "Uninstall-V2.ps1") -Destination (Join-Path $stageFull "Uninstall-V2.ps1")
+    [IO.Directory]::Move($stageFull, $installFull)
+    $published = $true
     New-Item -ItemType Directory -Path $startMenuFull -Force | Out-Null
     New-Item -ItemType Directory -Path $desktopFull -Force | Out-Null
 
@@ -68,7 +107,11 @@ try {
     }
 }
 catch {
-    Write-Error "安装已停止；个人资料未更改。重试前请检查新建的程序文件夹：$installFull"
+    if ($published) {
+        Write-Warning "程序文件已安装，但快捷方式创建未完成。个人资料未更改，请检查程序目录：$installFull"
+    } else {
+        Write-Warning "安装未发布；个人资料及已有安装未更改。请检查本次临时目录：$stageFull"
+    }
     throw
 }
 

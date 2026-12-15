@@ -2,7 +2,9 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$BuildPython,
-    [string]$OutputRoot = (Join-Path $PSScriptRoot "../../../out/def14-v2-package")
+    [string]$OutputRoot = (Join-Path $PSScriptRoot "../../../out/def14-v2-package"),
+    [string]$ReleaseVersion,
+    [switch]$Release
 )
 
 $ErrorActionPreference = "Stop"
@@ -11,6 +13,10 @@ $pythonPath = (Resolve-Path -LiteralPath $BuildPython -ErrorAction Stop).Path
 $outputFull = [IO.Path]::GetFullPath($OutputRoot)
 $requiredPyInstaller = "6.22.3"
 $requiredPySide = "6.8.3"
+
+if ($Release -and -not $ReleaseVersion) {
+    throw "An approved four-component release version is required for a release build."
+}
 
 if ($env:OS -ne "Windows_NT") { throw "V2 Windows package must be built on Windows." }
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -74,7 +80,15 @@ $sharedArgs = @(
     "--manifest", $manifest
 )
 
-& $pythonPath -m PyInstaller @sharedArgs --name ZhangdengV2 --distpath $appDist $appEntrypoint
+$versionArgs = @()
+if ($ReleaseVersion) {
+    $versionFile = Join-Path $outputFull "windows-version.txt"
+    & $pythonPath (Join-Path $PSScriptRoot "package_metadata.py") --version $ReleaseVersion --version-file $versionFile
+    if ($LASTEXITCODE -ne 0) { throw "Invalid approved Windows version." }
+    $versionArgs = @("--version-file", $versionFile)
+}
+
+& $pythonPath -m PyInstaller @sharedArgs @versionArgs --name ZhangdengV2 --distpath $appDist $appEntrypoint
 if ($LASTEXITCODE -ne 0) { throw "V2 GUI build failed; outputs retained at $outputFull" }
 
 $migrationArgs = @(
@@ -92,7 +106,7 @@ $migrationArgs = @(
     "--name", "MigrationWizard",
     $migrationEntrypoint
 )
-& $pythonPath -m PyInstaller @migrationArgs
+& $pythonPath -m PyInstaller @migrationArgs @versionArgs
 if ($LASTEXITCODE -ne 0) { throw "Migration GUI build failed; outputs retained at $outputFull" }
 
 $payload = Join-Path $stage "payload"
@@ -110,6 +124,11 @@ if ($copyCode -ge 8) { throw "Could not stage inherited source files (robocopy e
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Install-V2.ps1") -Destination $stage
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Uninstall-V2.ps1") -Destination $stage
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "README.md") -Destination $stage
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot "THIRD_PARTY_NOTICES.txt") -Destination $stage
+$metadataArgs = @("--stage", $stage)
+if ($ReleaseVersion) { $metadataArgs += @("--version", $ReleaseVersion) }
+& $pythonPath (Join-Path $PSScriptRoot "package_metadata.py") @metadataArgs
+if ($LASTEXITCODE -ne 0) { throw "Package inventory generation failed; staged output retained." }
 
 $archive = Join-Path $outputFull "ZhangdengV2-Setup.zip"
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $archive -CompressionLevel Optimal
