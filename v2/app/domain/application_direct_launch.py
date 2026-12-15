@@ -248,6 +248,7 @@ class ApplicationDirectLaunchAdapter:
             except Exception:
                 self._state = "unknown"
                 self._status = "预览取消结果无法核实；保持 UNKNOWN，不会启动。"
+                self._public["execution_text"] = self._status
                 return False
             self._pending = None
             self._token = ""
@@ -315,6 +316,7 @@ class ApplicationDirectLaunchAdapter:
             except Exception:
                 self._state = "unknown"
                 self._status = "授权或启动结果无法确认；保持 UNKNOWN，不会自动重试。"
+                self._public["execution_text"] = self._status
                 self._token = ""
                 return False
 
@@ -358,16 +360,19 @@ class ApplicationDirectLaunchAdapter:
                     else:
                         self._state = "unknown"
                         self._status = "V1 执行回读不能证明授权是否已消费；保持 UNKNOWN。"
+                        self._public["execution_text"] = self._status
                         return False
                 elif self._worker_result is not None:
                     self._tasks.finish_launch(self._task_id, self._worker_result)
                 else:
                     self._state = "unknown"
                     self._status = "工作线程结束但没有返回结果；保持 UNKNOWN。"
+                    self._public["execution_text"] = self._status
                     return False
             except Exception:
                 self._state = "unknown"
                 self._status = "V1 结果写入或读取未能确认；保持 UNKNOWN，不会重试。"
+                self._public["execution_text"] = self._status
                 return False
             facts = self._read_real_facts()
             return self._apply_verified_facts(facts)
@@ -381,26 +386,39 @@ class ApplicationDirectLaunchAdapter:
         if not facts.get("verified"):
             self._state = "unknown"
             self._status = "独立 V1 任务、事件和权限事实无法相互核对；保持 UNKNOWN，不会重试。"
+            self._public["execution_text"] = self._status
             return False
         self._process_created = facts.get("process_created")
         self._process_id = facts.get("process_id")
         self._process_active = self._observe_process(self._process_id, self._process_created)
         self._state = str(facts["state"])
         if self._state == "unknown":
-            self._status = str(facts["label"])
+            self._status = "启动结果尚无法确认，请人工核对；不会自动重试。"
+            self._public["execution_text"] = self._status
             return False
         if self._state == "completed":
             self._status = ("V1 任务与审计已独立回读：进程创建已确认；"
                             + ("目标进程仍运行。" if self._process_active is True else
-                               "目标进程已快速退出。" if self._process_active is False else
-                               "当前进程状态暂不可读。"))
+                               "目标进程已退出。" if self._process_active is False else
+                               "当前进程状态暂不可读。")
+                            + " 应用任务结果需另行确认。")
             self._public["execution_text"] = self._status
             return True
         if self._state == "failed":
-            self._status = str(facts["label"])
+            if self._process_created is True:
+                code = facts.get("exit_code")
+                self._status = ("进程已创建并已退出，退出码为 " + str(code)
+                                + "；无法据此确认应用任务完成。"
+                                if type(code) is int else
+                                "进程已创建，但无法确认其持续运行；应用任务结果尚未确认。")
+            elif self._process_created is False:
+                self._status = "启动请求未提交，未创建进程。"
+            else:
+                self._status = "启动结果尚无法确认，请人工核对；不会自动重试。"
             self._public["execution_text"] = self._status
             return True
         self._status = str(facts["label"])
+        self._public["execution_text"] = self._status
         return True
 
     @staticmethod
