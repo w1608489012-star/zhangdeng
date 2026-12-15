@@ -45,6 +45,7 @@ class FileOrganizationExecutionError(RuntimeError):
 
 
 MAX_BATCH_SECONDS = 120.0
+RECOVERY_REVIEW_TTL_SECONDS = 120.0
 _RECOVERY_OUTCOMES = frozenset({
     "observed_no_effect", "observed_source_and_target", "observed_target_only",
     "observed_temp_only", "identity_changed", "access_denied", "unreadable", "ambiguous",
@@ -124,6 +125,8 @@ class FileOrganizationExecutor:
         self._enabled = execution_enabled is True
         self._lock = threading.RLock()
         self._active: dict[str, threading.Event] = {}
+        # One receipt per plan, valid only in this executor and this process.
+        self._review_receipts: dict[str, tuple[str, str, float]] = {}
         self._latched_reason: str | None = None
         self._allowlisted: dict[str, FileIdentity] = {}
         self.planner.permissions.add_change_listener(self.notify_authorization_changed)
@@ -284,7 +287,24 @@ class FileOrganizationExecutor:
             plan_ids = tuple(str(row["plan_id"]) for row in rows)
         else:
             plan_ids = (plan_id,)
-        return tuple(self._observe_recovery_plan(value) for value in plan_ids)
+        results = []
+        for value in plan_ids:
+            observation = self._observe_recovery_plan(value)
+            digest = str(observation["evidence_sha256"])
+            # Bind the receipt to the actual observation and a fresh nonce.
+            # The public evidence_sha256 is the single-use receipt for the
+            # existing bridge contract. The stable observation hash is separate.
+            receipt = hashlib.sha256(bytes.fromhex(digest) + os.urandom(32)).hexdigest()
+            with self._lock:
+                now = time.monotonic()
+                self._review_receipts = {
+                    key: entry for key, entry in self._review_receipts.items()
+                    if entry[0] != value and entry[2] > now
+                }
+                self._review_receipts[receipt] = (value, digest, now + RECOVERY_REVIEW_TTL_SECONDS)
+            results.append({**observation, "observation_sha256": digest,
+                            "evidence_sha256": receipt, "review_token": receipt})
+        return tuple(results)
 
     def _observe_recovery_plan(self, plan_id: str) -> dict[str, object]:
         plan, items = self.planner._load_plan(plan_id)
@@ -518,6 +538,8 @@ class FileOrganizationExecutor:
             created_id = self._parse_recovery_identity(item.get("created_directory_identity_json"))
             target_entry = None
             category_untracked = False
+            if item.get("created_directory_identity_json") and created_id is None:
+                changed_identity = True
             if category_entry is not None:
                 category_id = category_entry.identity
                 category_untracked = (item.get("destination_parent_volume_hex") is None and created_id is None)
@@ -621,7 +643,22 @@ class FileOrganizationExecutor:
                 outcome = "observed_temp_only"
             elif source_present and not target_present and not temp_present:
                 effect = str(item["side_effect_code"])
-                outcome = "observed_no_effect" if effect in {"none", "intent_recorded"} and created_id is None else "ambiguous"
+                cleanup = [row for row in progress if row.get("decision") == "temp_cleanup_confirmed"]
+                created = [row for row in progress if row.get("decision") == "temp_created"]
+                # A missing temp alone cannot prove cleanup. Require the same
+                # recorded temporary name and identity in both progress events.
+                cleanup_proven = (
+                    str(item["operation_mode"]) == "cross_volume_copy_keep_source" and effect == "temp_cleanup_confirmed" and bool(temp_name)
+                    and bool(cleanup) and bool(created) and temp_identity is not None
+                    and progress[-1].get("decision") == "temp_cleanup_confirmed"
+                    and cleanup[-1].get("temp_leaf_name") == temp_name
+                    and created[-1].get("temp_leaf_name") == temp_name
+                    and self._parse_recovery_identity(cleanup[-1].get("file_identity")) == temp_identity
+                    and self._parse_recovery_identity(created[-1].get("file_identity")) == temp_identity
+                )
+                outcome = ("observed_no_effect" if created_id is None and
+                           ((effect in {"none", "intent_recorded"} and not progress)
+                            or cleanup_proven) else "ambiguous")
             else:
                 outcome = "ambiguous"
             return result(outcome=outcome, source_present=bool(source_present),
@@ -701,9 +738,18 @@ class FileOrganizationExecutor:
         if (type(evidence_sha256) is not str or len(evidence_sha256) != 64
                 or any(char not in "0123456789abcdef" for char in evidence_sha256)):
             raise FileOrganizationExecutionError("复核证据摘要格式无效")
+        # Consume before observing again, including on any later failure.
+        # Concurrent submissions and replay cannot append a second audit.
+        with self._lock:
+            receipt = self._review_receipts.get(evidence_sha256)
+            if receipt is None or receipt[0] != plan_id or receipt[2] <= time.monotonic():
+                raise FileOrganizationExecutionError("只读事实已变化或复核凭据已失效；请重新核验后再记录")
+            del self._review_receipts[evidence_sha256]
         observed = self._observe_recovery_plan(plan_id)
-        if not hmac.compare_digest(str(observed["evidence_sha256"]), evidence_sha256):
+        if not hmac.compare_digest(str(observed["evidence_sha256"]), receipt[1]):
             raise FileOrganizationExecutionError("只读事实已变化；请重新核验后再记录")
+        if time.monotonic() >= receipt[2]:
+            raise FileOrganizationExecutionError("复核观察已过期；请重新核验后再记录")
         if str(observed["outcome"]) not in _RECOVERY_OUTCOMES:
             raise FileOrganizationExecutionError("复核结果不在允许的观察范围")
         observed_items = {str(item["item_id"]): item for item in observed["items"]}
@@ -843,8 +889,11 @@ class FileOrganizationExecutor:
                     (self.store.profile_id,),
                 ).fetchone()
                 profile_blocked_after = remaining is not None
+            if time.monotonic() >= receipt[2]:
+                raise FileOrganizationExecutionError("复核观察已过期；没有记录决定")
             details = {
-                "decision": decision, "evidence_sha256": evidence_sha256,
+                "decision": decision, "evidence_sha256": receipt[1],
+                "review_receipt_sha256": hashlib.sha256(bytes.fromhex(evidence_sha256)).hexdigest(),
                 "observed_outcome": str(observed["outcome"]),
                 "item_outcomes": [{"item_id": str(item["item_id"]), "outcome": str(item["outcome"])}
                                   for item in observed["items"]],

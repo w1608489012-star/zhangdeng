@@ -125,15 +125,6 @@ def _decode_parts(value: str, fs: WindowsFileSystem) -> tuple[str, ...]:
     return _safe_parts(parsed, fs)
 
 
-def _join_components(root: str, parts: Sequence[str]) -> str:
-    result = root.rstrip("\\")
-    if len(result) == 2 and result[1] == ":":
-        result += "\\"
-    for part in parts:
-        result = os.path.join(result, part)
-    return result
-
-
 def _extension_category(filename: str, fs: WindowsFileSystem) -> str:
     suffix = os.path.splitext(filename)[1].casefold().lstrip(".")
     category = re.sub(r"[^a-z0-9_-]", "_", suffix)[:40] or "other"
@@ -298,9 +289,9 @@ class FileOrganizationPlanner:
                         state, reason, dest_parent_id = "unknown", "建议分类目录是重解析点，不能安全使用。", None
                     elif rows:
                         folder_entry = rows[0]
-                        category_path = _join_components(dest_path, (folder_entry.name,))
-                        with self.fs.open_directory(category_path, folder_entry.identity,
-                                                    leaf_access=_FILE_ADD_FILE) as folder:
+                        with self.fs.open_directory_relative(
+                            destination_root, (folder_entry.name,), folder_entry.identity, leaf_access=_FILE_ADD_FILE
+                        ) as folder:
                             folder_case_sensitive = self.fs.directory_case_sensitive(folder.handle)
                             target_rows = self.fs.enumerate_directory(folder)
                             conflicts = [entry for entry in target_rows
@@ -439,7 +430,8 @@ class FileOrganizationPlanner:
                             _utc_text(created), _utc_text(expires), len(plan_items), summary)
 
     def preflight_plan(self, plan_id: str) -> dict[str, object]:
-        """Read-only refresh of current file and grant facts; never opens file data."""
+        """Refresh current file and grant facts; never opens file data."""
+        self._assert_profile_recovery_clear()
         plan, items = self._load_plan(plan_id)
         if plan["state"] not in {"planned", "reviewed", "ready"}:
             raise FileOrganizationPlanError("此规划当前不能继续核对")
@@ -561,6 +553,7 @@ class FileOrganizationPlanner:
         result = self.preflight_plan(plan_id)
         now = _utc_text(_utc_now())
         with self.store.transaction() as connection:
+            self._assert_profile_recovery_clear(connection)
             plan = connection.execute("SELECT * FROM organize_plans WHERE plan_id=? AND profile_id=?",
                                       (plan_id, self.store.profile_id)).fetchone()
             items = connection.execute("SELECT * FROM organize_plan_items WHERE plan_id=? ORDER BY ordinal",

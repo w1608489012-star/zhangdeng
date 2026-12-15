@@ -189,6 +189,16 @@ class FileOrganizationProductBridge(QObject):
         except Exception:
             return False
 
+    @Property(bool, notify=changed)
+    def profileRecoveryBlocked(self) -> bool:
+        if self._planner is None or self._store is None or self._store_closed:
+            return True
+        try:
+            self._planner._assert_profile_recovery_clear()
+            return False
+        except Exception:
+            return True
+
     @Property(str, notify=changed)
     def selectedDirectoryLabel(self) -> str:
         adapter = self._search_adapter
@@ -433,6 +443,11 @@ class FileOrganizationProductBridge(QObject):
                     "databaseChanged": bool(row.get("database_changed", False)),
                     "fileContentsRead": bool(row.get("file_contents_read", False)),
                     "evidenceSha256": str(row.get("evidence_sha256", "")),
+                    "canAcceptFacts": bool(row.get("evidence_sha256"))
+                        and row.get("outcome") in {"observed_no_effect", "observed_target_only", "observed_source_and_target"}
+                        and bool(row.get("items"))
+                        and all(item.get("outcome") in {"observed_no_effect", "observed_target_only", "observed_source_and_target"}
+                                for item in row.get("items", [])),
                     "itemCount": len(row.get("items", [])) if isinstance(row.get("items", []), list) else 0,
                 })
             self._recovery = safe_rows
@@ -449,9 +464,19 @@ class FileOrganizationProductBridge(QObject):
         row = next((item for item in self._recovery if item.get("planId") == planId), None)
         if row is None or not row.get("evidenceSha256"):
             return self._error("recovery_unreadable", "没有当前有效的只读复核摘要；请重新读取恢复记录。")
-        result = self._core.confirmRecoveryReview(
-            planId, decision, str(row["evidenceSha256"]), userConfirmed,
+        return self.recordRecoveryReviewForObservation(
+            planId, decision, str(row["evidenceSha256"]), userConfirmed
         )
+
+    @Slot(str, str, str, bool, result="QVariantMap")
+    def recordRecoveryReviewForObservation(self, planId: str, decision: str, receipt: str,
+                                           userConfirmed: bool) -> dict[str, Any]:
+        row = next((item for item in self._recovery if item.get("planId") == planId), None)
+        if row is None or not receipt or row.get("evidenceSha256") != receipt:
+            return self._error("recovery_unreadable", "复核观察已变化；请关闭对话框并重新读取。")
+        if decision == "accept_observed_facts" and not row.get("canAcceptFacts"):
+            return self._error("recovery_review_rejected", "现场或授权无法核实；必须保持阻断。")
+        result = self._core.confirmRecoveryReview(planId, decision, receipt, userConfirmed)
         self.refreshRecovery()
         return result
 

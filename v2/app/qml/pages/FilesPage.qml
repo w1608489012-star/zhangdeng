@@ -16,6 +16,8 @@ Item {
     property string organizationPendingGrantRole: ""
     property string organizationPendingRevokeId: ""
     property string organizationPendingRecoveryPlanId: ""
+    property string organizationPendingRecoveryReceipt: ""
+    property bool organizationPendingRecoveryCanAccept: false
     property bool organizationPendingSkillValue: false
     property var organizationBridge: typeof fileOrganization !== "undefined"
         ? fileOrganization : disconnectedFileOrganization
@@ -26,6 +28,7 @@ Item {
         readonly property bool connected: false
         readonly property bool executionEnabled: false
         readonly property bool planningAuthorizationEnabled: false
+        readonly property bool profileRecoveryBlocked: true
         readonly property bool busy: false
         readonly property bool canRequestDirectoryGrant: false
         readonly property string statusText: "文件整理服务未接入当前会话；未操作文件。"
@@ -76,8 +79,10 @@ Item {
             String(destinationGrantSelector.currentValue || ""))
     }
 
-    function openRecoveryReview(planId) {
+    function openRecoveryReview(planId, receipt, canAccept) {
         organizationPendingRecoveryPlanId = String(planId || "")
+        organizationPendingRecoveryReceipt = String(receipt || "")
+        organizationPendingRecoveryCanAccept = canAccept === true
         recoveryDecisionSelector.currentIndex = 0
         organizationRecoveryReviewDialog.open()
     }
@@ -856,6 +861,7 @@ Item {
                             enabled: root.organizationBridge.planningAuthorizationEnabled
                                 && fileSearch.hasOrganizationPlan
                                 && fileSearch.organizationPlanState === "ready"
+                                && !root.organizationBridge.profileRecoveryBlocked
                                 && sourceGrantSelector.currentValue
                                 && destinationGrantSelector.currentValue
                             onClicked: root.requestOrganizationPlan()
@@ -868,11 +874,14 @@ Item {
                         ZDButton {
                             text: "复核此版规划"
                             enabled: root.organizationBridge.currentPlanState === "planned"
+                                && !root.organizationBridge.profileRecoveryBlocked
                             onClicked: root.organizationBridge.reviewCurrentPlan()
                         }
                         ZDButton {
                             text: "进入第二次确认"
                             enabled: root.organizationBridge.currentPlanState === "reviewed"
+                                && root.organizationBridge.executionEnabled
+                                && !root.organizationBridge.profileRecoveryBlocked
                             onClicked: organizationFinalConfirmationDialog.open()
                         }
                         ZDButton {
@@ -883,7 +892,9 @@ Item {
                     }
                     Label {
                         Layout.fillWidth: true
-                        text: root.organizationBridge.currentPlanStateText + "\n" + root.organizationBridge.statusText
+                        text: (root.organizationBridge.profileRecoveryBlocked
+                               ? "此档案有未决整理记录或状态无法核实。请先读取并人工复核；新规划及确认已阻断。\n" : "")
+                            + root.organizationBridge.currentPlanStateText + "\n" + root.organizationBridge.statusText
                         color: Theme.Palette.warningText
                         wrapMode: Text.Wrap
                     }
@@ -947,7 +958,8 @@ Item {
                             ZDButton {
                                 visible: modelData.planId.length > 0
                                 text: "记录人工复核"
-                                onClicked: root.openRecoveryReview(modelData.planId)
+                                onClicked: root.openRecoveryReview(modelData.planId, modelData.evidenceSha256,
+                                                                   modelData.canAcceptFacts)
                             }
                         }
                     }
@@ -1476,9 +1488,11 @@ Item {
             ComboBox {
                 id: recoveryDecisionSelector
                 Layout.fillWidth: true
-                model: [
+                model: root.organizationPendingRecoveryCanAccept ? [
                     { "label": "记录观察并保持阻断", "value": "maintain_block" },
                     { "label": "按可核实事实记录人工处理结果", "value": "accept_observed_facts" }
+                ] : [
+                    { "label": "记录观察并保持阻断", "value": "maintain_block" }
                 ]
                 textRole: "label"
                 valueRole: "value"
@@ -1492,11 +1506,16 @@ Item {
         }
         onAccepted: {
             if (root.organizationPendingRecoveryPlanId.length > 0)
-                root.organizationBridge.recordRecoveryReview(root.organizationPendingRecoveryPlanId,
-                    String(recoveryDecisionSelector.currentValue || "maintain_block"), true)
+                root.organizationBridge.recordRecoveryReviewForObservation(root.organizationPendingRecoveryPlanId,
+                    String(recoveryDecisionSelector.currentValue || "maintain_block"),
+                    root.organizationPendingRecoveryReceipt, true)
             root.organizationPendingRecoveryPlanId = ""
+            root.organizationPendingRecoveryReceipt = ""
         }
-        onRejected: root.organizationPendingRecoveryPlanId = ""
+        onRejected: {
+            root.organizationPendingRecoveryPlanId = ""
+            root.organizationPendingRecoveryReceipt = ""
+        }
     }
 
     FolderDialog {
