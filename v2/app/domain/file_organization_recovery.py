@@ -198,17 +198,20 @@ class RecoveryReview:
             except (ValueError, TypeError, OverflowError):
                 return None
         def progress(item):
-            rows = db.execute("SELECT decision,details_json,occurred_at_utc FROM organize_audit "
-                              "WHERE plan_id=? AND item_id=? AND profile_id=? AND actor_kind='system' AND action='file_operation_progress' "
+            rows = db.execute("SELECT decision,details_json,occurred_at_utc,actor_kind FROM organize_audit "
+                              "WHERE plan_id=? AND item_id=? AND profile_id=? AND action='file_operation_progress' "
                               "ORDER BY audit_id", (p["plan_id"], item["item_id"], self.store.profile_id)).fetchall()
             records = []
             for row in rows:
                 try:
+                    # An untrusted or malformed record is uncertainty, not absence.
+                    if row["actor_kind"] != "system": return [("unverifiable", {}, None)]
                     detail = json.loads(row["details_json"])
-                    if not isinstance(detail, dict): return []
-                    records.append((row["decision"], detail, timestamp_ns(row["occurred_at_utc"])))
+                    stamp = timestamp_ns(row["occurred_at_utc"])
+                    if not isinstance(detail, dict) or stamp is None: return [("unverifiable", {}, None)]
+                    records.append((row["decision"], detail, stamp))
                 except (TypeError, ValueError):
-                    return []
+                    return [("unverifiable", {}, None)]
             return records
         base = dict(files_changed=False, file_contents_read=False, automatic_resume=False,
                     historical_grant_status=self._historical_grants(db,p), execution_authorized=False)
@@ -249,7 +252,9 @@ class RecoveryReview:
                     def evidence(kind, identity):
                         return [(n,d,t) for n,(k,d,t) in enumerate(records)
                                 if k == kind and d.get("file_identity") == identity]
-                    if len(sr) > 1 or len(dr) > 1 or (sr and not source_ok):
+                    if records and records[0][0] == "unverifiable":
+                        status = "ambiguous"
+                    elif len(sr) > 1 or len(dr) > 1 or (sr and not source_ok):
                         status = "identity_changed"
                     elif dr:
                         expected = (FileIdentity(i["destination_parent_volume_hex"], i["destination_parent_file_id_hex"])
