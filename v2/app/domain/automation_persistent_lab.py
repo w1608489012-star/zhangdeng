@@ -167,7 +167,17 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
 
     @property
     def has_active_run(self) -> bool:
-        return self.schedule_worker_active or super().has_active_run
+        if self.schedule_worker_active:
+            return True
+        if not super().has_active_run:
+            return False
+        try:
+            row = self.service.run(self._current_run_id)
+            if row and row.get("state") == "unknown" and self.prepare_close():
+                return False
+        except (OSError, sqlite3.Error):
+            pass
+        return True
 
     @property
     def protected(self) -> bool:
@@ -1188,12 +1198,46 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
         return super().review_unresolved()
 
     def prepare_close(self) -> bool:
+        if self._closed:
+            return True
         if self.schedule_worker_active:
             self._schedule_status = "V1 调度线程仍在运行；关闭被阻止，持久数据库保持打开。"
             return False
-        if self._recovery_resources is not None or self._schedule_unresolved is not None:
+        if self._recovery_resources is not None:
             self._schedule_status = "存在未核验运行或 worker 资源；关闭被阻止。"
             return False
+        if self._schedule_unresolved is not None:
+            # A previous session's UNKNOWN is durable evidence, not a live worker.
+            # Never clear the block or infer a terminal outcome from a display state.
+            pending = self._schedule_unresolved
+            ids = pending.get("active_ids")
+            if pending.get("operation") in {None, "device_event_result"}:
+                result = pending.get("result")
+                if (isinstance(result, dict) and result.get("status") == "unknown"
+                        and not result.get("resource_close_failed")
+                        and isinstance(result.get("runId"), str) and result["runId"]):
+                    ids = [result["runId"]]
+            known_unknown = (pending.get("operation") == "startup_active_runs"
+                             or (isinstance(pending.get("result"), dict)
+                                 and pending["result"].get("status") == "unknown"
+                                 and not pending["result"].get("resource_close_failed")))
+            stopped = False
+            if (known_unknown and isinstance(ids, list) and ids and len(ids) <= 500
+                    and all(isinstance(run_id, str) and run_id for run_id in ids)
+                    and len(set(ids)) == len(ids)
+                    and not (self._worker_thread and self._worker_thread.is_alive())):
+                from .shutdown_evidence import persisted_unknown_only
+                try:
+                    with self._readonly_connection() as connection:
+                        if persisted_unknown_only(connection, "automation"):
+                            unknown_ids = {str(row[0]) for row in connection.execute(
+                                "SELECT run_id FROM automation_runs WHERE state='unknown'")}
+                            stopped = set(ids).issubset(unknown_ids)
+                except (OSError, sqlite3.Error):
+                    stopped = False
+            if not stopped:
+                self._schedule_status = "存在未核验运行或 worker 资源；关闭被阻止。"
+                return False
         if not super().prepare_close():
             return False
         self._listener_requested = False

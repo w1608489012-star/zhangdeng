@@ -1023,7 +1023,8 @@ ApplicationWindow {
             workflowDraftCloseDialog.open()
             return
         }
-        if (automationBridge && automationBridge.enabled && automationBridge.unresolved) {
+        if (automationBridge && automationBridge.enabled && automationBridge.unresolved
+                && !automationBridge.prepareClose()) {
             window.rejectCloseForExistingGuard(closeEvent)
             unresolvedLabClose.open()
             return
