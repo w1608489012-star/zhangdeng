@@ -115,7 +115,7 @@ catch {
     if ($published) {
         Write-Warning "程序文件已安装，但快捷方式创建未完成。个人资料未更改，请检查程序目录：$installFull"
     } else {
-        Write-Warning "安装未发布；个人资料及已有安装未更改。请检查本次临时目录：$stageFull"
+        Write-Warning "安装未发布；个人资料及已有安装未更改。为便于诊断，本次暂存目录已保留：$stageFull。请核对该目录身份后再手动处理；不要删除已有安装或个人资料。"
     }
     throw
 }

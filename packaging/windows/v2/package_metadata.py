@@ -35,8 +35,26 @@ def write_version(path: Path, value: str) -> None:
 def inventory(stage: Path, version: str | None) -> None:
     licenses = stage / "licenses"
     licenses.mkdir(exist_ok=True)
+    for name, marker in (("LGPL-3.0.txt", "GNU LESSER GENERAL PUBLIC LICENSE"),
+                         ("GPL-3.0.txt", "GNU GENERAL PUBLIC LICENSE"),
+                         ("Python-LICENSE.txt", "PYTHON SOFTWARE FOUNDATION LICENSE")):
+        path = licenses / name
+        if not path.is_file() or marker not in path.read_text(encoding="utf-8").upper():
+            raise ValueError(f"Required license text missing or invalid: {name}")
+    forbidden = ("qt6charts.dll", "qt6datavisualization.dll", "qt6virtualkeyboard.dll",
+                 "qt6quick3d.dll", "qt6webenginecore.dll", "qt6webenginequick.dll",
+                 "qt6webenginewidgets.dll", "qtwebengineprocess.exe")
+    unexpected = [str(p.relative_to(stage)) for p in stage.rglob("*")
+                  if p.is_file() and p.name.casefold() in forbidden]
+    if unexpected:
+        raise ValueError(f"Unused Qt payload requires dependency review: {unexpected}")
+    caches = [str(p.relative_to(stage)) for p in (stage / "src").rglob("*")
+              if p.name == "__pycache__" or p.suffix.lower() in {".pyc", ".pyo"}]
+    caches += [str(p.relative_to(stage)) for p in (stage / "migration").rglob("__pycache__")]
+    if caches:
+        raise ValueError(f"Unexpected source caches: {caches[:50]}")
     components = []
-    for name in ("PySide6", "PySide6-Essentials", "PySide6-Addons", "shiboken6", "PyInstaller"):
+    for name in ("PySide6", "PySide6-Essentials", "shiboken6"):
         try:
             dist = metadata.distribution(name)
         except metadata.PackageNotFoundError:
@@ -54,9 +72,10 @@ def inventory(stage: Path, version: str | None) -> None:
             source = Path(dist.locate_file(entry))
             if source.is_file() and source.stat().st_size <= 5_000_000:
                 shutil.copyfile(source, dest / f"{index}-{source.name}")
-    python_license = Path(sys.base_prefix) / "LICENSE.txt"
-    if python_license.is_file():
-        shutil.copyfile(python_license, licenses / "Python-LICENSE.txt")
+    qt_modules = sorted({p.name for p in stage.rglob("Qt6*.dll")})
+    components.append({"type": "framework", "name": "Qt runtime", "version": "6.8.3",
+                       "properties": [{"name": "zhangdeng:bundled-modules",
+                                       "value": ",".join(qt_modules)}]})
     components.append({"type": "library", "name": "Python",
                        "version": ".".join(map(str, sys.version_info[:3]))})
     hashes = []

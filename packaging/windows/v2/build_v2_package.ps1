@@ -67,8 +67,14 @@ foreach ($folder in @(
     New-Item -ItemType Directory -Path $folder | Out-Null
 }
 
+$qmlModuleFile = Join-Path $outputFull "qml-modules.json"
+& $pythonPath (Join-Path $PSScriptRoot "qml_dependencies.py") $qmlRoot $qmlModuleFile
+if ($LASTEXITCODE -ne 0) { throw "QML dependency scan failed." }
+$previousQmlModules = $env:ZD_QML_MODULES_FILE
+$env:ZD_QML_MODULES_FILE = $qmlModuleFile
 $sharedArgs = @(
     "--noconfirm", "--windowed", "--onedir",
+    "--additional-hooks-dir", (Join-Path $PSScriptRoot "hooks"),
     "--workpath", $workRoot,
     "--specpath", $specRoot,
     "--paths", $appRoot,
@@ -76,8 +82,19 @@ $sharedArgs = @(
     "--collect-submodules", "domain",
     "--collect-submodules", "super_brain",
     "--add-data", "$qmlRoot;qml",
+    "--add-data", "$(Join-Path $appRoot 'data/shell_fixture.json');data",
     "--icon", $icon,
     "--manifest", $manifest
+)
+# These modules are absent from the product's Python and QML imports.
+# Keep the exclusion list identical for the application and migration wizard.
+$unusedQtArgs = @(
+    "--exclude-module", "PySide6.QtCharts",
+    "--exclude-module", "PySide6.QtDataVisualization",
+    "--exclude-module", "PySide6.QtQuick3D",
+    "--exclude-module", "PySide6.QtWebEngineCore",
+    "--exclude-module", "PySide6.QtWebEngineWidgets",
+    "--exclude-module", "PySide6.QtWebEngineQuick"
 )
 
 $versionArgs = @()
@@ -88,11 +105,15 @@ if ($ReleaseVersion) {
     $versionArgs = @("--version-file", $versionFile)
 }
 
-& $pythonPath -m PyInstaller @sharedArgs @versionArgs --name ZhangdengV2 --distpath $appDist $appEntrypoint
+& $pythonPath -m PyInstaller @sharedArgs @unusedQtArgs @versionArgs --name ZhangdengV2 --distpath $appDist $appEntrypoint
 if ($LASTEXITCODE -ne 0) { throw "V2 GUI build failed; outputs retained at $outputFull" }
 
+$sourceInput = Join-Path $outputFull "source-input"
+& robocopy.exe $sourceRoot $sourceInput /E /XD __pycache__ .pytest_cache .mypy_cache /XF *.pyc *.pyo /NFL /NDL /NJH /NJS /NC /NS | Out-Null
+if ($LASTEXITCODE -ge 8) { throw "Could not stage clean migration sources." }
 $migrationArgs = @(
     "--noconfirm", "--windowed", "--onedir",
+    "--additional-hooks-dir", (Join-Path $PSScriptRoot "hooks"),
     "--workpath", (Join-Path $workRoot "migration"),
     "--specpath", (Join-Path $specRoot "migration"),
     "--distpath", $migrationDist,
@@ -100,14 +121,15 @@ $migrationArgs = @(
     "--paths", $sourceRoot,
     "--collect-submodules", "domain",
     "--collect-submodules", "super_brain",
-    "--add-data", "$sourceRoot;src",
+    "--add-data", "$sourceInput;src",
     "--icon", $icon,
     "--manifest", $manifest,
     "--name", "MigrationWizard",
     $migrationEntrypoint
 )
-& $pythonPath -m PyInstaller @migrationArgs @versionArgs
+& $pythonPath -m PyInstaller @migrationArgs @unusedQtArgs @versionArgs
 if ($LASTEXITCODE -ne 0) { throw "Migration GUI build failed; outputs retained at $outputFull" }
+$env:ZD_QML_MODULES_FILE = $previousQmlModules
 
 $payload = Join-Path $stage "payload"
 New-Item -ItemType Directory -Path (Join-Path $payload "app") | Out-Null
@@ -125,6 +147,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Install-V2.ps1") -Destination $
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Uninstall-V2.ps1") -Destination $stage
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "README.md") -Destination $stage
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "THIRD_PARTY_NOTICES.txt") -Destination $stage
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot "licenses") -Destination $stage -Recurse
 $metadataArgs = @("--stage", $stage)
 if ($ReleaseVersion) { $metadataArgs += @("--version", $ReleaseVersion) }
 & $pythonPath (Join-Path $PSScriptRoot "package_metadata.py") @metadataArgs
