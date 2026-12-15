@@ -50,6 +50,17 @@ def _archive_owner_exited(owner) -> bool:
     return _previous_process_exited(owner["process_id"])
 
 
+def _review_owner_safe(plan, owner, executor) -> bool:
+    # R1 may observe a stopped run in this process. R2 archive still requires
+    # a separately verified previous process. All executors share the active
+    # registry and its lock, including the claim and final release.
+    if executor._plan_active_in_process(str(plan["plan_id"])):
+        return False
+    if owner and owner["process_instance"] == PROCESS_INSTANCE:
+        return owner["process_id"] == os.getpid()
+    return _archive_owner_exited(owner) if owner else False
+
+
 class RecoveryReview:
     def __init__(self, executor):
         self.x = executor
@@ -96,16 +107,14 @@ class RecoveryReview:
         from .file_organization_executor import FileOrganizationExecutionError
         if user_confirmed is not True:
             raise FileOrganizationExecutionError("需要明确授予一次只读恢复审查许可")
-        with self.lock:
-            if PROCESS_SAFETY_LATCH.latched or plan_id in self.x._active:
+        with self.lock, self.x._lock:
+            if self.x.latched or self.x._plan_active_in_process(plan_id):
                 raise FileOrganizationExecutionError("计划仍在处理")
             gid = uuid.uuid4().hex
             with self.store.transaction() as db:
                 p, items = self._rows(db, plan_id)
                 owner = db.execute("SELECT * FROM organize_execution_owners WHERE plan_id=?", (plan_id,)).fetchone()
-                if owner and owner["process_instance"] == PROCESS_INSTANCE:
-                    raise FileOrganizationExecutionError("请在重新启动后核对未决记录")
-                if p["state"] in ("running", "cancel_requested") and (not owner or not _previous_process_exited(owner["process_id"])):
+                if not _review_owner_safe(p, owner, self.x):
                     raise FileOrganizationExecutionError("无法确认原执行进程已退出")
                 i = items[0]
                 now = time.time()
@@ -118,25 +127,37 @@ class RecoveryReview:
                 db.execute("INSERT INTO organize_recovery_uses VALUES (?,?)",(gid,now))
                 self._grant(db,p,items,gid)
                 self._audit(db,plan_id,"recovery_inspect_granted","granted",dict(recovery_grant_id=gid,revision=1))
-            with self.store.transaction() as db:
-                p, items = self._rows(db,plan_id)
-                self._grant(db,p,items,gid)
-                facts = self._observe(db,p,items)
-                self._grant(db,p,items,gid)
-            digest = self._digest(p,items,facts,gid)
-            token = secrets.token_hex(32)
+            try:
+                with self.store.transaction() as db:
+                    p, items = self._rows(db,plan_id)
+                    owner = db.execute("SELECT * FROM organize_execution_owners WHERE plan_id=?", (plan_id,)).fetchone()
+                    if not _review_owner_safe(p, owner, self.x):
+                        raise FileOrganizationExecutionError("原执行进程状态已变化")
+                    self._grant(db,p,items,gid)
+                    facts = self._observe(db,p,items)
+                    self._grant(db,p,items,gid)
+                digest = self._digest(p,items,facts,gid)
+                token = secrets.token_hex(32)
+                from .file_organization_executor import _json_parts
+                names = [str(_json_parts(i["source_relative_parts_json"])[-1]) for i in items]
+                can_archive = bool(_archive_owner_exited(owner) and not self.x.latched
+                                   and not (facts["items"] and all(f["outcome"] in ("observed_no_effect", "observed_target_only", "observed_source_and_target", "temp_cleanup_confirmed") for f in facts["items"]))
+                                   and facts["outcome"] in ("ambiguous", "identity_changed", "unreadable", "access_denied", "observed_temp_only"))
+                can_accept = bool(not self.x.latched and _review_owner_safe(p, owner, self.x)
+                                  and facts["items"] and len(facts["items"]) == len(items)
+                                  and all(f["outcome"] in ("observed_no_effect", "observed_target_only", "observed_source_and_target", "temp_cleanup_confirmed") for f in facts["items"]))
+            except Exception:
+                try:
+                    self.revoke(gid, user_confirmed=True, reason="inspection_failed")
+                except Exception:
+                    PROCESS_SAFETY_LATCH.trip("failed to revoke incomplete recovery review")
+                    raise
+                raise
             self.receipts[token] = (plan_id,gid,digest,time.monotonic()+120)
-            from .file_organization_executor import _json_parts
-            names = [str(_json_parts(i["source_relative_parts_json"])[-1]) for i in items]
-            can_archive = bool(_archive_owner_exited(owner) and not PROCESS_SAFETY_LATCH.latched
-                               and not (facts["items"] and all(f["outcome"] in ("observed_no_effect", "observed_target_only", "observed_source_and_target", "temp_cleanup_confirmed") for f in facts["items"]))
-                               and facts["outcome"] in ("ambiguous", "identity_changed", "unreadable", "access_denied", "observed_temp_only"))
-            can_accept = bool(facts["items"] and len(facts["items"]) == len(items)
-                              and all(f["outcome"] in ("observed_no_effect", "observed_target_only", "observed_source_and_target", "temp_cleanup_confirmed") for f in facts["items"]))
             return dict(facts, review_token=token, observation_sha256=digest, recovery_grant_id=gid,
                         file_names=names, plan_summary=str(p["plan_id"]), can_accept=can_accept, can_archive=can_archive)
 
-    def revoke(self, grant_id, *, user_confirmed=False, token=None):
+    def revoke(self, grant_id, *, user_confirmed=False, token=None, reason=None):
         from .file_organization_executor import FileOrganizationExecutionError
         if user_confirmed is not True:
             raise FileOrganizationExecutionError("需要明确确认撤销")
@@ -157,7 +178,8 @@ class RecoveryReview:
                     raise FileOrganizationExecutionError("许可不属于本次审查")
                 db.execute("INSERT OR IGNORE INTO organize_recovery_revocations VALUES (?,?)",(grant_id,time.time()))
                 self._audit(db,row["plan_id"],"recovery_inspect_revoked","revoked",
-                            dict(recovery_grant_id=grant_id,reason="review_cancelled" if token else "user_revoked"))
+                            dict(recovery_grant_id=grant_id,
+                                 reason=reason or ("review_cancelled" if token else "user_revoked")))
         return True
 
     @staticmethod
@@ -331,22 +353,40 @@ class RecoveryReview:
         return dict(base, outcome=outcome, items=out, reason="仅核对目录元数据及历史审计；软件不会重试、删除或还原文件。")
 
     def confirm(self,plan_id,token,decision,*,user_confirmed=False,acknowledged=False,phrase=""):
+        with self.lock:
+            receipt = self.receipts.get(token)
+            try:
+                return self._confirm(plan_id, token, decision, user_confirmed=user_confirmed,
+                                     acknowledged=acknowledged, phrase=phrase)
+            except Exception:
+                if receipt and token not in self.receipts:
+                    try:
+                        self.revoke(receipt[1], user_confirmed=True, reason="confirmation_failed")
+                    except Exception:
+                        PROCESS_SAFETY_LATCH.trip("failed to revoke rejected recovery review")
+                        raise
+                raise
+
+    def _confirm(self,plan_id,token,decision,*,user_confirmed=False,acknowledged=False,phrase=""):
         from .file_organization_executor import FileOrganizationExecutionError, _json_parts
         if user_confirmed is not True or decision not in ("accept_observed_facts","acknowledge_unresolved_archive","maintain_block"):
             raise FileOrganizationExecutionError("需要明确确认合法复核决定")
-        with self.lock:
+        with self.lock, self.x._lock:
             receipt=self.receipts.pop(token,None)
-            if not receipt or receipt[0]!=plan_id or time.monotonic()>=receipt[3] or plan_id in self.x._active:
+            if (not receipt or receipt[0]!=plan_id or time.monotonic()>=receipt[3]
+                    or self.x.latched or self.x._plan_active_in_process(plan_id)):
                 raise FileOrganizationExecutionError("复核凭据已失效或已使用")
             _,gid,digest,deadline=receipt
             with self.store.transaction() as db:
                 p,items=self._rows(db,plan_id);g=self._grant(db,p,items,gid)
+                owner=db.execute("SELECT * FROM organize_execution_owners WHERE plan_id=?",(plan_id,)).fetchone()
+                if not _review_owner_safe(p, owner, self.x):
+                    raise FileOrganizationExecutionError("无法确认原执行进程已退出")
                 facts=self._observe(db,p,items)
                 if not hmac.compare_digest(self._digest(p,items,facts,gid),digest):
                     raise FileOrganizationExecutionError("现场已变化；保持阻断")
                 self._grant(db,p,items,gid)
                 if decision=="acknowledge_unresolved_archive":
-                    owner=db.execute("SELECT * FROM organize_execution_owners WHERE plan_id=?",(plan_id,)).fetchone()
                     if (acknowledged is not True or phrase!=PHRASE or PROCESS_SAFETY_LATCH.latched
                         or not _archive_owner_exited(owner)
                         or facts["outcome"] not in ("ambiguous","identity_changed","unreadable","access_denied","observed_temp_only")
