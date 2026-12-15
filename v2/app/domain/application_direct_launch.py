@@ -130,9 +130,12 @@ class ApplicationDirectLaunchAdapter:
             return False
         # An owned temporary executable could be removed during shutdown while
         # its process is still active. Keep that resource owner open if unknown.
-        if self._is_inside_owned_root(self._executable):
-            return False
         try:
+            from pathlib import Path
+            executable = Path(self._executable).resolve(strict=True)
+            owned_root = self._applications._root.resolve(strict=True)
+            if executable.is_relative_to(owned_root):
+                return False
             facts = self._read_real_facts()
             return (facts.get("verified") is True and facts.get("state") == "unknown"
                     and facts.get("execution_attempted") is True)
