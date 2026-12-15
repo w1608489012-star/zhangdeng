@@ -585,6 +585,7 @@ def main() -> int:
         workspace_core.register_resource_closer(app_execution_adapter.close)
     app_launch_preview = ApplicationLaunchPreviewBridge(app_launch_adapter)
     app_execution_lab = ApplicationExecutionLabBridge(app_execution_adapter)
+    window_adapter = None
     window_switch_lab = None
     if options.dev_window_lab:
         from domain.window_switch_lab import WindowSwitchLabAdapter
@@ -976,6 +977,14 @@ def main() -> int:
     lifecycle.add_closer("file-task-history", file_task_history.shutdown)
     lifecycle.add_closer("file-organization", file_organization.closeSidecar)
     lifecycle.add_closer("personal-knowledge", close_personal_knowledge)
+    # The isolated resource owner also retains these idempotent closers for
+    # initialization failures. Stop consumers before closing their shared store.
+    if automation_adapter is not None:
+        lifecycle.add_closer("automation-rules", automation_adapter.close)
+    if workflow_adapter is not None:
+        lifecycle.add_closer("workflow-center", workflow_adapter.close)
+    if window_adapter is not None:
+        lifecycle.add_closer("window-switch", window_adapter.close)
     lifecycle.add_closer("workspace-resource-owner", close_workspace_resource_owner)
 
     def close_resources() -> bool:

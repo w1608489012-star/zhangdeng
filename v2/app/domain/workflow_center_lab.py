@@ -3136,7 +3136,14 @@ class WorkflowCenterLabAdapter:
         """Preflight closure without discarding unresolved, pending, or dirty state."""
         if self._closed:
             return True
-        if self.unresolved:
+        from .shutdown_evidence import persisted_unknown_only
+        pending = self._execution_unresolved
+        unknown_stopped = bool(
+            self._unresolved is None and not self._runner_busy
+            and (pending is None or pending.get("phase") == "runner_readback" and pending.get("run_id"))
+            and persisted_unknown_only(self.store.connection, "workflow",
+                                       str(pending["run_id"]) if pending else None))
+        if self.unresolved and not unknown_stopped:
             self._status = "存在未解决的数据库写入结果；请先只读核验，临时数据库拒绝关闭。"
             return False
         if self._retained_configuration_store is not None:

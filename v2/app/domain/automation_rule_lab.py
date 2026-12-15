@@ -1640,11 +1640,23 @@ class AutomationRuleLabAdapter:
     def prepare_close(self) -> bool:
         if self._closed:
             return True
-        if self.unresolved:
+        from .shutdown_evidence import persisted_unknown_only
+        unknown_stopped = False
+        if self._unresolved is None and (self._manual_unresolved is None
+                or self._manual_unresolved.get("run_id")):
+            try:
+                with self._readonly_connection() as connection:
+                    unknown_stopped = persisted_unknown_only(
+                        connection, "automation",
+                        str(self._manual_unresolved["run_id"]) if self._manual_unresolved else None)
+            except (OSError, sqlite3.Error):
+                unknown_stopped = False
+        if self.unresolved and not unknown_stopped:
             self._status = "存在未核验的自动化运行结果；临时数据库拒绝关闭。"
             return False
         try:
-            active = bool(self._manual_active_rows())
+            active = any(row["state"] != "unknown" or not unknown_stopped
+                         for row in self._manual_active_rows())
         except Exception:
             self._status = "无法读取运行队列；为保护临时数据，关闭被阻止。"
             return False

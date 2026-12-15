@@ -284,9 +284,25 @@ class WorkspaceExecutionLabAdapter:
         self._assert_owner()
         if self._worker is not None and self._worker.is_alive():
             return False
-        if self._state in {"starting", "running", "unknown"}:
+        stopped_unknown = False
+        if self._state == "unknown":
+            # Closing does not settle or replay the plan. Require independently
+            # verified durable terminal records and a bound request or restore.
+            resolved, _ = self._read_persisted_execution_state()
+            request = self._request
+            if resolved and request is not None and self._result:
+                try:
+                    row = self.workspace_core.tasks.store.workspace_run(str(request.run_id))
+                    stopped_unknown = bool(row and str(row["task_id"]) == str(request.task_id)
+                                           and str(row["workspace_id"]) == str(request.workspace_id))
+                except Exception:
+                    stopped_unknown = False
+            elif resolved and self._restored_recovery and self._restored_run_ids and request is None:
+                stopped_unknown = True
+        if self._state in {"starting", "running"} or self._state == "unknown" and not stopped_unknown:
             return False
-        if self.plan.has_unresolved_plan:
+        if self.plan.has_unresolved_plan and not (
+                stopped_unknown and self.plan.lifecycle == "execution_unknown"):
             return False
         for item in self._result.get("item_results", ()):
             if item.get("target_type") == "directory":
