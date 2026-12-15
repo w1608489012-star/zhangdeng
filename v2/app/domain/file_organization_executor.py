@@ -196,6 +196,12 @@ class FileOrganizationExecutor:
                 raise FileOrganizationExecutionError("正式执行门禁未启用")
             self._product_tickets.add(hashlib.sha256(bytes.fromhex(ticket)).hexdigest())
 
+    def _discard_product_ticket(self, key, ticket: str) -> None:
+        with self._lock:
+            if key is None or key is not self._product_activation_key:
+                raise FileOrganizationExecutionError("正式执行门禁凭据无效")
+            self._product_tickets.discard(hashlib.sha256(bytes.fromhex(ticket)).hexdigest())
+
     def _plan_active_in_process(self, plan_id: str) -> bool:
         with self._lock:
             return (os.path.normcase(str(self.store.path)), plan_id) in _PROCESS_ACTIVE_PLANS
@@ -1033,6 +1039,7 @@ class FileOrganizationExecutor:
                 raise FileOrganizationExecutionError("规划目录不在经句柄核验的隔离白名单内")
 
     def _claim(self, plan_id: str, ticket_hash: str, *, deadline: float | None = None) -> None:
+        self.planner.assert_search_guard(plan_id)
         now = _utc_text(_utc_now())
         with self.store.transaction() as connection:
             if not self.enabled:
@@ -1351,6 +1358,8 @@ class FileOrganizationExecutor:
 
     def _set_phase(self, plan_id: str, item_id: str, phase: str, source: object,
                    destination: object, *, cleanup_phase: bool = False) -> None:
+        if not cleanup_phase:
+            self.planner.assert_search_guard(plan_id)
         if phase not in {"moving", "creating_directory", "creating_temp", "copying",
                          "flushing_temp", "verifying_temp", "publishing", "cleaning_temp"}:
             raise FileOrganizationExecutionError("illegal execution phase")
@@ -1378,6 +1387,15 @@ class FileOrganizationExecutor:
     def _chunk_guard(self, plan_id: str, item_id: str, ticket_hash: str, *,
                      cancel_event: threading.Event | None = None,
                      deadline: float | None = None) -> Iterator[object]:
+        with self.planner.search_operation_guard(plan_id):
+            with self._chunk_guard_locked(plan_id, item_id, ticket_hash,
+                                          cancel_event=cancel_event, deadline=deadline) as connection:
+                yield connection
+
+    @contextmanager
+    def _chunk_guard_locked(self, plan_id: str, item_id: str, ticket_hash: str, *,
+                            cancel_event: threading.Event | None = None,
+                            deadline: float | None = None) -> Iterator[object]:
         if self.latched:
             raise _StopPlan("process safety latch is active")
         if cancel_event is not None and cancel_event.is_set():
@@ -1385,6 +1403,7 @@ class FileOrganizationExecutor:
         if deadline is not None and time.monotonic() >= deadline:
             self._timeout_requested(plan_id, cancel_event)
             raise _StopPlan("file-organize batch exceeded its 120 second limit")
+        self.planner.assert_search_guard(plan_id)
         with self.store.transaction() as connection:
             plan = connection.execute("SELECT * FROM organize_plans WHERE plan_id=? AND profile_id=?",
                                       (plan_id, self.store.profile_id)).fetchone()

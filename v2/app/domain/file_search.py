@@ -156,6 +156,7 @@ class FileSearchAdapter:
         self._organization_plan_future: Future | None = None
         self._organization_plan_cancel_event: threading.Event | None = None
         self._organization_plan_context: dict[str, Any] | None = None
+        self._organization_plan_invalidated = threading.Event()
         self._organization_plan_expires_at = 0.0
         self._organization_plan_last_auth_check = 0.0
         self._plan_guard: Callable[[], bool] | None = None
@@ -445,6 +446,7 @@ class FileSearchAdapter:
         self._truncated = False
 
     def _invalidate_organization_plan(self, reason: str = "搜索条件或授权状态已变化；旧整理规划已清除。") -> None:
+        self._organization_plan_invalidated.set()
         if self._organization_plan_future is None and not self._organization_plan_items:
             return
         if self._organization_plan_cancel_event is not None:
@@ -458,6 +460,7 @@ class FileSearchAdapter:
     def _expire_organization_plan(self) -> None:
         if (self._organization_plan_items and self._organization_plan_expires_at > 0
                 and time.monotonic() >= self._organization_plan_expires_at):
+            self._organization_plan_invalidated.set()
             self._organization_plan_items = ()
             self._organization_plan_context = None
             self._organization_plan_expires_at = 0.0
@@ -1814,6 +1817,7 @@ class FileSearchAdapter:
             self._organization_plan_status = "授权、目录身份或搜索结果无法核验；没有生成整理规划。"
             return False
 
+        self._organization_plan_invalidated = threading.Event()
         self._organization_plan_context = {
             "generation": self._generation,
             "selection_index": selected.selection_index,
@@ -1837,12 +1841,14 @@ class FileSearchAdapter:
     def cancel_organization_plan(self) -> bool:
         self._assert_owner_thread()
         if self._organization_plan_future is not None:
+            self._organization_plan_invalidated.set()
             if self._organization_plan_cancel_event is not None:
                 self._organization_plan_cancel_event.set()
             self._organization_plan_state = "cancelling"
             self._organization_plan_status = "已请求停止目录核对；结果未确认前不会显示规划。"
             return True
         if self._organization_plan_items:
+            self._organization_plan_invalidated.set()
             self._organization_plan_items = ()
             self._organization_plan_context = None
             self._organization_plan_expires_at = 0.0
@@ -1878,7 +1884,23 @@ class FileSearchAdapter:
         self._organization_plan_status = "规划仅在本次会话中保留；已更新纳入范围，尚未进行任何文件操作。"
         return True
 
+    def organization_execution_guard(self, context: dict[str, Any]):
+        """Bind a worker-readable proof on the owner thread, without transferring LocalStore."""
+        self._assert_owner_thread()
+        if (context is not self._organization_plan_context or self._organization_plan_state != "ready"
+                or self.directory_registry is None
+                or not self._organization_plan_authorization_is_current(context)):
+            raise ValueError("搜索会话或授权已变化；请重新规划。")
+        from .organization_search_guard import OrganizationSearchGuard
+        return OrganizationSearchGuard(
+            self.directory_registry.database_path, str(context["registry_key"]),
+            int(context["directory_id"]), str(context["root"]), context["root_identity"],
+            bool(context["recursive"]), tuple(context["authorization_marker"]),
+            self._organization_plan_invalidated, self._organization_plan_expires_at,
+        )
+
     def _organization_plan_authorization_is_current(self, context: dict[str, Any]) -> bool:
+        self._assert_owner_thread()
         selected = self._selected_directory()
         if (selected is None or context.get("generation") != self._generation
                 or context.get("selection_index") != selected.selection_index
@@ -2130,6 +2152,7 @@ class FileSearchAdapter:
         if self._closed:
             return
         self._closed = True
+        self._organization_plan_invalidated.set()
         self._generation += 1
         if self._cancel_event is not None:
             self._cancel_event.set()

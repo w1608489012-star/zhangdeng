@@ -5,7 +5,7 @@ fact used here is obtained through the native handle-relative layer.
 """
 from __future__ import annotations
 
-from contextlib import nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -369,6 +369,14 @@ class FileOrganizationPlanner:
                 raise FileOrganizationPlanError("目标卷空间无法安全核验；没有建立规划") from exc
         if not self._search_still_current(search_adapter, context):
             raise FileOrganizationPlanError("整理授权或搜索身份在规划期间发生变化")
+        from .organization_search_guard import OwnerThreadSearchGuard
+        import threading
+        factory = getattr(search_adapter, "organization_execution_guard", None)
+        try:
+            search_guard = (factory(context) if callable(factory) else
+                            OwnerThreadSearchGuard(search_adapter, context, threading.get_ident()))
+        except (ValueError, RuntimeError, PermissionError) as exc:
+            raise FileOrganizationPlanError("无法绑定搜索授权核验；没有建立规划。") from exc
 
         skill_rows = self.store.query(
             "SELECT revision,enabled FROM organize_skill_state WHERE skill_id='file.organize'"
@@ -425,7 +433,7 @@ class FileOrganizationPlanner:
                         {"item_count": len(plan_items), "digest": digest, "rule_version": RULE_VERSION,
                          "initial_item_states": [{"item_id": item["item_id"], "state": item["state"]}
                                                   for item in plan_items]})
-        self._session_sources[plan_id] = (search_adapter, int(context.get("generation", -1)))
+        self._session_sources[plan_id] = (search_guard, int(context.get("generation", -1)))
         return PreparedPlan(plan_id, self.store.profile_id, digest, state,
                             _utc_text(created), _utc_text(expires), len(plan_items), summary)
 
@@ -444,14 +452,7 @@ class FileOrganizationPlanner:
         session = self._session_sources.get(plan_id)
         if session is None:
             raise FileOrganizationPlanError("原搜索会话不存在；只能查看记录，不能继续执行")
-        search_adapter, generation = session
-        context = getattr(search_adapter, "_organization_plan_context", None)
-        if (not isinstance(context, dict) or int(context.get("generation", -2)) != generation
-                or int(getattr(search_adapter, "_generation", -3)) != generation
-                or str(getattr(search_adapter, "organization_plan_state", "")) != "ready"
-                or not self._search_still_current(search_adapter, context)):
-            self._invalidate_plan(plan_id, "search_session_changed")
-            raise FileOrganizationPlanError("搜索结果或授权已变化；旧规划已失效")
+        self.assert_search_guard(plan_id)
 
         source = self.permissions.snapshot(str(plan["source_grant_id"]), FileOrganizationPermissions.SOURCE)
         dest = self.permissions.snapshot(str(plan["destination_grant_id"]), FileOrganizationPermissions.DESTINATION)
@@ -486,6 +487,7 @@ class FileOrganizationPlanner:
             for item in items:
                 if item["state"] != "planned":
                     continue
+                self.assert_search_guard(plan_id)
                 source_parts = _decode_parts(str(item["source_relative_parts_json"]), self.fs)
                 target_parts = _decode_parts(str(item["target_relative_parts_json"]), self.fs)
                 if (not source.recursive_scope and len(source_parts) != 1
@@ -542,6 +544,7 @@ class FileOrganizationPlanner:
                 checked += 1
         if checked != sum(1 for item in items if item["state"] == "planned"):
             raise FileOrganizationPlanError("规划项目未能全部完成前置核对")
+        self.assert_search_guard(plan_id)
         return {"plan_id": plan_id, "state": str(plan["state"]),
                 "digest_sha256": str(plan["plan_digest_sha256"]),
                 "checked_items": checked, "source": "metadata_only",
@@ -789,8 +792,41 @@ class FileOrganizationPlanner:
     def _search_still_current(search_adapter: object, context: dict[str, Any]) -> bool:
         try:
             return bool(search_adapter._organization_plan_authorization_is_current(context))
-        except Exception:
-            return False
+        except RuntimeError as exc:
+            raise FileOrganizationPlanError("搜索服务线程或内部状态异常；没有继续操作。") from exc
+
+    def assert_search_guard(self, plan_id: str) -> None:
+        from .organization_search_guard import (
+            SearchAuthorizationChanged, SearchSessionChanged, SearchVerificationUnavailable,
+        )
+        session = self._session_sources.get(plan_id)
+        if session is None:
+            raise FileOrganizationPlanError("原搜索会话不存在；只能查看记录，不能继续执行")
+        try:
+            session[0].check()
+        except SearchAuthorizationChanged as exc:
+            self._invalidate_plan(plan_id, "search_authorization_changed")
+            raise FileOrganizationPlanError(str(exc)) from exc
+        except SearchSessionChanged as exc:
+            self._invalidate_plan(plan_id, "search_session_changed")
+            raise FileOrganizationPlanError(str(exc)) from exc
+        except SearchVerificationUnavailable as exc:
+            raise FileOrganizationPlanError(str(exc)) from exc
+
+    @contextmanager
+    def search_operation_guard(self, plan_id: str):
+        session = self._session_sources.get(plan_id)
+        if session is None:
+            raise FileOrganizationPlanError("原搜索会话不存在；不能继续执行。")
+        with ExitStack() as stack:
+            lock = getattr(session[0], "operation_lock", None)
+            if callable(lock):
+                try:
+                    stack.enter_context(lock())
+                except (OSError, TimeoutError) as exc:
+                    raise FileOrganizationPlanError("搜索授权正在变更或无法核验；已停止本次操作。") from exc
+            self.assert_search_guard(plan_id)
+            yield
 
     @staticmethod
     def _skill_revision(connection: object) -> int:
