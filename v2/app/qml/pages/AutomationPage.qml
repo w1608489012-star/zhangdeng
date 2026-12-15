@@ -6,6 +6,8 @@ import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "自动化"
     id: root
     objectName: "automationCenterPage"
     signal navigate(string route)

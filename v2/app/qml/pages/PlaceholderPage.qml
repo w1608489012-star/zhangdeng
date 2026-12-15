@@ -5,6 +5,8 @@ import "../components"
 import "../theme" as Theme
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "页面说明"
     id: root
     property string pageTitle: ""
     property string description: ""

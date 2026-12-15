@@ -8,6 +8,8 @@ import "../components/LocalTime.js" as LocalTime
 import "../components/ProductText.js" as ProductText
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "设备自检"
     id: root
     objectName: "deviceSelfCheckPanel"
     readonly property bool deviceServiceAvailable:

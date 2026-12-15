@@ -5,6 +5,8 @@ import "../components"
 import "../theme" as Theme
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "快捷控制"
     id: root
     objectName: "quickControlPage"
     signal navigate(string route)

@@ -7,6 +7,8 @@ import "../components/LocalTime.js" as LocalTime
 import "../theme" as Theme
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "协同"
     id: root
     objectName: "coordinationInsightsPage"
     signal navigate(string route)

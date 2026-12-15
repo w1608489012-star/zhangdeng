@@ -7,6 +7,7 @@ TextArea {
     property bool invalid: false
     property string helpText: ""
     property string errorText: ""
+    property string accessibleLabel: ""
     property int minimumTextHeight: 96
     implicitHeight: Math.max(minimumTextHeight, contentHeight + topPadding + bottomPadding)
     padding: 12
@@ -19,6 +20,7 @@ TextArea {
     font.family: Theme.Palette.fontFamily
     font.pixelSize: Theme.Metrics.bodyText
     Accessible.description: invalid ? errorText : helpText
+    Accessible.name: accessibleLabel.length ? accessibleLabel : placeholderText
 
     background: Rectangle {
         radius: Theme.Metrics.controlRadius

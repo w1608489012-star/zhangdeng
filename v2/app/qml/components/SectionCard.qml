@@ -10,6 +10,9 @@ Rectangle {
     property bool flat: false
     property string variant: "standard" // standard, secondary, stage
     property int contentSpacing: Theme.Palette.contentSpacing
+    Accessible.role: Accessible.Grouping
+    Accessible.name: title
+    Accessible.ignored: title.length === 0
     default property alias content: contentColumn.data
 
     radius: flat ? 0

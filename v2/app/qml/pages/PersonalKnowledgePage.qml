@@ -6,6 +6,8 @@ import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "个人资料"
     id: root
     objectName: "personalKnowledgePage"
     property string pendingSelectionToken: ""

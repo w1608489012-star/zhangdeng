@@ -6,6 +6,8 @@ import "../theme" as Theme
 import "../components/ProductText.js" as ProductText
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "剪贴板"
     id: root
     objectName: "clipboardTextPage"
     signal navigate(string route)

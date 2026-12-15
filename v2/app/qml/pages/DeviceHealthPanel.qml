@@ -7,6 +7,8 @@ import "../theme" as Theme
 import "../components/ProductText.js" as ProductText
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "设备健康"
     id: root
     objectName: "deviceHealthPanel"
     property bool restoringHealthNoteDraft: false

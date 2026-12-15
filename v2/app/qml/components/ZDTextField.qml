@@ -7,6 +7,7 @@ TextField {
     property bool invalid: false
     property string helpText: ""
     property string errorText: ""
+    property string accessibleLabel: ""
     implicitHeight: Theme.Metrics.fieldHeight(Theme.Palette.compactDensity)
     leftPadding: 12
     rightPadding: 12
@@ -19,6 +20,7 @@ TextField {
     font.family: Theme.Palette.fontFamily
     font.pixelSize: Theme.Metrics.bodyText
     Accessible.description: invalid ? errorText : helpText
+    Accessible.name: accessibleLabel.length ? accessibleLabel : placeholderText
 
     background: Rectangle {
         radius: Theme.Palette.controlRadius

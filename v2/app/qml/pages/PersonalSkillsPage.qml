@@ -6,6 +6,8 @@ import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "个人技能"
     id: root
     objectName: "personalSkillsPage"
     readonly property bool productSession: typeof shell !== "undefined" && shell.sessionMode === "product"

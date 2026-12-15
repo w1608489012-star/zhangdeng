@@ -5,6 +5,8 @@ import "../theme" as Theme
 import "../components"
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "设备"
     id: root
     objectName: "devicePage"
     property bool historySectionActive: sections.currentIndex > 0 && sections.currentIndex < 3

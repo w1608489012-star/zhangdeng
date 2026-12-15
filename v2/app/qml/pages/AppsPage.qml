@@ -8,6 +8,8 @@ import "../components/LocalTime.js" as LocalTime
 import "../components/ProductText.js" as ProductText
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "应用登记"
     id: root
     objectName: "appsPage"
     signal navigate(string route)

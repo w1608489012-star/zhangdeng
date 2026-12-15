@@ -7,6 +7,8 @@ import "../components/LocalTime.js" as LocalTime
 import "../components/ProductText.js" as ProductText
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "设备实时状态"
     id: root
     objectName: "deviceLivePanel"
     readonly property string intervalPreferenceLabel:

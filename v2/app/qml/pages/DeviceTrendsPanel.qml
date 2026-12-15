@@ -7,6 +7,8 @@ import "../theme" as Theme
 import "../components/ProductText.js" as ProductText
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "设备趋势"
     id: root
     objectName: "deviceTrendsPanel"
     function historySourceText() {

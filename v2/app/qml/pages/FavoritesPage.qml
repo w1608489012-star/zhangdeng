@@ -6,6 +6,8 @@ import "../components/ProductText.js" as ProductText
 import "../theme" as Theme
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "收藏"
     id: root
     objectName: "favoritesPage"
     signal navigate(string route)

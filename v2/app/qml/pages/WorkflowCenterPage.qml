@@ -7,6 +7,8 @@ import "../theme" as Theme
 import "../components/LocalTime.js" as LocalTime
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "工作流"
     id: root
     objectName: "workflowCenterPage"
     signal navigate(string route)
