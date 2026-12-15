@@ -52,7 +52,9 @@ if (Test-Path -LiteralPath $installFull) {
     throw "安装目标已存在。为避免覆盖或合并现有内容，安装已停止：$installFull"
 }
 Assert-OrdinaryAncestor (Split-Path -Parent $installFull)
-foreach ($payloadPath in @($payloadApp, $payloadMigration, $payloadSource)) {
+foreach ($payloadPath in @($payloadApp, $payloadMigration, $payloadSource,
+    (Join-Path $packageRoot "Uninstall-V2.ps1"), (Join-Path $packageRoot "THIRD_PARTY_NOTICES.txt"),
+    (Join-Path $packageRoot "licenses"), (Join-Path $packageRoot "sbom.cdx.json"))) {
     Assert-OrdinaryPayload $payloadPath
 }
 $startMenuFull = [IO.Path]::GetFullPath((Join-Path $env:APPDATA "Microsoft/Windows/Start Menu/Programs/掌灯 V2"))
@@ -76,6 +78,9 @@ try {
     Copy-Item -LiteralPath $payloadMigration -Destination (Join-Path $stageFull "migration") -Recurse
     Copy-Item -LiteralPath $payloadSource -Destination (Join-Path $stageFull "src") -Recurse
     Copy-Item -LiteralPath (Join-Path $packageRoot "Uninstall-V2.ps1") -Destination (Join-Path $stageFull "Uninstall-V2.ps1")
+    foreach ($notice in @("THIRD_PARTY_NOTICES.txt", "licenses", "sbom.cdx.json")) {
+        Copy-Item -LiteralPath (Join-Path $packageRoot $notice) -Destination (Join-Path $stageFull $notice) -Recurse
+    }
     [IO.Directory]::Move($stageFull, $installFull)
     $published = $true
     New-Item -ItemType Directory -Path $startMenuFull -Force | Out-Null
