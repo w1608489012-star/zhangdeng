@@ -779,6 +779,7 @@ Item {
                                 model: root.workflowBridge.runHistory
                                 delegate: ZDButton {
                                     required property var modelData
+                                    required property int index
                                     objectName: "workflowRunRow_" + index
                                     Layout.fillWidth: true
                                     text: "工作流运行 · 版本 " + modelData.workflow_version
