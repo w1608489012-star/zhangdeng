@@ -47,6 +47,8 @@ class FileOrganizationExecutionError(RuntimeError):
 
 MAX_BATCH_SECONDS = 120.0
 RECOVERY_REVIEW_TTL_SECONDS = 120.0
+_PROCESS_EXECUTION_LOCK = threading.RLock()
+_PROCESS_ACTIVE_PLANS: set[tuple[str, str]] = set()
 _RECOVERY_OUTCOMES = frozenset({
     "observed_no_effect", "observed_source_and_target", "observed_target_only",
     "observed_temp_only", "identity_changed", "access_denied", "unreadable", "ambiguous",
@@ -136,12 +138,12 @@ class FileOrganizationExecutor:
                  *, execution_enabled: bool = False,
                  controlled_validation: bool = False,
                  isolated_profile_id: str | None = None,
-                 allowed_roots: Sequence[str] = ()) -> None:
+                 allowed_roots: Sequence[str] = (), product_activation_key=None) -> None:
         self.planner = planner
         self.fs = filesystem
         self.store = store
         self._enabled = execution_enabled is True
-        self._lock = threading.RLock()
+        self._lock = _PROCESS_EXECUTION_LOCK
         self._active: dict[str, threading.Event] = {}
         # One receipt per plan, valid only in this executor and this process.
         from .file_organization_recovery import RecoveryReview
@@ -149,6 +151,11 @@ class FileOrganizationExecutor:
         self._review_receipts: dict[str, tuple[str, str, float]] = {}
         self._latched_reason: str | None = None
         self._allowlisted: dict[str, FileIdentity] = {}
+        if product_activation_key is not None and store.profile_id != "product":
+            raise FileOrganizationExecutionError("正式执行门禁只适用于产品档案")
+        self._product_activation_key = product_activation_key
+        self._product_active = False
+        self._product_tickets: set[str] = set()
         self.planner.permissions.add_change_listener(self.notify_authorization_changed)
         if not self._enabled:
             return
@@ -169,7 +176,29 @@ class FileOrganizationExecutor:
 
     @property
     def enabled(self) -> bool:
-        return self._enabled and self._latched_reason is None and not PROCESS_SAFETY_LATCH.latched
+        return (self._enabled or self._product_active) and self._latched_reason is None and not PROCESS_SAFETY_LATCH.latched
+
+    def _set_product_activation(self, key, enabled: bool) -> None:
+        with self._lock:
+            if key is None or key is not self._product_activation_key or type(enabled) is not bool:
+                raise FileOrganizationExecutionError("正式执行门禁凭据无效")
+            if enabled and self.latched:
+                raise FileOrganizationExecutionError("执行安全锁存仍有效")
+            self._product_active = enabled
+            if not enabled:
+                self._product_tickets.clear()
+                for event in self._active.values():
+                    event.set()
+
+    def _register_product_ticket(self, key, ticket: str) -> None:
+        with self._lock:
+            if key is None or key is not self._product_activation_key or not self._product_active or self.latched:
+                raise FileOrganizationExecutionError("正式执行门禁未启用")
+            self._product_tickets.add(hashlib.sha256(bytes.fromhex(ticket)).hexdigest())
+
+    def _plan_active_in_process(self, plan_id: str) -> bool:
+        with self._lock:
+            return (os.path.normcase(str(self.store.path)), plan_id) in _PROCESS_ACTIVE_PLANS
 
     @property
     def active_count(self) -> int:
@@ -178,13 +207,14 @@ class FileOrganizationExecutor:
 
     @property
     def status(self) -> str:
-        if not self._enabled:
-            return "文件整理执行能力当前关闭；没有操作文件。"
         if self._latched_reason:
             return "执行状态未能确认；本进程已停止后续文件操作。"
         if PROCESS_SAFETY_LATCH.latched:
             return "文件句柄状态未能确认；执行能力锁定至应用进程退出。"
-        return "受控隔离执行已就绪；仅对明确登记的合成目录有效。"
+        if not self._enabled and not self._product_active:
+            return "文件整理执行能力当前关闭；没有操作文件。"
+        return ("本次会话的整理执行已启用；每份规划仍需单独确认。"
+                if self._product_active else "受控隔离执行已就绪；仅对明确登记的合成目录有效。")
 
     @property
     def latched(self) -> bool:
@@ -216,6 +246,15 @@ class FileOrganizationExecutor:
             raise FileOrganizationExecutionError("文件句柄状态未能确认；执行能力锁定至应用进程退出")
         if not self.enabled:
             raise FileOrganizationExecutionError(self.status)
+        if self._product_activation_key is not None:
+            with self._lock:
+                try:
+                    digest = hashlib.sha256(bytes.fromhex(ticket)).hexdigest()
+                except (TypeError, ValueError):
+                    raise FileOrganizationExecutionError("执行票据格式无效") from None
+                if not self._product_active or digest not in self._product_tickets:
+                    raise FileOrganizationExecutionError("正式执行票据未获当前会话确认")
+                self._product_tickets.remove(digest)
         if self.store.faulted:
             raise FileOrganizationExecutionError("执行记录状态异常；没有开始文件操作")
         self.planner._assert_profile_recovery_clear()
@@ -251,9 +290,10 @@ class FileOrganizationExecutor:
                 )
         event = threading.Event()
         with self._lock:
-            if plan_id in self._active:
+            if not self.enabled or self._plan_active_in_process(plan_id):
                 raise FileOrganizationExecutionError("此规划已在处理中")
             self._active[plan_id] = event
+            _PROCESS_ACTIVE_PLANS.add((os.path.normcase(str(self.store.path)), plan_id))
         try:
             self._claim(plan_id, ticket_hash, deadline=deadline)
             for item in items:
@@ -264,7 +304,7 @@ class FileOrganizationExecutor:
                     continue
                 if event.is_set() or str(latest_plan["state"]) == "cancel_requested":
                     break
-                if self.latched:
+                if self.latched or not self.enabled:
                     raise FileOrganizationExecutionError(
                         "执行安全锁存已触发；当前计划保持待复核状态，应用进程退出前不会继续操作文件"
                     )
@@ -307,6 +347,7 @@ class FileOrganizationExecutor:
         finally:
             with self._lock:
                 self._active.pop(plan_id, None)
+                _PROCESS_ACTIVE_PLANS.discard((os.path.normcase(str(self.store.path)), plan_id))
 
     def incomplete_readonly(self) -> tuple[dict[str, object], ...]:
         """Backward-compatible name for the full read-only recovery observer."""
@@ -763,6 +804,14 @@ class FileOrganizationExecutor:
 
     def confirm_recovery_review(self, plan_id: str, decision: str, evidence_sha256: str, *,
                                 user_confirmed: bool) -> dict[str, object]:
+        with self._lock:
+            if self.latched or self._plan_active_in_process(plan_id):
+                raise FileOrganizationExecutionError("执行安全锁存或操作仍在进行；保持阻断")
+            return self._confirm_recovery_review_locked(
+                plan_id, decision, evidence_sha256, user_confirmed=user_confirmed)
+
+    def _confirm_recovery_review_locked(self, plan_id: str, decision: str, evidence_sha256: str, *,
+                                        user_confirmed: bool) -> dict[str, object]:
         """Append an explicit reviewer decision; optionally settle only proven facts."""
         if user_confirmed is not True:
             raise FileOrganizationExecutionError("人工恢复复核需要明确确认")
@@ -797,6 +846,11 @@ class FileOrganizationExecutor:
             ).fetchone()
             if row is None or str(row["state"]) not in {"running", "cancel_requested", "unknown", "needs_manual"}:
                 raise FileOrganizationExecutionError("待复核计划状态已变化；没有追加复核记录")
+            from .file_organization_recovery import _review_owner_safe
+            owner = connection.execute(
+                "SELECT * FROM organize_execution_owners WHERE plan_id=?", (plan_id,)).fetchone()
+            if self.latched or not _review_owner_safe(row, owner, self):
+                raise FileOrganizationExecutionError("原执行状态无法确认；保持阻断")
             if observed.get("plan_record_sha256") != _recovery_row_sha256(row, _RECOVERY_PLAN_FIELDS):
                 raise FileOrganizationExecutionError("计划授权快照在观察后变化；没有收敛任何状态")
             item_rows = connection.execute(
@@ -903,7 +957,7 @@ class FileOrganizationExecutor:
                 side_effects = [str(value["side_effect_code"]) for value in final_rows]
                 if any(value in {"running", "unknown", "needs_manual", "planned"} for value in states):
                     raise FileOrganizationExecutionError("仍有未收敛项目；Profile 继续阻断")
-                if all(value in {"succeeded_move", "succeeded_copy_source_retained"} for value in states):
+                if states and all(value in {"succeeded_move", "succeeded_copy_source_retained"} for value in states):
                     final_state = "succeeded"
                 elif (states and all(value == "failed_no_effect" for value in states)
                       and all(value in {"none", "temp_cleanup_confirmed"} for value in side_effects)):
@@ -950,6 +1004,16 @@ class FileOrganizationExecutor:
                 "filesystem_changed": False, "profile_blocked": profile_blocked_after}
 
     def _assert_isolated_plan(self, plan: Mapping[str, object]) -> None:
+        if self._product_activation_key is not None:
+            with self._lock:
+                if not self._product_active or self.latched or str(plan["profile_id"]) != self.store.profile_id:
+                    raise FileOrganizationExecutionError("正式执行门禁未启用")
+                with self.store.transaction() as connection:
+                    source, destination = self.planner._snapshots_from_plan(plan, connection=connection)
+                    self.planner._assert_grants_current(
+                        connection, source, destination, expected_skill_revision=int(plan["skill_revision"]))
+            # Native preflight and each item still verify the bound directory and file identities.
+            return
         if not self._allowlisted or str(plan["profile_id"]) != self.store.profile_id:
             raise FileOrganizationExecutionError("规划不属于当前隔离验证档案")
         source_rows = self.store.query(
@@ -971,6 +1035,8 @@ class FileOrganizationExecutor:
     def _claim(self, plan_id: str, ticket_hash: str, *, deadline: float | None = None) -> None:
         now = _utc_text(_utc_now())
         with self.store.transaction() as connection:
+            if not self.enabled:
+                raise FileOrganizationExecutionError("执行门禁已关闭")
             self.planner._assert_profile_recovery_clear(connection)
             if self.latched:
                 raise FileOrganizationExecutionError("文件句柄安全锁存已触发；没有领取执行票据")
@@ -1017,7 +1083,7 @@ class FileOrganizationExecutor:
 
     def _run_item(self, plan_id: str, item_id: str, ticket_hash: str,
                   cancel_event: threading.Event, *, deadline: float) -> None:
-        if self.latched:
+        if self.latched or not self.enabled:
             raise _StopPlan("process safety latch is active")
         plan, items = self.planner._load_plan(plan_id)
         item = next(row for row in items if str(row["item_id"]) == item_id)

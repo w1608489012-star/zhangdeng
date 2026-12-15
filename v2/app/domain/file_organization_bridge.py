@@ -30,6 +30,7 @@ _PLAN_STATE = {
     "invalidated": "规划已失效，请重新核对",
     "unknown": "结果尚未确认，已停止后续操作",
     "needs_manual": "需要人工核验，不会自动继续",
+    "archived_unresolved": "未决记录已人工归档，文件结果仍未确认",
 }
 _ITEM_STATE = {
     "planned": "待处理",

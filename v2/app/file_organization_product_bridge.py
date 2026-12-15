@@ -1,16 +1,12 @@
-"""Product composition boundary for the still-closed file organizer.
-
-Only the persistent product profile and the explicitly approved persistent lab
-profile may create the organizer sidecar. The service is always constructed
-with execution disabled; this module adds user-confirmed, identity-bound grant
-management without exposing raw filesystem paths to QML.
-"""
+"""Product composition boundary for explicitly confirmed file organization."""
 from __future__ import annotations
 
 import ntpath
 import os
 import secrets
 import sqlite3
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -42,6 +38,7 @@ _RECOVERY_PLAN_STATE_LABELS = {
     "failed": "已记录失败",
     "cancelled": "已取消",
     "invalidated": "规划已失效",
+    "archived_unresolved": "未决记录已人工归档，文件结果仍未确认",
 }
 
 _RECOVERY_OUTCOME_LABELS = {
@@ -49,6 +46,7 @@ _RECOVERY_OUTCOME_LABELS = {
     "observed_source_and_target": "来源与目标均存在，需核验实际结果",
     "observed_target_only": "仅观察到目标，需核验实际结果",
     "observed_temp_only": "观察到临时对象，需人工核验",
+    "temp_cleanup_confirmed": "审计确认本次临时对象已清理",
     "identity_changed": "文件身份发生变化，无法确认结果",
     "access_denied": "授权或目录身份无法核实",
     "unreadable": "恢复记录或目录事实无法读取",
@@ -86,9 +84,10 @@ def _identity_matches(directory_identity: object, native_identity: object) -> bo
 
 
 class FileOrganizationProductBridge(QObject):
-    """Qt bridge exposing explicit grant and review actions, never execution."""
+    """Qt bridge for explicit grants, reviews and session-scoped execution."""
 
     changed = Signal()
+    executionFinished = Signal(str, object, object)
 
     def __init__(self, planner: FileOrganizationPlanner | None = None,
                  executor: FileOrganizationExecutor | None = None,
@@ -96,7 +95,7 @@ class FileOrganizationProductBridge(QObject):
                  *, store: FileOrganizationStore | None = None,
                  permissions: FileOrganizationPermissions | None = None,
                  filesystem: WindowsFileSystem | None = None,
-                 directory_registry: object | None = None,
+                 directory_registry: object | None = None, activation_key=None,
                  parent=None) -> None:
         super().__init__(parent)
         self._core = FileOrganizationBridge(planner, executor, search_adapter)
@@ -108,6 +107,11 @@ class FileOrganizationProductBridge(QObject):
         self._permissions = permissions
         self._filesystem = filesystem
         self._directory_registry = directory_registry
+        self._activation_key = activation_key
+        self._activation_challenge = None
+        self._execution_worker = None
+        self._execution_plan = ""
+        self.executionFinished.connect(self._finish_execution)
         self._pending_grant: dict[str, Any] | None = None
         self._current_plan: dict[str, Any] = {}
         self._recovery: list[dict[str, Any]] = []
@@ -160,7 +164,7 @@ class FileOrganizationProductBridge(QObject):
 
     @Property(bool, notify=changed)
     def busy(self) -> bool:
-        return self._core.busy
+        return self._execution_worker is not None or self._core.busy
 
     @Property(str, notify=changed)
     def statusCode(self) -> str:
@@ -293,6 +297,8 @@ class FileOrganizationProductBridge(QObject):
         if self._permissions is None or self._store_closed:
             return self._error("service_unavailable", "文件整理规划服务未接入；没有更改授权。")
         try:
+            if enabled is False and userConfirmed is True and self._activation_key is not None:
+                self.disableExecution()
             self._permissions.set_skill_enabled(enabled, user_confirmed=userConfirmed)
             self._status_code = "planning_authorized" if enabled else "planning_disabled"
             self._status = ("只读整理规划授权已启用；实际文件整理执行仍保持关闭。"
@@ -301,6 +307,69 @@ class FileOrganizationProductBridge(QObject):
             return {"ok": True, "enabled": bool(enabled), "status": self._status}
         except Exception as exc:
             return self._error("authorization_rejected", self._safe_error(exc))
+
+    @Slot(result="QVariantMap")
+    def requestExecutionActivation(self):
+        if (self._activation_key is None or self._store_closed or not self.planningAuthorizationEnabled
+                or self.profileRecoveryBlocked or self.busy):
+            return self._error("execution_disabled", "请先启用规划授权并处理未决记录。")
+        token = secrets.token_hex(32)
+        self._activation_challenge = (token, time.monotonic() + 120)
+        return {"ok": True, "token": token, "automaticExecution": False}
+
+    @Slot(str, bool, result="QVariantMap")
+    def confirmExecutionActivation(self, token, confirmed):
+        challenge, self._activation_challenge = self._activation_challenge, None
+        if (confirmed is not True or not challenge or time.monotonic() >= challenge[1]
+                or not secrets.compare_digest(str(token), challenge[0]) or not self.planningAuthorizationEnabled
+                or self.profileRecoveryBlocked or self.busy or self._activation_key is None):
+            return self._error("execution_disabled", "执行启用确认已失效；没有开启执行。")
+        try:
+            self._executor._set_product_activation(self._activation_key, True)
+            self._status = "本次会话已启用执行；每份规划仍须单独复核和最终确认。"
+            self.changed.emit()
+            return {"ok": True}
+        except RuntimeError as exc:
+            return self._error("execution_disabled", self._safe_error(exc))
+
+    @Slot(result=bool)
+    def disableExecution(self):
+        self._activation_challenge = None
+        if self._activation_key is None:
+            return False
+        self._executor._set_product_activation(self._activation_key, False)
+        self._core._tickets.clear()
+        self._status = "执行已关闭；正在处理的项目将安全停止，已发生的操作不会撤销。"
+        self.changed.emit()
+        return True
+
+    @Slot()
+    def cancelExecutionActivation(self):
+        self._activation_challenge = None
+
+    @Slot(bool, result="QVariantMap")
+    def executeCurrentPlan(self, userConfirmed):
+        return self.executePlan(self._last_plan_id, userConfirmed)
+
+    @Slot(str, object, object)
+    def _finish_execution(self, plan_id, receipt, error):
+        worker = self._execution_worker
+        if worker is not None:
+            worker.join(timeout=0.5)
+        self._execution_worker = None
+        self._execution_plan = ""
+        if error is not None:
+            self._error("execution_stopped", self._core._safe_error(error))
+        elif receipt is not None:
+            self._core._status_code = receipt.state
+            self._core._status = receipt.status
+            self._core._last_result = {
+                "planId": plan_id, "state": receipt.state,
+                "completedItems": receipt.completed_items, "failedItems": receipt.failed_items,
+                "notAttemptedItems": receipt.not_attempted_items, "status": receipt.status,
+            }
+        self.refreshCurrentPlan()
+        self.changed.emit()
 
     @Slot(str, bool, result="QVariantMap")
     def requestDirectoryGrantConfirmation(self, role: str, userSelectedRecursive: bool) -> dict[str, Any]:
@@ -410,6 +479,8 @@ class FileOrganizationProductBridge(QObject):
         if not self._last_plan_id:
             return self._error("plan_missing", "没有可确认的文件整理规划。")
         result = self._core.prepareFinalConfirmation(self._last_plan_id, True)
+        if result.get("ok") and self._activation_key is not None:
+            self._executor._register_product_ticket(self._activation_key, self._core._tickets[self._last_plan_id])
         self.refreshCurrentPlan()
         return result
 
@@ -491,9 +562,11 @@ class FileOrganizationProductBridge(QObject):
         if self._store is None or self._store_closed:
             self.unbindSearchBridge()
             return True
-        if not self._core.prepareClose():
+        if not self.prepareClose():
             return False
         try:
+            if self._activation_key is not None:
+                self.disableExecution()
             self._store.checkpoint_and_close()
             self._store_closed = True
             self.unbindSearchBridge()
@@ -529,11 +602,40 @@ class FileOrganizationProductBridge(QObject):
 
     @Slot(str, bool, result="QVariantMap")
     def prepareFinalConfirmation(self, planId: str, userConfirmed: bool) -> dict[str, Any]:
-        return self._core.prepareFinalConfirmation(planId, userConfirmed)
+        result = self._core.prepareFinalConfirmation(planId, userConfirmed)
+        if result.get("ok") and self._activation_key is not None:
+            self._executor._register_product_ticket(self._activation_key, self._core._tickets[planId])
+        return result
 
     @Slot(str, bool, result="QVariantMap")
     def executePlan(self, planId: str, userConfirmed: bool) -> dict[str, Any]:
-        return self._core.executePlan(planId, userConfirmed)
+        if self._activation_key is None:
+            return self._core.executePlan(planId, userConfirmed)
+        if userConfirmed is not True or self.busy or not self.executionEnabled:
+            return self._error("execution_disabled", "执行尚未确认、已关闭或已有操作正在处理。")
+        ticket = self._core._tickets.pop(planId, None)
+        if not ticket:
+            return self._error("ticket_missing", "最终确认票据不存在或已消费；没有操作文件。")
+
+        def run():
+            try:
+                receipt = self._executor.execute(planId, ticket, user_confirmed=True)
+            except Exception as exc:
+                self.executionFinished.emit(planId, None, exc)
+            else:
+                self.executionFinished.emit(planId, receipt, None)
+
+        self._execution_plan = planId
+        self._execution_worker = threading.Thread(target=run, name="file-organization", daemon=False)
+        try:
+            self._execution_worker.start()
+        except RuntimeError as exc:
+            self._execution_worker = None
+            self._execution_plan = ""
+            return self._error("execution_stopped", self._core._safe_error(exc))
+        self._core._status = "正在处理已确认的规划；可以请求停止后续项目。"
+        self.changed.emit()
+        return {"ok": True, "state": "running", "planId": planId}
 
     @Slot(str, bool, result="QVariantMap")
     def cancelPlan(self, planId: str, userConfirmed: bool) -> dict[str, Any]:
@@ -541,6 +643,10 @@ class FileOrganizationProductBridge(QObject):
 
     @Slot(result=bool)
     def prepareClose(self) -> bool:
+        if self._execution_worker is not None:
+            self._core._status = "文件整理仍在收尾；请等待结果确认后关闭。"
+            self.changed.emit()
+            return False
         return self._core.prepareClose()
 
     def _ready_for_planning(self) -> bool:
@@ -622,12 +728,14 @@ def create_file_organization_service(*, profile_root: str | Path, profile_id: st
         filesystem = WindowsFileSystem()
         permissions = FileOrganizationPermissions(store)
         planner = FileOrganizationPlanner(store, permissions, filesystem)
-        executor = FileOrganizationExecutor(planner, filesystem, store, execution_enabled=False)
+        activation_key = object() if profile_id == "product" else None
+        executor = FileOrganizationExecutor(planner, filesystem, store, execution_enabled=False,
+                                            product_activation_key=activation_key)
         if executor.enabled:
             raise RuntimeError("file organizer executor unexpectedly enabled")
         bridge = FileOrganizationProductBridge(
             planner, executor, search_adapter, store=store, permissions=permissions,
-            filesystem=filesystem, directory_registry=directory_registry,
+            filesystem=filesystem, directory_registry=directory_registry, activation_key=activation_key,
         )
         return bridge, store
     except BaseException:

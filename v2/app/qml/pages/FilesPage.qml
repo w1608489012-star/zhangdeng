@@ -8,6 +8,8 @@ import "../components/LocalTime.js" as LocalTime
 import "../components/ProductText.js" as ProductText
 
 Item {
+    Accessible.role: Accessible.Grouping
+    Accessible.name: "文件"
     id: root
     objectName: "filesPage"
     property string minimumSizeInputText: ""
@@ -21,6 +23,7 @@ Item {
     property var limitedReview: ({})
     property string limitedReviewMessage: ""
     property bool organizationPendingSkillValue: false
+    property string organizationActivationToken: ""
     property var organizationBridge: typeof fileOrganization !== "undefined"
         ? fileOrganization : disconnectedFileOrganization
 
@@ -47,6 +50,11 @@ Item {
         function requestDirectoryGrantConfirmation() { return ({"ok": false}) }
         function prepareOrganizationPlan() { return ({"ok": false}) }
         function setPlanningAuthorization() { return ({"ok": false}) }
+        function requestExecutionActivation() { return ({"ok": false}) }
+        function confirmExecutionActivation() { return ({"ok": false}) }
+        function cancelExecutionActivation() {}
+        function disableExecution() { return false }
+        function executeCurrentPlan(confirmed) { return ({"ok": false}) }
         function confirmDirectoryGrant() { return ({"ok": false}) }
         function cancelDirectoryGrantConfirmation() { return false }
         function revokeDirectoryGrant() { return ({"ok": false}) }
@@ -773,7 +781,7 @@ Item {
                 Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
                 visible: root.organizationBridge && root.organizationBridge.serviceAvailable
                 title: "文件整理执行准备"
-                subtitle: "来源和目标授权分别记录。此版本可建立只读规划并复核状态；实际文件整理执行保持关闭。"
+                subtitle: "来源和目标授权分别记录。规划不会修改文件，执行需要单独启用并逐次确认。"
 
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -788,13 +796,30 @@ Item {
                     Label {
                         Layout.fillWidth: true
                         text: "执行能力：" + (root.organizationBridge.executionEnabled ? "已开放" : "关闭")
-                            + "。生成建议或复核规划不会移动、复制、创建或删除文件。跨卷规划如后续获准执行，也会保留来源文件。"
+                            + "。生成建议或复核规划不会修改文件。跨卷执行只复制并保留来源文件。"
                         color: Theme.Palette.warningText
                         wrapMode: Text.Wrap
                     }
 
                     RowLayout {
                         Layout.fillWidth: true
+                        ZDButton {
+                            text: root.organizationBridge.executionEnabled ? "关闭本次执行能力" : "启用本次执行能力"
+                            enabled: root.organizationBridge.executionEnabled
+                                || (root.organizationBridge.planningAuthorizationEnabled
+                                    && !root.organizationBridge.profileRecoveryBlocked && !root.organizationBridge.busy)
+                            onClicked: {
+                                if (root.organizationBridge.executionEnabled) {
+                                    root.organizationBridge.disableExecution()
+                                } else {
+                                    var result = root.organizationBridge.requestExecutionActivation()
+                                    if (result.ok) {
+                                        root.organizationActivationToken = result.token
+                                        organizationActivationDialog.open()
+                                    }
+                                }
+                            }
+                        }
                         Label {
                             Layout.fillWidth: true
                             text: "整理规划授权：" + (root.organizationBridge.planningAuthorizationEnabled
@@ -1438,7 +1463,7 @@ Item {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 text: root.organizationPendingSkillValue
-                    ? "确认后，文件整理服务可在独立来源与目标授权齐备时生成和复核规划。此确认不授予实际执行能力；当前执行器保持关闭。"
+                    ? "确认后，可在来源与目标授权齐备时生成和复核规划。实际执行仍须单独启用并逐次确认。"
                     : "确认后将停用整理规划授权，并使受影响规划按安全合同失效。不会操作文件。"
             }
             Label {
@@ -1500,6 +1525,37 @@ Item {
     }
 
     ZDDialog {
+        id: organizationActivationDialog
+        modal: true
+        title: "启用本次整理执行"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: Label {
+            wrapMode: Text.Wrap
+            text: "启用后，仍需分别授权来源和目标，并对每份规划复核及最终确认。文件可能被移至目标；跨卷仅复制并保留来源，不覆盖已有文件。"
+        }
+        onAccepted: {
+            root.organizationBridge.confirmExecutionActivation(root.organizationActivationToken, true)
+            root.organizationActivationToken = ""
+        }
+        onRejected: {
+            root.organizationBridge.cancelExecutionActivation()
+            root.organizationActivationToken = ""
+        }
+    }
+
+    ZDDialog {
+        id: organizationExecuteDialog
+        modal: true
+        title: "确认执行这份规划"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: Label {
+            wrapMode: Text.Wrap
+            text: "同卷文件将移至目标，跨卷文件将复制并保留来源。已有目标不会覆盖。取消不会撤销已发生的操作。"
+        }
+        onAccepted: root.organizationBridge.executeCurrentPlan(true)
+    }
+
+    ZDDialog {
         id: organizationFinalConfirmationDialog
         modal: true
         title: "第二次确认门禁"
@@ -1508,7 +1564,7 @@ Item {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: "你正在确认这版规划。当前产品执行能力尚未开放；继续只会检查并拒绝最终确认，不会签发执行票据或操作文件。"
+                text: "请核对这版规划的来源、目标和操作方式。继续后将显示执行确认，文件尚未改变。"
             }
             Label {
                 Layout.fillWidth: true
@@ -1517,7 +1573,10 @@ Item {
                 text: "跨卷规划表示复制且保留来源文件；取消不会撤销已发生的文件操作。"
             }
         }
-        onAccepted: root.organizationBridge.checkFinalConfirmationGate()
+        onAccepted: {
+            var result = root.organizationBridge.checkFinalConfirmationGate()
+            if (result.ok) organizationExecuteDialog.open()
+        }
     }
 
     ZDDialog {
