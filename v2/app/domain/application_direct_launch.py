@@ -468,6 +468,8 @@ class ApplicationDirectLaunchAdapter:
             return False
 
     def close(self) -> bool:
+        if self._closed:
+            return True
         if not self.prepare_close():
             return False
         with self._lock:
