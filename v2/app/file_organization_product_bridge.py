@@ -467,6 +467,16 @@ class FileOrganizationProductBridge(QObject):
         except (OSError, RuntimeError, ValueError, sqlite3.Error):
             return self._error("recovery_review_rejected", "复核条件不满足；保持阻断。")
 
+    @Slot(str, str, result=bool)
+    def cancelLimitedRecovery(self, token, grantId):
+        if not self._executor: return False
+        try:
+            return self._executor.recovery_review.revoke(grantId, user_confirmed=True, token=token)
+        except (OSError, RuntimeError, ValueError, sqlite3.Error):
+            self._status = "核查凭据已停止使用；撤销记录未能确认，请保持阻断。"
+            self.changed.emit()
+            return False
+
     @Slot(str, bool, result=bool)
     def revokeLimitedRecovery(self, grantId, confirmed):
         if not self._executor: return False

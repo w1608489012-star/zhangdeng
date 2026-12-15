@@ -56,6 +56,7 @@ Item {
         function recordRecoveryReview() { return ({"ok": false}) }
         function inspectRecoveryWithConsent() { return ({"ok": false}) }
         function confirmLimitedRecovery() { return ({"ok": false}) }
+        function cancelLimitedRecovery() { return false }
     }
 
     Component.onCompleted: {
@@ -109,12 +110,25 @@ Item {
             observed_no_effect: "来源仍在，未发现目标文件",
             observed_target_only: "仅发现身份匹配的同卷目标",
             observed_temp_only: "发现临时文件，需人工核对",
+            temp_cleanup_confirmed: "审计确认本次临时对象已清理",
+            observed_source_and_target: "来源和目标身份匹配，历史复制校验记录一致",
             identity_changed: "文件或目录身份发生变化",
             access_denied: "无法取得核查许可",
             unreadable: "无法读取目录状态",
             ambiguous: "软件无法确认该文件当前状态"
         }
         return labels[item.outcome] || "软件无法确认该文件当前状态"
+    }
+
+    function historicalRecoveryText(role) {
+        const status = (limitedReview.historical_grant_status || {})[role]
+        const labels = {
+            snapshot_current: "历史授权版本仍匹配",
+            revoked_or_disabled: "原授权已撤销或停用",
+            revision_changed: "原授权版本已变化",
+            unverifiable: "原授权无法核实"
+        }
+        return labels[status] || "原授权无法核实"
     }
 
     function submitLimitedRecovery() {
@@ -1572,6 +1586,14 @@ Item {
             }
             Label {
                 Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: (root.limitedReview.reason || "无法核实当前现场。")
+                    + "\n来源：" + root.historicalRecoveryText("source")
+                    + " · 目标：" + root.historicalRecoveryText("destination")
+                    + "。历史授权不代表本次可以执行。"
+            }
+            Label {
+                Layout.fillWidth: true
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 text: "部分文件状态可能无法确认。软件不会自动重试、删除或还原。归档未决记录仅解除后续阻断，不代表旧文件已修复。"
@@ -1611,7 +1633,14 @@ Item {
                 }
             }
         }
-        onClosed: root.limitedReview = ({})
+        onClosed: {
+            if (root.limitedReview.review_token && root.limitedReview.recovery_grant_id) {
+                const cancelled = root.organizationBridge.cancelLimitedRecovery(
+                    String(root.limitedReview.review_token), String(root.limitedReview.recovery_grant_id))
+                root.limitedReviewMessage = cancelled ? "已取消核查，凭据已失效。" : "凭据已停止使用；撤销记录未能确认。"
+            }
+            root.limitedReview = ({})
+        }
     }
 
     FolderDialog {

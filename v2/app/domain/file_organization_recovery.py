@@ -126,16 +126,29 @@ class RecoveryReview:
             return dict(facts, review_token=token, observation_sha256=digest, recovery_grant_id=gid,
                         file_names=names, plan_summary=str(p["plan_id"]), can_accept=can_accept, can_archive=can_archive)
 
-    def revoke(self, grant_id, *, user_confirmed=False):
+    def revoke(self, grant_id, *, user_confirmed=False, token=None):
         from .file_organization_executor import FileOrganizationExecutionError
         if user_confirmed is not True:
             raise FileOrganizationExecutionError("需要明确确认撤销")
-        with self.store.transaction() as db:
-            row=db.execute("SELECT plan_id FROM organize_recovery_grants WHERE grant_id=? AND profile_id=?",
-                           (grant_id,self.store.profile_id)).fetchone()
-            if not row: raise FileOrganizationExecutionError("许可不存在")
-            db.execute("INSERT OR IGNORE INTO organize_recovery_revocations VALUES (?,?)",(grant_id,time.time()))
-            self._audit(db,row["plan_id"],"recovery_inspect_revoked","revoked",dict(recovery_grant_id=grant_id))
+        with self.lock:
+            if token is not None:
+                receipt = self.receipts.get(token)
+                if not receipt or receipt[1] != grant_id:
+                    raise FileOrganizationExecutionError("核查凭据已失效")
+                # Invalidate the capability even if audit persistence fails.
+                del self.receipts[token]
+            else:
+                for key, receipt in list(self.receipts.items()):
+                    if receipt[1] == grant_id: del self.receipts[key]
+            with self.store.transaction() as db:
+                row=db.execute("SELECT plan_id,process_instance FROM organize_recovery_grants WHERE grant_id=? AND profile_id=?",
+                               (grant_id,self.store.profile_id)).fetchone()
+                if not row or row["process_instance"] != PROCESS_INSTANCE:
+                    raise FileOrganizationExecutionError("许可不属于本次审查")
+                db.execute("INSERT OR IGNORE INTO organize_recovery_revocations VALUES (?,?)",(grant_id,time.time()))
+                self._audit(db,row["plan_id"],"recovery_inspect_revoked","revoked",
+                            dict(recovery_grant_id=grant_id,reason="review_cancelled" if token else "user_revoked"))
+        return True
 
     @staticmethod
     def _digest(p,items,facts,gid):
