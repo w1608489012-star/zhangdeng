@@ -608,7 +608,6 @@ Item {
                                     ctx.globalAlpha = 0.30
                                     ctx.strokeStyle = Theme.Palette.primary
                                     ctx.lineWidth = 1.2
-                                    ctx.save()
                                     ctx.translate(48, 48)
                                     ctx.rotate(-0.12)
                                     ctx.beginPath()
