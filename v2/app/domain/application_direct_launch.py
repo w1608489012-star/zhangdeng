@@ -123,11 +123,29 @@ class ApplicationDirectLaunchAdapter:
             return False
         return bool(self._applications.validate_file_fingerprint(int(target_id)))
 
+    def _persisted_unknown_allows_close(self) -> bool:
+        # A stopped worker is necessary but does not establish durable evidence.
+        if (self._state != "unknown" or not self._task_id
+                or (self._worker is not None and self._worker.is_alive())):
+            return False
+        # An owned temporary executable could be removed during shutdown while
+        # its process is still active. Keep that resource owner open if unknown.
+        if self._is_inside_owned_root(self._executable):
+            return False
+        try:
+            facts = self._read_real_facts()
+            return (facts.get("verified") is True and facts.get("state") == "unknown"
+                    and facts.get("execution_attempted") is True)
+        except Exception:
+            return False
+
     @property
     def can_close(self) -> bool:
-        if self.busy or self.unresolved or self._pending is not None:
+        if self.busy:
             return False
-        if self._worker is not None and self._worker.is_alive():
+        if self.unresolved:
+            return self._persisted_unknown_allows_close()
+        if self._pending is not None:
             return False
         if self._process_id and self._process_created:
             try:
@@ -144,7 +162,7 @@ class ApplicationDirectLaunchAdapter:
     @property
     def close_reason(self) -> str:
         if self.unresolved:
-            return "单应用启动结果仍为 UNKNOWN；先进行只读核验。"
+            return "启动结果尚未确认；持久记录或资源释放条件未核实，暂不能关闭。"
         if self.busy:
             return "V1 启动任务仍在处理；不能提前关闭资源。"
         if self._pending is not None:
@@ -452,5 +470,10 @@ class ApplicationDirectLaunchAdapter:
     def close(self) -> bool:
         if not self.prepare_close():
             return False
-        self._closed = True
+        with self._lock:
+            # Discard only volatile UI capabilities after durable verification.
+            # The V1 task and its authorization/audit records are untouched.
+            self._token = ""
+            self._pending = None
+            self._closed = True
         return True

@@ -108,8 +108,9 @@ class ApplicationDirectLaunchBridge(QObject):
 
     @Slot(result=bool)
     def close(self):
-        self._timer.stop()
         result = bool(self._adapter and self._adapter.close()) if self._adapter else True
+        if result:
+            self._timer.stop()
         self.changed.emit()
         return result
 

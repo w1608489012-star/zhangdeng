@@ -960,6 +960,7 @@ def main() -> int:
         return True
 
     lifecycle.add_closer("clipboard", close_clipboard)
+    lifecycle.add_closer("application-direct-launch", application_direct_launch.close)
     lifecycle.add_closer("application-catalog", app_catalog.invalidateOnShutdown)
     lifecycle.add_closer("application-launch", app_launch_preview.invalidateOnShutdown)
     lifecycle.add_closer("application-execution", app_execution_lab.invalidateOnShutdown)
