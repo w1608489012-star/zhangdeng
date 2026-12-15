@@ -669,6 +669,7 @@ class FileOrganizationProductBridge(QObject):
         except RuntimeError as exc:
             self._execution_worker = None
             self._execution_plan = ""
+            self._executor._discard_product_ticket(self._activation_key, ticket)
             return self._error("execution_stopped", self._core._safe_error(exc))
         self._core._status = "正在处理已确认的规划；可以请求停止后续项目。"
         self.changed.emit()
