@@ -39,6 +39,17 @@ def _previous_process_exited(pid: int) -> bool:
     return result == 0
 
 
+def _archive_owner_exited(owner) -> bool:
+    if not owner:
+        return False
+    instance = owner["process_instance"]
+    if (not isinstance(instance, str) or len(instance) != 32
+            or any(c not in "0123456789abcdef" for c in instance)
+            or uuid.UUID(hex=instance).version != 4 or instance == PROCESS_INSTANCE):
+        return False
+    return _previous_process_exited(owner["process_id"])
+
+
 class RecoveryReview:
     def __init__(self, executor):
         self.x = executor
@@ -117,9 +128,8 @@ class RecoveryReview:
             self.receipts[token] = (plan_id,gid,digest,time.monotonic()+120)
             from .file_organization_executor import _json_parts
             names = [str(_json_parts(i["source_relative_parts_json"])[-1]) for i in items]
-            can_archive = bool(owner and owner["process_instance"] != PROCESS_INSTANCE
-                               and _previous_process_exited(owner["process_id"]) and not PROCESS_SAFETY_LATCH.latched
-                               and not all(f["outcome"] in ("observed_no_effect", "observed_target_only", "observed_source_and_target", "temp_cleanup_confirmed") for f in facts["items"])
+            can_archive = bool(_archive_owner_exited(owner) and not PROCESS_SAFETY_LATCH.latched
+                               and not (facts["items"] and all(f["outcome"] in ("observed_no_effect", "observed_target_only", "observed_source_and_target", "temp_cleanup_confirmed") for f in facts["items"]))
                                and facts["outcome"] in ("ambiguous", "identity_changed", "unreadable", "access_denied", "observed_temp_only"))
             can_accept = bool(facts["items"] and len(facts["items"]) == len(items)
                               and all(f["outcome"] in ("observed_no_effect", "observed_target_only", "observed_source_and_target", "temp_cleanup_confirmed") for f in facts["items"]))
@@ -338,8 +348,7 @@ class RecoveryReview:
                 if decision=="acknowledge_unresolved_archive":
                     owner=db.execute("SELECT * FROM organize_execution_owners WHERE plan_id=?",(plan_id,)).fetchone()
                     if (acknowledged is not True or phrase!=PHRASE or PROCESS_SAFETY_LATCH.latched
-                        or not owner or owner["process_instance"]==PROCESS_INSTANCE
-                        or not _previous_process_exited(owner["process_id"])
+                        or not _archive_owner_exited(owner)
                         or facts["outcome"] not in ("ambiguous","identity_changed","unreadable","access_denied","observed_temp_only")
                         or (facts["items"] and all(f["outcome"] in ("observed_no_effect","observed_target_only","observed_source_and_target","temp_cleanup_confirmed") for f in facts["items"]))):
                         raise FileOrganizationExecutionError("归档条件或人工确认不完整；保持阻断")
