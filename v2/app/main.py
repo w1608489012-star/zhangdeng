@@ -225,7 +225,7 @@ def _persistent_startup_rejection(exc):
     """Return safe user-facing copy only for known persistent-profile failures."""
     from domain.persistent_app_workspace import (
         PersistentWorkspaceAccessError, PersistentWorkspaceBusyError,
-        PersistentWorkspaceError,
+        PersistentWorkspaceError, PersistentWorkspaceUnverifiedError,
     )
 
     if isinstance(exc, PersistentWorkspaceBusyError):
@@ -236,8 +236,13 @@ def _persistent_startup_rejection(exc):
         )
     if isinstance(exc, PersistentWorkspaceAccessError):
         return (
-            "无法安全打开掌灯资料",
+            "无法访问掌灯资料",
             str(exc) or "本机资料权限或会话状态无法确认；启动已阻断。",
+        )
+    if isinstance(exc, PersistentWorkspaceUnverifiedError):
+        return (
+            "无法确认掌灯资料状态",
+            str(exc) or "本机资料会话锁状态无法安全核验；启动已阻断。",
         )
     if isinstance(exc, PersistentWorkspaceError):
         return ("无法安全打开掌灯资料", str(exc))

@@ -38,6 +38,15 @@ class PersistentWorkspaceAccessError(PersistentWorkspaceError):
         self.source_errno = source_errno
 
 
+class PersistentWorkspaceUnverifiedError(PersistentWorkspaceError):
+    """The lock failure could not be safely classified; startup must stop."""
+
+    def __init__(self, message: str, *, windows_error_code=None, source_errno=None):
+        super().__init__(message)
+        self.windows_error_code = windows_error_code
+        self.source_errno = source_errno
+
+
 def _probe_windows_lock_failure(lock_file) -> int | None:
     """Return a raw Win32 lock error after the CRT collapsed one to errno 13.
 
@@ -382,7 +391,7 @@ class PersistentDataLease:
                     try:
                         lock_error = _probe_windows_lock_failure(self._lock_file)
                     except Exception as probe_exc:
-                        raise PersistentWorkspaceAccessError(
+                        raise PersistentWorkspaceUnverifiedError(
                             "无法安全确认本机资料会话锁状态；启动已阻断。"
                         ) from probe_exc
                     if lock_error == 33:  # ERROR_LOCK_VIOLATION
@@ -395,7 +404,7 @@ class PersistentDataLease:
                             "当前账户无法访问本机资料会话锁；启动已阻断。",
                             windows_error_code=lock_error, source_errno=exc.errno,
                         ) from exc
-                    raise PersistentWorkspaceAccessError(
+                    raise PersistentWorkspaceUnverifiedError(
                         "Windows 未能确认本机资料会话锁状态；启动已阻断。",
                         windows_error_code=lock_error, source_errno=exc.errno,
                     ) from exc
@@ -419,7 +428,7 @@ class PersistentDataLease:
                     "当前账户无法访问或核验本机资料；启动已阻断。",
                     source_errno=exc.errno,
                 ) from exc
-            raise PersistentWorkspaceAccessError(
+            raise PersistentWorkspaceUnverifiedError(
                 "本机资料会话锁或持久化状态无法安全核验；启动已阻断。"
             ) from exc
 
