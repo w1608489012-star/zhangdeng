@@ -75,6 +75,18 @@ def _directory_identity(path: Path) -> tuple[int, int, int, int]:
     return int(info.st_dev), int(info.st_ino), int(info.st_mtime_ns), int(info.st_ctime_ns)
 
 
+def _reject_migration_target_reparse_chain(path: Path) -> None:
+    """Reject target reparse points, including dangling Junctions, before preview or commit."""
+    for candidate in reversed((path, *path.parents)):
+        try:
+            if _has_reparse_point(candidate):
+                raise MigrationError(
+                    "掌灯资料区路径包含符号链接或 Windows 重解析点；迁移已阻止。"
+                )
+        except OSError:
+            raise MigrationError("掌灯资料区路径无法安全核验；迁移已阻止。") from None
+
+
 def _hash_file(path: Path, limit: int) -> str:
     _reject_reparse_chain(path)
     identity = _path_identity(path)
@@ -214,6 +226,7 @@ class ProfileMigrationService:
 
     def preview(self, source_root: Path | str) -> MigrationPreview:
         source = self._validate_root(Path(source_root))
+        _reject_migration_target_reparse_chain(self.destination_root)
         destination = self.destination_root.resolve(strict=False)
         if source == destination or destination in source.parents or source in destination.parents:
             raise MigrationError("来源与 V2 产品资料位置重叠；迁移已阻止。")
@@ -403,6 +416,7 @@ class ProfileMigrationService:
         }
         stage_owner = uuid.uuid4().hex
         try:
+            _reject_migration_target_reparse_chain(self.destination_root)
             lock_path.parent.mkdir(parents=True, exist_ok=True)
             _reject_reparse_chain(lock_path.parent)
             _check_windows_acl(lock_path.parent)
@@ -526,6 +540,7 @@ class ProfileMigrationService:
                 raise MigrationError("迁移期间来源目录身份变化；目标未提交。")
             for source_name, expected in artifacts.items():
                 self._assert_source_unchanged(source, source_name, expected)
+            _reject_migration_target_reparse_chain(self.destination_root)
             if self.destination_root.exists():
                 raise MigrationError("目标资料在迁移期间出现；未覆盖目标。")
             phase = "commit"

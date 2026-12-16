@@ -283,13 +283,24 @@ def _show_persistent_startup_rejection(app, exc) -> bool:
                 wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.UINT,
             ]
             message_box.restype = ctypes.c_int
-            message_box(None, message, title, 0x00000010)  # MB_ICONERROR | MB_OK
+            shown = message_box(None, message, title, 0x00000010)  # MB_ICONERROR | MB_OK
+            if not shown:
+                error_code = ctypes.get_last_error()
+                logging.error(
+                    "MessageBoxW returned 0 for a startup safety refusal; "
+                    "falling back to stderr (GetLastError=%s).",
+                    error_code,
+                )
+                print(f"{title}：{message}", file=sys.stderr, flush=True)
             app.quit()
             return True
         except Exception:
             logging.exception("无法显示持久资料启动提示；将输出安全提示到标准错误。")
+            print(f"{title}：{message}", file=sys.stderr, flush=True)
+            app.quit()
+            return True
 
-    print(f"{title}：{message}", file=sys.stderr)
+    print(f"{title}：{message}", file=sys.stderr, flush=True)
     app.quit()
     return True
 

@@ -60,10 +60,12 @@ def _migration_result_label(state: object) -> str:
 
 def _migration_error_presentation(exc: Exception) -> tuple[str, str]:
     """Map only stable, explicitly classified errors to specific UI copy."""
-    if getattr(exc, "reason_code", None) == "target_profile_exists":
+    from domain.data_migration import MigrationError
+
+    if isinstance(exc, MigrationError) and exc.reason_code == "target_profile_exists":
         return (
             "target_profile_exists",
-            "V2 目标资料已存在。为保护现有资料，迁移已拒绝；不会覆盖或合并任何内容。"
+            "掌灯资料区已存在。为保护现有资料，迁移已拒绝；不会覆盖或合并任何内容。"
             "请保留现有资料，不要删除或改名，并联系产品支持处理。",
         )
     return (
