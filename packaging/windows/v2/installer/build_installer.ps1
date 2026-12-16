@@ -6,6 +6,11 @@ param(
     [Parameter(Mandatory=$true)][string]$Python
 )
 $ErrorActionPreference = 'Stop'
+$iss = Join-Path $PSScriptRoot 'Zhangdeng-V2.iss'
+$issText = Get-Content -LiteralPath $iss -Raw
+if ($issText -match '(?i)IsolationProbe|InjectFailure|FailProbe|ProbeRoot|ProbeMarker') {
+    throw 'Formal installer source contains a test-only or failure-injection switch'
+}
 $compiler = Join-Path $CompilerDir 'ISCC.exe'
 $compilerDll = Join-Path $CompilerDir 'ISCmplr.dll'
 $expected = @{
@@ -32,18 +37,24 @@ $manifest = Get-Content -LiteralPath (Join-Path $work 'payload-manifest.json') -
 Add-Type -AssemblyName System.Drawing
 $iconPath = Join-Path $stage 'payload\src\super_brain\assets\zhangdeng\ico\zhangdeng_windows_adaptive_dark.ico'
 $wizardImage = Join-Path $work 'wizard.bmp'
+$wizardSmallImage = Join-Path $work 'wizard-small.png'
 $icon = [Drawing.Icon]::new($iconPath, 96, 96)
 $bitmap = [Drawing.Bitmap]::new(164, 314)
 $graphics = [Drawing.Graphics]::FromImage($bitmap)
+$smallBitmap = [Drawing.Bitmap]::new(147, 147, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
+$smallGraphics = [Drawing.Graphics]::FromImage($smallBitmap)
 try {
     $graphics.Clear([Drawing.ColorTranslator]::FromHtml('#DDEEFF'))
     $graphics.DrawIcon($icon, 34, 109)
     $bitmap.Save($wizardImage, [Drawing.Imaging.ImageFormat]::Bmp)
+    $smallGraphics.Clear([Drawing.ColorTranslator]::FromHtml('#DDEEFF'))
+    $smallGraphics.DrawIcon($icon, [Drawing.Rectangle]::new(15, 15, 117, 117))
+    $smallBitmap.Save($wizardSmallImage, [Drawing.Imaging.ImageFormat]::Png)
 } finally {
-    $graphics.Dispose(); $bitmap.Dispose(); $icon.Dispose()
+    $smallGraphics.Dispose(); $smallBitmap.Dispose(); $graphics.Dispose(); $bitmap.Dispose(); $icon.Dispose()
 }
 $log = Join-Path $OutputDir 'compiler.log'
-$arguments = @("/DPayloadDir=$stage", '/DPayloadId=d-b6e13138', "/DOutputPath=$OutputDir", "/DMaxRelativeLength=$($manifest.max_relative_length)", "/DWizardImage=$wizardImage", (Join-Path $PSScriptRoot 'Zhangdeng-V2.iss'))
+$arguments = @("/DPayloadDir=$stage", '/DPayloadId=d-b6e13138', "/DOutputPath=$OutputDir", "/DMaxRelativeLength=$($manifest.max_relative_length)", "/DWizardImage=$wizardImage", "/DWizardSmallImage=$wizardSmallImage", $iss)
 & $compiler @arguments *> $log
 if ($LASTEXITCODE -ne 0) { throw "Compiler failed; see $log" }
 $portable = Join-Path $work 'Zhangdeng-V2-Diagnostic-Portable.zip'
@@ -51,6 +62,9 @@ Move-Item -LiteralPath $portable -Destination (Join-Path $OutputDir 'Zhangdeng-V
 @(
     (Join-Path $OutputDir 'Zhangdeng-V2-Setup.exe'),
     (Join-Path $OutputDir 'Zhangdeng-V2-Diagnostic-Portable.zip'),
-    (Join-Path $work 'payload-manifest.json'), $compiler, $compilerDll
+    (Join-Path $work 'payload-manifest.json'), $compiler, $compilerDll,
+    $iss, (Join-Path $PSScriptRoot 'build_installer.ps1'),
+    (Join-Path $PSScriptRoot 'prepare_payload.py'), (Join-Path $PSScriptRoot 'verify_payload.py'),
+    $wizardImage, $wizardSmallImage
 ) | ForEach-Object { Get-FileHash -LiteralPath $_ -Algorithm SHA256 } |
     Select-Object Path,Hash | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutputDir 'build-identities.json') -Encoding utf8

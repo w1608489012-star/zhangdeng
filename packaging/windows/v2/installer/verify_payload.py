@@ -19,6 +19,12 @@ def main():
         names = [i.filename for i in archive.infolist() if not i.is_dir()]
         if len(names) != len(set(n.casefold() for n in names)):
             raise ValueError("Duplicate Windows paths")
+        test_markers = ("test", "probe", "injectfailure", "isolationprobe")
+        offenders = [name for name in names
+                     if any(marker in name.casefold() for marker in test_markers)]
+        if offenders:
+            raise ValueError("Test-only assets remain in the distributable payload: "
+                             + repr(offenders[:20]))
         sbom = json.loads(archive.read("sbom.cdx.json"))
         listed = {c["name"]: c["hashes"][0]["content"] for c in sbom["components"]
                   if c.get("type") == "file"}

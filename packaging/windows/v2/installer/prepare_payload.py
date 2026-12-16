@@ -8,6 +8,10 @@ import zipfile
 
 SOURCE_SHA256 = "0d37126c876c2a8a28c2dcda09e2e4d2d78ad86873c31ea51684d2f61e10623d"
 SOURCE_COMMIT = "b6e131387619f8760a77d4a4a8a4751c0bf2aad1"
+EXCLUDED_TEST_RESOURCES = {
+    "payload/migration/_internal/tcl8/8.5/tcltest-2.5.7.tm":
+        "df623d89cef0fa5d2c53cb9ace1ee8ff4afd5a735ab6d86e68757da89122f26b",
+}
 
 def sha(path):
     with path.open("rb") as stream:
@@ -32,6 +36,7 @@ def main():
         expected = {c["name"]: c["hashes"][0]["content"] for c in sbom["components"]
                     if c.get("type") == "file"}
         seen = set()
+        excluded = {}
         for item in source.infolist():
             if item.is_dir():
                 continue
@@ -46,8 +51,14 @@ def main():
             if name not in expected:
                 raise ValueError("Unlisted source entry: " + name)
             data = source.read(item)
-            if hashlib.sha256(data).hexdigest() != expected[name]:
+            actual_hash = hashlib.sha256(data).hexdigest()
+            if actual_hash != expected[name]:
                 raise ValueError("Source file hash mismatch: " + name)
+            if name in EXCLUDED_TEST_RESOURCES:
+                if actual_hash != EXCLUDED_TEST_RESOURCES[name]:
+                    raise ValueError("Known test resource identity changed: " + name)
+                excluded[name] = actual_hash
+                continue
             if not (name.startswith(("payload/", "licenses/")) or name == "THIRD_PARTY_NOTICES.txt"):
                 continue
             if name.casefold() in seen:
@@ -73,6 +84,12 @@ def main():
         "\n仅供隔离验证。程序文件与个人资料分开，迁移及授权需用户另行确认。"
         "\n文件整理执行能力默认关闭。\n", encoding="utf-8")
     files = sorted(p for p in stage.rglob("*") if p.is_file())
+    test_markers = ("test", "probe", "injectfailure", "isolationprobe")
+    remaining_test_assets = [p.relative_to(stage).as_posix() for p in files
+                             if any(marker in p.relative_to(stage).as_posix().casefold()
+                                    for marker in test_markers)]
+    if remaining_test_assets:
+        raise ValueError("Test-only assets remain in formal payload: " + repr(remaining_test_assets[:20]))
     components = [c for c in sbom["components"] if c.get("type") != "file"]
     for path in files:
         name = path.relative_to(stage).as_posix()
@@ -94,9 +111,11 @@ def main():
     manifest = {p.relative_to(stage).as_posix(): sha(p) for p in files}
     (args.output / "payload-manifest.json").write_text(json.dumps({
         "source_commit": SOURCE_COMMIT, "source_zip_sha256": SOURCE_SHA256,
-        "max_relative_length": max(map(len, manifest)), "files": manifest},
+        "max_relative_length": max(map(len, manifest)), "files": manifest,
+        "excluded_test_resources": excluded},
         ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"files": len(files), "max_relative_length": max(map(len, manifest)),
+                      "excluded_test_resources": excluded,
                       "zip_sha256": sha(args.output / "Zhangdeng-V2-Diagnostic-Portable.zip")}))
 
 if __name__ == "__main__":
