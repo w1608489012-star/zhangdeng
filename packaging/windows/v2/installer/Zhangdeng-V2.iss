@@ -21,6 +21,7 @@ VersionInfoVersion=0.0.0.0
 VersionInfoProductVersion=0.0.0.0
 VersionInfoDescription=掌灯 V2 工程诊断安装程序
 VersionInfoProductName=掌灯 V2
+SetupMutex=Local\ZhangdengV2InstallerUninstaller
 DefaultDirName={localappdata}\Programs\ZhangdengV2-Desktop
 DefaultGroupName=掌灯 V2
 PrivilegesRequired=lowest
@@ -55,13 +56,13 @@ Name: "zhcn"; MessagesFile: "ChineseSimplified.isl"
 Name: "desktopicon"; Description: "创建桌面快捷方式"; Flags: unchecked
 
 [Files]
-Source: "owner.txt"; DestDir: "{app}"; DestName: ".zhangdeng-install-owner"; Flags: onlyifdoesntexist; BeforeInstall: PreflightInstallWrite
-Source: "{#PayloadDir}\*"; DestDir: "{app}\versions\{#PayloadId}"; Flags: ignoreversion recursesubdirs createallsubdirs; BeforeInstall: PreflightInstallWrite
+Source: "owner.txt"; DestDir: "{app}"; DestName: ".zhangdeng-install-owner"; Flags: onlyifdoesntexist; BeforeInstall: PreflightInstallWrite; AfterInstall: MarkInstallOwnerCreated
+Source: "{#PayloadDir}\*"; DestDir: "{app}\versions\{#PayloadId}"; Flags: ignoreversion recursesubdirs createallsubdirs; BeforeInstall: PreflightInstallFile
 
 [Icons]
-Name: "{userprograms}\掌灯 V2（图形安装）"; Filename: "{app}\versions\{#PayloadId}\payload\app\ZhangdengV2.exe"; WorkingDir: "{app}\versions\{#PayloadId}\payload\app"; BeforeInstall: PreflightInstallWrite
-Name: "{userprograms}\掌灯资料迁移（图形安装）"; Filename: "{app}\versions\{#PayloadId}\payload\migration\MigrationWizard.exe"; WorkingDir: "{app}\versions\{#PayloadId}\payload\migration"; BeforeInstall: PreflightInstallWrite
-Name: "{userdesktop}\掌灯 V2（图形安装）"; Filename: "{app}\versions\{#PayloadId}\payload\app\ZhangdengV2.exe"; Tasks: desktopicon; WorkingDir: "{app}\versions\{#PayloadId}\payload\app"; BeforeInstall: PreflightInstallWrite
+Name: "{userprograms}\掌灯 V2（图形安装）"; Filename: "{app}\versions\{#PayloadId}\payload\app\ZhangdengV2.exe"; WorkingDir: "{app}\versions\{#PayloadId}\payload\app"; BeforeInstall: PreflightInstallPublication
+Name: "{userprograms}\掌灯资料迁移（图形安装）"; Filename: "{app}\versions\{#PayloadId}\payload\migration\MigrationWizard.exe"; WorkingDir: "{app}\versions\{#PayloadId}\payload\migration"; BeforeInstall: PreflightInstallPublication
+Name: "{userdesktop}\掌灯 V2（图形安装）"; Filename: "{app}\versions\{#PayloadId}\payload\app\ZhangdengV2.exe"; Tasks: desktopicon; WorkingDir: "{app}\versions\{#PayloadId}\payload\app"; BeforeInstall: PreflightInstallPublication
 
 [Run]
 Filename: "{app}\versions\{#PayloadId}\payload\app\ZhangdengV2.exe"; Description: "启动掌灯 V2"; WorkingDir: "{app}\versions\{#PayloadId}\payload\app"; Flags: nowait postinstall skipifsilent runasoriginaluser
@@ -75,6 +76,7 @@ const
   ErrorFileNotFound = 2;
   ErrorPathNotFound = 3;
   ErrorNoMoreFiles = 18;
+  ErrorAlreadyExists = 183;
   DriveTypeFixed = 3;
   ShareRead = $1;
   ShareWrite = $2;
@@ -85,6 +87,8 @@ const
   ToolhelpSnapProcess = $2;
   ProcessQueryLimitedInformation = $1000;
   MaxProcessImageChars = 32768;
+  ExpectedProcessEntry32WSize = 556;
+  InstallerUninstallerMutexName = 'Local\ZhangdengV2InstallerUninstaller';
 
 type
   TByHandleFileInformation = record
@@ -121,6 +125,17 @@ var
   CapturedTargetDirectoryIdentity: String;
   TargetDirectoryIdentityCaptured: Boolean;
   InstallInProgress: Boolean;
+  ExistingInstallAccepted: Boolean;
+  OwnerMarkerCreatedThisTransaction: Boolean;
+  FormalRegistrationComplete: Boolean;
+  PublicationPreflightComplete: Boolean;
+  LastVerifiedDestinationDirectory: String;
+  LastVerifiedDestinationIdentity: String;
+  CapturedVersionsDirectoryIdentity: String;
+  VersionsDirectoryIdentityCaptured: Boolean;
+  UninstallMutexHandle: THandle;
+  UninstallMutexReleaseAttempted: Boolean;
+  UninstallMutexCloseAttempted: Boolean;
 
 function GetFileAttributesW(const FileName: String): LongWord;
   external 'GetFileAttributesW@kernel32.dll stdcall';
@@ -149,8 +164,13 @@ function OpenProcess(dwDesiredAccess: LongWord; bInheritHandle: LongBool;
     dwProcessId: LongWord): THandle;
   external 'OpenProcess@kernel32.dll stdcall';
 function QueryFullProcessImageNameW(hProcess: THandle; dwFlags: LongWord;
-    var lpExeName: String; var lpdwSize: LongWord): LongBool;
+    lpExeName: String; var lpdwSize: LongWord): LongBool;
   external 'QueryFullProcessImageNameW@kernel32.dll stdcall';
+function CreateMutexW(SecurityAttributes: THandle; InitialOwner: LongBool;
+    const Name: String): THandle;
+  external 'CreateMutexW@kernel32.dll stdcall';
+function ReleaseMutex(hMutex: THandle): LongBool;
+  external 'ReleaseMutex@kernel32.dll stdcall';
 
 function DirectoryIdentity(const Dir: String; var Identity: String): Boolean;
 var H: THandle; Info: TByHandleFileInformation; Ok: Boolean;
@@ -180,16 +200,6 @@ begin
     and ((Path[1] >= 'A') and (Path[1] <= 'Z') or (Path[1] >= 'a') and (Path[1] <= 'z'))
     and (Path[2] = ':') and (Path[3] = '\')
     and (Copy(Path, 1, 2) <> '\\');
-end;
-
-function IsTextPathWithin(const Child, Parent: String): Boolean;
-var C, P: String;
-begin
-  C := RemoveBackslashUnlessRoot(ExpandFileName(Child));
-  P := RemoveBackslashUnlessRoot(ExpandFileName(Parent));
-  if CompareText(C, P) = 0 then begin Result := True; Exit; end;
-  P := AddBackslash(P);
-  Result := (Length(C) >= Length(P)) and (CompareText(Copy(C, 1, Length(P)), P) = 0);
 end;
 
 function ValidRelativeTail(const Tail: String): Boolean; forward;
@@ -300,7 +310,6 @@ var ChildIds, ParentIds: TStringList; ChildExists, ParentExists: Boolean;
 begin
   Result := False;
   Verified := False;
-  if IsTextPathWithin(Child, Parent) then begin Verified := True; Result := True; Exit; end;
   ChildIds := TStringList.Create;
   ParentIds := TStringList.Create;
   try
@@ -308,7 +317,6 @@ begin
     if not InspectDirectoryPath(Parent, ParentIds, ParentExists, ParentFinal, ParentNearest, ParentMissing) then Exit;
     Verified := True;
     if ParentExists and IsIdentityInList(ParentFinal, ChildIds) then begin Result := True; Exit; end;
-    if ChildExists and IsIdentityInList(ChildFinal, ParentIds) then begin Result := True; Exit; end;
     if (not ChildExists) and (not ParentExists) and (ChildNearest = ParentNearest)
       and IsSuffixWithin(ChildMissing, ParentMissing) then Result := True;
   finally
@@ -453,8 +461,16 @@ begin
 end;
 
 function ProcessImageUnderRoot(const ImagePath, Root: String; var Verified: Boolean): Boolean;
+var ImageDirectory: String; Same, SameVerified: Boolean;
 begin
-  Result := IsPathWithinVerified(ExtractFileDir(ImagePath), Root, Verified);
+  Result := False;
+  Verified := False;
+  ImageDirectory := ExtractFileDir(ImagePath);
+  Same := SameDirectoryVerified(ImageDirectory, Root, SameVerified);
+  if not SameVerified then Exit;
+  Verified := True;
+  if Same then Exit;
+  Result := IsPathWithinVerified(ImageDirectory, Root, Verified);
 end;
 
 function ProcessBelongsToProduct(const ImagePath, CandidateRoot, LegacyRoot, RegisteredRoot: String;
@@ -495,8 +511,9 @@ var Snapshot: THandle; Entry: TProcessEntry32W; Name, ImagePath, Registered, Leg
 begin
   Result := False;
   Reason := '无法确认掌灯及资料迁移向导的进程状态。';
-  if SizeOf(Entry) <> 568 then begin
-    Log('PROCESSENTRY32W ABI size mismatch; process state is unknown.');
+  if SizeOf(Entry) <> ExpectedProcessEntry32WSize then begin
+    Log('PROCESSENTRY32W x86 ABI size mismatch: actual=' + IntToStr(SizeOf(Entry))
+      + ', expected=' + IntToStr(ExpectedProcessEntry32WSize) + '; process state is unknown.');
     Exit;
   end;
   if not RegisteredInstallRoot(Registered, HasRegistration) then begin
@@ -533,11 +550,12 @@ begin
         end;
         try
           Buffer := StringOfChar(#0, MaxProcessImageChars);
-          BufferSize := MaxProcessImageChars - 1;
+          BufferSize := MaxProcessImageChars;
           if not QueryFullProcessImageNameW(ProcessHandle, 0, Buffer, BufferSize) then begin
             Reason := '发现掌灯或迁移向导同名进程，但无法核实其路径。请关闭该程序后重试。';
             Ok := False;
-          end else if BufferSize = 0 then begin
+          end else if (BufferSize = 0) or (BufferSize >= MaxProcessImageChars)
+            or (Buffer[BufferSize + 1] <> #0) then begin
             Reason := '发现掌灯或迁移向导同名进程，但无法核实其路径。请关闭该程序后重试。';
             Ok := False;
           end else begin
@@ -592,7 +610,7 @@ function ValidateInstallPaths(const D: String; DuringInstall: Boolean;
 var DataDir, ProfileDir, LegacyRoot, WinDir, SystemDir, VersionDir, Target, UninstallDir,
     ProgramsDir, DesktopDir, TempDir, Registered: String;
     HasRegistration, Exists: Boolean; Ids: TStringList; FinalId, NearestId, MissingSuffix: String;
-    Verified, Overlap, SameRoot, CheckDesktop: Boolean;
+    Verified, SameRoot, CheckDesktop: Boolean;
 begin
   Result := False;
   Reason := '安装路径或必要的Windows目录身份无法安全确认。';
@@ -657,8 +675,9 @@ begin
     if not SameRoot then begin Reason := '已有图形安装版位于其他目录。请使用原安装目录升级。'; Exit; end;
     if not IsOwned(D) then begin Reason := '已有安装目录标记与系统登记不匹配。'; Exit; end;
   end else if DuringInstall then begin
-    if (RootIdentity = '') or not IsOwned(D) then begin
-      Reason := '当前安装目录与本次安装身份不匹配，已停止安装。'; Exit;
+    if not InstallInProgress or not OwnerMarkerCreatedThisTransaction
+      or (RootIdentity = '') or not IsOwned(D) then begin
+      Reason := '当前安装目录未由本次安装事务建立有效归属，已停止安装。'; Exit;
     end;
     if InstallRootIdentityCaptured and (RootIdentity <> CapturedInstallRootIdentity) then begin
       Reason := '当前安装目录对象身份与本次安装前核验不一致，已停止安装。'; Exit;
@@ -668,11 +687,23 @@ begin
     Reason := '检测到旧PowerShell版安装目录或其子目录。为避免旧卸载程序误删图形版，请改选独立目录。'; Exit;
   end;
   if DirExists(D) and not DirectoryEmpty(D) then begin
-    if not HasRegistration or not IsOwned(D) then begin
-      Reason := '此目录含有无法确认归属的文件。请选择空目录或已登记的掌灯图形版目录。'; Exit;
-    end;
-    if not DuringInstall and (not SafeTree(VersionDir) or not SafeTree(UninstallDir)) then begin
-      Reason := '已有版本或卸载目录含重解析点或无法核验对象，已停止升级。'; Exit;
+    if DuringInstall then begin
+      if HasRegistration then begin
+        if not IsOwned(D) then begin
+          Reason := '当前已登记安装的归属标记无法确认，已停止安装。'; Exit;
+        end;
+      end else if not OwnerMarkerCreatedThisTransaction or not InstallInProgress
+        or not InstallRootIdentityCaptured or (RootIdentity <> CapturedInstallRootIdentity)
+        or not IsOwned(D) then begin
+        Reason := '当前安装事务无法确认目录内文件的归属，已停止安装。'; Exit;
+      end;
+    end else begin
+      if not HasRegistration or not IsOwned(D) then begin
+        Reason := '此目录含有无法确认归属的文件。请选择空目录或已登记的掌灯图形版目录。'; Exit;
+      end;
+      if not SafeTree(VersionDir) or not SafeTree(UninstallDir) then begin
+        Reason := '已有版本或卸载目录含重解析点或无法核验对象，已停止升级。'; Exit;
+      end;
     end;
   end;
   if not DuringInstall and (DirExists(Target) or FileExists(Target)) then begin
@@ -700,7 +731,7 @@ begin
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
-var D, Reason, RootIdentity: String;
+var D, Reason, RootIdentity, Registered: String; HasRegistration: Boolean;
 begin
   Result := '';
   InstallRootIdentityCaptured := False;
@@ -708,9 +739,21 @@ begin
   TargetDirectoryIdentityCaptured := False;
   CapturedTargetDirectoryIdentity := '';
   InstallInProgress := False;
+  ExistingInstallAccepted := False;
+  OwnerMarkerCreatedThisTransaction := False;
+  FormalRegistrationComplete := False;
+  PublicationPreflightComplete := False;
+  LastVerifiedDestinationDirectory := '';
+  LastVerifiedDestinationIdentity := '';
+  CapturedVersionsDirectoryIdentity := '';
+  VersionsDirectoryIdentityCaptured := False;
   D := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
   if not ValidateInstallPaths(D, False, RootIdentity, Reason) then begin Result := Reason; Exit; end;
   if RootIdentity <> '' then begin CapturedInstallRootIdentity := RootIdentity; InstallRootIdentityCaptured := True; end;
+  if not RegisteredInstallRoot(Registered, HasRegistration) then begin
+    Result := '无法确认现有安装登记状态，已停止安装。'; Exit;
+  end;
+  ExistingInstallAccepted := HasRegistration;
   if not ProductStopped(D, Reason) then begin Result := Reason; Exit; end;
 end;
 
@@ -743,6 +786,162 @@ begin
   end else if TargetDirectoryIdentityCaptured then
     RaiseException('载荷目录在安装过程中消失，已停止安装。');
   InstallInProgress := True;
+end;
+
+procedure MarkInstallOwnerCreated;
+var D, Marker, Identity: String;
+begin
+  D := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
+  Marker := AddBackslash(D) + '.zhangdeng-install-owner';
+  if not InstallInProgress or not InstallRootIdentityCaptured
+    or not SafeFileIfExists(Marker) or not IsOwned(D)
+    or not DirectoryIdentity(D, Identity)
+    or (Identity <> CapturedInstallRootIdentity) then
+    RaiseException('本次安装归属标记写入后无法核验，已停止安装。');
+  OwnerMarkerCreatedThisTransaction := True;
+  Log('Current install transaction created and verified its owner marker.');
+end;
+
+procedure PreflightInstallFile;
+var D, VersionsDirectory, Target, DestinationFile, DestinationDirectory,
+    RootIdentity, VersionsIdentity, TargetIdentity, ParentIdentity, Reason: String;
+    Verified: Boolean; Attr, ErrorCode: LongWord;
+begin
+  if not InstallInProgress then PreflightInstallWrite;
+  if not InstallInProgress then
+    RaiseException('安装文件写入前事务状态无法确认，已停止安装。');
+  if not ExistingInstallAccepted and not OwnerMarkerCreatedThisTransaction then
+    RaiseException('当前安装事务尚未建立可核验的目录归属，已停止载荷写入。');
+
+  D := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
+  VersionsDirectory := AddBackslash(D) + 'versions';
+  Target := AddBackslash(D) + 'versions\{#PayloadId}';
+  if not InstallRootIdentityCaptured or not DirectoryIdentity(D, RootIdentity)
+    or (RootIdentity <> CapturedInstallRootIdentity) then
+    RaiseException('安装根目录对象身份发生变化，已停止载荷写入。');
+
+  if DirExists(VersionsDirectory) then begin
+    if not DirectoryIdentity(VersionsDirectory, VersionsIdentity) then
+      RaiseException('版本父目录对象身份无法确认，已停止载荷写入。');
+    if VersionsDirectoryIdentityCaptured
+      and (VersionsIdentity <> CapturedVersionsDirectoryIdentity) then
+      RaiseException('版本父目录对象身份发生变化，已停止载荷写入。');
+    if not VersionsDirectoryIdentityCaptured then begin
+      CapturedVersionsDirectoryIdentity := VersionsIdentity;
+      VersionsDirectoryIdentityCaptured := True;
+    end;
+  end else if VersionsDirectoryIdentityCaptured then
+    RaiseException('版本父目录在载荷写入期间消失，已停止安装。');
+
+  if DirExists(Target) then begin
+    if not DirectoryIdentity(Target, TargetIdentity) then
+      RaiseException('版本目录对象身份无法确认，已停止载荷写入。');
+    if TargetDirectoryIdentityCaptured and (TargetIdentity <> CapturedTargetDirectoryIdentity) then
+      RaiseException('版本目录对象身份发生变化，已停止载荷写入。');
+    if not TargetDirectoryIdentityCaptured then begin
+      CapturedTargetDirectoryIdentity := TargetIdentity;
+      TargetDirectoryIdentityCaptured := True;
+    end;
+  end else if TargetDirectoryIdentityCaptured then
+    RaiseException('版本目录在载荷写入期间消失，已停止安装。');
+
+  DestinationFile := CurrentFilename;
+  if (Length(DestinationFile) >= 5)
+    and (CompareText(Copy(DestinationFile, 1, 5), '{app}') = 0) then
+    DestinationFile := ExpandConstant(DestinationFile);
+  if not PathIsRooted(DestinationFile) then
+    DestinationFile := AddBackslash(Target) + DestinationFile;
+  DestinationDirectory := RemoveBackslashUnlessRoot(ExpandFileName(ExtractFileDir(DestinationFile)));
+  if DestinationDirectory = '' then
+    RaiseException('当前载荷目标目录路径为空，已停止安装。');
+
+  if CompareText(DestinationDirectory, LastVerifiedDestinationDirectory) <> 0 then begin
+    if not SafeDirectoryPath(Target) or not SafeDirectoryPath(DestinationDirectory) then
+      RaiseException('载荷目录边界或祖先路径无法安全核验，已停止安装。');
+    if not IsPathWithinVerified(DestinationDirectory, Target, Verified)
+      or not Verified then
+      RaiseException('当前载荷目标目录不属于本次版本目录，已停止安装。');
+    if not ValidateInstallPaths(D, True, RootIdentity, Reason) then
+      RaiseException('载荷目录变更时完整安全复核未通过。' + #13#10 + Reason);
+    if not InstallRootIdentityCaptured or (RootIdentity <> CapturedInstallRootIdentity) then
+      RaiseException('载荷目录变更时安装根目录身份不一致，已停止安装。');
+    LastVerifiedDestinationDirectory := DestinationDirectory;
+    LastVerifiedDestinationIdentity := '';
+    if DirectoryIdentity(DestinationDirectory, ParentIdentity) then
+      LastVerifiedDestinationIdentity := ParentIdentity
+    else if DirExists(DestinationDirectory) then
+      RaiseException('当前载荷目标目录存在但对象身份无法核验。');
+  end;
+
+  if DirectoryIdentity(DestinationDirectory, ParentIdentity) then begin
+    if (LastVerifiedDestinationIdentity <> '')
+      and (ParentIdentity <> LastVerifiedDestinationIdentity) then
+      RaiseException('当前载荷目标目录对象身份发生变化，已停止安装。');
+    if LastVerifiedDestinationIdentity = '' then begin
+      LastVerifiedDestinationIdentity := ParentIdentity;
+      Attr := GetFileAttributesW(DestinationDirectory);
+      if Attr = InvalidAttributes then begin
+        ErrorCode := GetLastError;
+        if (ErrorCode <> ErrorFileNotFound) and (ErrorCode <> ErrorPathNotFound) then
+          RaiseException('当前载荷目标目录状态无法确认，已停止安装。');
+      end;
+    end;
+  end else begin
+    Attr := GetFileAttributesW(DestinationDirectory);
+    if (Attr <> InvalidAttributes) or (LastVerifiedDestinationIdentity <> '') then
+      RaiseException('当前载荷目标目录消失、包含重解析点或对象身份无法确认，已停止安装。');
+    ErrorCode := GetLastError;
+    if (ErrorCode <> ErrorFileNotFound) and (ErrorCode <> ErrorPathNotFound) then
+      RaiseException('当前载荷目标目录状态无法确认，已停止安装。');
+  end;
+end;
+
+procedure PreflightInstallPublication;
+var D, Target, TargetIdentity, Reason, RootIdentity: String;
+begin
+  PreflightInstallWrite;
+  D := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
+  Target := AddBackslash(D) + 'versions\{#PayloadId}';
+  if not PublicationPreflightComplete then begin
+    if not DirExists(Target) or not SafeTree(Target)
+      or not DirectoryIdentity(Target, TargetIdentity) then
+      RaiseException('发布快捷方式前无法确认完整载荷目录及其重解析点状态。');
+    if TargetDirectoryIdentityCaptured
+      and (TargetIdentity <> CapturedTargetDirectoryIdentity) then
+      RaiseException('发布快捷方式前载荷目录对象身份发生变化。');
+    CapturedTargetDirectoryIdentity := TargetIdentity;
+    TargetDirectoryIdentityCaptured := True;
+    if not ValidateInstallPaths(D, True, RootIdentity, Reason)
+      or not InstallRootIdentityCaptured
+      or (RootIdentity <> CapturedInstallRootIdentity) then
+      RaiseException('发布快捷方式前完整路径复核未通过。' + #13#10 + Reason);
+    PublicationPreflightComplete := True;
+    Log('Final payload tree and path identity checked before shortcut publication.');
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var D, Registered, Identity: String; HasRegistration, Verified, SameRoot: Boolean;
+begin
+  if CurStep = ssPostInstall then begin
+    FormalRegistrationComplete := False;
+    D := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
+    if RegisteredInstallRoot(Registered, HasRegistration) and HasRegistration then begin
+      SameRoot := SameDirectoryVerified(Registered, D, Verified);
+      if Verified and SameRoot and IsOwned(D)
+        and InstallRootIdentityCaptured
+        and DirectoryIdentity(D, Identity)
+        and (Identity = CapturedInstallRootIdentity) then begin
+        FormalRegistrationComplete := True;
+        InstallInProgress := False;
+        Log('Install lifecycle state: formal registration completed and matches the verified install root.');
+      end;
+    end;
+    if not FormalRegistrationComplete then begin
+      Log('Install lifecycle state is incomplete or unknown: formal registration did not match the verified root.');
+      MsgBox('安装载荷已处理，但无法确认正式安装登记与目录身份一致。请勿启动此安装，保留现场并联系支持。', mbError, MB_OK);
+    end;
+  end;
 end;
 
 function ConfirmUninstallText: Boolean;
@@ -790,6 +989,61 @@ begin
   end;
 end;
 
+procedure ReleaseUninstallMutex; forward;
+
+function AcquireUninstallMutex: Boolean;
+var H: THandle; ErrorCode: LongWord;
+begin
+  Result := False;
+  if UninstallMutexHandle <> 0 then begin
+    Log('Uninstall mutex state was already initialized; refusing a second acquisition.');
+    Exit;
+  end;
+  UninstallMutexReleaseAttempted := False;
+  UninstallMutexCloseAttempted := False;
+  SetLastError(0);
+  H := CreateMutexW(0, True, InstallerUninstallerMutexName);
+  ErrorCode := GetLastError;
+  if H = 0 then begin
+    Log('CreateMutexW failed for uninstaller coordination: ' + IntToStr(ErrorCode));
+    Exit;
+  end;
+  if ErrorCode = ErrorAlreadyExists then begin
+    Log('A setup or uninstaller already owns the shared coordination name; uninstall refused.');
+    if not CloseHandle(H) then
+      Log('Existing coordination object handle close was not confirmed.');
+    Exit;
+  end;
+  if ErrorCode <> 0 then begin
+    Log('CreateMutexW returned an unexpected last-error value: ' + IntToStr(ErrorCode));
+    UninstallMutexHandle := H;
+    ReleaseUninstallMutex;
+    Exit;
+  end;
+  UninstallMutexHandle := H;
+  Result := True;
+  Log('Uninstaller acquired the shared session-local installation mutex.');
+end;
+
+procedure ReleaseUninstallMutex;
+var H: THandle;
+begin
+  H := UninstallMutexHandle;
+  if H = 0 then Exit;
+  if not UninstallMutexReleaseAttempted then begin
+    UninstallMutexReleaseAttempted := True;
+    if not ReleaseMutex(H) then
+      Log('ReleaseMutex failed; ownership will be resolved by process termination.');
+  end;
+  if not UninstallMutexCloseAttempted then begin
+    UninstallMutexCloseAttempted := True;
+    if CloseHandle(H) then
+      UninstallMutexHandle := 0
+    else
+      Log('CloseHandle for the uninstaller mutex was not confirmed; process exit remains the final cleanup boundary.');
+  end;
+end;
+
 function ValidateUninstallIdentity(const D: String; var Reason: String): Boolean;
 var Registered, RegisteredUninstall, ExpectedUninstall, DisplayName: String;
     HasRegistration, Verified: Boolean;
@@ -830,20 +1084,35 @@ function InitializeUninstall: Boolean;
 var D, Reason: String;
 begin
   Result := False;
-  D := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
-  if not ValidateUninstallIdentity(D, Reason) then begin MsgBox(Reason, mbError, MB_OK); Exit; end;
-  if not ProductStopped(D, Reason) then begin MsgBox(Reason, mbError, MB_OK); Exit; end;
-  if UninstallSilent then begin MsgBox('静默卸载不受支持。请使用图形卸载并输入确认短语。', mbError, MB_OK); Exit; end;
-  if not ConfirmUninstallText then Exit;
-  if not ValidateUninstallIdentity(D, Reason) then begin MsgBox(Reason, mbError, MB_OK); Exit; end;
-  if not ProductStopped(D, Reason) then begin MsgBox(Reason, mbError, MB_OK); Exit; end;
-  Result := True;
+  if not AcquireUninstallMutex then begin
+    MsgBox('无法安全取得安装与卸载互斥锁。请确认没有其他掌灯安装或卸载正在运行，然后重试。', mbError, MB_OK);
+    Exit;
+  end;
+  try
+    D := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
+    if not ValidateUninstallIdentity(D, Reason) then begin MsgBox(Reason, mbError, MB_OK); Exit; end;
+    if not ProductStopped(D, Reason) then begin MsgBox(Reason, mbError, MB_OK); Exit; end;
+    if UninstallSilent then begin MsgBox('静默卸载不受支持。请使用图形卸载并输入确认短语。', mbError, MB_OK); Exit; end;
+    if not ConfirmUninstallText then Exit;
+    if not ValidateUninstallIdentity(D, Reason) then begin MsgBox(Reason, mbError, MB_OK); Exit; end;
+    if not ProductStopped(D, Reason) then begin MsgBox(Reason, mbError, MB_OK); Exit; end;
+    Result := True;
+  finally
+    if not Result then ReleaseUninstallMutex;
+  end;
+end;
+
+procedure DeinitializeUninstall;
+begin
+  ReleaseUninstallMutex;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var D, Reason: String;
 begin
   if CurUninstallStep = usUninstall then begin
+    if UninstallMutexHandle = 0 then
+      RaiseException('卸载互斥状态无法确认，已停止卸载。');
     D := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
     if not ValidateUninstallIdentity(D, Reason) then
       RaiseException('卸载开始前身份复核未通过。' + #13#10 + Reason);
