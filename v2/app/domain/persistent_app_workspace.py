@@ -20,6 +20,76 @@ class PersistentWorkspaceError(RuntimeError):
     """Persistent mode is unsafe or cannot be read without modifying old data."""
 
 
+class PersistentWorkspaceBusyError(PersistentWorkspaceError):
+    """The operating system confirmed that the session byte range is locked."""
+
+    def __init__(self, message: str, *, windows_error_code=None, source_errno=None):
+        super().__init__(message)
+        self.windows_error_code = windows_error_code
+        self.source_errno = source_errno
+
+
+class PersistentWorkspaceAccessError(PersistentWorkspaceError):
+    """The current process cannot access or verify the session lock safely."""
+
+    def __init__(self, message: str, *, windows_error_code=None, source_errno=None):
+        super().__init__(message)
+        self.windows_error_code = windows_error_code
+        self.source_errno = source_errno
+
+
+def _probe_windows_lock_failure(lock_file) -> int | None:
+    """Return a raw Win32 lock error after the CRT collapsed one to errno 13.
+
+    The probe uses the same byte range as ``msvcrt.locking``. A successful
+    probe is immediately released and is not treated as permission to open the
+    profile; it means only that the original failure could not be confirmed as
+    another process holding the range.
+    """
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    class _OverlappedOffset(ctypes.Structure):
+        _fields_ = [("Offset", wintypes.DWORD), ("OffsetHigh", wintypes.DWORD)]
+
+    class _OverlappedUnion(ctypes.Union):
+        _fields_ = [("offset", _OverlappedOffset), ("Pointer", ctypes.c_void_p)]
+
+    class _Overlapped(ctypes.Structure):
+        _anonymous_ = ("u",)
+        _fields_ = [
+            ("Internal", ctypes.c_size_t),
+            ("InternalHigh", ctypes.c_size_t),
+            ("u", _OverlappedUnion),
+            ("hEvent", wintypes.HANDLE),
+        ]
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    lock_file_ex = kernel32.LockFileEx
+    lock_file_ex.argtypes = [
+        wintypes.HANDLE, wintypes.DWORD, wintypes.DWORD,
+        wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(_Overlapped),
+    ]
+    lock_file_ex.restype = wintypes.BOOL
+    unlock_file_ex = kernel32.UnlockFileEx
+    unlock_file_ex.argtypes = [
+        wintypes.HANDLE, wintypes.DWORD, wintypes.DWORD,
+        wintypes.DWORD, ctypes.POINTER(_Overlapped),
+    ]
+    unlock_file_ex.restype = wintypes.BOOL
+
+    overlapped = _Overlapped()
+    handle = msvcrt.get_osfhandle(lock_file.fileno())
+    ctypes.set_last_error(0)
+    if lock_file_ex(handle, 0x00000003, 0, 1, 0, ctypes.byref(overlapped)):
+        if not unlock_file_ex(handle, 0, 1, 0, ctypes.byref(overlapped)):
+            error = ctypes.get_last_error()
+            raise OSError(error, ctypes.FormatError(error))
+        return None
+    return ctypes.get_last_error()
+
+
 def has_confirmed_workspace_deletion(connection: sqlite3.Connection, workspace_id: str) -> bool:
     """Require a durable V1 audit fact before repairing an orphaned profile anchor."""
     identity = str(workspace_id or "")
@@ -306,18 +376,52 @@ class PersistentDataLease:
             self._lock_file.seek(0)
             if os.name == "nt":
                 import msvcrt
-                msvcrt.locking(self._lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+                try:
+                    msvcrt.locking(self._lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+                except OSError as exc:
+                    try:
+                        lock_error = _probe_windows_lock_failure(self._lock_file)
+                    except Exception as probe_exc:
+                        raise PersistentWorkspaceAccessError(
+                            "无法安全确认本机资料会话锁状态；启动已阻断。"
+                        ) from probe_exc
+                    if lock_error == 33:  # ERROR_LOCK_VIOLATION
+                        raise PersistentWorkspaceBusyError(
+                            "本机资料会话锁正被占用；启动已阻断。",
+                            windows_error_code=lock_error, source_errno=exc.errno,
+                        ) from exc
+                    if lock_error == 5:  # ERROR_ACCESS_DENIED
+                        raise PersistentWorkspaceAccessError(
+                            "当前账户无法访问本机资料会话锁；启动已阻断。",
+                            windows_error_code=lock_error, source_errno=exc.errno,
+                        ) from exc
+                    raise PersistentWorkspaceAccessError(
+                        "Windows 未能确认本机资料会话锁状态；启动已阻断。",
+                        windows_error_code=lock_error, source_errno=exc.errno,
+                    ) from exc
                 self._lock_kind = "windows"
             else:
                 import fcntl
-                fcntl.flock(self._lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                try:
+                    fcntl.flock(self._lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    raise PersistentWorkspaceBusyError(
+                        "本机资料会话锁正被占用；启动已阻断。"
+                    ) from None
                 self._lock_kind = "posix"
             self._preflight_database()
         except Exception as exc:
             self.close()
             if isinstance(exc, PersistentWorkspaceError):
                 raise
-            raise PersistentWorkspaceError("持久化数据库正在被其他会话占用或无法安全核验；已阻断启动。") from exc
+            if isinstance(exc, PermissionError):
+                raise PersistentWorkspaceAccessError(
+                    "当前账户无法访问或核验本机资料；启动已阻断。",
+                    source_errno=exc.errno,
+                ) from exc
+            raise PersistentWorkspaceAccessError(
+                "本机资料会话锁或持久化状态无法安全核验；启动已阻断。"
+            ) from exc
 
     def _preflight_database(self) -> None:
         _reject_reparse_chain(self.root)

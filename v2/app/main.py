@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 import argparse
+import logging
 import re
 
 # Support direct execution from the repository root without requiring callers
@@ -220,6 +221,74 @@ def install_scenario_navigation_guard(shell, scenario_bridge):
     return shell.add_navigation_guard(allow_navigation)
 
 
+def _persistent_startup_rejection(exc):
+    """Return safe user-facing copy only for known persistent-profile failures."""
+    from domain.persistent_app_workspace import (
+        PersistentWorkspaceAccessError, PersistentWorkspaceBusyError,
+        PersistentWorkspaceError,
+    )
+
+    if isinstance(exc, PersistentWorkspaceBusyError):
+        return (
+            "掌灯资料正在使用",
+            "本机资料正由另一个掌灯会话使用。请切回正在运行的掌灯；"
+            "本次启动已安全拒绝，原会话和资料不会被修改。",
+        )
+    if isinstance(exc, PersistentWorkspaceAccessError):
+        return (
+            "无法安全打开掌灯资料",
+            str(exc) or "本机资料权限或会话状态无法确认；启动已阻断。",
+        )
+    if isinstance(exc, PersistentWorkspaceError):
+        return ("无法安全打开掌灯资料", str(exc))
+    if isinstance(exc, PermissionError):
+        return (
+            "无法访问掌灯资料",
+            "当前账户没有足够权限读取或核验本机资料；启动已阻断，资料未自动修复。",
+        )
+    return None
+
+
+def _show_persistent_startup_rejection(app, exc) -> bool:
+    """Show a bounded Windows message for known safety refusals, then exit."""
+    presentation = _persistent_startup_rejection(exc)
+    if presentation is None:
+        return False
+
+    from domain.persistent_app_workspace import PersistentWorkspaceBusyError
+    title, message = presentation
+    if isinstance(exc, PersistentWorkspaceBusyError):
+        logging.warning(
+            "持久资料会话锁已确认被占用；本次启动已拒绝。"
+            " Win32 error=%s, errno=%s",
+            getattr(exc, "windows_error_code", None),
+            getattr(exc, "source_errno", None),
+        )
+    else:
+        logging.exception("持久资料启动安全核验失败；本次启动已拒绝。")
+
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            user32 = ctypes.WinDLL("user32", use_last_error=True)
+            message_box = user32.MessageBoxW
+            message_box.argtypes = [
+                wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.UINT,
+            ]
+            message_box.restype = ctypes.c_int
+            message_box(None, message, title, 0x00000010)  # MB_ICONERROR | MB_OK
+            app.quit()
+            return True
+        except Exception:
+            logging.exception("无法显示持久资料启动提示；将输出安全提示到标准错误。")
+
+    print(f"{title}：{message}", file=sys.stderr)
+    app.quit()
+    return True
+
+
 def build_command_navigation(workspace_core, workspace_coordinator=None):
     """Build the same reviewed navigation-only catalog in product and lab sessions."""
     from super_brain.quick_commands import BuiltinCommandProvider, QuickCommandService
@@ -413,31 +482,41 @@ def main() -> int:
     app.setQuitOnLastWindowClosed(False)
     from domain.settings_preferences import PreferenceStore
     from domain.settings_preferences import SettingsPreferenceService
-    if product_mode:
-        from domain.persistent_app_workspace import resolve_persistent_data_root
+    try:
+        if product_mode:
+            from domain.persistent_app_workspace import resolve_persistent_data_root
 
-        product_data_root = resolve_persistent_data_root(profile="product")
-        preferences = SettingsPreferenceService(PreferenceStore(root_dir=product_data_root))
-    else:
-        preferences = SettingsPreferenceService()
+            product_data_root = resolve_persistent_data_root(profile="product")
+            preferences = SettingsPreferenceService(PreferenceStore(root_dir=product_data_root))
+        else:
+            preferences = SettingsPreferenceService()
+    except Exception as exc:
+        if _show_persistent_startup_rejection(app, exc):
+            return 2
+        raise
     engine = QQmlApplicationEngine()
     bridge = ShellBridge(session_mode=session_mode)
-    workspace_core = (
-        create_persistent_app_workspace_bridge(
-            Path(__file__).resolve().parents[2],
-            profile="product" if product_mode else "lab",
-        ) if options.dev_app_workspace_persistent else
-        create_isolated_bridge(
-            Path(__file__).resolve().parents[2],
-            include_plan_fixture=options.dev_plan_lab,
-            include_file_fixture=options.dev_file_lab,
-            include_window_fixture=options.dev_window_lab,
-            include_execution_fixture=options.dev_workspace_execution_lab,
-            include_user_application_fixture=options.dev_workspace_user_app_lab,
+    try:
+        workspace_core = (
+            create_persistent_app_workspace_bridge(
+                Path(__file__).resolve().parents[2],
+                profile="product" if product_mode else "lab",
+            ) if options.dev_app_workspace_persistent else
+            create_isolated_bridge(
+                Path(__file__).resolve().parents[2],
+                include_plan_fixture=options.dev_plan_lab,
+                include_file_fixture=options.dev_file_lab,
+                include_window_fixture=options.dev_window_lab,
+                include_execution_fixture=options.dev_workspace_execution_lab,
+                include_user_application_fixture=options.dev_workspace_user_app_lab,
+            )
+            if options.dev_isolated_db
+            else WorkspaceCoreBridge()
         )
-        if options.dev_isolated_db
-        else WorkspaceCoreBridge()
-    )
+    except Exception as exc:
+        if _show_persistent_startup_rejection(app, exc):
+            return 2
+        raise
     directory_registry = None
     if options.dev_app_workspace_persistent:
         try:
@@ -448,8 +527,10 @@ def main() -> int:
                 database_path=workspace_core.isolated_database_path,
             )
             workspace_core.register_resource_closer(directory_registry.close)
-        except Exception:
+        except Exception as exc:
             workspace_core.close()
+            if _show_persistent_startup_rejection(app, exc):
+                return 2
             raise
     knowledge_adapter = None
     if options.dev_knowledge_lab:

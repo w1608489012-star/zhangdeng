@@ -58,6 +58,20 @@ def _migration_result_label(state: object) -> str:
     return _MIGRATION_STATE_LABELS.get(str(state or "unknown"), "结果待核对；请勿重复操作")
 
 
+def _migration_error_presentation(exc: Exception) -> tuple[str, str]:
+    """Map only stable, explicitly classified errors to specific UI copy."""
+    if getattr(exc, "reason_code", None) == "target_profile_exists":
+        return (
+            "target_profile_exists",
+            "V2 目标资料已存在。为保护现有资料，迁移已拒绝；不会覆盖或合并任何内容。"
+            "请保留现有资料，不要删除或改名，并联系产品支持处理。",
+        )
+    return (
+        "migration_blocked",
+        "无法安全完成这一步；请核对所选来源后重试。",
+    )
+
+
 def _runtime_root() -> Path:
     """Find the source checkout root or the app's bundled runtime root."""
     candidates = [Path(sys.executable).resolve().parent]
@@ -88,9 +102,11 @@ class _Job(QRunnable):
             self.signals.finished.emit({"ok": True, "value": self.operation()})
         except Exception as exc:  # The UI reports a safe, bounded failure.
             _LOG.exception("资料迁移操作失败 (%s)", type(exc).__name__)
+            reason_code, message = _migration_error_presentation(exc)
             self.signals.finished.emit({
                 "ok": False,
-                "message": "无法安全完成这一步；请核对所选来源后重试。",
+                "message": message,
+                "reason_code": reason_code,
                 "error_type": type(exc).__name__,
             })
 

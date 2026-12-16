@@ -28,6 +28,10 @@ from domain.persistent_app_workspace import (
 class MigrationError(RuntimeError):
     """A migration precondition or verification failed closed."""
 
+    def __init__(self, message: str, *, reason_code: str = "migration_blocked"):
+        super().__init__(message)
+        self.reason_code = reason_code
+
 
 MAX_MAIN_DB_BYTES = 1_000_000_000
 MAX_PRIVATE_DB_BYTES = 512_000_000
@@ -216,7 +220,10 @@ class ProfileMigrationService:
         if not self.local_app_data_root.is_absolute() or ".." in self.local_app_data_root.parts:
             raise MigrationError("本机产品数据位置无法核验；迁移已阻止。")
         if self.destination_root.exists() or self.destination_root.is_symlink():
-            raise MigrationError("V2 产品资料已存在；为避免覆盖或合并错误，当前迁移只接受新建档案。")
+            raise MigrationError(
+                "V2 产品资料已存在；为避免覆盖或合并错误，当前迁移只接受新建档案。",
+                reason_code="target_profile_exists",
+            )
         if (self.destination_root.parent / ".profile-migration.lock").exists():
             raise MigrationError("另一个迁移操作仍在进行。")
         artifacts: dict[str, dict[str, object]] = {}
