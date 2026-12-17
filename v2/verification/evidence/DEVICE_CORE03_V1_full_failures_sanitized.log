@@ -1,0 +1,22 @@
+Inherited full V1 regression result (not rerun in DEVICE-CORE03)
+Total: 776 passed, 15 skipped, 13 failed.
+
+1. SB008: test_seed_creates_only_synthetic_compatible_data_inside_temp_sandbox
+   Personal knowledge store temporary database initialization raised PersonalKnowledgeError(database_initialize).
+2. SB010: 3 workflow/proactive coordination tests expected state awaiting_approval but observed queued:
+   - test_workflow_attention_reads_real_db_and_persists_no_names_paths_or_private_text
+   - test_route_revalidation_rejects_changed_workflow_state_without_running_it
+   - test_global_pause_and_dnd_suppress_new_candidates_but_show_only_historical_readonly_status
+3. V03B: 8 Windows native rename execution tests failed; unresolved by prior diagnosis and remain UNRESOLVED:
+   - test_concurrent_repeated_request_claims_only_once
+   - test_cross_service_revocation_timeout_does_not_claim_success
+   - test_duplicate_confirmed_request_is_rejected_and_written_once
+   - test_partial_failure_records_each_item_and_stops_after_permission_revoke
+   - test_permission_revoke_waits_until_current_file_operation_finishes
+   - test_recovery_requires_inspection_and_fresh_confirmation
+   - test_rename_rules_preserve_extensions_and_preview_matches_result
+   - test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked
+4. Legacy Tk: test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars
+   Workflow detail vertical scrollbar was not mapped.
+
+No V1 source, main entry point, or V1 test was changed by this batch. Raw output with Windows temporary paths is excluded from this sanitized copy.

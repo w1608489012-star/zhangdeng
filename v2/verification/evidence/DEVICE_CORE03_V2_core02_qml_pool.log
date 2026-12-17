@@ -1,0 +1,93 @@
+FF...F                                                                   [100%]
+================================== FAILURES ===================================
+_ DeviceCore02QmlTests.test_health_question_confirmation_cancel_and_resolution_are_separate _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_health_question_confirmation_cancel_and_resolution_are_separate>
+
+    def test_health_question_confirmation_cancel_and_resolution_are_separate(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "�ϳ������¼", "���ܹ۲�", "�۲쵽�ϳ��豸״̬�仯��", "�����˹��۲졣"
+        ))
+>       self.wait_history()
+
+tests\test_device_core02_qml.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_device_core02_qml.py:172: in wait_history
+    self.assertFalse(self.history.loading, f"history reader did not finish: status={self.history.status!r} pending_refresh={self.history._pending_refresh} pending_case={self.history._pending_case_id} thread_running={thread.isRunning() if thread else None}")
+E   AssertionError: True is not false : history reader did not finish: status='��¼���ύ���������¶�ȡ������������ݿ⡣' pending_refresh=False pending_case=1 thread_running=None
+_ DeviceCore02QmlTests.test_manual_record_visible_save_reread_detail_and_clear_on_tab_change _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_manual_record_visible_save_reread_detail_and_clear_on_tab_change>
+
+    def test_manual_record_visible_save_reread_detail_and_clear_on_tab_change(self):
+        self.shell.navigate("device")
+        sections = self.find("deviceSectionTabs")
+        sections.setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+    
+        title = self.find("deviceObservationTitle")
+        title.setProperty("text", "���ȹ۲�")
+        self.find("deviceObservationDetails").setProperty("text", "����ʱ�����ϳɲ��Է�������")
+        self.find("deviceObservationNote").setProperty("text", "�ٴι۲�ʱ�����Դ��ڡ�")
+        QCoreApplication.processEvents()
+        save = self.find("deviceObservationSaveButton")
+        ancestors=[]; current=save
+        while current is not None:
+            ancestors.append((current.objectName(), current.isEnabled(), current.property("enabled")))
+            current=current.parentItem()
+        self.assertTrue(save.property("enabled"), f"mode={self.shell.deviceHistoryEnabled} loading={self.shell.deviceHistoryLoading} title_len={len(title.property('text'))} details_len={len(self.find('deviceObservationDetails').property('text'))} note_len={len(self.find('deviceObservationNote').property('text'))} ancestors={ancestors} formValid={save.property('formValid')} modeAllowsSave={save.property('modeAllowsSave')}")
+        self.click_item(save)
+    
+>       self.wait_history()
+
+tests\test_device_core02_qml.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_device_core02_qml.py:172: in wait_history
+    self.assertFalse(self.history.loading, f"history reader did not finish: status={self.history.status!r} pending_refresh={self.history._pending_refresh} pending_case={self.history._pending_case_id} thread_running={thread.isRunning() if thread else None}")
+E   AssertionError: True is not false : history reader did not finish: status='��¼���ύ���������¶�ȡ������������ݿ⡣' pending_refresh=False pending_case=1 thread_running=None
+_ DeviceCore02QmlTests.test_trend_panel_renders_real_v1_summary_and_keeps_missing_values_as_gaps _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_trend_panel_renders_real_v1_summary_and_keeps_missing_values_as_gaps>
+
+    def test_trend_panel_renders_real_v1_summary_and_keeps_missing_values_as_gaps(self):
+        base = datetime(2026, 11, 18, tzinfo=timezone.utc)
+        store = LocalStore(self.database_path)
+        store.record_sample(Sample(
+            collected_at=base, monotonic_seconds=0.0, cpu_name="Synthetic CPU",
+            cpu_percent=20.0, cpu_frequency_ghz=None, memory_total_bytes=8 * 1024**3,
+            memory_percent=40.0, power_state="plugged_in",
+            unavailable_reasons={"cpu_frequency_ghz": "synthetic missing"},
+        ))
+        store.record_sample(Sample(
+            collected_at=base + timedelta(seconds=40), monotonic_seconds=40.0,
+            cpu_name="Synthetic CPU", cpu_percent=None, cpu_frequency_ghz=2.4,
+            memory_total_bytes=8 * 1024**3, memory_percent=44.0,
+            power_state="unplugged", unavailable_reasons={"cpu_percent": "synthetic missing"},
+        ))
+        store.close()
+    
+        self.history.shutdown()
+        self.history = DeviceHistoryBridge(
+            enabled=True, database_path=self.database_path, synthetic_fixture=True
+        )
+        self.shell.attach_device_history(self.history)
+        self.shell.navigate("device")
+        # Offscreen tests verify data/axis bindings, not Canvas rasterization.
+        for chart_name in ("deviceCpuTrendChart", "deviceMemoryTrendChart", "deviceFrequencyTrendChart"):
+            self.find(chart_name).setProperty("renderEnabled", False)
+        self.find("deviceSectionTabs").setProperty("currentIndex", 1)
+>       self.wait_history()
+
+tests\test_device_core02_qml.py:356: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_device_core02_qml.py:172: in wait_history
+    self.assertFalse(self.history.loading, f"history reader did not finish: status={self.history.status!r} pending_refresh={self.history._pending_refresh} pending_case={self.history._pending_case_id} thread_running={thread.isRunning() if thread else None}")
+E   AssertionError: True is not false : history reader did not finish: status='����ֻ����ȡ���θ���Ự����ʷ���������ݣ����У�Ϊ�ϴζ�ȡ�����' pending_refresh=False pending_case=None thread_running=None
+=========================== short test summary info ===========================
+FAILED tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_health_question_confirmation_cancel_and_resolution_are_separate
+FAILED tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_manual_record_visible_save_reread_detail_and_clear_on_tab_change
+FAILED tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_trend_panel_renders_real_v1_summary_and_keeps_missing_values_as_gaps
+3 failed, 3 passed in 26.42s

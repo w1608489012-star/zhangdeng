@@ -1,0 +1,25 @@
+FF...................................................................... [ 49%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_ MainWindowLayoutTests.test_build_pin_and_offline_guard_use_pyinstaller_6223 _
+tests\test_g6b_win01_fix01_layout.py:107: in test_build_pin_and_offline_guard_use_pyinstaller_6223
+    requirements = (PROJECT / "requirements-build.txt").read_text(encoding="utf-8")
+C:\Users\16084\anaconda3\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\device-core03-worktree\\requirements-build.txt'
+_ MainWindowLayoutTests.test_build_script_is_utf8_with_bom_for_windows_powershell_51 _
+tests\test_g6b_win01_fix01_layout.py:117: in test_build_script_is_utf8_with_bom_for_windows_powershell_51
+    raw = script_path.read_bytes()
+C:\Users\16084\anaconda3\Lib\pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\device-core03-worktree\\build_windows.ps1'
+=========================== short test summary info ===========================
+FAILED tests/test_g6b_win01_fix01_layout.py::MainWindowLayoutTests::test_build_pin_and_offline_guard_use_pyinstaller_6223
+FAILED tests/test_g6b_win01_fix01_layout.py::MainWindowLayoutTests::test_build_script_is_utf8_with_bom_for_windows_powershell_51
+2 failed, 143 passed in 24.25s
+EXIT_CODE=1

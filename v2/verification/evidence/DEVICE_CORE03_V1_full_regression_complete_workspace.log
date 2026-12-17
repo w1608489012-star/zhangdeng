@@ -1,0 +1,106 @@
+........................................................................ [  8%]
+.....................................................s.................. [ 17%]
+........................................................................ [ 26%]
+...............................................................s........ [ 35%]
+..............................s..F......................s............... [ 44%]
+.......................ss............FF.F............................... [ 53%]
+........................................................................ [ 62%]
+............................................ss.F.F.s.F.s...F.F....F....F [ 71%]
+....s..F.........................................ss..................... [ 80%]
+...........................s..........s................................. [ 89%]
+........................................................................ [ 98%]
+F...........                                                             [100%]
+================================== FAILURES ===================================
+____ test_seed_creates_only_synthetic_compatible_data_inside_temp_sandbox _____
+tests\test_sb008b_g6a_prep.py:131: in test_seed_creates_only_synthetic_compatible_data_inside_temp_sandbox
+    result = seed_g6a_test_data.seed()
+tools\seed_g6a_test_data.py:83: in seed
+    private_service.save_note(
+src\super_brain\personal_knowledge.py:464: in save_note
+    connection = self._open_for_write()
+src\super_brain\personal_knowledge.py:369: in _open_for_write
+    return self._connect(create=True)
+src\super_brain\personal_knowledge.py:359: in _connect
+    self._initialize(connection)
+src\super_brain\personal_knowledge.py:352: in _initialize
+    raise PersonalKnowledgeError("database_initialize", "私人资料库初始化失败；原有文件未被清空。") from None
+E   super_brain.personal_knowledge.PersonalKnowledgeError: 私人资料库初始化失败；原有文件未被清空。
+_ test_workflow_attention_reads_real_db_and_persists_no_names_paths_or_private_text _
+tests\test_sb010c_aic03_proactive_coordination.py:302: in test_workflow_attention_reads_real_db_and_persists_no_names_paths_or_private_text
+    _tasks, workflows, _workflow_id, run_id = _make_attention_workflow(tmp_path, store)
+tests\test_sb010c_aic03_proactive_coordination.py:73: in _make_attention_workflow
+    assert WorkflowRunner(store.database_path).run_to_checkpoint(run_id)["state"] == "awaiting_approval"
+E   AssertionError: assert 'queued' == 'awaiting_approval'
+E     - awaiting_approval
+E     + queued
+__ test_route_revalidation_rejects_changed_workflow_state_without_running_it __
+tests\test_sb010c_aic03_proactive_coordination.py:324: in test_route_revalidation_rejects_changed_workflow_state_without_running_it
+    _tasks, workflows, _workflow_id, run_id = _make_attention_workflow(tmp_path, store)
+tests\test_sb010c_aic03_proactive_coordination.py:73: in _make_attention_workflow
+    assert WorkflowRunner(store.database_path).run_to_checkpoint(run_id)["state"] == "awaiting_approval"
+E   AssertionError: assert 'queued' == 'awaiting_approval'
+E     - awaiting_approval
+E     + queued
+_ test_global_pause_and_dnd_suppress_new_candidates_but_show_only_historical_readonly_status _
+tests\test_sb010c_aic03_proactive_coordination.py:376: in test_global_pause_and_dnd_suppress_new_candidates_but_show_only_historical_readonly_status
+    _tasks, _workflows, _workflow_id, _run_id = _make_attention_workflow(tmp_path, store)
+tests\test_sb010c_aic03_proactive_coordination.py:73: in _make_attention_workflow
+    assert WorkflowRunner(store.database_path).run_to_checkpoint(run_id)["state"] == "awaiting_approval"
+E   AssertionError: assert 'queued' == 'awaiting_approval'
+E     - awaiting_approval
+E     + queued
+______ FileSkillsTests.test_concurrent_repeated_request_claims_only_once ______
+tests\test_v03b.py:478: in test_concurrent_repeated_request_claims_only_once
+    self.assertTrue(Path(preview.items[0].destination_path).exists())
+E   AssertionError: False is not true
+_ FileSkillsTests.test_cross_service_revocation_timeout_does_not_claim_success _
+tests\test_v03b.py:801: in test_cross_service_revocation_timeout_does_not_claim_success
+    self.assertEqual(result["succeeded"], 1)
+E   AssertionError: 0 != 1
+_ FileSkillsTests.test_duplicate_confirmed_request_is_rejected_and_written_once _
+tests\test_v03b.py:453: in test_duplicate_confirmed_request_is_rejected_and_written_once
+    self.assertEqual(first["succeeded"], 1)
+E   AssertionError: 0 != 1
+_ FileSkillsTests.test_partial_failure_records_each_item_and_stops_after_permission_revoke _
+tests\test_v03b.py:502: in test_partial_failure_records_each_item_and_stops_after_permission_revoke
+    self.assertEqual(result["succeeded"], 1)
+E   AssertionError: 0 != 1
+_ FileSkillsTests.test_permission_revoke_waits_until_current_file_operation_finishes _
+tests\test_v03b.py:691: in test_permission_revoke_waits_until_current_file_operation_finishes
+    self.assertEqual(result["succeeded"], 1)
+E   AssertionError: 0 != 1
+__ FileSkillsTests.test_recovery_requires_inspection_and_fresh_confirmation ___
+tests\test_v03b.py:530: in test_recovery_requires_inspection_and_fresh_confirmation
+    self.assertEqual(result["succeeded"], 1)
+E   AssertionError: 0 != 1
+_ FileSkillsTests.test_rename_rules_preserve_extensions_and_preview_matches_result _
+tests\test_v03b.py:376: in test_rename_rules_preserve_extensions_and_preview_matches_result
+    self.assertTrue(destination.exists())
+E   AssertionError: False is not true
+_ FileSkillsTests.test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked _
+tests\test_v03b.py:992: in test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked
+    self.assertEqual(result["succeeded"], 1, msg=f"{result!r}; items={item_details!r}")
+E   AssertionError: 0 != 1 : {'plan_id': '6218db23-f2ec-4b8c-b961-e3551bd1abde', 'plan_version': 1, 'total': 1, 'succeeded': 0, 'failed': 1, 'unknown': 0, 'not_attempted': 0, 'cancelled': False, 'detail': None}; items=[{'task_id': 'df4e9888-2ff8-491d-8665-7fe16fdfbe8e', 'item_index': 0, 'source_path': 'C:\\Users\\16084\\AppData\\Local\\Packages\\OPENAI~1.COD\\AC\\#!SAND~1.{CF\\Temp\\TMPVWQ~1\\AUTHOR~1\\MEETIN~1.TXT', 'destination_path': 'C:\\Users\\16084\\AppData\\Local\\Packages\\OPENAI~1.COD\\AC\\#!SAND~1.{CF\\Temp\\TMPVWQ~1\\AUTHOR~1\\renamed-MEETIN~1.TXT', 'source_identity_json': '{"device": 8533820472464784357, "inode": 147211412820014567, "modified_ns": 1795047394317838800, "size": 16}', 'parent_identity_json': '{"device": 8533820472464784357, "inode": 56857945295892600}', 'preflight_state': 'ready', 'preflight_details_json': '{"detail": "预检通过"}', 'state': 'failed', 'result_json': '{"destination_path": "C:\\\\Users\\\\16084\\\\AppData\\\\Local\\\\Packages\\\\OPENAI~1.COD\\\\AC\\\\#!SAND~1.{CF\\\\Temp\\\\TMPVWQ~1\\\\AUTHOR~1\\\\renamed-MEETIN~1.TXT", "reason": "源文件仍是预览时的同一文件且目标不存在；确认未发生重命名。 原因：[WinError 6] 句柄无效。", "source_path": "C:\\\\Users\\\\16084\\\\AppData\\\\Local\\\\Packages\\\\OPENAI~1.COD\\\\AC\\\\#!SAND~1.{CF\\\\Temp\\\\TMPVWQ~1\\\\AUTHOR~1\\\\MEETIN~1.TXT", "verification": null}'}]
+___ test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars ____
+tests\test_zd_ui_unify03_all_pages.py:315: in test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars
+    assert workflow_window.run_detail_vscroll.winfo_ismapped()
+E   assert 0
+E    +  where 0 = <bound method Misc.winfo_ismapped of <tkinter.ttk.Scrollbar object .!toplevel8.!frame.!panedwindow.!frame2.!labelframe2.!frame4.!scrollbar>>()
+E    +    where <bound method Misc.winfo_ismapped of <tkinter.ttk.Scrollbar object .!toplevel8.!frame.!panedwindow.!frame2.!labelframe2.!frame4.!scrollbar>> = <tkinter.ttk.Scrollbar object .!toplevel8.!frame.!panedwindow.!frame2.!labelframe2.!frame4.!scrollbar>.winfo_ismapped
+E    +      where <tkinter.ttk.Scrollbar object .!toplevel8.!frame.!panedwindow.!frame2.!labelframe2.!frame4.!scrollbar> = <super_brain.workflow_gui.WorkflowCenterWindow object at 0x000001BE594898B0>.run_detail_vscroll
+=========================== short test summary info ===========================
+FAILED tests/test_sb008b_g6a_prep.py::test_seed_creates_only_synthetic_compatible_data_inside_temp_sandbox
+FAILED tests/test_sb010c_aic03_proactive_coordination.py::test_workflow_attention_reads_real_db_and_persists_no_names_paths_or_private_text
+FAILED tests/test_sb010c_aic03_proactive_coordination.py::test_route_revalidation_rejects_changed_workflow_state_without_running_it
+FAILED tests/test_sb010c_aic03_proactive_coordination.py::test_global_pause_and_dnd_suppress_new_candidates_but_show_only_historical_readonly_status
+FAILED tests/test_v03b.py::FileSkillsTests::test_concurrent_repeated_request_claims_only_once
+FAILED tests/test_v03b.py::FileSkillsTests::test_cross_service_revocation_timeout_does_not_claim_success
+FAILED tests/test_v03b.py::FileSkillsTests::test_duplicate_confirmed_request_is_rejected_and_written_once
+FAILED tests/test_v03b.py::FileSkillsTests::test_partial_failure_records_each_item_and_stops_after_permission_revoke
+FAILED tests/test_v03b.py::FileSkillsTests::test_permission_revoke_waits_until_current_file_operation_finishes
+FAILED tests/test_v03b.py::FileSkillsTests::test_recovery_requires_inspection_and_fresh_confirmation
+FAILED tests/test_v03b.py::FileSkillsTests::test_rename_rules_preserve_extensions_and_preview_matches_result
+FAILED tests/test_v03b.py::FileSkillsTests::test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked
+FAILED tests/test_zd_ui_unify03_all_pages.py::test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars
+13 failed, 776 passed, 15 skipped in 125.67s (0:02:05)
+EXIT_CODE=1
