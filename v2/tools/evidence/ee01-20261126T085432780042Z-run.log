@@ -1,0 +1,70 @@
+.......F.....                                                            [100%]
+================================== FAILURES ===================================
+____ test_coordination_separates_unavailable_evidence_from_scenario_draft _____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x25b4f93d240) at 0x0000025B50153900>
+
+    def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
+        warnings = []
+        engine, _component, window = _window(qapp, "CoordinationPage", qml_warnings=warnings)
+        try:
+            page = _find(window, "coordinationInsightsPage")
+            for section in ("tasks", "insights", "proactive", "scenarios"):
+                assert page.selectSection(section)
+                QCoreApplication.processEvents()
+                evidence_status = _find(window, "coordinationEvidenceStatus")
+                assert "本地证据不可用或尚未读取" in str(evidence_status.property("text"))
+            assert page.selectSection("scenario-editor")
+            page.beginNewScenario()
+            page.setProperty("scenarioName", "合成情境")
+            page.setProperty("scenarioDescription", "状态条件与建议均为草稿")
+            QCoreApplication.processEvents()
+            assert str(_find(window, "scenarioDraftName").property("text")) == "合成情境"
+>           assert "尚未保存" in str(_find(window, "scenarioDraftStatus").property("text"))
+E           assert '尚未保存' in '情境服务未接入；页面草稿不会保存到本地服务。'
+E            +  where '情境服务未接入；页面草稿不会保存到本地服务。' = str('情境服务未接入；页面草稿不会保存到本地服务。')
+E            +    where '情境服务未接入；页面草稿不会保存到本地服务。' = <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000025B50EE2C80>('text')
+E            +      where <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000025B50EE2C80> = <PySide6.QtQuick.QQuickItem(0x25b5d372130, name="scenarioDraftStatus", parent=0x25b5d370ba0, geometry=0,255 616x12) at 0x0000025B50EE2C80>.property
+E            +        where <PySide6.QtQuick.QQuickItem(0x25b5d372130, name="scenarioDraftStatus", parent=0x25b5d370ba0, geometry=0,255 616x12) at 0x0000025B50EE2C80> = _find(<PySide6.QtQuick.QQuickWindow(0x25b5d020190 active exposed, visibility=QWindow::Windowed, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x0000025B50EE83C0>, 'scenarioDraftStatus')
+
+v2\app\tests\test_gui_closure04.py:242: AssertionError
+---------------------------- Captured stderr call -----------------------------
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:547: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:528: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:527: TypeError: Cannot read property 'targets' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:527: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:496: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:457: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:454: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:453: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:444: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:435: TypeError: Cannot read property 'history' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:432: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:406: TypeError: Cannot read property 'candidates' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:403: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:403: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:402: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:402: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:401: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:401: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:400: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:400: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:392: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:391: TypeError: Cannot read property 'insights' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:381: TypeError: Cannot read property 'insights' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:378: TypeError: Cannot read property 'insights' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:377: TypeError: Cannot read property 'insights' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:376: TypeError: Cannot read property 'insights' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:369: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:351: TypeError: Cannot read property 'candidates' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:312: TypeError: Cannot read property 'lastError' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:318: TypeError: Cannot read property 'lastError' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:304: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:306: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:295: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:296: TypeError: Cannot read property 'status' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:287: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:77: TypeError: Cannot call method 'setDraftDirty' of null
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure04.py::test_coordination_separates_unavailable_evidence_from_scenario_draft
+1 failed, 12 passed in 2.20s

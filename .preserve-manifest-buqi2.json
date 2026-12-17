@@ -1,0 +1,96 @@
+{
+ "source": "D:\\codex\\zhangdeng-final-batch00-fix02",
+ "source_head": "df7f3c73900d78ca354f4a47b3720de4c9d11bae",
+ "generated": "2026-12-17T17:35:20",
+ "note": "Isolated WIP preservation snapshot (buqi2). Raw bytes preserved (core.autocrlf=false). Not a product commit.",
+ "files": [
+  {
+   "path": "v2/tools/evidence/ee01-20261126T085425759589Z-collect.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "fe6f43d838be0a33e99724d08b304f1418991713130b7ccc3fec57c598872ce1",
+   "size": 2106
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T085427878585Z-collect.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "6215bc8472a9aa237bdd033ea9d81f1fd4d6fe4925ae939f6fe91193e3b6ea94",
+   "size": 2283
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T085431116336Z-collect.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "c4eb0d693afc3c933ff7e6bf04006dbe7a1d65892e5b89b3f934a9d1dbba01d3",
+   "size": 1461
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T085432780042Z-run.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "3a6204fd1df4d75c435575efe29e7068d3fcfec9bda25cf84c84e8d5b1d91c3c",
+   "size": 7043
+  },
+  {
+   "path": "v2/construction/FINAL_BATCH00_FIX02_WINDOWS_ACCEPTANCE_REPORT.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "eb403f1cedd8defba896aba68377d64dcccf8dd9fdc38c0ec74301911de5e879",
+   "size": 13178
+  },
+  {
+   "path": "v2/construction/FINAL_BATCH00_FIX02_WINDOWS_ACCEPTANCE_REPORT.md.sha256",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "311016a97c6e9224e9778d39fc2cbab413f25e58f12a36570b06a19a575fd97c",
+   "size": 115
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T085425759589Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "079fad3a35656420d5c399aa7d8cc1d7409b6b6ceedc34eb1c001f0915536ba1",
+   "size": 5375
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T085427878585Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "cfa7ebab8e74887000427633479d77c6ac1cfbe6540bb7a880db41a4569af189",
+   "size": 5342
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T085431116336Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "84e6744df0743fd8e1bd1f8b5c8e9def460614b8784104f19d010c976d4d0918",
+   "size": 3465
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T085432780042Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e7f997844c699e84548be1a56ce123ef0e06b9cc094e257f930f6e5b147206b0",
+   "size": 5677
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T085432780042Z-collect.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "0ff327f125d321d844512ddda32241de5dcc8bdbef263d4022c9a6376b55aab9",
+   "size": 1461
+  }
+ ]
+}
