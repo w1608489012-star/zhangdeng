@@ -1,0 +1,47 @@
+..............s.....                                                     [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] v2\app\tests\test_skill_core01.py:464: the current Windows account cannot create test symlinks
+19 passed, 1 skipped in 6.99s
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:466: TypeError: Cannot read property 'persistentWorkspaceBinding' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:456: TypeError: Cannot read property 'persistentWorkspaceBinding' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:458: TypeError: Cannot read property 'workspaceChoices' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:450: TypeError: Cannot read property 'workspaceChoices' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:449: TypeError: Cannot read property 'persistentWorkspaceBinding' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:448: TypeError: Cannot read property 'persistentWorkspaceBinding' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:448: TypeError: Cannot read property 'targetChoices' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:499: TypeError: Cannot read property 'status' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:406: TypeError: Cannot read property 'persistentWorkspaceBinding' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:405: TypeError: Cannot read property 'state' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:405: TypeError: Cannot read property 'status' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:404: TypeError: Cannot read property 'unresolved' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:403: TypeError: Cannot read property 'unresolved' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:403: TypeError: Cannot read property 'status' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:386: TypeError: Cannot read property 'writable' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:375: TypeError: Cannot read property 'workspaceChoices' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:364: TypeError: Cannot read property 'persistentWorkspaceBinding' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:367: TypeError: Cannot read property 'writable' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:332: TypeError: Cannot read property 'persistentWorkspaceBinding' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:27: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:307: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:34: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:213: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:206: TypeError: Cannot read property 'writable' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:205: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:62: TypeError: Cannot read property 'workspaceChoices' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:56: TypeError: Cannot read property 'targetChoices' of null

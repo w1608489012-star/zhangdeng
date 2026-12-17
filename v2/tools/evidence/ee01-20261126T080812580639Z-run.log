@@ -1,0 +1,83 @@
+.......F.....                                                            [100%]
+================================== FAILURES ===================================
+____ test_coordination_separates_unavailable_evidence_from_scenario_draft _____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x1f6e08e3e90) at 0x000001F6E1123680>
+
+    def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
+        engine, _component, window = _window(qapp, "CoordinationPage")
+        try:
+            page = _find(window, "coordinationInsightsPage")
+            for section in ("tasks", "insights", "proactive", "scenarios"):
+                assert page.selectSection(section)
+                QCoreApplication.processEvents()
+                evidence_status = _find(window, "coordinationEvidenceStatus")
+                assert "本地证据不可用或尚未读取" in str(evidence_status.property("text"))
+            assert page.selectSection("scenario-editor")
+            page.setProperty("scenarioName", "合成情境")
+            page.setProperty("scenarioCondition", "状态条件草稿")
+            page.setProperty("scenarioSuggestion", "建议草稿")
+            QCoreApplication.processEvents()
+            assert str(_find(window, "scenarioDraftName").property("text")) == "合成情境"
+>           _find(window, "validateScenarioDraft").click()
+
+v2\app\tests\test_gui_closure04.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = <PySide6.QtQuick.QQuickWindow(0x1f6ee0da170, visibility=QWindow::Hidden, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x000001F6E1DD5C80>
+name = 'validateScenarioDraft'
+
+    def _find(root, name: str):
+        matches = root.findChildren(QObject, name)
+        stack = [root.contentItem() if callable(getattr(root, "contentItem", None)) else root]
+        while stack:
+            item = stack.pop()
+            if item.objectName() == name and item not in matches:
+                matches.append(item)
+            children = getattr(item, "childItems", None)
+            if callable(children):
+                stack.extend(children())
+>       assert matches, f"QML item not found: {name}"
+E       AssertionError: QML item not found: validateScenarioDraft
+E       assert []
+
+v2\app\tests\test_gui_closure04.py:86: AssertionError
+---------------------------- Captured stderr call -----------------------------
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:547: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:528: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:527: TypeError: Cannot read property 'targets' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:527: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:496: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:457: TypeError: Cannot read property 'cards' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:454: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:453: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:444: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:435: TypeError: Cannot read property 'history' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:432: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:406: TypeError: Cannot read property 'candidates' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:403: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:403: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:402: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:402: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:401: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:401: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:400: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:400: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:392: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:391: TypeError: Cannot read property 'insights' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:381: TypeError: Cannot read property 'insights' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:378: TypeError: Cannot read property 'insights' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:377: TypeError: Cannot read property 'insights' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:376: TypeError: Cannot read property 'insights' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:369: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:351: TypeError: Cannot read property 'candidates' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:312: TypeError: Cannot read property 'lastError' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:318: TypeError: Cannot read property 'lastError' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:304: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:306: TypeError: Cannot read property 'snapshot' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:295: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:296: TypeError: Cannot read property 'status' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/CoordinationPage.qml:287: TypeError: Cannot read property 'enabled' of null
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure04.py::test_coordination_separates_unavailable_evidence_from_scenario_draft
+1 failed, 12 passed in 1.77s

@@ -1,0 +1,5 @@
+
+20 tests collected in 0.29s
+ERROR: not found: <REPO_ROOT>\v2\tools\tests\test_test_runner.py::test_skill_core02_is_explicitly_approved_without_widening_other_scopes
+(no name '<WINDOWS_PATH> in any of [<Module v2/tools/tests/test_test_runner.py>])
+
