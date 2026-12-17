@@ -1,0 +1,124 @@
+test_real_v9_database_migrates_and_preserves_favorites_and_history (tests.test_sb005b_quick_commands.QuickCommandMigrationTests.test_real_v9_database_migrates_and_preserves_favorites_and_history) ... ok
+test_v10_migration_failure_rolls_back_original_v9_schema_and_rows (tests.test_sb005b_quick_commands.QuickCommandMigrationTests.test_v10_migration_failure_rolls_back_original_v9_schema_and_rows) ... ok
+test_app_route_does_not_execute_free_form_text (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_app_route_does_not_execute_free_form_text) ... ok
+test_application_route_delegates_to_existing_per_launch_preview (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_application_route_delegates_to_existing_per_launch_preview) ... ok
+test_chinese_keywords_and_aliases_search_registered_capabilities (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_chinese_keywords_and_aliases_search_registered_capabilities) ... ok
+test_command_favorites_are_allowlisted_and_do_not_grant_skill_permissions (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_command_favorites_are_allowlisted_and_do_not_grant_skill_permissions) ... ok
+test_directory_and_workspace_entries_recheck_current_authorization (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_directory_and_workspace_entries_recheck_current_authorization) ... ok
+test_directory_workspace_and_file_entries_open_existing_flows (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_directory_workspace_and_file_entries_open_existing_flows) ... ok
+test_disabled_skills_remain_visible_with_reason_and_cannot_route (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_disabled_skills_remain_visible_with_reason_and_cannot_route) ... ok
+test_gui_keyboard_controls_and_runtime_boundaries_are_explicit (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_gui_keyboard_controls_and_runtime_boundaries_are_explicit) ... ok
+test_late_favorites_across_categories_survive_database_caps (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_late_favorites_across_categories_survive_database_caps) ... ok
+test_over_capacity_favorites_are_bounded_and_reported (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_over_capacity_favorites_are_bounded_and_reported) ... ok
+test_pins_reuse_existing_favorites_and_keep_order_after_reopen (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_pins_reuse_existing_favorites_and_keep_order_after_reopen) ... ok
+test_query_typing_is_memory_only_and_does_not_start_file_or_window_scan (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_query_typing_is_memory_only_and_does_not_start_file_or_window_scan) ... ok
+test_registered_apps_directories_and_workspaces_are_searchable (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_registered_apps_directories_and_workspaces_are_searchable) ... ok
+test_result_ranking_deduplication_and_fixed_result_cap (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_result_ranking_deduplication_and_fixed_result_cap) ... ok
+test_retired_ai_favorite_is_preserved_but_unavailable (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_retired_ai_favorite_is_preserved_but_unavailable) ... ok
+test_revoked_favorite_remains_visible_as_unavailable (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_revoked_favorite_remains_visible_as_unavailable) ... ok
+test_static_navigation_commands_route_to_existing_modules (tests.test_sb005b_quick_commands.QuickCommandServiceTests.test_static_navigation_commands_route_to_existing_modules) ... ok
+test_abandoned_workspace_run_becomes_unknown_without_retry (tests.test_v03c.SB003CTests.test_abandoned_workspace_run_becomes_unknown_without_retry) ... ok
+test_application_worker_finishes_audit_before_future_completes (tests.test_v03c.SB003CTests.test_application_worker_finishes_audit_before_future_completes) ... ok
+test_application_worker_records_unknown_if_launcher_raises_after_claim (tests.test_v03c.SB003CTests.test_application_worker_records_unknown_if_launcher_raises_after_claim) ... ok
+test_clipboard_cancelled_preview_has_no_text_in_task_or_audit (tests.test_v03c.SB003CTests.test_clipboard_cancelled_preview_has_no_text_in_task_or_audit) ... ok
+test_clipboard_changed_after_preview_is_not_overwritten (tests.test_v03c.SB003CTests.test_clipboard_changed_after_preview_is_not_overwritten) ... ok
+test_clipboard_confirmation_is_single_use (tests.test_v03c.SB003CTests.test_clipboard_confirmation_is_single_use) ... ok
+test_clipboard_limit_empty_unsupported_busy_and_skill_revocation (tests.test_v03c.SB003CTests.test_clipboard_limit_empty_unsupported_busy_and_skill_revocation) ... ok
+test_clipboard_transform_is_deterministic_and_never_persisted (tests.test_v03c.SB003CTests.test_clipboard_transform_is_deterministic_and_never_persisted) ... ok
+test_closing_window_does_not_wait_for_clipboard_write_and_worker_audits (tests.test_v03c.SB003CTests.test_closing_window_does_not_wait_for_clipboard_write_and_worker_audits) ... ok
+test_concurrent_replay_of_same_workspace_confirmation_starts_only_once (tests.test_v03c.SB003CTests.test_concurrent_replay_of_same_workspace_confirmation_starts_only_once) ... ok
+test_directory_open_revocation_blocks_shell_call (tests.test_v03c.SB003CTests.test_directory_open_revocation_blocks_shell_call) ... ok
+test_favorite_is_not_authorization_and_directory_requires_open_grant (tests.test_v03c.SB003CTests.test_favorite_is_not_authorization_and_directory_requires_open_grant) ... ok
+test_favorites_filter_and_custom_order_are_persisted (tests.test_v03c.SB003CTests.test_favorites_filter_and_custom_order_are_persisted) ... ok
+test_file_search_worker_finishes_audit_on_its_private_store (tests.test_v03c.SB003CTests.test_file_search_worker_finishes_audit_on_its_private_store) ... ok
+test_gui_dispatches_work_off_thread_and_clipboard_is_manual_only (tests.test_v03c.SB003CTests.test_gui_dispatches_work_off_thread_and_clipboard_is_manual_only) ... ok
+test_revoked_target_or_disabled_workspace_stops_before_launch (tests.test_v03c.SB003CTests.test_revoked_target_or_disabled_workspace_stops_before_launch) ... ok
+test_runtime_package_adds_no_dependency (tests.test_v03c.SB003CTests.test_runtime_package_adds_no_dependency) ... ok
+test_unexpected_clipboard_error_is_recorded_as_unknown (tests.test_v03c.SB003CTests.test_unexpected_clipboard_error_is_recorded_as_unknown) ... ok
+test_v5_migration_preserves_monitor_permission_and_file_plan_history (tests.test_v03c.SB003CTests.test_v5_migration_preserves_monitor_permission_and_file_plan_history) ... ok
+test_v5_to_v6_migration_failure_rolls_back_schema_and_history (tests.test_v03c.SB003CTests.test_v5_to_v6_migration_failure_rolls_back_schema_and_history) ... ok
+test_window_close_handlers_do_not_wait_for_futures (tests.test_v03c.SB003CTests.test_window_close_handlers_do_not_wait_for_futures) ... ok
+test_windows_clipboard_failed_restore_reports_unknown_state (tests.test_v03c.SB003CTests.test_windows_clipboard_failed_restore_reports_unknown_state) ... ok
+test_windows_clipboard_failed_write_restores_original_text (tests.test_v03c.SB003CTests.test_windows_clipboard_failed_write_restores_original_text) ... ok
+test_windows_clipboard_invalid_hwnd_is_rejected_before_empty (tests.test_v03c.SB003CTests.test_windows_clipboard_invalid_hwnd_is_rejected_before_empty) ... ok
+test_windows_clipboard_missing_hwnd_is_rejected_before_open_or_empty (tests.test_v03c.SB003CTests.test_windows_clipboard_missing_hwnd_is_rejected_before_open_or_empty) ... ok
+test_windows_clipboard_rechecks_hwnd_at_empty_boundary (tests.test_v03c.SB003CTests.test_windows_clipboard_rechecks_hwnd_at_empty_boundary) ... ok
+test_windows_clipboard_valid_hwnd_writes_confirmed_text (tests.test_v03c.SB003CTests.test_windows_clipboard_valid_hwnd_writes_confirmed_text) ... ok
+test_workspace_cancel_stops_later_items_without_interrupting_current_item (tests.test_v03c.SB003CTests.test_workspace_cancel_stops_later_items_without_interrupting_current_item) ... ok
+test_workspace_crud_copy_order_and_delete_keep_execution_history (tests.test_v03c.SB003CTests.test_workspace_crud_copy_order_and_delete_keep_execution_history) ... ok
+test_workspace_directory_uses_explicit_grant_and_records_shell_request_boundary (tests.test_v03c.SB003CTests.test_workspace_directory_uses_explicit_grant_and_records_shell_request_boundary) ... ok
+test_workspace_executes_sequentially_and_separates_request_from_running_confirmation (tests.test_v03c.SB003CTests.test_workspace_executes_sequentially_and_separates_request_from_running_confirmation) ... ok
+test_workspace_skill_revocation_is_rechecked_before_each_target (tests.test_v03c.SB003CTests.test_workspace_skill_revocation_is_rechecked_before_each_target) ... ok
+test_existing_v11_reinstalls_bounded_p0_reserve_without_schema_bump (tests.test_v04c.SB004CMigrationTests.test_existing_v11_reinstalls_bounded_p0_reserve_without_schema_bump) ... ok
+test_new_runtime_module_has_no_network_or_os_process_control_imports (tests.test_v04c.SB004CMigrationTests.test_new_runtime_module_has_no_network_or_os_process_control_imports) ... ok
+test_real_v8_fixture_upgrades_to_v10_and_preserves_history (tests.test_v04c.SB004CMigrationTests.test_real_v8_fixture_upgrades_to_v10_and_preserves_history) ... ok
+test_v9_migration_failure_rolls_back_schema_version_and_tables (tests.test_v04c.SB004CMigrationTests.test_v9_migration_failure_rolls_back_schema_version_and_tables) ... ok
+test_alerts_dedupe_silence_unknown_and_require_evidence_to_resolve (tests.test_v04c.SB004CTests.test_alerts_dedupe_silence_unknown_and_require_evidence_to_resolve) ... ok
+test_cancel_unstarted_task_persists_status_and_audit_without_touching_processes (tests.test_v04c.SB004CTests.test_cancel_unstarted_task_persists_status_and_audit_without_touching_processes) ... ok
+test_concurrent_p0_admission_uses_bounded_reserve_without_raw_sql_error (tests.test_v04c.SB004CTests.test_concurrent_p0_admission_uses_bounded_reserve_without_raw_sql_error) ... ok
+test_cross_process_claim_cleans_expired_user_head_atomically (tests.test_v04c.SB004CTests.test_cross_process_claim_cleans_expired_user_head_atomically) ... ok
+test_cross_process_claim_quarantines_invalid_queue_head_once (tests.test_v04c.SB004CTests.test_cross_process_claim_quarantines_invalid_queue_head_once) ... ok
+test_cross_service_claim_race_has_exactly_one_winner (tests.test_v04c.SB004CTests.test_cross_service_claim_race_has_exactly_one_winner) ... ok
+test_cross_service_maintenance_claim_uses_atomic_admission (tests.test_v04c.SB004CTests.test_cross_service_maintenance_claim_uses_atomic_admission) ... ok
+test_deferred_background_work_rechecks_after_two_fresh_normal_samples (tests.test_v04c.SB004CTests.test_deferred_background_work_rechecks_after_two_fresh_normal_samples) ... ok
+test_disabled_coordinator_preserves_user_tasks_but_holds_assistant_work (tests.test_v04c.SB004CTests.test_disabled_coordinator_preserves_user_tasks_but_holds_assistant_work) ... ok
+test_disabling_assistant_scheduling_does_not_bypass_active_limit_for_p0 (tests.test_v04c.SB004CTests.test_disabling_assistant_scheduling_does_not_bypass_active_limit_for_p0) ... ok
+test_expired_unstarted_task_is_failed_and_audited (tests.test_v04c.SB004CTests.test_expired_unstarted_task_is_failed_and_audited) ... ok
+test_inconsistent_resource_metadata_cannot_claim_or_self_promote (tests.test_v04c.SB004CTests.test_inconsistent_resource_metadata_cannot_claim_or_self_promote) ... ok
+test_maintenance_owner_fencing_recovery_and_bounded_retry (tests.test_v04c.SB004CTests.test_maintenance_owner_fencing_recovery_and_bounded_retry) ... ok
+test_pending_queue_capacity_counts_deferred_and_authorization_waits (tests.test_v04c.SB004CTests.test_pending_queue_capacity_counts_deferred_and_authorization_waits) ... ok
+test_priority_order_is_p0_then_p1_then_p2_with_stable_fifo (tests.test_v04c.SB004CTests.test_priority_order_is_p0_then_p1_then_p2_with_stable_fifo) ... ok
+test_queue_limit_and_active_capacity_are_enforced_atomically (tests.test_v04c.SB004CTests.test_queue_limit_and_active_capacity_are_enforced_atomically) ... ok
+test_real_local_readonly_summary_job_is_claimed_executed_and_audited (tests.test_v04c.SB004CTests.test_real_local_readonly_summary_job_is_claimed_executed_and_audited) ... ok
+test_real_manual_workflow_obeys_user_queue_and_then_executes (tests.test_v04c.SB004CTests.test_real_manual_workflow_obeys_user_queue_and_then_executes) ... ok
+test_recheck_expires_queued_work_even_when_coordinator_is_disabled (tests.test_v04c.SB004CTests.test_recheck_expires_queued_work_even_when_coordinator_is_disabled) ... ok
+test_resource_declarations_cannot_self_promote_priority_or_network (tests.test_v04c.SB004CTests.test_resource_declarations_cannot_self_promote_priority_or_network) ... ok
+test_rules_and_workflows_link_the_same_device_event_into_one_alert_group (tests.test_v04c.SB004CTests.test_rules_and_workflows_link_the_same_device_event_into_one_alert_group) ... ok
+test_scheduling_wait_does_not_fail_or_consume_user_file_request (tests.test_v04c.SB004CTests.test_scheduling_wait_does_not_fail_or_consume_user_file_request) ... ok
+test_severe_evidence_defers_only_nonessential_high_resource_background (tests.test_v04c.SB004CTests.test_severe_evidence_defers_only_nonessential_high_resource_background) ... ok
+test_two_processes_cannot_claim_same_coordinator_job (tests.test_v04c.SB004CTests.test_two_processes_cannot_claim_same_coordinator_job) ... ok
+test_unknown_device_state_is_not_promoted_to_severe_or_fake_normal (tests.test_v04c.SB004CTests.test_unknown_device_state_is_not_promoted_to_severe_or_fake_normal) ... ok
+test_user_requested_summary_is_p0_and_cannot_be_deferred_as_background (tests.test_v04c.SB004CTests.test_user_requested_summary_is_p0_and_cannot_be_deferred_as_background) ... ok
+test_verified_power_change_is_recorded_once_and_rule_sources_join_it (tests.test_v04c.SB004CTests.test_verified_power_change_is_recorded_once_and_rule_sources_join_it) ... ok
+test_alert_error_does_not_interrupt_sampling_or_automation (tests.test_g6b_win01_fix02_monitor_poll.MonitorPollRecoveryTests.test_alert_error_does_not_interrupt_sampling_or_automation) ... ok
+test_automation_error_does_not_interrupt_sampling_timer (tests.test_g6b_win01_fix02_monitor_poll.MonitorPollRecoveryTests.test_automation_error_does_not_interrupt_sampling_timer) ... ok
+test_coordination_error_does_not_interrupt_sampling_timer (tests.test_g6b_win01_fix02_monitor_poll.MonitorPollRecoveryTests.test_coordination_error_does_not_interrupt_sampling_timer) ... ok
+test_existing_sqlite_row_is_normalized_before_power_checks_and_automation (tests.test_g6b_win01_fix02_monitor_poll.MonitorPollRecoveryTests.test_existing_sqlite_row_is_normalized_before_power_checks_and_automation) ... ok
+test_pause_and_resume_continue_sampling_with_existing_row (tests.test_g6b_win01_fix02_monitor_poll.MonitorPollRecoveryTests.test_pause_and_resume_continue_sampling_with_existing_row) ... ok
+test_power_change_is_recorded_once_across_consecutive_samples (tests.test_g6b_win01_fix02_monitor_poll.MonitorPollRecoveryTests.test_power_change_is_recorded_once_across_consecutive_samples) ... ok
+test_sample_render_error_is_visible_and_does_not_interrupt_sampling_timer (tests.test_g6b_win01_fix02_monitor_poll.MonitorPollRecoveryTests.test_sample_render_error_is_visible_and_does_not_interrupt_sampling_timer) ... ok
+test_tick_error_stops_monitoring_and_reports_instead_of_claiming_running (tests.test_g6b_win01_fix02_monitor_poll.MonitorPollRecoveryTests.test_tick_error_stops_monitoring_and_reports_instead_of_claiming_running) ... ok
+test_timer_schedule_error_stops_monitoring_and_reports (tests.test_g6b_win01_fix02_monitor_poll.MonitorPollRecoveryTests.test_timer_schedule_error_stops_monitoring_and_reports) ... ok
+test_zd_ui_unify02_device_family (unittest.loader._FailedTest.test_zd_ui_unify02_device_family) ... ERROR
+test_zd_ui_unify03_all_pages (unittest.loader._FailedTest.test_zd_ui_unify03_all_pages) ... ERROR
+
+======================================================================
+ERROR: test_zd_ui_unify02_device_family (unittest.loader._FailedTest.test_zd_ui_unify02_device_family)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_zd_ui_unify02_device_family
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\device-core01-clean\tests\test_zd_ui_unify02_device_family.py", line 7, in <module>
+    import pytest
+ModuleNotFoundError: No module named 'pytest'
+
+
+======================================================================
+ERROR: test_zd_ui_unify03_all_pages (unittest.loader._FailedTest.test_zd_ui_unify03_all_pages)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_zd_ui_unify03_all_pages
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex\device-core01-clean\tests\test_zd_ui_unify03_all_pages.py", line 6, in <module>
+    import pytest
+ModuleNotFoundError: No module named 'pytest'
+
+
+----------------------------------------------------------------------
+Ran 93 tests in 12.476s
+
+FAILED (errors=2)

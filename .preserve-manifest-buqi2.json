@@ -1,0 +1,392 @@
+{
+ "source": "D:\\codex\\device-core01-clean",
+ "source_head": "1cf5d46846ca796e2a7aa6460c2424f6bc408ab5",
+ "generated": "2026-12-17T17:33:23",
+ "note": "Isolated WIP preservation snapshot (buqi2). Raw bytes preserved (core.autocrlf=false). Not a product commit.",
+ "files": [
+  {
+   "path": "v2/app/evidence/device_core01_v1_regressions.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "154ed8780fea6a398d3d8f77e7c46a9721eaeb55fb68eb051491f1b158b86592",
+   "size": 17601
+  },
+  {
+   "path": "v2/app/evidence/device_core01_v2_full.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "4e225b798ae914317aa1d8d8bb8ec2afc9e107f73388e1e11813d0d5d8056fc8",
+   "size": 40891
+  },
+  {
+   "path": "v2/app/evidence/device_core01_v2_pytest_full.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "f935631583a8591b3de5e64440f5a353b68a58be5c20b5f1ac8acc912f5d1427",
+   "size": 367
+  },
+  {
+   "path": "v2/app/domain/file_task_history.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "589431a3202123f1fa4f0939627d8f5760b9fa188352ca42d15b43191b59c06e",
+   "size": 38794
+  },
+  {
+   "path": "v2/app/domain/workspace_coordination.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "518823582dc2378be8790bf994f07a15a220b16ece420bb76f3e7c01eedebbe8",
+   "size": 3793
+  },
+  {
+   "path": "v2/app/main.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "3ac4e7e3b4acfa66c253133a0cae1cbe1efa1cfb15a60de22beeb726c25c1166",
+   "size": 8479
+  },
+  {
+   "path": "v2/app/qml/App.qml",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ce9f221339df8e567dbf6da3b559a502dce13567fd3dc84c154de0df44814d40",
+   "size": 12551
+  },
+  {
+   "path": "v2/app/qml/pages/FilesPage.qml",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "879f9045186c8f2d9046df709b8ff41bdbaec39ced86e46c6f8196758457a486",
+   "size": 30555
+  },
+  {
+   "path": "v2/app/qml/pages/HomePage.qml",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "53aaf47b170e1b15c54927c9d3bf88f74602d93d54878963587b10f401806018",
+   "size": 16242
+  },
+  {
+   "path": "v2/app/shell_bridge.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "7068c10bfc7da4f7e408d47937ff3b66d621c9cd436f088687451f9affd59896",
+   "size": 12432
+  },
+  {
+   "path": "v2/app/tests/test_file_task_history.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "0dd3b69257d232b7c8b88af05d6199b4457231ab45350d4bd999ca2892195c5d",
+   "size": 44163
+  },
+  {
+   "path": "v2/app/tests/test_file_task_history_qml.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d82780995298c44b20dbaaaab21edf0d0ec6045178c47edc5eecb9152f7f1faa",
+   "size": 9603
+  },
+  {
+   "path": "v2/app/tests/test_product_integration_qml.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "9fd635713a7f88888fdea20104bcb0bccbfe40b101ff9f9aa4aa9c266d29868d",
+   "size": 26785
+  },
+  {
+   "path": "v2/app/tests/test_workspace_integration.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "b628909dca47d1448054f83f8b6aa0885a8312bca5fa99cec55807db661571c5",
+   "size": 11436
+  },
+  {
+   "path": "v2/app/tests/test_workspace_integration_qml.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "585a0951ee25a45a2c11d779129829fef33d571eadb504a4b807c86e9d7adede",
+   "size": 11897
+  },
+  {
+   "path": "v2/app/device_monitor_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "951d2c1e4160c410a121ecb622077a7e6897da563287043149925b2a0c054437",
+   "size": 12856
+  },
+  {
+   "path": "v2/app/domain/device_monitor.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "4697ebe447e72ba926452810899212565aaec1de86bd97b470ba90a0cacb6dbb",
+   "size": 3958
+  },
+  {
+   "path": "v2/app/evidence/device_core01_visible_environment.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "44e86edf00315b85e0f3d605d7e3c4c46e1a6847a72855bc0cb00fb3f287b777",
+   "size": 79
+  },
+  {
+   "path": "v2/app/evidence/device_core01_visible_launch.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c4dd383e56b6c9701459b147514b0bb5a58235490e16f32f591bceb7504a2849",
+   "size": 136
+  },
+  {
+   "path": "v2/app/qml/pages/DevicePage.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "18364c597e7a0b5cbb4105ace7bd0a21441b2b0f86eac71f4d13929bb95ed152",
+   "size": 11887
+  },
+  {
+   "path": "v2/app/tests/test_device_core01.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "90cce90685b53e5c895e9bc451cfaed539378827ef3814116d979919619dd0b5",
+   "size": 6607
+  },
+  {
+   "path": "v2/app/tests/test_device_core01_mode.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "113042dbd9ea33776e5deccb6c8f5296a736d94b4d374874327910985c64e5dc",
+   "size": 1447
+  },
+  {
+   "path": "v2/app/tests/test_device_core01_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ff5d681b98752be8f657f368c900f0b3e49d2aab430168da12a81c94f40a175b",
+   "size": 6051
+  },
+  {
+   "path": "v2/construction/DEVICE_CORE01_REPORT.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "44e30b11a1d67bc74a68d1d6b8dd5cf0e152fe69d1ecc75ba122adcfc3052124",
+   "size": 9658
+  },
+  {
+   "path": "v2/verification/V2_COVERAGE01_43_UI_MATRIX.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d1af7fcf23af61b6a4e3ca2529769b6372707424dc9311b571078b7e94909bf9",
+   "size": 22264
+  },
+  {
+   "path": "v2/verification/V2_COVERAGE01_FUNCTION_LEDGER.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e61dd6cea185559abdf9b0530244cf84e06587db1dad4272102ee302b7cf75fc",
+   "size": 16104
+  },
+  {
+   "path": "v2/verification/V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "68ba7fb7cf8b5be757a05caf935b6ace3b1baeb87ca6a07a20c7f5802fdd6e2c",
+   "size": 15658
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/01-home-device-lab.jpg",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "12674753c1f864e538498a4996bf5bf8f1b46dd44d949f7b339b11049d91ae1f",
+   "size": 84141
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/02-device-idle.jpg",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "173f3beda540dafc8c2627e49de0cb2351219a873c8047616ff6ba7cdece4d8f",
+   "size": 79447
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/03-device-sampled.jpg",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "dd6d74eed85b172f9fb199d8f8ee0ae072cd8a190a4b0b924ebc5add243af3f3",
+   "size": 81445
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/04-device-paused.jpg",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8b6437732dcfbb8e5351a62de022bcc0f4662c9d02371b25b61dd8d1ca605bec",
+   "size": 81810
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/05-device-resumed.jpg",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "9364e240d4e43b4e3f1830f7039ff876109678ba75f8d02f705e2699ee70e935",
+   "size": 81309
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/06-device-paused-final.jpg",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "46ecea4572ef5fab1d50eb0fd3e0346d7aa3963a0c8bdbe5e12dc9d093c28b4e",
+   "size": 81755
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/07-home-live-status.jpg",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "dfac46d36a4807914f8a7a8522412a4ed8d66a22befbb3ae3f553c101fd04bd7",
+   "size": 86228
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/08-device-profile-refreshed-top.jpg",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "150b5712e390e85376924c5151499e7478953926cd7c4285d3d16f9c1a841c35",
+   "size": 82538
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/09-display-and-resource-limits.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "15d0fb393e3ffb816a36374df384554607f05393983ff9efdd10bf387d909351",
+   "size": 336
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/15-visible-session-record.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "dcd8bdf13ee0847b7973e345cf7d44239cfbf26efef2912cdf5a21ff22314ce4",
+   "size": 2225
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/17-test-commands.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8b65bace026a92f7565badd311b681b232e945d6dbc135ed6fa7544b46a7797e",
+   "size": 1859
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/SCREENSHOT_MANIFEST.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "5fa6833b89c8a5e776d2c71f457c88b2f53165d5b42cdd3ff65940dd7ac79287",
+   "size": 1368
+  },
+  {
+   "path": "v2/app/evidence/device_core01_v1_regressions_pytest.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "92cfed6508cba5fa230a19ce20863ec0a30faf2608113707d0331f10cd459120",
+   "size": 184
+  },
+  {
+   "path": "v2/app/evidence/device_core01_visible_stderr.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "v2/app/evidence/device_core01_visible_stdout.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/10-red-baseline-mode.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "801f7b0a0e852d11c579147d427d8e82f2a5d0adc43e617743dc505c79fb4d51",
+   "size": 1960
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/11-green-targeted.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "129e6357e97155b87d24b8111c14b1131af6ea1c2f32bc2cec06b923ac94524c",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/12-v2-full-final.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "3dfd616587cf44ddeab44db376798ad8cf7a8dc0a3d52fc66b1b2a5912775bd2",
+   "size": 368
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/13-static-checks.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "1a88bf4653de7ac5e0ca712203169578ba822e2b16eea321a9af5d8fd481bda2",
+   "size": 1073
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/14-static-checks-final.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "677c57c4e1002e5daf89bab332c32c430af517f688108595d84cc059f614e54c",
+   "size": 259
+  },
+  {
+   "path": "v2/verification/device_core01/evidence/16-v1-regressions.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "92cfed6508cba5fa230a19ce20863ec0a30faf2608113707d0331f10cd459120",
+   "size": 184
+  }
+ ]
+}

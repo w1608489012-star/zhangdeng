@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from domain.workspace_state import ROUTES, WorkspaceState, load_fixture
 
-SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab"]
+SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab"]
 
 _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     "demo": (
@@ -38,6 +38,12 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
         "正常退出后清理；崩溃时不保证清理，也不能作为持久审计。正式用户目录与正式数据库未接入。",
         "合成目录 · 搜索与预览写临时记录",
     ),
+    "isolated_devicelab": (
+        "设备监测实验",
+        "当前使用临时隔离数据库；默认不采集。只有显式开始监测或刷新档案后，才读取 V1 本机只读指标与设备事实，"
+        "并写入本次临时数据库。正常退出后清理；不访问个人文件、不联网、不执行诊断、程序启动或文件操作。",
+        "本机只读采样 · 写入临时数据",
+    ),
 }
 
 
@@ -53,6 +59,7 @@ class ShellBridge(QObject):
         self.workspace = WorkspaceState.from_fixture(self.fixture)
         self._current_page = "home"
         self._navigation_guard = None
+        self._device_monitor = None
 
     @Property(str, notify=changed)
     def sessionMode(self) -> str:
@@ -137,6 +144,117 @@ class ShellBridge(QObject):
     @Property(str, notify=changed)
     def homeDeviceStatus(self) -> str:
         return self.fixture["home"]["device_status"]
+
+    @Property(bool, notify=changed)
+    def deviceEnabled(self) -> bool:
+        return bool(self._device_monitor and self._device_monitor.enabled)
+
+    @Property(str, notify=changed)
+    def deviceModeNotice(self) -> str:
+        if self._device_monitor is not None:
+            return self._device_monitor.modeNotice
+        return ("默认演示模式不会自动读取设备数据。" if self._session_mode == "demo"
+                else "当前实验未启用设备采样。")
+
+    @Property(str, notify=changed)
+    def deviceState(self) -> str:
+        return self._device_monitor.state if self._device_monitor is not None else "idle"
+
+    @Property(str, notify=changed)
+    def deviceStateText(self) -> str:
+        return {
+            "idle": "尚未开始",
+            "waiting": "等待首个样本",
+            "monitoring": "正在监测",
+            "paused": "已暂停",
+            "failed": "采样失败",
+            "closed": "已关闭",
+        }.get(self.deviceState, "状态未知")
+
+    @Property(str, notify=changed)
+    def deviceStatusSummary(self) -> str:
+        if self._device_monitor is not None:
+            return self._device_monitor.statusSummary
+        return ("当前会话未连接设备数据；演示模式不会自动采样。"
+                if self._session_mode == "demo" else "当前实验没有启用设备采样。")
+
+    @Property(bool, notify=changed)
+    def deviceMonitoring(self) -> bool:
+        return bool(self._device_monitor and self._device_monitor.monitoring)
+
+    @Property(int, notify=changed)
+    def deviceIntervalSeconds(self) -> int:
+        return self._device_monitor.intervalSeconds if self._device_monitor is not None else 10
+
+    @Property(int, notify=changed)
+    def deviceSampleCount(self) -> int:
+        return self._device_monitor.sampleCount if self._device_monitor is not None else 0
+
+    @Property(float, notify=changed)
+    def deviceSampleDurationMs(self) -> float:
+        return self._device_monitor.lastSampleDurationMs if self._device_monitor is not None else 0.0
+
+    @Property(str, notify=changed)
+    def deviceLastSampleTime(self) -> str:
+        return self._device_monitor.lastSampleTime if self._device_monitor is not None else "尚无采样"
+
+    @Property(str, notify=changed)
+    def deviceCpuText(self) -> str:
+        return self._device_monitor.cpuText if self._device_monitor is not None else "等待采样"
+
+    @Property(str, notify=changed)
+    def deviceFrequencyText(self) -> str:
+        return self._device_monitor.frequencyText if self._device_monitor is not None else "等待采样"
+
+    @Property(str, notify=changed)
+    def deviceMemoryText(self) -> str:
+        return self._device_monitor.memoryText if self._device_monitor is not None else "等待采样"
+
+    @Property(str, notify=changed)
+    def deviceMemoryTotalText(self) -> str:
+        return self._device_monitor.memoryTotalText if self._device_monitor is not None else "等待采样"
+
+    @Property(str, notify=changed)
+    def devicePowerText(self) -> str:
+        return self._device_monitor.powerText if self._device_monitor is not None else "等待采样"
+
+    @Property(str, notify=changed)
+    def deviceUnavailableSummary(self) -> str:
+        return self._device_monitor.unavailableSummary if self._device_monitor is not None else "尚无采样。"
+
+    @Property(str, notify=changed)
+    def deviceProfileStatus(self) -> str:
+        return self._device_monitor.profileStatus if self._device_monitor is not None else "尚未刷新设备档案。"
+
+    @Property("QVariantList", notify=changed)
+    def deviceProfileFacts(self) -> list[dict[str, str]]:
+        return self._device_monitor.profileFacts if self._device_monitor is not None else []
+
+    def attach_device_monitor(self, monitor) -> None:
+        if self._device_monitor is not None and self._device_monitor is not monitor:
+            try:
+                self._device_monitor.changed.disconnect(self.changed.emit)
+            except (RuntimeError, TypeError):
+                pass
+        self._device_monitor = monitor
+        if monitor is not None:
+            monitor.changed.connect(self.changed.emit)
+        self.changed.emit()
+
+    @Slot()
+    def startDeviceMonitoring(self) -> None:
+        if self._device_monitor is not None:
+            self._device_monitor.startMonitoring()
+
+    @Slot()
+    def pauseDeviceMonitoring(self) -> None:
+        if self._device_monitor is not None:
+            self._device_monitor.pauseMonitoring()
+
+    @Slot()
+    def refreshDeviceProfile(self) -> None:
+        if self._device_monitor is not None:
+            self._device_monitor.refreshProfile()
 
     @Property(str, notify=changed)
     def homeRunStatus(self) -> str:

@@ -1,0 +1,2 @@
+Command: "D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe" main.py --dev-isolated-db --dev-device-lab
+PID: 10648
