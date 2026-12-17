@@ -1,0 +1,36 @@
+......                                                                   [100%]
+6 passed in 3.57s
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1139: TypeError: Cannot read property 'currentPage' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1120: TypeError: Cannot read property 'currentPage' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1121: TypeError: Cannot read property 'modeLabel' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1122: TypeError: Cannot read property 'sidebarModeNotice' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:87: TypeError: Cannot read property 'sessionMode' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:352: TypeError: Cannot read property 'sessionMode' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:279: TypeError: Cannot read property 'sessionMode' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:257: TypeError: Cannot read property 'deviceEnabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:244: TypeError: Cannot read property 'deviceEnabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:249: TypeError: Cannot read property 'deviceState' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:239: TypeError: Cannot read property 'deviceEnabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:223: TypeError: Cannot read property 'sessionMode' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:47: TypeError: Cannot read property 'sessionMode' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:210: TypeError: Cannot read property 'sessionMode' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:201: TypeError: Cannot read property 'modeNotice' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:188: TypeError: Cannot read property 'modeLabel' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:24: TypeError: Cannot read property 'sessionMode' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:37: TypeError: Cannot read property 'deviceEnabled' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:29: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1249: TypeError: Cannot read property 'paletteOpen' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1438: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1354: TypeError: Cannot read property 'resultCount' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1359: TypeError: Cannot read property 'results' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1360: TypeError: Cannot read property 'selectedIndex' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1340: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1335: TypeError: Cannot read property 'resultCount' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1324: TypeError: Cannot read property 'catalogNotice' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1325: TypeError: Cannot read property 'catalogNotice' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1316: TypeError: Cannot read property 'status' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1291: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1292: TypeError: Cannot read property 'query' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1293: TypeError: Cannot read property 'enabled' of null
+file:///<REPO_ROOT>/v2/app/qml/App.qml:1235: TypeError: Cannot read property 'paletteOpen' of null
+file:///<REPO_ROOT>/v2/app/qml/pages/HomePage.qml:217: TypeError: Cannot read property 'stale' of null
