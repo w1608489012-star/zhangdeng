@@ -1,0 +1,15 @@
+.........F                                                               [100%]
+================================== FAILURES ===================================
+__ test_app_loads_the_v2_preference_service_before_using_shared_theme_tokens __
+
+    def test_app_loads_the_v2_preference_service_before_using_shared_theme_tokens():
+        main = _read("v2/app/main.py")
+        app = _read("v2/app/qml/App.qml")
+        palette = _read("v2/app/qml/theme/Palette.qml")
+>       assert "from domain.settings_preferences import SettingsPreferenceService" in main
+E       assert 'from domain.settings_preferences import SettingsPreferenceService' in '"""Start the SHELL01 Qt Quick application in a visible desktop session."""\n\nfrom __future__ import annotations\n\ni...                 file=sys.stderr,\n                )\n\n\nif __name__ == "__main__":\n    raise SystemExit(main())\n\n'
+
+v2\app\tests\test_gui_closure03.py:347: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure03.py::test_app_loads_the_v2_preference_service_before_using_shared_theme_tokens
+1 failed, 9 passed in 0.95s

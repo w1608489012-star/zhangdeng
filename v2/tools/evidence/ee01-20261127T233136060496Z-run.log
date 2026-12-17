@@ -1,0 +1,49 @@
+.............F...                                                        [100%]
+================================== FAILURES ===================================
+_____ test_qml_close_unknown_stays_open_until_readonly_review_then_closes _____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x1ecc2ed3220) at 0x000001ECC36FFB00>
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1ecc5046140) at 0x000001ECC5E6AD40>, <domain.workflow_center_lab.Workflo...pter object at 0x000001ECC3D5A540>, <workflow_center_bridge.WorkflowCenterBridge(0x1ecc5046040) at 0x000001ECC5E6A140>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001ECC3D5A480>
+
+    def test_qml_close_unknown_stays_open_until_readonly_review_then_closes(qapp, workflow_lab, monkeypatch):
+        core, adapter, bridge = workflow_lab
+        from shell_bridge import ShellBridge
+    
+        shell = ShellBridge(session_mode="isolated_workflowlab")
+        _install_workflow_guard(shell, bridge)
+        assert shell.navigate("workflow-center")
+        _begin(adapter)
+        token = adapter.prepare_save()
+        original = adapter._service.create_workflow
+    
+        def commit_then_raise(*args, **kwargs):
+            original(*args, **kwargs)
+            raise RuntimeError("injected post-write response loss")
+    
+        monkeypatch.setattr(adapter._service, "create_workflow", commit_then_raise)
+        assert not adapter.confirm_intent(token)
+        assert adapter.unresolved
+        engine, window, _shell, _command_nav = _app_window(qapp, core, bridge, shell=shell)
+        try:
+            window.close()
+            QCoreApplication.processEvents()
+            dialog = _qml_item(window, "unresolvedLabCloseDialog")
+            assert window.isVisible()
+            assert bool(dialog.property("visible"))
+            assert Path(core.isolated_database_path).is_file()
+            assert adapter.unresolved
+    
+            _qml_item(window, "retryLabCloseVerification").click()
+            QCoreApplication.processEvents()
+            QTest.qWait(20)
+            assert not adapter.unresolved
+>           assert not window.isVisible()
+E           assert not True
+E            +  where True = <built-in method isVisible of PySide6.QtQuick.QQuickWindow object at 0x000001ECC5E771C0>()
+E            +    where <built-in method isVisible of PySide6.QtQuick.QQuickWindow object at 0x000001ECC5E771C0> = <PySide6.QtQuick.QQuickWindow(0x1ecc51fa0c0 active exposed, visibility=QWindow::Windowed, flags=QFlags<Qt::WindowType>(Window), title="掌灯 V2 · UI施工候选", name="appWindow", geometry=2,2 1366x820) at 0x000001ECC5E771C0>.isVisible
+
+v2\app\tests\test_function_closure02.py:211: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_function_closure02.py::test_qml_close_unknown_stays_open_until_readonly_review_then_closes
+1 failed, 16 passed in 4.52s

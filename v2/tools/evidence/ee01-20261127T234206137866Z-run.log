@@ -1,0 +1,40 @@
+F.....s.                                                                 [100%]
+================================== FAILURES ===================================
+_ test_user_registration_is_separate_from_search_consent_and_persists_across_sessions _
+
+session = <test_product_realuse06.PersistentFileSession object at 0x00000167573C5370>
+evidence_root = WindowsPath('<REPO_ROOT>/tools/evidence/product-realuse06-mkdwudk8')
+
+    def test_user_registration_is_separate_from_search_consent_and_persists_across_sessions(session, evidence_root):
+        for index in range(23):
+            (session.selected_root / f"needle-{index:02}.txt").write_text(
+                f"synthetic {index}", encoding="utf-8",
+            )
+        (session.selected_root / "needle-excluded.md").write_text("synthetic", encoding="utf-8")
+        before_files = file_facts(session.selected_root)
+    
+        selected = session.register()
+        assert selected.directory_id == 0
+        assert not selected.grant_enabled
+        first_key = str(selected.registry_key)
+        assert session.store.connection.execute(
+            "SELECT count(*) FROM file_directories WHERE canonical_path = ?",
+            (str(session.selected_root),),
+        ).fetchone()[0] == 0, "registration alone must not create a V1 permission target"
+        second_root = session.base / "second-chosen-folder"
+        second_root.mkdir()
+        assert session.search.register_directory(str(second_root)), session.search.status
+        assert len(session.registry.records()) == 2
+        first_selection = next(row for row in session.search._directories if row.registry_key == first_key)
+        assert session.search.select_directory(first_selection.selection_index)
+        session.grant("filesystem.search")
+        selected = next(row for row in session.search._directories if row.registry_key)
+>       assert selected.directory_id > 0 and selected.grant_enabled
+E       AssertionError: assert (0 > 0)
+E        +  where 0 = _DirectoryRecord(selection_index=1, directory_id=0, canonical_path='<WINDOWS_PATH> registry_key='ErpSR6IVOkRY7XykXcvudA3vr-tTTKGA', registered=True, requires_reauthorization=False).directory_id
+
+v2\app\tests\test_product_realuse06.py:145: AssertionError
+=========================== short test summary info ===========================
+SKIPPED [1] v2\app\tests\test_product_realuse06.py:351: Windows symlink creation is unavailable without changing system policy
+FAILED v2/app/tests/test_product_realuse06.py::test_user_registration_is_separate_from_search_consent_and_persists_across_sessions
+1 failed, 6 passed, 1 skipped in 2.11s

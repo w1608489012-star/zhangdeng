@@ -1,0 +1,28 @@
+..........F.                                                             [100%]
+================================== FAILURES ===================================
+____ TestGuiClosure01.test_reviewed_qml_sources_match_the_tested_ui_blobs _____
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000002AD391B61B0>
+
+    def test_reviewed_qml_sources_match_the_tested_ui_blobs(self):
+        expected = {
+            "pages/AllFeaturesPage.qml": "2ffe6baaad3616fd84b62c86a7cfd646ad71060932272f4f7913ca82eb8dbab6",
+            "pages/FeatureCatalog.js": "f741554f7386662855b6b285e9f33c44a14513408bfe7df6cc42b6a2e120425e",
+            "pages/HomePage.qml": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355",
+            # Pin the integrated shell with the Batch01 close guards; its
+            # navigation and shortcut contracts are asserted below.
+            "App.qml": "924e53eb9437eb84cb7c354e160b16b05a74b2467d5723e0f0a3ef61f6432ff6",
+            "components/Sidebar.qml": "42e4083ffdfe260623c9e529e3cb5cf97e412e14f5d3a9620a97adcbeb3c9d81",
+        }
+        for relative, digest in expected.items():
+            path = QML_ROOT / relative
+>           assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, relative
+E           AssertionError: App.qml
+E           assert '43cfc52eab15...621a3c0f504f5' == '924e53eb9437...3ef61f6432ff6'
+E             - 924e53eb9437eb84cb7c354e160b16b05a74b2467d5723e0f0a3ef61f6432ff6
+E             + 43cfc52eab1503885ecfd9b0324de325b4afdf039870e2cf6f3621a3c0f504f5
+
+v2\app\tests\test_gui_closure01.py:148: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_reviewed_qml_sources_match_the_tested_ui_blobs
+1 failed, 11 passed in 2.37s
