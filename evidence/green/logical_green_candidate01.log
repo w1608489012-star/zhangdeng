@@ -1,0 +1,165 @@
+{
+  "mode": "logical",
+  "results": [
+    {
+      "check": "profile gate rejects unresolved state",
+      "result": "PASS",
+      "details": "unknown blocks same-profile planning/ticket path"
+    },
+    {
+      "check": "profile gate permits clear profile",
+      "result": "PASS",
+      "details": "no unresolved state remains"
+    },
+    {
+      "check": "profile gate covers planning, ticket, execution and claim",
+      "result": "PASS",
+      "details": "[\"planning\", \"final ticket\", \"execution\", \"claim\"]"
+    },
+    {
+      "check": "profile block survives actual interpreter restart",
+      "result": "PASS",
+      "details": "{\"returncode\": 0, \"stdout\": \"{\\n  \\\"mode\\\": \\\"profile_restart_child\\\",\\n  \\\"results\\\": [\\n    {\\n      \\\"check\\\": \\\"restarted process retains persisted unresolved profile block\\\",\\n      \\\"result\\\": \\\"PASS\\\",\\n      \\\"details\\\": \\\"fresh Python process reopened the same SQLite profile and rejected new planning\\\"\\n    }\\n  ]\\n}\\n\", \"stderr\": \"\"}"
+    },
+    {
+      "check": "writer probe negative self-test",
+      "result": "PASS",
+      "details": "second independent connection is blocked while a write transaction is deliberately held"
+    },
+    {
+      "check": "short transaction allows concurrent revocation writer",
+      "result": "PASS",
+      "details": "{\"committed\": true}"
+    },
+    {
+      "check": "transaction guard released before filesystem body",
+      "result": "PASS",
+      "details": "writer completed while the guard context was yielded"
+    },
+    {
+      "check": "grant revocation commits during blocked I/O and stops next step",
+      "result": "PASS",
+      "details": "{\"entered_io\": true, \"revoked_before_io_release\": true, \"cancel_set_before_io_release\": true, \"revoke\": {\"revoked\": true}, \"callback\": [{\"plan_ids\": [\"p\"], \"grant_enabled_after_commit\": 0}], \"io\": {\"completed_current_atomic_step\": true, \"next_step_rejected\": true}, \"threads_alive\": [false, false]}"
+    },
+    {
+      "check": "real revoke commits before notifying and cancels active plan",
+      "result": "PASS",
+      "details": "{\"revoked\": true, \"event_set\": true, \"plan_state\": \"cancel_requested\", \"notifications\": [{\"plan_ids\": [\"p\"], \"transaction_active\": false}]}"
+    },
+    {
+      "check": "failed revoke emits no cancellation notification",
+      "result": "PASS",
+      "details": "{\"missing_rejected\": true, \"notifications\": 1, \"unrelated_event_set\": false}"
+    },
+    {
+      "check": "recovery snapshot detects ledger changes",
+      "result": "PASS",
+      "details": "side-effect mutation invalidates the reviewer observation fingerprint"
+    },
+    {
+      "check": "recovery outcome observed_no_effect",
+      "result": "PASS",
+      "details": "{\"expected\": \"observed_no_effect\", \"actual\": \"observed_no_effect\", \"handles_opened\": 2, \"content_read\": false, \"observer_items\": [{\"item_id\": \"item-1\", \"item_state\": \"unknown\", \"operation_mode\": \"same_volume_move\", \"ledger_side_effect\": \"intent_recorded\", \"record_snapshot_sha256\": \"0a6bc63611527897b083d765c17f79a0c59dde4ff3760986477049c1e728173f\", \"outcome\": \"observed_no_effect\", \"source_present\": true, \"target_present\": false, \"temp_present\": false, \"target_identity_observed\": null, \"source_identity_expected\": {\"volume_serial_hex\": \"0000000000000001\", \"file_id_hex\": \"33333333333333333333333333333333\"}, \"source_sha256_observed\": null, \"target_sha256_observed\": null, \"target_sha256_verified\": false}], \"observer_reason\": \"只读核验了持久记录及已授权目录中的文件元数据；未读取文件正文，也未修改状态或文件。\", \"reads\": 0, \"trace\": [], \"db_writes\": 0, \"file_changes\": 0}"
+    },
+    {
+      "check": "recovery outcome source_and_target",
+      "result": "PASS",
+      "details": "{\"expected\": \"observed_source_and_target\", \"actual\": \"observed_source_and_target\", \"handles_opened\": 2, \"content_read\": true, \"observer_items\": [{\"item_id\": \"item-1\", \"item_state\": \"unknown\", \"operation_mode\": \"cross_volume_copy_keep_source\", \"ledger_side_effect\": \"intent_recorded\", \"record_snapshot_sha256\": \"4999fb7a542eb0f5d1e2d1ddda67db3905841a12b810dbae55aad40401b48788\", \"outcome\": \"observed_source_and_target\", \"source_present\": true, \"target_present\": true, \"temp_present\": false, \"target_identity_observed\": {\"volume_serial_hex\": \"0000000000000002\", \"file_id_hex\": \"55555555555555555555555555555555\"}, \"source_identity_expected\": {\"volume_serial_hex\": \"0000000000000001\", \"file_id_hex\": \"33333333333333333333333333333333\"}, \"source_sha256_observed\": \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\", \"target_sha256_observed\": \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\", \"target_sha256_verified\": true}], \"observer_reason\": \"只读核验了持久记录及已授权目录中的文件元数据；为确认跨卷副本一致性读取了文件内容并计算哈希；未修改状态或文件。\", \"reads\": 4, \"trace\": [{\"operation\": \"open_file\", \"role\": \"destination-category\", \"name\": \"target.txt\", \"expected\": {\"volume_serial_hex\": \"0000000000000002\", \"file_id_hex\": \"55555555555555555555555555555555\"}, \"actual\": {\"volume_serial_hex\": \"0000000000000002\", \"file_id_hex\": \"55555555555555555555555555555555\"}}, {\"operation\": \"file_facts\", \"size\": 3, \"modified_ns\": 0}, {\"operation\": \"read\", \"returned_bytes\": 3}, {\"operation\": \"read\", \"returned_bytes\": 0}, {\"operation\": \"file_facts\", \"size\": 3, \"modified_ns\": 0}, {\"operation\": \"open_file\", \"role\": \"source\", \"name\": \"source.txt\", \"expected\": {\"volume_serial_hex\": \"0000000000000001\", \"file_id_hex\": \"33333333333333333333333333333333\"}, \"actual\": {\"volume_serial_hex\": \"0000000000000001\", \"file_id_hex\": \"33333333333333333333333333333333\"}}, {\"operation\": \"file_facts\", \"size\": 3, \"modified_ns\": 0}, {\"operation\": \"read\", \"returned_bytes\": 3}, {\"operation\": \"read\", \"returned_bytes\": 0}, {\"operation\": \"file_facts\", \"size\": 3, \"modified_ns\": 0}], \"db_writes\": 0, \"file_changes\": 0}"
+    },
+    {
+      "check": "recovery outcome target_only",
+      "result": "PASS",
+      "details": "{\"expected\": \"observed_target_only\", \"actual\": \"observed_target_only\", \"handles_opened\": 2, \"content_read\": false, \"observer_items\": [{\"item_id\": \"item-1\", \"item_state\": \"unknown\", \"operation_mode\": \"same_volume_move\", \"ledger_side_effect\": \"intent_recorded\", \"record_snapshot_sha256\": \"94696e3265e04c4b87f721e1804f151a0c9d9da724a3ea1d1efb709c4f31fe86\", \"outcome\": \"observed_target_only\", \"source_present\": false, \"target_present\": true, \"temp_present\": false, \"target_identity_observed\": {\"volume_serial_hex\": \"0000000000000001\", \"file_id_hex\": \"33333333333333333333333333333333\"}, \"source_identity_expected\": {\"volume_serial_hex\": \"0000000000000001\", \"file_id_hex\": \"33333333333333333333333333333333\"}, \"source_sha256_observed\": null, \"target_sha256_observed\": null, \"target_sha256_verified\": false}], \"observer_reason\": \"只读核验了持久记录及已授权目录中的文件元数据；未读取文件正文，也未修改状态或文件。\", \"reads\": 0, \"trace\": [], \"db_writes\": 0, \"file_changes\": 0}"
+    },
+    {
+      "check": "recovery outcome temp_only",
+      "result": "PASS",
+      "details": "{\"expected\": \"observed_temp_only\", \"actual\": \"observed_temp_only\", \"handles_opened\": 2, \"content_read\": false, \"observer_items\": [{\"item_id\": \"item-1\", \"item_state\": \"unknown\", \"operation_mode\": \"same_volume_move\", \"ledger_side_effect\": \"temp_data_written\", \"record_snapshot_sha256\": \"b0d64ab535da78d2a8476898b6f758f2d2327a4ebb92630dec9710c7e331140e\", \"outcome\": \"observed_temp_only\", \"source_present\": true, \"target_present\": false, \"temp_present\": true, \"target_identity_observed\": null, \"source_identity_expected\": {\"volume_serial_hex\": \"0000000000000001\", \"file_id_hex\": \"33333333333333333333333333333333\"}, \"source_sha256_observed\": null, \"target_sha256_observed\": null, \"target_sha256_verified\": false}], \"observer_reason\": \"只读核验了持久记录及已授权目录中的文件元数据；未读取文件正文，也未修改状态或文件。\", \"reads\": 0, \"trace\": [], \"db_writes\": 0, \"file_changes\": 0}"
+    },
+    {
+      "check": "recovery outcome identity_changed",
+      "result": "PASS",
+      "details": "{\"expected\": \"identity_changed\", \"actual\": \"identity_changed\", \"handles_opened\": 2, \"content_read\": false, \"observer_items\": [{\"item_id\": \"item-1\", \"item_state\": \"unknown\", \"operation_mode\": \"same_volume_move\", \"ledger_side_effect\": \"intent_recorded\", \"record_snapshot_sha256\": \"0a6bc63611527897b083d765c17f79a0c59dde4ff3760986477049c1e728173f\", \"outcome\": \"identity_changed\", \"source_present\": false, \"target_present\": false, \"temp_present\": false, \"target_identity_observed\": null, \"source_identity_expected\": {\"volume_serial_hex\": \"0000000000000001\", \"file_id_hex\": \"33333333333333333333333333333333\"}, \"source_sha256_observed\": null, \"target_sha256_observed\": null, \"target_sha256_verified\": false}], \"observer_reason\": \"只读核验了持久记录及已授权目录中的文件元数据；未读取文件正文，也未修改状态或文件。\", \"reads\": 0, \"trace\": [], \"db_writes\": 0, \"file_changes\": 0}"
+    },
+    {
+      "check": "recovery outcome access_denied",
+      "result": "PASS",
+      "details": "{\"expected\": \"access_denied\", \"actual\": \"access_denied\", \"handles_opened\": 0, \"content_read\": false, \"observer_items\": [], \"observer_reason\": \"当前授权或授权身份无法核实；未打开文件系统句柄\", \"reads\": 0, \"trace\": [], \"db_writes\": 0, \"file_changes\": 0}"
+    },
+    {
+      "check": "recovery outcome unreadable",
+      "result": "PASS",
+      "details": "{\"expected\": \"unreadable\", \"actual\": \"unreadable\", \"handles_opened\": 0, \"content_read\": false, \"observer_items\": [], \"observer_reason\": \"目录身份或元数据无法安全核实；未修改状态或文件。\", \"reads\": 0, \"trace\": [], \"db_writes\": 0, \"file_changes\": 0}"
+    },
+    {
+      "check": "recovery outcome ambiguous",
+      "result": "PASS",
+      "details": "{\"expected\": \"ambiguous\", \"actual\": \"ambiguous\", \"handles_opened\": 2, \"content_read\": false, \"observer_items\": [{\"item_id\": \"item-1\", \"item_state\": \"unknown\", \"operation_mode\": \"same_volume_move\", \"ledger_side_effect\": \"temp_data_written\", \"record_snapshot_sha256\": \"9294c545f124ebc76fc9fa3ecd491f7600f97ebd3b79b247af618b3d8f1db4c6\", \"outcome\": \"ambiguous\", \"source_present\": true, \"target_present\": false, \"temp_present\": false, \"target_identity_observed\": null, \"source_identity_expected\": {\"volume_serial_hex\": \"0000000000000001\", \"file_id_hex\": \"33333333333333333333333333333333\"}, \"source_sha256_observed\": null, \"target_sha256_observed\": null, \"target_sha256_verified\": false}], \"observer_reason\": \"只读核验了持久记录及已授权目录中的文件元数据；未读取文件正文，也未修改状态或文件。\", \"reads\": 0, \"trace\": [], \"db_writes\": 0, \"file_changes\": 0}"
+    },
+    {
+      "check": "all eight recovery classifications are covered",
+      "result": "PASS",
+      "details": "[\"observed_no_effect\", \"observed_source_and_target\", \"observed_target_only\", \"observed_temp_only\", \"identity_changed\", \"access_denied\", \"unreadable\", \"ambiguous\"]"
+    },
+    {
+      "check": "review evidence is one-shot and requires explicit user confirmation",
+      "result": "PASS",
+      "details": "{\"active_rejected\": true, \"audit_after_active\": 0, \"stale_rejected\": true, \"audit_after_stale\": 0, \"confirmation_required\": true, \"result\": {\"plan_id\": \"recovery-plan\", \"outcome\": \"observed_no_effect\", \"decision\": \"maintain_block\", \"audit_recorded\": true, \"plan_state_changed\": false, \"filesystem_changed\": false, \"profile_blocked\": true}}"
+    },
+    {
+      "check": "maintain-block appends reviewer audit without resolving plan",
+      "result": "PASS",
+      "details": "{\"plan_state\": \"unknown\", \"audit_count\": 1, \"actor\": \"recovery_reviewer\", \"file_changes\": 0}"
+    },
+    {
+      "check": "reviewer accepts only observed no-effect facts and settles transactionally",
+      "result": "PASS",
+      "details": "{\"result\": {\"plan_id\": \"recovery-plan\", \"outcome\": \"observed_no_effect\", \"decision\": \"accept_observed_facts\", \"audit_recorded\": true, \"plan_state_changed\": true, \"filesystem_changed\": false, \"profile_blocked\": false}, \"plan_state\": \"failed\", \"item\": {\"state\": \"failed_no_effect\", \"phase\": \"terminal\", \"side_effect_code\": \"none\"}, \"audit\": {\"actor_kind\": \"recovery_reviewer\", \"action\": \"recovery_review_confirmed\", \"decision\": \"accept_observed_facts\", \"details_json\": \"{\\\"automatic_retry\\\":false,\\\"compensation_attempted\\\":false,\\\"decision\\\":\\\"accept_observed_facts\\\",\\\"evidence_sha256\\\":\\\"7ac2737ab0fe981e436d03fd72210bd344536651096327b01dfaccc8d5dca342\\\",\\\"execution_resumed\\\":false,\\\"files_changed\\\":false,\\\"item_outcomes\\\":[{\\\"item_id\\\":\\\"item-1\\\",\\\"outcome\\\":\\\"observed_no_effect\\\"}],\\\"observed_outcome\\\":\\\"observed_no_effect\\\",\\\"profile_remains_blocked\\\":false,\\\"resolved_facts\\\":[{\\\"item_id\\\":\\\"item-1\\\",\\\"state\\\":\\\"failed_no_effect\\\"}]}\"}, \"file_changes\": 0}"
+    },
+    {
+      "check": "full integrity check positive",
+      "result": "PASS",
+      "details": "['PRAGMA integrity_check', 'PRAGMA foreign_key_check']"
+    },
+    {
+      "check": "integrity check rejects additional diagnostics",
+      "result": "PASS",
+      "details": "multi-row result fails closed"
+    },
+    {
+      "check": "real synthetic sidecar initializes with WAL and full integrity check",
+      "result": "PASS",
+      "details": "{\"journal_mode\": \"wal\", \"integrity\": \"ok\", \"closed\": true, \"faulted\": false}"
+    },
+    {
+      "check": "negative WAL log_frames fails closed",
+      "result": "PASS",
+      "details": "{\"row\": [0, -1, 0], \"rejected\": true, \"faulted\": true, \"close_count\": 1}"
+    },
+    {
+      "check": "negative WAL checkpointed_frames fails closed",
+      "result": "PASS",
+      "details": "{\"row\": [0, 1, -1], \"rejected\": true, \"faulted\": true, \"close_count\": 1}"
+    },
+    {
+      "check": "latched idle bridge permits app exit and reports lock",
+      "result": "PASS",
+      "details": "执行状态未能确认；本进程已停止后续文件操作。"
+    },
+    {
+      "check": "deadline recorded once without retry",
+      "result": "PASS",
+      "details": "state=cancel_requested; timeout_audit_count=1"
+    },
+    {
+      "check": "monotonic deadline accepts pre-deadline and rejects expired work",
+      "result": "PASS",
+      "details": "deterministic past-deadline check stops the next guarded operation"
+    },
+    {
+      "check": "unconfirmed temp cleanup cannot become failed_no_effect",
+      "result": "PASS",
+      "details": "state=unknown; side_effect=temp_cleanup_requested"
+    }
+  ]
+}

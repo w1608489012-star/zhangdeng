@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\codex\handoff\final-batch05-file-organization-execution-central-fix01\central_fix01_probe.py", line 830, in <module>
+    main()
+  File "D:\codex\handoff\final-batch05-file-organization-execution-central-fix01\central_fix01_probe.py", line 816, in main
+    test_recovery_outcome_matrix()
+  File "D:\codex\handoff\final-batch05-file-organization-execution-central-fix01\central_fix01_probe.py", line 552, in test_recovery_outcome_matrix
+    check(f"recovery outcome {case}", actual == expected_outcome and
+  File "D:\codex\handoff\final-batch05-file-organization-execution-central-fix01\central_fix01_probe.py", line 33, in check
+    raise AssertionError(name + ": " + details)
+AssertionError: recovery outcome temp_only: {"expected": "observed_temp_only", "actual": "unreadable", "handles_opened": 2, "content_read": false, "observer_items": [], "observer_reason": "目录身份或元数据无法安全核实；未修改状态或文件。", "reads": 0, "trace": [], "db_writes": 0, "file_changes": 0}

@@ -1,0 +1,16 @@
+掌灯证据库超限 bundle 分卷说明（孤立保全快照，非原始提交）
+
+原始提交: cf81f3e82add88e793fe10f21fd496661630afd3
+原始文件: git_bundle/FINAL_BATCH05_FILE_ORGANIZATION_EXECUTION_CENTRAL_FIX01.bundle
+原始大小: 111129763 bytes
+原始 SHA-256: c7aff8cdc05db8e86f84a26cdec90eb9419f7af9e02a19fc8c04e76041d7639f
+分卷大小上限: 94371840 bytes (90 MiB)
+分卷数量: 2
+
+分卷目录: git_bundle/FINAL_BATCH05_FILE_ORGANIZATION_EXECUTION_CENTRAL_FIX01.bundle.parts/
+清单: git_bundle/FINAL_BATCH05_FILE_ORGANIZATION_EXECUTION_CENTRAL_FIX01.bundle.SPLIT-MANIFEST.json
+
+本分支是新根提交，故意不包含超限单文件 blob，因此不是原始提交的字节级复现。
+重组后 SHA-256 必须等于原始 SHA-256。
+part001: size=94371840 sha256=553c1c2fc793a0e460a486fafefa9f01c2025eb5f365c3e45893edce47e8a46c
+part002: size=16757923 sha256=f98350f4b4219a75c42d0aa5f27b82c9d92b9b31b80af79e843a2c4a010037be

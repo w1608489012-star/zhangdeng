@@ -1,0 +1,22 @@
+{
+  "purpose": "Preserve snapshot of evidence-repo tip cf81f3e8 with oversized GitHub-blocked bundle replaced by split volumes.",
+  "note": "This orphan commit does NOT retain original commit SHA cf81f3e82add88e793fe10f21fd496661630afd3. History intentionally excludes the >100MB blob.",
+  "original_commit": "cf81f3e82add88e793fe10f21fd496661630afd3",
+  "original_bundle_relpath": "git_bundle/FINAL_BATCH05_FILE_ORGANIZATION_EXECUTION_CENTRAL_FIX01.bundle",
+  "original_bundle_size": 111129763,
+  "original_bundle_sha256": "c7aff8cdc05db8e86f84a26cdec90eb9419f7af9e02a19fc8c04e76041d7639f",
+  "chunk_size_bytes": 94371840,
+  "part_count": 2,
+  "parts": [
+    {
+      "name": "FINAL_BATCH05_FILE_ORGANIZATION_EXECUTION_CENTRAL_FIX01.bundle.part001",
+      "size": 94371840,
+      "sha256": "553c1c2fc793a0e460a486fafefa9f01c2025eb5f365c3e45893edce47e8a46c"
+    },
+    {
+      "name": "FINAL_BATCH05_FILE_ORGANIZATION_EXECUTION_CENTRAL_FIX01.bundle.part002",
+      "size": 16757923,
+      "sha256": "f98350f4b4219a75c42d0aa5f27b82c9d92b9b31b80af79e843a2c4a010037be"
+    }
+  ]
+}

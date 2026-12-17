@@ -1,0 +1,15 @@
+{
+  "mode": "latch",
+  "results": [
+    {
+      "check": "simulated native close failure latches without retry or false release",
+      "result": "PASS",
+      "details": "{\"close_failed\": true, \"repeat_rejected\": true, \"close_attempt_count\": 1, \"closed\": false, \"process_latched\": true}"
+    },
+    {
+      "check": "process latch survives executor reconstruction",
+      "result": "PASS",
+      "details": "two independently created executors rejected before planner/store access"
+    }
+  ]
+}

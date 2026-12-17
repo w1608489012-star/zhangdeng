@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\codex\handoff\final-batch05-file-organization-execution-central-fix01\central_fix01_probe.py", line 830, in <module>
+    main()
+  File "D:\codex\handoff\final-batch05-file-organization-execution-central-fix01\central_fix01_probe.py", line 816, in main
+    test_recovery_outcome_matrix()
+  File "D:\codex\handoff\final-batch05-file-organization-execution-central-fix01\central_fix01_probe.py", line 552, in test_recovery_outcome_matrix
+    check(f"recovery outcome {case}", actual == expected_outcome and
+  File "D:\codex\handoff\final-batch05-file-organization-execution-central-fix01\central_fix01_probe.py", line 33, in check
+    raise AssertionError(name + ": " + details)
+AssertionError: recovery outcome target_only: {"expected": "observed_target_only", "actual": "ambiguous", "handles_opened": 2, "content_read": false, "observer_items": [{"item_id": "item-1", "item_state": "unknown", "operation_mode": "same_volume_move", "ledger_side_effect": "intent_recorded", "record_snapshot_sha256": "94696e3265e04c4b87f721e1804f151a0c9d9da724a3ea1d1efb709c4f31fe86", "outcome": "ambiguous", "source_present": false, "target_present": false, "temp_present": false, "target_identity_observed": {"volume_serial_hex": "0000000000000001", "file_id_hex": "33333333333333333333333333333333"}, "source_identity_expected": {"volume_serial_hex": "0000000000000001", "file_id_hex": "33333333333333333333333333333333"}, "source_sha256_observed": null, "target_sha256_observed": null, "target_sha256_verified": false}], "observer_reason": "只读核验了持久记录及已授权目录中的文件元数据；未读取文件正文，也未修改状态或文件。", "reads": 0, "trace": [], "db_writes": 0, "file_changes": 0}

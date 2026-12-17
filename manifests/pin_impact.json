@@ -1,0 +1,23 @@
+{
+  "approved_nodes_sha256": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268",
+  "static_only_scope_count": 5,
+  "related_approved_scope": {
+    "nodes": 9,
+    "id": "product_realuse06",
+    "note": "existing FilesPage read-only suggestion adoption assertion; not run"
+  },
+  "approved_test_files_with_direct_module_name_references": 0,
+  "pin_sync_performed": false,
+  "static_only_node_count": 1002,
+  "runner_canonical_sha256": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+  "test_scopes_sha256": "fb5a49b909c8ac23bf196bde632c493f133283cd0c03f108f320149923500073",
+  "inherited_mismatched_scope_count": 25,
+  "changed_module_direct_pin_references": 0,
+  "inherited_mismatched_pin_reference_count": 231,
+  "runner_canonical_matches_catalog": true,
+  "inherited_mismatched_node_count": 328,
+  "approved_scope_count": 29,
+  "inherited_unique_mismatched_source_file_count": 61,
+  "approved_node_count": 380,
+  "scope_total": 34
+}

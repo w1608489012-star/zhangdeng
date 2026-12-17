@@ -1,0 +1,60 @@
+{
+  "static_checks": {
+    "modules_audited": [
+      "file_organization_bridge.py",
+      "file_organization_executor.py",
+      "file_organization_permissions.py",
+      "file_organization_plan.py",
+      "file_organization_store.py",
+      "file_organization_windows.py"
+    ],
+    "observed_classification_tokens": {
+      "observed_no_effect": false,
+      "observed_source_and_target": false,
+      "observed_target_only": false,
+      "observed_temp_only": false,
+      "identity_changed": true,
+      "access_denied": false,
+      "unreadable": false,
+      "ambiguous": false
+    },
+    "recovery_reviewer_insert_in_code": false,
+    "GetDiskFreeSpaceExW_present": false,
+    "batch_120s_timeout_present": false,
+    "executor_has_change_callback_receiver": false,
+    "bridge_has_recovery_slots": false,
+    "run_item_source_root_id_stores": [
+      276
+    ],
+    "run_item_source_root_id_loads": [],
+    "run_item_source_root_id_dead_unused": true
+  },
+  "proof1_profile_not_blocked_by_prior_unknown": {
+    "incomplete_readonly_returned": [
+      {
+        "plan_id": "c2a21e2a-ad18-4325-b3f0-e3006a159ce5",
+        "state": "unknown",
+        "reason": "simulated_prior_unknown",
+        "automatic_resume": false
+      }
+    ],
+    "new_plan_executed_past_unresolved_unknown": true,
+    "new_plan_receipt_state": "succeeded",
+    "file_b_actually_moved": true
+  },
+  "proof2_instance_latch_bypass_same_process": {
+    "first_executor_enabled_after_latch": false,
+    "process_safety_latch_latched": false,
+    "second_executor_same_process_enabled": true,
+    "bypass_proven": true
+  },
+  "proof3_sqlite_tx_held_across_file_io_blocks_revoke": {
+    "injected_io_delay_s": 1.2,
+    "revoke_worker_result": {
+      "ok": true,
+      "elapsed_s": 1.297
+    },
+    "revoke_blocked_for_io_duration": true,
+    "p3_receipt_state": "succeeded"
+  }
+}

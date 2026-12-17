@@ -1,0 +1,30 @@
+{
+  "mode": "native",
+  "results": [
+    {
+      "check": "native root identity and volume free-space probe",
+      "result": "PASS",
+      "details": "identity_match=True; free_bytes=79040479232"
+    },
+    {
+      "check": "native single-component relative root identity verification",
+      "result": "PASS",
+      "details": "{\"child_identity_match\": true, \"wrong_identity_rejected\": true}"
+    },
+    {
+      "check": "native synthetic root, ancestor and source-file replacement are rejected",
+      "result": "PASS",
+      "details": "{\"authorized_root_replaced\": true, \"intermediate_ancestor_replaced\": true, \"source_file_replaced\": true}"
+    },
+    {
+      "check": "destination-space threshold and query failure fail closed",
+      "result": "PASS",
+      "details": "{\"threshold\": 67109888, \"enough_accepted\": true, \"insufficient_rejected\": true, \"query_failure_rejected\": true}"
+    },
+    {
+      "check": "native synthetic same-volume move preserves identity and bytes",
+      "result": "ENV-BLOCKED",
+      "details": "{\"type\": \"FileOrganizationWindowsError\", \"winerror\": 6, \"ntstatus\": 3221225480, \"message\": \"no-overwrite handle-relative rename failed (NTSTATUS=0xC0000008, Win32=6)\", \"handle_diagnostics\": {\"source_get_file_type\": 1, \"target_get_file_type\": 1, \"target_handle_matches_root_field\": true, \"root_directory_offset\": 8, \"filename_length_offset\": 16, \"filename_offset\": 20, \"filename_length_bytes\": 20, \"buffer_length\": 44, \"buffer_prefix_hex\": \"0000000000000000ec0300000000000014000000\"}, \"source_still_exists\": true, \"target_exists\": false}"
+    }
+  ]
+}

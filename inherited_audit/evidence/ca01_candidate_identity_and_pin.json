@@ -1,0 +1,123 @@
+{
+  "checks": {
+    "branch_match": true,
+    "cand_commit_match": true,
+    "cand_tree_match": true,
+    "cand_app_tree_match": true,
+    "v21_design_sha_match": true,
+    "grok_zip_sha_match": true,
+    "grok_zip_size_match": true,
+    "grok_zip_crc_ok": true,
+    "v1_src_untouched": true,
+    "tests_pins_untouched": true,
+    "worktree_clean": true,
+    "pin_25_328_61_231_unchanged": true
+  },
+  "git_info": {
+    "head": "cc6a42ac2105b95cbec4724f590dc262d2968141",
+    "head_tree": "6fc90972f5518c64a01fba06eaace58ff80f7bbc",
+    "head_app_tree": "082dee5c4c4d41e50dd0834d5bbb961930059c61",
+    "commits_since_v21": [
+      "cc6a42a Fix file absence verification status handling",
+      "cf914ad WIP blocked file organization execution candidate"
+    ],
+    "diff_cf91_to_cand": [
+      "M\tv2/app/domain/file_organization_windows.py",
+      "A\tv2/verification/file_organization_execution01/evidence/fix01-confirm-absent-injected-20261209-final.json",
+      "A\tv2/verification/file_organization_execution01/evidence/fix01-confirm-absent-injected-20261209.json",
+      "A\tv2/verification/file_organization_execution01/evidence/fix01-cross-volume-env-blocked-20261209T084806Z-764e8835.json",
+      "A\tv2/verification/file_organization_execution01/fix01_confirm_absent_probe.py"
+    ],
+    "diff_v21_to_cand_count": 32,
+    "new_v2_modules": [
+      {
+        "path": "v2/app/domain/file_organization_bridge.py",
+        "lines": 252,
+        "size": 12436,
+        "sha256": "fd70d6fb8251afeaa9d9c6af535a3963bf8abeba0cf554f68cc7d6a1f9b22ec4"
+      },
+      {
+        "path": "v2/app/domain/file_organization_executor.py",
+        "lines": 845,
+        "size": 49179,
+        "sha256": "1c6a9dfd6e28717aa245726cc8f83df69043b38e09f551af48e6d27a0110dace"
+      },
+      {
+        "path": "v2/app/domain/file_organization_permissions.py",
+        "lines": 272,
+        "size": 15129,
+        "sha256": "a8756ac288ad432985f3f3c6bd720008a99056cde2a3cb29c61f2dccf2aef2a4"
+      },
+      {
+        "path": "v2/app/domain/file_organization_plan.py",
+        "lines": 820,
+        "size": 50788,
+        "sha256": "404658d4d240308f49c60e7949b077adc683d2cb0878df296b4514acd5a2ad9e"
+      },
+      {
+        "path": "v2/app/domain/file_organization_store.py",
+        "lines": 517,
+        "size": 24050,
+        "sha256": "940b181c3a702e2d15a69570d6e6332c2a38435ae9cab9f2fa62f180af7dd690"
+      },
+      {
+        "path": "v2/app/domain/file_organization_windows.py",
+        "lines": 1246,
+        "size": 68142,
+        "sha256": "e80ea8f5f56284039cf7c5c9f265e016c76177088c9ad57132c95404e445c5b9"
+      }
+    ],
+    "new_modules_in_approved_pins": []
+  },
+  "grok_zip": {
+    "size": 121368,
+    "sha256": "af0d1fc7c31acd6f30407c02eee8aff7230e9967a27f97d430f777c91bbebde0",
+    "entry_count": 33,
+    "entries": [
+      "EXECUTION_REVIEW01_FINAL_CLOSURE01_REPORT.md",
+      "EXECUTION_REVIEW01_FINAL_CLOSURE01_报告_阅读版.docx",
+      "SHA256SUMS.txt",
+      "closure_meta.json",
+      "desensitized-evidence/c05_child_same_profile_20261209T105801Z-ca01ff4c.json",
+      "desensitized-evidence/c14_child_recovery_20261209T105801Z-ca01ff4c.json",
+      "desensitized-evidence/fc01-targeted-20261209T105801Z-ca01ff4c.json",
+      "desensitized-evidence/negative_selftest_fc01.json",
+      "desensitized-evidence/negative_selftest_fc01_win.json",
+      "docs/CONTRACT_MATRIX_14_FINAL.json",
+      "docs/CRASH_MATRIX_11_FC01.json",
+      "docs/DEFECTS_ENV_UNVERIFIED.json",
+      "docs/HISTORICAL_RESCORE_FC01.json",
+      "docs/NEGATIVE_SELFTEST_FC01.json",
+      "docs/SCORER_DIFF_FC01.md",
+      "docs/TARGETED_RESULTS.json",
+      "failed-runs/continuation-part1-20261209T094047Z-395b2492.json",
+      "failed-runs/continuation-part1-20261209T094137Z-637b841a.json",
+      "failed-runs/continuation-part1-20261209T094220Z-abc24a1e.json",
+      "failed-runs/continuation-part2-20261209T094228Z-c1a6643c.json",
+      "probes/child_fc01_same_profile.py",
+      "probes/child_fc01_unknown_recovery.py",
+      "probes/crash_matrix_scorer_fc01.py",
+      "probes/negative_selftest_fc01.py",
+      "probes/probe_fc01_targeted.py",
+      "probes/rescore_fc01_historical.py",
+      "raw-evidence/c05_child_same_profile_20261209T105801Z-ca01ff4c.json",
+      "raw-evidence/c14_child_recovery_20261209T105801Z-ca01ff4c.json",
+      "raw-evidence/fc01-targeted-20261209T105801Z-ca01ff4c.json",
+      "raw-evidence/negative_selftest_fc01.json",
+      "raw-evidence/negative_selftest_fc01_win.json",
+      "refs/V2_1_DESIGN_POINTER.json",
+      "refs/section7_excerpt.txt"
+    ]
+  },
+  "pin_summary": {
+    "runner_canonical_hash": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+    "approved_scopes": 29,
+    "approved_nodes": 380,
+    "mismatched_scopes_count": 25,
+    "mismatched_nodes": 328,
+    "unique_mismatched_files_count": 61,
+    "mismatched_refs_count": 231,
+    "static_only_scopes": 5,
+    "static_only_nodes": 1002
+  }
+}

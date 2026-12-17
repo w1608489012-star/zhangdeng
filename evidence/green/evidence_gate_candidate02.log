@@ -1,0 +1,111 @@
+{
+  "gate": "central_fix01_evidence_gate",
+  "checks": [
+    {
+      "check": "logical_green_candidate01.json: complete, unique and no FAIL/ERROR",
+      "result": "PASS",
+      "details": {
+        "rows": 32,
+        "unique": true,
+        "complete": true,
+        "status_counts": {
+          "ENV-BLOCKED": 0,
+          "PASS": 32
+        }
+      }
+    },
+    {
+      "check": "latch_green_candidate01.json: complete, unique and no FAIL/ERROR",
+      "result": "PASS",
+      "details": {
+        "rows": 2,
+        "unique": true,
+        "complete": true,
+        "status_counts": {
+          "ENV-BLOCKED": 0,
+          "PASS": 2
+        }
+      }
+    },
+    {
+      "check": "native_green_candidate01.json: complete, unique and no FAIL/ERROR",
+      "result": "PASS",
+      "details": {
+        "rows": 5,
+        "unique": true,
+        "complete": true,
+        "status_counts": {
+          "ENV-BLOCKED": 1,
+          "PASS": 4
+        }
+      }
+    },
+    {
+      "check": "same-volume API limitation is an explicit bounded ENV-BLOCKED",
+      "result": "PASS",
+      "details": {
+        "type": "FileOrganizationWindowsError",
+        "winerror": 6,
+        "ntstatus": 3221225480,
+        "message": "no-overwrite handle-relative rename failed (NTSTATUS=0xC0000008, Win32=6)",
+        "handle_diagnostics": {
+          "source_get_file_type": 1,
+          "target_get_file_type": 1,
+          "target_handle_matches_root_field": true,
+          "root_directory_offset": 8,
+          "filename_length_offset": 16,
+          "filename_offset": 20,
+          "filename_length_bytes": 20,
+          "buffer_length": 44,
+          "buffer_prefix_hex": "0000000000000000ec0300000000000014000000"
+        },
+        "source_still_exists": true,
+        "target_exists": false
+      }
+    },
+    {
+      "check": "logical_green_candidate01.json: raw log matches machine record",
+      "result": "PASS",
+      "details": {
+        "json_log_match": true
+      }
+    },
+    {
+      "check": "latch_green_candidate01.json: raw log matches machine record",
+      "result": "PASS",
+      "details": {
+        "json_log_match": true
+      }
+    },
+    {
+      "check": "native_green_candidate01.json: raw log matches machine record",
+      "result": "PASS",
+      "details": {
+        "json_log_match": true
+      }
+    },
+    {
+      "check": "preserved independent original RED proof",
+      "result": "PASS",
+      "details": {
+        "path": "D:\\codex\\handoff\\final-batch05-file-organization-execution-central-audit01\\evidence\\ca01_google_independent_audit_proofs.json",
+        "proofs": [
+          "profile bypass",
+          "instance latch bypass",
+          "revoke blocked by I/O"
+        ],
+        "all_proven": true
+      }
+    },
+    {
+      "check": "target-only classifier RED retained",
+      "result": "PASS",
+      "details": {
+        "path": "D:\\codex\\handoff\\final-batch05-file-organization-execution-central-fix01\\logical_green_v7.log",
+        "actual_mismatch_preserved": true
+      }
+    }
+  ],
+  "pass_count": 9,
+  "fail_count": 0
+}

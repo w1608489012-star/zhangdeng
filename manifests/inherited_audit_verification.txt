@@ -1,0 +1,7 @@
+Archive: original CENTRAL_AUDIT01 package copied without edits
+Task-supplied SHA256SUMS.txt SHA-256: 4923c3a75bd96f5a4a24e11eba7c7ebee981fb51c97f136810dcbc30e712ff1b
+Recomputed SHA256SUMS.txt SHA-256: 4923c3a75bd96f5a4a24e11eba7c7ebee981fb51c97f136810dcbc30e712ff1b
+Manifest entries: 13
+Verified entries: 13
+Failed entries: 0
+The copied folder has 14 files including SHA256SUMS.txt itself. The additional V2.1 design copy is separately stored under design_contract/ and is not part of the original audit manifest.
