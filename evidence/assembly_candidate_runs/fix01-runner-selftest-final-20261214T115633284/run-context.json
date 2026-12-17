@@ -1,0 +1,12 @@
+{
+  "interpreter": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "test_marker": "874964268ebb40db8be4fd3be4de64f2",
+  "product_HEAD": "768fe0e88590c34efa0c747d287712a415bbe165",
+  "product_tree": "781826ca57819629e57fcc2339421e911eeba3be",
+  "helper_root": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\helpers",
+  "test_root": "D:\\codex\\.tg01-fixture-runs\\fix01-runner-selftest-final-20261214T115633284\\root",
+  "candidate_HEAD": "2b1662efd7f32ef0975b6d3120be3bd05701f624",
+  "run_id": "fix01-runner-selftest-final-20261214T115633284",
+  "qt_platform": "offscreen",
+  "product_app_tree": "52fdced7f532b6d33356f69257e2ce9a6e17f584"
+}

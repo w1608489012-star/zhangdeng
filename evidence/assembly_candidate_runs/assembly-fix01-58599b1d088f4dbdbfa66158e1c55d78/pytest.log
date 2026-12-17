@@ -1,0 +1,359 @@
+...FF.FEEEEEFF                                                           [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_recovery_confirmation_records_real_maintain_block_decision _
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-3603042672444e18be174f1a07d48148')
+make_store = <function make_store.<locals>.create at 0x0000020987FB0D60>
+grant_factory = <function grant_factory.<locals>.factory at 0x0000020987FB1440>
+
+    @pytest.fixture
+    def recovery_services(test_root, make_store, grant_factory):
+        """Two independent synthetic roots with recursive scopes for observer contracts."""
+        from domain.file_organization_permissions import FileOrganizationPermissions
+>       store = make_store(test_root)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:127: in create
+    store = FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:287: in __init__
+    with self.path.open("xb"):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assem...ynthetic-root/case-3603042672444e18be174f1a07d48148/profile-272c12088eb64a778fbe083db1ce2de3/file_organize_v1.sqlite3')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root\\case-3603042672444e18be174f1a07d48148\\profile-272c12088eb64a778fbe083db1ce2de3\\file_organize_v1.sqlite3'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: FileNotFoundError
+_ ERROR at setup of test_recovery_confirmation_accepts_only_observed_no_effect_facts _
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-9d34816033724a9197ef1840acc00e87')
+make_store = <function make_store.<locals>.create at 0x0000020987FB0540>
+grant_factory = <function grant_factory.<locals>.factory at 0x0000020987FB0720>
+
+    @pytest.fixture
+    def recovery_services(test_root, make_store, grant_factory):
+        """Two independent synthetic roots with recursive scopes for observer contracts."""
+        from domain.file_organization_permissions import FileOrganizationPermissions
+>       store = make_store(test_root)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:127: in create
+    store = FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:287: in __init__
+    with self.path.open("xb"):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assem...ynthetic-root/case-9d34816033724a9197ef1840acc00e87/profile-7bee5b0800c14d44a28db7e35f30c30e/file_organize_v1.sqlite3')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root\\case-9d34816033724a9197ef1840acc00e87\\profile-7bee5b0800c14d44a28db7e35f30c30e\\file_organize_v1.sqlite3'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: FileNotFoundError
+_ ERROR at setup of test_recovery_refuses_user_decline_and_stale_observation __
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-4e2a4bdab8b24f23bc139edfb89bacda')
+make_store = <function make_store.<locals>.create at 0x0000020987FB13A0>
+grant_factory = <function grant_factory.<locals>.factory at 0x0000020987FB07C0>
+
+    @pytest.fixture
+    def recovery_services(test_root, make_store, grant_factory):
+        """Two independent synthetic roots with recursive scopes for observer contracts."""
+        from domain.file_organization_permissions import FileOrganizationPermissions
+>       store = make_store(test_root)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:127: in create
+    store = FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:287: in __init__
+    with self.path.open("xb"):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assem...ynthetic-root/case-4e2a4bdab8b24f23bc139edfb89bacda/profile-5d5cc8da0e7749e98a3b189dd2afc5ff/file_organize_v1.sqlite3')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root\\case-4e2a4bdab8b24f23bc139edfb89bacda\\profile-5d5cc8da0e7749e98a3b189dd2afc5ff\\file_organize_v1.sqlite3'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: FileNotFoundError
+_ ERROR at setup of test_resolved_observation_does_not_unblock_another_unresolved_plan _
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-18d8b8942c2d432bad3b11cedd3c6428')
+make_store = <function make_store.<locals>.create at 0x0000020987FB0220>
+grant_factory = <function grant_factory.<locals>.factory at 0x0000020987FB1120>
+
+    @pytest.fixture
+    def recovery_services(test_root, make_store, grant_factory):
+        """Two independent synthetic roots with recursive scopes for observer contracts."""
+        from domain.file_organization_permissions import FileOrganizationPermissions
+>       store = make_store(test_root)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:127: in create
+    store = FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:287: in __init__
+    with self.path.open("xb"):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assem...ynthetic-root/case-18d8b8942c2d432bad3b11cedd3c6428/profile-702eed1ef4894996a47d64f768226954/file_organize_v1.sqlite3')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root\\case-18d8b8942c2d432bad3b11cedd3c6428\\profile-702eed1ef4894996a47d64f768226954\\file_organize_v1.sqlite3'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: FileNotFoundError
+_ ERROR at setup of test_recovery_labels_are_safe_and_files_page_renders_them_in_qt _
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-8e60587914194ca6b4b10a856817fa46')
+make_store = <function make_store.<locals>.create at 0x0000020987FB1300>
+grant_factory = <function grant_factory.<locals>.factory at 0x0000020987FB11C0>
+
+    @pytest.fixture
+    def recovery_services(test_root, make_store, grant_factory):
+        """Two independent synthetic roots with recursive scopes for observer contracts."""
+        from domain.file_organization_permissions import FileOrganizationPermissions
+>       store = make_store(test_root)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:127: in create
+    store = FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:287: in __init__
+    with self.path.open("xb"):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assem...ynthetic-root/case-8e60587914194ca6b4b10a856817fa46/profile-1846f67882a2488480e0c27f08fbc13c/file_organize_v1.sqlite3')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root\\case-8e60587914194ca6b4b10a856817fa46\\profile-1846f67882a2488480e0c27f08fbc13c\\file_organize_v1.sqlite3'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: FileNotFoundError
+================================== FAILURES ===================================
+_________ test_planning_authorization_requires_explicit_confirmation __________
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-ca21ef64dd694727977bf3a28d4ffd8a')
+make_store = <function make_store.<locals>.create at 0x0000020987C1ADE0>
+
+    def test_planning_authorization_requires_explicit_confirmation(test_root, make_store):
+>       store = make_store(test_root)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:127: in create
+    store = FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:287: in __init__
+    with self.path.open("xb"):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assem...ynthetic-root/case-ca21ef64dd694727977bf3a28d4ffd8a/profile-4cce76ae2c214e95878ceb9c4985c5c7/file_organize_v1.sqlite3')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root\\case-ca21ef64dd694727977bf3a28d4ffd8a\\profile-4cce76ae2c214e95878ceb9c4985c5c7\\file_organize_v1.sqlite3'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: FileNotFoundError
+_ test_source_grant_requires_search_permission_even_if_directory_open_is_allowed _
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-6b3351a9298d4f7a9998ac2a76542767')
+make_store = <function make_store.<locals>.create at 0x0000020987FB0AE0>
+
+    def test_source_grant_requires_search_permission_even_if_directory_open_is_allowed(
+        test_root, make_store,
+    ):
+>       store = make_store(test_root)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:127: in create
+    store = FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:287: in __init__
+    with self.path.open("xb"):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assem...ynthetic-root/case-6b3351a9298d4f7a9998ac2a76542767/profile-52ed78c5c6504e3884c3b9cffcd67718/file_organize_v1.sqlite3')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root\\case-6b3351a9298d4f7a9998ac2a76542767\\profile-52ed78c5c6504e3884c3b9cffcd67718\\file_organize_v1.sqlite3'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: FileNotFoundError
+_______ test_direct_execution_remains_disabled_even_with_a_real_sidecar _______
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-85f141be1c8e4eea897d6ca041d4521a')
+make_store = <function make_store.<locals>.create at 0x0000020987FB0360>
+
+    def test_direct_execution_remains_disabled_even_with_a_real_sidecar(test_root, make_store):
+>       store = make_store(test_root)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:127: in create
+    store = FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:287: in __init__
+    with self.path.open("xb"):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assem...ynthetic-root/case-85f141be1c8e4eea897d6ca041d4521a/profile-6d0885f8ccb842d4910940aeacc44f2e/file_organize_v1.sqlite3')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root\\case-85f141be1c8e4eea897d6ca041d4521a\\profile-6d0885f8ccb842d4910940aeacc44f2e\\file_organize_v1.sqlite3'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: FileNotFoundError
+___ test_search_bridge_change_refreshes_gate_without_getter_handle_reopens ____
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-ac04d8989e5b4f61a5d23ea7b4f6cbaf')
+make_store = <function make_store.<locals>.create at 0x0000020987FB1440>
+
+    def test_search_bridge_change_refreshes_gate_without_getter_handle_reopens(
+        test_root, make_store,
+    ):
+>       store = make_store(test_root)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:127: in create
+    store = FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:287: in __init__
+    with self.path.open("xb"):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assem...ynthetic-root/case-ac04d8989e5b4f61a5d23ea7b4f6cbaf/profile-336565c7647b433e83080806ecad33ce/file_organize_v1.sqlite3')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root\\case-ac04d8989e5b4f61a5d23ea7b4f6cbaf\\profile-336565c7647b433e83080806ecad33ce\\file_organize_v1.sqlite3'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: FileNotFoundError
+__ test_search_bridge_rebind_disconnects_old_signal_and_close_is_idempotent ___
+
+test_root = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-45054063b0904ef79cdf96c4407480ce')
+make_store = <function make_store.<locals>.create at 0x0000020987FB0540>
+
+    def test_search_bridge_rebind_disconnects_old_signal_and_close_is_idempotent(test_root, make_store):
+>       store = make_store(test_root)
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:444: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\conftest.py:127: in create
+    store = FileOrganizationStore(profile_dir / FileOrganizationStore.DATABASE_NAME, profile_id)
+v2\app\domain\file_organization_store.py:287: in __init__
+    with self.path.open("xb"):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/codex/handoff/FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01/evidence/assembly_candidate_runs/assem...ynthetic-root/case-45054063b0904ef79cdf96c4407480ce/profile-3a1f0c19c02a488fa59a1595a7add770/file_organize_v1.sqlite3')
+mode = 'xb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: 'D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root\\case-45054063b0904ef79cdf96c4407480ce\\profile-3a1f0c19c02a488fa59a1595a7add770\\file_organize_v1.sqlite3'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1013: FileNotFoundError
+============================== warnings summary ===============================
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:288
+  D:\codex\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:288: PytestAssertRewriteWarning: assertion is always true, perhaps remove parentheses?
+    assert (audit[0]["actor_kind"], audit[0]["action"], audit[0]["decision"])
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:289
+  D:\codex\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:289: PytestAssertRewriteWarning: assertion is always true, perhaps remove parentheses?
+    assert ("recovery_reviewer", "recovery_review_confirmed", "maintain_block")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_recovery_confirmation_records_real_maintain_block_decision
+ERROR ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_recovery_confirmation_accepts_only_observed_no_effect_facts
+ERROR ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_recovery_refuses_user_decline_and_stale_observation
+ERROR ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_resolved_observation_does_not_unblock_another_unresolved_plan
+ERROR ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_recovery_labels_are_safe_and_files_page_renders_them_in_qt
+FAILED ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_planning_authorization_requires_explicit_confirmation
+FAILED ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_source_grant_requires_search_permission_even_if_directory_open_is_allowed
+FAILED ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_direct_execution_remains_disabled_even_with_a_real_sidecar
+FAILED ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_search_bridge_change_refreshes_gate_without_getter_handle_reopens
+FAILED ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_search_bridge_rebind_disconnects_old_signal_and_close_is_idempotent
+5 failed, 4 passed, 2 warnings, 5 errors in 2.02s

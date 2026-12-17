@@ -1,0 +1,353 @@
+...........F..                                                           [100%]
+================================== FAILURES ===================================
+_______ test_recovery_labels_are_safe_and_files_page_renders_them_in_qt _______
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000015BA1DCC680>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='e02dc74c96504e849dcf67042d580f2d', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x0000015B9F7BC040>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x0000015BA1DA7880>
+
+    def test_recovery_labels_are_safe_and_files_page_renders_them_in_qt(
+        recovery_services, seed_plan_factory, seed_item_factory,
+    ):
+        store, permissions, source, destination = recovery_services
+        bridge, plans, _filesystem = _new_recovery_bridge(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory,
+        )
+        raw = bridge.refreshRecovery()[0]
+        assert raw["planState"] == "unknown"
+        assert raw["outcome"] == "observed_no_effect"
+        assert raw["planStateLabel"] == "结果尚未确认"
+        assert raw["outcomeLabel"] == "只读核验未发现已记录的文件变化"
+        assert "unknown" not in raw["planStateLabel"]
+        assert "observed_no_effect" not in raw["outcomeLabel"]
+    
+        app = _ensure_qt_app()
+        search = FileSearchBridge(_PersistentSearchViewAdapter(), None)
+        rename_preview = FileRenamePreviewBridge(None, search, None)
+        task_history = FileTaskHistoryBridge(None, search)
+        engine = QQmlApplicationEngine()
+        context = engine.rootContext()
+        context.setContextProperty("fileOrganization", bridge)
+        context.setContextProperty("fileSearch", search)
+        context.setContextProperty("fileRenamePreview", rename_preview)
+        context.setContextProperty("fileTaskHistory", task_history)
+        engine.load(QUrl.fromLocalFile(str(FILES_PAGE)))
+        roots = engine.rootObjects()
+        assert roots, "FilesPage.qml did not load in the approved Qt6 environment"
+        root = roots[0]
+        root.setProperty("width", 900)
+        root.setProperty("height", 650)
+        app.processEvents()
+        texts = [str(child.property("text")) for child in root.findChildren(QObject)
+                 if child.property("text") is not None]
+        combined = "\n".join(texts)
+        repeaters = [
+            (child.metaObject().className(), child.objectName(), child.property("count"),
+             repr(child.property("model")))
+            for child in root.findChildren(QObject)
+            if "Repeater" in child.metaObject().className()
+        ]
+>       assert "结果尚未确认" in combined, (
+            f"serviceAvailable={bridge.serviceAvailable}; recovery={bridge.recoveryObservations}; "
+            f"organizationBridge={root.property('organizationBridge')}; repeaters={repeaters}; visible_text={combined}"
+        )
+E       AssertionError: serviceAvailable=True; recovery=[{'planId': 'tg01-58ae449d41c14aa9b89cd54cf2485566', 'planState': 'unknown', 'planStateLabel': '结果尚未确认', 'outcome': 'observed_no_effect', 'outcomeLabel': '只读核验未发现已记录的文件变化', 'reason': '只读核验了持久记录及已授权目录中的文件元数据；未读取文件正文，也未修改状态或文件。', 'profileBlocked': True, 'automaticResume': False, 'filesystemChanged': False, 'databaseChanged': False, 'fileContentsRead': False, 'evidenceSha256': '78cccd6b23ff74dceaa4e7f4b920f157e60712b787a6ea49ef09e552389516da', 'itemCount': 1}]; organizationBridge=<file_organization_product_bridge.FileOrganizationProductBridge(0x15b9f140dc0) at 0x0000015BA10C8200>; repeaters=[('QQuickRepeater', '', 7, "['一', '二', '三', '四', '五', '六', '日']"), ('QQuickRepeater', '', 42, '42'), ('QQuickRepeater', '', 7, "['一', '二', '三', '四', '五', '六', '日']"), ('QQuickRepeater', '', 42, '42'), ('QQuickRepeater', 'fileOrganizationPlanRows', 0, '[]'), ('QQuickRepeater', '', 2, "[{'enabled': True, 'grantId': '0a566d79-296c-49d2-99af-fe4ddb90885d', 'label': 'recovery-source-d0da4c59f2514ca7b7aa382014878c36', 'recursive': True, 'role': 'filesystem.organize_source'}, {'enabled': True, 'grantId': '1d58a894-f3db-48da-8d9d-ee463e1e9768', 'label': 'recovery-destination-734eb060032e45f6b590bab19136a219', 'recursive': True, 'role': 'filesystem.organize_dest'}]"), ('QQuickRepeater', '', 0, '[]'), ('QQuickRepeater', '', 1, "[{'automaticResume': False, 'databaseChanged': False, 'evidenceSha256': '78cccd6b23ff74dceaa4e7f4b920f157e60712b787a6ea49ef09e552389516da', 'fileContentsRead': False, 'filesystemChanged': False, 'itemCount': 1, 'outcome': 'observed_no_effect', 'outcomeLabel': '只读核验未发现已记录的文件变化', 'planId': 'tg01-58ae449d41c14aa9b89cd54cf2485566', 'planState': 'unknown', 'planStateLabel': '结果尚未确认', 'profileBlocked': True, 'reason': '只读核验了持久记录及已授权目录中的文件元数据；未读取文件正文，也未修改状态或文件。'}]")]; visible_text=本地文件搜索
+E         只在你选择并授权的本机目录中读取文件名和基本信息；搜索与打开所在文件夹使用独立授权。
+E         本机目录 · 明确授权
+E         搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索记录保存在本机。
+E         搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索记录保存在本机。
+E         选择搜索范围
+E         登记只记录所选目录；搜索及打开所在文件夹分别授权，并在操作时重新核验。
+E         已登记的本机目录
+E         添加本机目录
+E         添加本机目录
+E         
+E         添加本机目录
+E         
+E         刷新目录状态
+E         刷新目录状态
+E         
+E         刷新目录状态
+E         范围：未选择目录
+E         单独授予搜索权限
+E         单独授予搜索权限
+E         
+E         单独授予搜索权限
+E         单独授权打开所在文件夹
+E         单独授权打开所在文件夹
+E         
+E         单独授权打开所在文件夹
+E         目录登记启用
+E         目录登记启用
+E         撤销搜索权限
+E         撤销搜索权限
+E         
+E         撤销搜索权限
+E         撤销定位权限
+E         撤销定位权限
+E         
+E         撤销定位权限
+E         刷新核对登记与授权
+E         刷新核对登记与授权
+E         
+E         刷新核对登记与授权
+E         文件名关键词（可留空）
+E         扩展名（可选，逗号分隔）
+E         
+E         例如：报告
+E         
+E         例如：.txt,.md
+E         最小大小（KB）
+E         最大大小（KB）
+E         
+E         例如：1.5
+E         
+E         例如：1024
+E         修改时间起点（本机时间）
+E         修改时间终点（本机时间）
+E         选择日期
+E         选择日期
+E         
+E         选择日期
+E         00:00:00
+E         时间 HH:mm:ss
+E         清除
+E         清除
+E         
+E         清除
+E         
+E         上月
+E         上月
+E         
+E         上月
+E         2026年12月
+E         下月
+E         下月
+E         
+E         下月
+E         选择日期
+E         选择日期
+E         
+E         选择日期
+E         23:59:59
+E         时间 HH:mm:ss
+E         清除
+E         清除
+E         
+E         清除
+E         
+E         上月
+E         上月
+E         
+E         上月
+E         2026年12月
+E         下月
+E         下月
+E         
+E         下月
+E         
+E         隔离显示探针；未执行搜索。
+E         匹配 0 · 扫描 0 · 跳过链接 0 · 受限项 0
+E         已达到本次安全扫描上限；上方结果不代表尚未检查范围内的情况。
+E         搜索结果
+E         只显示文件名和基本信息；所在文件夹仅在另行授权后由你主动打开。
+E         当前授权范围内没有匹配项；这不代表其它目录没有匹配。
+E         文件整理规划
+E         只根据当前已授权搜索结果，核对按扩展名归类的目标位置；规划只保留在本次会话。
+E         这是只读规划，不会移动、复制、创建、删除或修改文件，也不会创建执行任务。目录授权或搜索结果变化后，规划会清除；生成后 5 分钟失效。
+E         生成只读规划
+E         生成只读规划
+E         
+E         生成只读规划
+E         取消本次规划
+E         取消本次规划
+E         
+E         取消本次规划
+E         仅检查当前结果中已采纳的项目
+E         隔离显示探针；未生成规划。
+E         文件整理执行准备
+E         来源和目标授权分别记录。此版本可建立只读规划并复核状态；实际文件整理执行保持关闭。
+E         发现尚待人工核验的整理记录；没有恢复执行或修改文件。
+E         执行能力：关闭。生成建议或复核规划不会移动、复制、创建或删除文件。跨卷规划如后续获准执行，也会保留来源文件。
+E         整理规划授权：已启用（不代表执行授权）
+E         停用整理规划授权
+E         停用整理规划授权
+E         
+E         停用整理规划授权
+E         当前已登记目录：未选择已登记目录；范围：未确认
+E         单独授权为整理来源
+E         单独授权为整理来源
+E         
+E         单独授权为整理来源
+E         单独授权为整理目标
+E         单独授权为整理目标
+E         
+E         单独授权为整理目标
+E         已记录的授权（撤销需要再次确认）
+E         来源授权
+E         recovery-source-d0da4c59f2514ca7b7aa382014878c36
+E         目标授权
+E         recovery-destination-734eb060032e45f6b590bab19136a219
+E         请先完成上方的只读整理建议，再生成绑定授权的执行规划。
+E         生成文件整理规划
+E         生成文件整理规划
+E         
+E         生成文件整理规划
+E         重新读取规划
+E         重新读取规划
+E         
+E         重新读取规划
+E         复核此版规划
+E         复核此版规划
+E         
+E         复核此版规划
+E         进入第二次确认
+E         进入第二次确认
+E         
+E         进入第二次确认
+E         取消规划
+E         取消规划
+E         
+E         取消规划
+E         尚未生成文件整理规划。
+E         发现尚待人工核验的整理记录；没有恢复执行或修改文件。
+E         查看未决记录与恢复状态
+E         查看未决记录与恢复状态
+E         
+E         查看未决记录与恢复状态
+E         恢复核验只读取授权目录事实；不会自动重试、续跑、回滚、补偿或清理。
+E         实际执行按钮保持禁用；当前产品没有执行票据，任何调用都会被服务端拒绝。取消规划不代表已发生操作会回滚。
+E         执行文件整理（当前关闭）
+E         执行文件整理（当前关闭）
+E         
+E         执行文件整理（当前关闭）
+E         文件整理与重命名规则
+E         只使用当前搜索页的合成文件结果。选择项目和修改规则不会创建任务。
+E         预览权限独立于搜索授权；每次生成前都会重新核对目录和文件身份。
+E         规则
+E         前缀
+E         copy-
+E         规则内容
+E         替换为
+E         
+E         替换为
+E         已选择 0 项 · 最多 20 项
+E         生成重命名预览
+E         生成重命名预览
+E         
+E         生成重命名预览
+E         取消并核验
+E         取消并核验
+E         
+E         取消并核验
+E         
+E         本次未生成计划 · 冲突数量未核验
+E         历史计划版本 0 · 取消并核验 · 逐项数量未核验
+E         当前模式没有连接重命名预览；不会创建文件计划。
+E         已登记目录的搜索历史
+E         只读取搜索、预览与取消记录；历史事实不代表当前授权，也不提供文件操作。
+E         刷新历史
+E         刷新历史
+E         
+E         刷新历史
+E         仅显示最近 20 条
+E         文件历史仅在显式临时文件实验中可用；当前模式没有读取文件任务记录。
+E         undefined · undefined · undefined
+E         undefined · undefined
+E         预览条目 undefined · 计划 undefined · 任务事件 undefined · 权限记录 undefined
+E         
+E         收起详情
+E         收起详情
+E         
+E         收起详情
+E         搜索文件（只读）
+E         搜索文件（只读）
+E         
+E         搜索文件（只读）
+E         请求取消
+E         请求取消
+E         
+E         请求取消
+E         上一页
+E         上一页
+E         
+E         上一页
+E         下一页
+E         下一页
+E         
+E         下一页
+E         确定
+E         确定
+E         确定
+E         取消
+E         取消
+E         取消
+E         停用整理规划授权
+E         停用整理规划授权
+E         确认后将停用整理规划授权，并使受影响规划按安全合同失效。不会操作文件。
+E         授权、审批或规划均不等于文件操作许可。
+E         确定
+E         确定
+E         确定
+E         取消
+E         取消
+E         取消
+E         确认授予权限
+E         确认授予权限
+E         目录：未选择已登记目录 · 范围：当前登记范围
+E         确认后只记录独立的整理来源或目标授权。执行能力仍关闭；不会移动、复制、创建、删除或修改文件。
+E         确定
+E         确定
+E         确定
+E         取消
+E         取消
+E         取消
+E         确认撤销整理目录授权
+E         确认撤销整理目录授权
+E         撤销所选授权后，绑定该授权的规划可能失效。不会尝试执行、回滚或清理任何文件。
+E         确定
+E         确定
+E         确定
+E         取消
+E         取消
+E         取消
+E         第二次确认门禁
+E         第二次确认门禁
+E         你正在确认这版规划。当前产品执行能力尚未开放；继续只会检查并拒绝最终确认，不会签发执行票据或操作文件。
+E         跨卷规划表示复制且保留来源文件；取消不会撤销已发生的文件操作。
+E         确定
+E         确定
+E         确定
+E         取消
+E         取消
+E         取消
+E         取消当前规划
+E         取消当前规划
+E         确认取消这份规划？规划会被标记取消；这不是文件回滚，也不会清理文件。
+E         确定
+E         确定
+E         确定
+E         取消
+E         取消
+E         取消
+E         记录恢复人工复核
+E         记录恢复人工复核
+E         将重新读取授权范围内的只读现场，并把本次观察摘要与决定写入审计。此操作不会重试、续跑、回滚、补偿或清理文件；执行能力仍保持关闭。
+E         记录观察并保持阻断
+E         只有现场证据与授权、身份及逐项账本一致时，系统才会接受观察事实；否则继续阻断。
+E         确定
+E         确定
+E         确定
+E         取消
+E         取消
+E         取消
+E         确认授予文件夹定位权限
+E         确认授予文件夹定位权限
+E         目录：已登记目录 · 范围：当前目录
+E         确认后，只有在你点击结果上的“打开所在文件夹”时，才会请求 Windows 打开该文件的父文件夹。
+E       assert '结果尚未确认' in '本地文件搜索\n只在你选择并授权的本机目录中读取文件名和基本信息；搜索与打开所在文件夹使用独立授权。\n本机目录 · 明确授权\n搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文...定\n确定\n确定\n取消\n取消\n取消\n确认授予文件夹定位权限\n确认授予文件夹定位权限\n目录：已登记目录 · 范围：当前目录\n确认后，只有在你点击结果上的“打开所在文件夹”时，才会请求 Windows 打开该文件的父文件夹。'
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:459: AssertionError
+=========================== short test summary info ===========================
+FAILED ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_recovery_labels_are_safe_and_files_page_renders_them_in_qt
+1 failed, 13 passed in 3.62s

@@ -1,0 +1,10 @@
+{
+  "run_id": "69d78bf17fdf",
+  "evidence": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\69d78bf17fdf",
+  "exit_code": 1,
+  "fixture_root": "D:\\codex\\.tg01-fixture-runs\\69d78bf17fdf",
+  "marker": "7a6844aec7db4b15ab1b01da2768ecff",
+  "node_records": true,
+  "collected_manifest": false,
+  "interpreter": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe"
+}

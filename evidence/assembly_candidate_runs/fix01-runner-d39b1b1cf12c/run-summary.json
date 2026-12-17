@@ -1,0 +1,9 @@
+{
+  "run_id": "fix01-runner-d39b1b1cf12c",
+  "evidence": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\fix01-runner-d39b1b1cf12c",
+  "fixture_root": "D:\\codex\\.tg01-fixture-runs\\fix01-runner-d39b1b1cf12c",
+  "exit_code": 0,
+  "interpreter": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "scope": "candidate_runner_governance_selftest",
+  "status": "PASS"
+}

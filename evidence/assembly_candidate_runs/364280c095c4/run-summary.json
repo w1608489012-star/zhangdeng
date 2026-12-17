@@ -1,0 +1,7 @@
+{
+  "run_id": "364280c095c4",
+  "evidence": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\364280c095c4",
+  "fixture_root": "D:\\codex\\.tg01-fixture-runs\\364280c095c4",
+  "exit_code": 1,
+  "interpreter": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe"
+}

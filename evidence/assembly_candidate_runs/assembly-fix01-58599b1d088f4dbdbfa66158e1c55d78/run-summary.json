@@ -1,0 +1,9 @@
+{
+  "run_id": "assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78",
+  "evidence": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78",
+  "exit_code": 1,
+  "root": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\assembly_candidate_runs\\assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78\\synthetic-root",
+  "marker": "860d6d7b720a453ba05fb662783eac74",
+  "node_records": true,
+  "collected_manifest": false
+}

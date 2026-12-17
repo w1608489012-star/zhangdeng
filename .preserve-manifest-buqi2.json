@@ -1,0 +1,695 @@
+{
+ "source": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01",
+ "source_head": "8674968a8340922bd0de94d756ecdd17c923dcac",
+ "note": "Isolated WIP preservation snapshot (buqi2). Raw bytes. The token=<intent id> pattern hit in KNOWLEDGE_CORE02_PK01_RED.log is a test intent identifier already present in existing public backup branches (e.g. backup/preserve-20261209-batch00-candidate).",
+ "files": [
+  {
+   "path": "evidence/formal_admission/20261213T113653Z-537276d8/stage/v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "18645026a1d592b3cbcce2fdc6d8c3a9a0b07ca4fbce9dbaf2348dfdf90e2a3c",
+   "size": 13351
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113653Z-537276d8/stage/v2/app/evidence/knowledge_core02_test_safety.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "c074c44e428fdc91ae191fe147578b555181e2cb5ba5fa63d09ea4f434047c68",
+   "size": 27075
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113653Z-537276d8/stage/v2/app/tests/file_organization_native/test_file_organization_native_windows.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "e4830b64eeaaef88c524af95ec173cdfc52e50eb477bf287f02362b4f91a5db3",
+   "size": 28521
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113720Z-106fe58a/stage/v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "18645026a1d592b3cbcce2fdc6d8c3a9a0b07ca4fbce9dbaf2348dfdf90e2a3c",
+   "size": 13351
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113720Z-106fe58a/stage/v2/app/evidence/knowledge_core02_test_safety.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "f6cce3754e32e3fdf1db45122c00f3b242e5c42921f169e1eff6dceb497861e2",
+   "size": 27039
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113720Z-106fe58a/stage/v2/app/tests/file_organization_native/test_file_organization_native_windows.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "e4830b64eeaaef88c524af95ec173cdfc52e50eb477bf287f02362b4f91a5db3",
+   "size": 28521
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113742Z-a0963955/stage/v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "18645026a1d592b3cbcce2fdc6d8c3a9a0b07ca4fbce9dbaf2348dfdf90e2a3c",
+   "size": 13351
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113742Z-a0963955/stage/v2/app/evidence/knowledge_core02_test_safety.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "f6cce3754e32e3fdf1db45122c00f3b242e5c42921f169e1eff6dceb497861e2",
+   "size": 27039
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113742Z-a0963955/stage/v2/app/tests/file_organization_native/test_file_organization_native_windows.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "e4830b64eeaaef88c524af95ec173cdfc52e50eb477bf287f02362b4f91a5db3",
+   "size": 28521
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113931Z-94691eff/stage/v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "18645026a1d592b3cbcce2fdc6d8c3a9a0b07ca4fbce9dbaf2348dfdf90e2a3c",
+   "size": 13351
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113931Z-94691eff/stage/v2/app/evidence/knowledge_core02_test_safety.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "f6cce3754e32e3fdf1db45122c00f3b242e5c42921f169e1eff6dceb497861e2",
+   "size": 27039
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113931Z-94691eff/stage/v2/app/tests/file_organization_native/test_file_organization_native_windows.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "e4830b64eeaaef88c524af95ec173cdfc52e50eb477bf287f02362b4f91a5db3",
+   "size": 28521
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113953Z-09ae38aa/stage/v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "18645026a1d592b3cbcce2fdc6d8c3a9a0b07ca4fbce9dbaf2348dfdf90e2a3c",
+   "size": 13351
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113953Z-09ae38aa/stage/v2/app/evidence/knowledge_core02_test_safety.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "f6cce3754e32e3fdf1db45122c00f3b242e5c42921f169e1eff6dceb497861e2",
+   "size": 27039
+  },
+  {
+   "path": "evidence/formal_admission/20261213T113953Z-09ae38aa/stage/v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "e4830b64eeaaef88c524af95ec173cdfc52e50eb477bf287f02362b4f91a5db3",
+   "size": 28521
+  },
+  {
+   "path": "evidence/formal_admission/20261213T114131Z-cd7c5b62/stage/v2/app/evidence/knowledge_core02_test_safety.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "22133de3b528995388341e06e7ad42f7e710052e9819a17beb496f1cb64c2b7e",
+   "size": 27595
+  },
+  {
+   "path": "evidence/formal_admission/20261213T114131Z-cd7c5b62/stage/v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "e4830b64eeaaef88c524af95ec173cdfc52e50eb477bf287f02362b4f91a5db3",
+   "size": 28521
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/30dffd42549f/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "72876be895c17754e7486ef69703f98e93a7b956958b578fe229efd9962fc206",
+   "size": 16334
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/30dffd42549f/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3f7478d8a380c5a80d4311ec8347a9b831f29143ed173963bcef52fbfbcf919f",
+   "size": 347
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/364280c095c4/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a68e3559d4f0e5b1bc4038a2a8f4636a36334454a5bb92901f9e8adfa61079c7",
+   "size": 3419
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/364280c095c4/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "2cc420a3a7f9d3078be910632449d26beb4c15933cf97b34d299967da2c78e60",
+   "size": 347
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/4b73610a5a99/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "79289f671007d22e59d553e30da36039af8278968c8f456404f119315c15705c",
+   "size": 3653
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/4b73610a5a99/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "277d5b24cfac0c1e51998c2dd984a907b7c2bfd32c6308e46126766c88aab64e",
+   "size": 347
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/526ea2334297/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "50c077e2a914ddb69de0c90536659a2faa92502db7963398b36a6abe9280def4",
+   "size": 15818
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/526ea2334297/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "318286c1d500da370518ea7042014c5a1396d65d8a45be428deba3bf687ae392",
+   "size": 396
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/69d78bf17fdf/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e8c040a0c810791f174ec83b112df53d825f738f781fd2e64a60ca3e6f2e06b1",
+   "size": 3691
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/69d78bf17fdf/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "088add865b9a02363438cddadb1d09ceec2f36431f1882a1af9bc817570b3b7f",
+   "size": 453
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/a57ed7d71f22/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "519a1d58b2c2526dffabca025e2b70190ba597a68f4c9eb8ab2a6f639908f67e",
+   "size": 3724
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/a57ed7d71f22/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "935944f5453f5fd3644d0394d8befeea8bb7919be4492ce6b5b9dc18cbcd2f0b",
+   "size": 453
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/pytest-node-results.jsonl",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "74fe3df60bc60ddd9e29ad04d4926367f53dd0b93c74768e21ba5b6fdbe4fc01",
+   "size": 12084
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "5ad357fe556e66fd786808cfd1e390211ae5d6193ffc777fd3283753a184a551",
+   "size": 27057
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "963fe10c8784b97c2fde0c9952ec01d29913308b7534c39256c5eadd7e600226",
+   "size": 550
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/.zd-tg01-owned",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d624937d32269cfe880bc3238e55af60d60b48bad7d837e0a20b1ae6de2cb4a3",
+   "size": 32
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-580c94ad7c634dd0abdba2a30f5f4549/factory-lab/file_organize_v1.sqlite3",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "14fb4b9f027ea0006efe6bde80195353ee4a920ff757a3d5a59aeff4f48d8c1a",
+   "size": 106496
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/assembly-fix01-58599b1d088f4dbdbfa66158e1c55d78/synthetic-root/case-580c94ad7c634dd0abdba2a30f5f4549/factory-product/file_organize_v1.sqlite3",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "b41e4ff20ff9b8e3ac6338479de837e58bf5dd8235eb20f4c964fccf7b5ab4dc",
+   "size": 106496
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/dc37864c5cf6/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "2dfa8edd269ec58d9542a035299d26b6cf6140375e8a664b68e3bd30535de363",
+   "size": 17573
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/dc37864c5cf6/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c7e904a3482ee048b99ce8621fa334fb6ca6747718f437d61244a4167006fa55",
+   "size": 347
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/e46b9668002e/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "918c5fcd778c05d008bb1f8f34d2950406c33a036c0493276743e460ee84a6b0",
+   "size": 17481
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/e46b9668002e/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a9229baf6ed2ac6288f9edc5ca5f96109459d86fd1567f695d510bce4bb127fc",
+   "size": 347
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/febd7927b406/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e4f17ac1ab3aada16882781a010bc96f5233fdec267a52055fab5744c68308a4",
+   "size": 101
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/febd7927b406/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "54955878a69ea52ab67b2380b1e46858cd7bdfced791a69c2e913d46f726a2bb",
+   "size": 347
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/file-organization-contract01-ee01-summary-output.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "4f5a6bd10ed83aab2602733bee258000002d39e906e3a3d1aa543f1f55ec9eb4",
+   "size": 19588
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/file-organization-contract01-final-summary-output.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "4f04428d45a7917d34b59531c3073d2d2e485c6927725a5f859a2c2e4fc6e819",
+   "size": 19613
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/file-organization-native-blocked-output.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "20dd1d7b76edfbc00c0a7a59de47563bd24945efbb1bb581822db8e61b538a63",
+   "size": 3341
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/file-organization-native-verify-output.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "83fba0904e0e55b59c6c1ee59026655e9deeb2416e7d0bc60a4fb5f070299392",
+   "size": 6115
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-assembly-final-20261214T115510620/setup-error.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8d0f822cfd87e399a8c27539a2b406052e95f69c24a687fedccd183529723d9b",
+   "size": 87
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-assembly-final-20261214T115537231/exit-code.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+   "size": 1
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-assembly-final-20261214T115537231/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a494c171166d9724237c347917f806a632b22239423b985fd2123cbf90ab54d8",
+   "size": 101
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-assembly-final-20261214T115537231/run-context.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3cd29cd83416799f0677b59f372f60286ffac3fe2563468ec67be19d73c585ce",
+   "size": 787
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-runner-d39b1b1cf12c/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "25cd306f0e1c04e91378e64fe14d3b6497e3bc7bf6ca05c5a95a385713100daf",
+   "size": 101
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-runner-d39b1b1cf12c/run-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "db7da0479583a386f634b12c75a98fd8898ae3c9168a8a97a3d833cf4d7daae1",
+   "size": 459
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-runner-final-20261214T115105009/exit-code.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+   "size": 1
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-runner-final-20261214T115105009/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "fb6d0671c3a281e9d961317b819fdcad7cca105d25b7277484652fcf73f7d9de",
+   "size": 101
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-runner-final-20261214T115105009/run-context.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "39c7bb620ec775170ccccb4c8ed7a517fd53a83aadabbf34908928b7d1b78833",
+   "size": 494
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-runner-selftest-final-20261214T115633284/exit-code.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+   "size": 1
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-runner-selftest-final-20261214T115633284/pytest.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3f7689d4fc440a0815e062b90d4da92e932e6b4f3f112a85459626f287bd2047",
+   "size": 101
+  },
+  {
+   "path": "evidence/assembly_candidate_runs/fix01-runner-selftest-final-20261214T115633284/run-context.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "bfd46dd0d54500d01bffd30e8335c23ad73e05f8a28d457a4c5c405c0b65815c",
+   "size": 716
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain/microfix02-self-8371b8ef12624cf5a9f5b7999c954b86/run.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f6086a3f45c523019f857e88a99771577e6a8b87134230a43b8468616c871d39",
+   "size": 1176
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain/microfix02-self-8371b8ef12624cf5a9f5b7999c954b86/stderr.raw",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain/microfix02-self-8371b8ef12624cf5a9f5b7999c954b86/stderr.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain/microfix02-self-8371b8ef12624cf5a9f5b7999c954b86/stdout.raw",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f575860d8f541df5ab085913121ca72c45a25e5f2f118c75c1af8f4ee6715b5a",
+   "size": 101
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain/microfix02-self-8371b8ef12624cf5a9f5b7999c954b86/stdout.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "80c8f72afccacaf52b9ecb15915da4b9d795064ce888f6a14bc30b387f0138b8",
+   "size": 103
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain/run.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "11507f36969ae0ea390ef6921b8b2822a96880abc5814d2022847e499d32f4bd",
+   "size": 996
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain/stderr.raw",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain/stderr.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain/stdout.raw",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d57f6663d24ca6646c51ea355deca0378ad7e0bd68cb18d8b801a04a99a4c9de",
+   "size": 4790
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain/stdout.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "959fd849a7de2d8a9c32db462c7ff97e9f1cd8fc5769a83ba8be481abbb61c51",
+   "size": 4927
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/red_original/baseline_test_runner.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "b2fa37742b7420b9c0e26d1ec9162bcfb69777de6e6edb8f653802d8d5bc4377",
+   "size": 71650
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/red_original/ee01-20261214T063316759917Z-preflight.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8572bb2e0201d14dbda435b6b0f9739445b3f1b81d4eda170eb7a911dcce3651",
+   "size": 38
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/red_original/ee01-20261214T063316759917Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8ada930f7ce577945b65e1365872e75e0cf3c3d1ed0c99524b1a430a9f52fbe8",
+   "size": 3872
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/red_original/ee01-20261214T063420447174Z-preflight.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8572bb2e0201d14dbda435b6b0f9739445b3f1b81d4eda170eb7a911dcce3651",
+   "size": 38
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/red_original/ee01-20261214T063420447174Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "4f6c2acde419f38f1a4c8ccbffadf69e052d60ba58e7341af080fc4792d1c42c",
+   "size": 3872
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/red_original/preflight_observed.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8572bb2e0201d14dbda435b6b0f9739445b3f1b81d4eda170eb7a911dcce3651",
+   "size": 38
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/red_original/red_observed.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "826accb8b56aabec4fa29f1dca66c7fca48f2bd1475536d7537ee70dec6cfbc0",
+   "size": 938
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/red_original/run_baseline_red.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "63754244ba64b50202429f396b3ecb2ccd713e54816882b7a4215d4960372c09",
+   "size": 3408
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/red_original/run_baseline_red_observed.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ec2e1a5ef3290d859fa490139e748deb9a073781ec3c3a37624f239953107902",
+   "size": 3536
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/run.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8bbdc5b59bbc4824a1e024923c9a47e6383531b3bfe3910630420ea734df4c05",
+   "size": 1221
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/run_final_selftest.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a463749993bd89e09d3bf2b6313539ab7fb57747074bc571675988e74aab4593",
+   "size": 2375
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/stderr.raw",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/stderr.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/stdout.raw",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d2beaf85ab20cdd1aeff1d3b3b266e692aae241c5895af60767b8c52f43f342e",
+   "size": 101
+  },
+  {
+   "path": "evidence/microfix02_runner_scope_callchain_final/stdout.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "43428c29c5c7bb531d818d918308de49a5f46d09dc64dafd35f173c1103656a7",
+   "size": 103
+  },
+  {
+   "path": "evidence/plugin_policy_selftests/20261214T003032Z-46c0c8a7/plugin_policy_selftest.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e196e0c1b334d09d206536a94c857f4b4650ca1a3608bf912a3c534e76830cdc",
+   "size": 5369
+  },
+  {
+   "path": "evidence/plugin_policy_selftests/20261214T003032Z-46c0c8a7/synthetic-root/.zd-tg01-native-owned",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "b34869290caf8634535ce6d3a2fb54bb847e6fe055c4da8a9d0d14e3b6c5bb28",
+   "size": 32
+  },
+  {
+   "path": "evidence/plugin_policy_selftests/20261214T003032Z-46c0c8a7/synthetic-root/.zd-tg01-owned",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "64a72ef3151f1f959482dbedb0542c9c0c7ec2a7f3fef2da3033c324c46d90f5",
+   "size": 32
+  },
+  {
+   "path": "evidence/plugin_policy_selftests/20261214T003032Z-46c0c8a7/synthetic-root/same-volume-cross-root/.zd-tg01-native-owned",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "3df209efa7c6b808ad424098ebdf4e93af0870ac0ec90b38ccd639d276189ef1",
+   "size": 32
+  }
+ ]
+}

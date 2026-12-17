@@ -1,0 +1,73 @@
+.........................FF                                              [100%]
+================================== FAILURES ===================================
+_ test_native_environment_uses_exact_owned_test_root_and_official_identity_key _
+
+tmp_path = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{6c34aa51-8f02-4818-a4d3-39141b7cf285}/Temp/pytest-of-唐梦雨/pytest-0/test_native_environment_uses_e0')
+
+    def test_native_environment_uses_exact_owned_test_root_and_official_identity_key(tmp_path):
+        run_id = "runner-selftest-" + "a" * 32
+        evidence_root = tmp_path / run_id
+        evidence_root.mkdir()
+        test_root = evidence_root / "root"
+        test_root.mkdir()
+        test_marker = "b" * 32
+        (test_root / ".zd-tg01-owned").write_text(test_marker, encoding="ascii")
+        isolated_home = tmp_path / (run_id + "-home")
+        isolated_home.mkdir()
+        cross_parent = tmp_path / "cross-volume-parent"
+        cross_parent.mkdir()
+        (cross_parent / runner.NATIVE_PARENT_MARKER).write_text("c" * 32, encoding="ascii")
+        base = {
+            "ZD_FO_TEST_ROOT": str(test_root),
+            "ZD_FO_EVIDENCE_ROOT": str(evidence_root),
+            "ZD_FO_TEST_MARKER": test_marker,
+            "ZD_TG01_HELPER_ROOT": str(PRODUCT_ROOT / "v2" / "app" / "evidence" / "knowledge_core02_children"),
+            "ZD_PRODUCT_REPO": str(PRODUCT_ROOT),
+            "USERPROFILE": str(isolated_home),
+        }
+>       environment = runner._native_file_organization_environment(
+            run_id, base, {"cross_parent": str(cross_parent)}, _native_scope(),
+        )
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_formal_runner_admission_selftest.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\tools\test_runner.py:661: in _native_file_organization_environment
+    cross_root.mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{6c34aa51-8f02-4818-a4d3-39...st-0/test_native_environment_uses_e0/cross-volume-parent/tg01-native-runner-selftest-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 206] 文件名或扩展名太长。: 'C:\\Users\\16084\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{6c34aa51-8f02-4818-a4d3-39141b7cf285}\\Temp\\pytest-of-唐梦雨\\pytest-0\\test_native_environment_uses_e0\\cross-volume-parent\\tg01-native-runner-selftest-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+
+C:\Users\16084\anaconda3\Lib\pathlib.py:1311: FileNotFoundError
+_ test_run_action_passes_approved_scope_to_real_child_environment_validation __
+
+tmp_path = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{6c34aa51-8f02-4818-a4d3-39141b7cf285}/Temp/pytest-of-唐梦雨/pytest-0/test_run_action_passes_approve0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B6CA870140>
+
+    def test_run_action_passes_approved_scope_to_real_child_environment_validation(
+            tmp_path, monkeypatch):
+        """Exercise run_action through the real validator, stopping before pytest launch."""
+        import subprocess as subprocess_module
+        from pathlib import Path
+    
+        catalog, _inventory = runner.load_manifests()
+        scope_id = "file_organization_native_windows01"
+        approved_scope = runner.select_scope(catalog, scope_id, "run")
+        run_parent = runner.ROOT.parent / ".tg01-file-organization-runs"
+        run_parent.mkdir(exist_ok=True)
+>       cross_parent = run_parent / ("runner-scope-selftest-" + uuid.uuid4().hex) / ".tg01-native-cross-volume-root"
+E       NameError: name 'uuid' is not defined. Did you forget to import 'uuid'
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_formal_runner_admission_selftest.py:199: NameError
+=========================== short test summary info ===========================
+FAILED ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_formal_runner_admission_selftest.py::test_native_environment_uses_exact_owned_test_root_and_official_identity_key
+FAILED ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_formal_runner_admission_selftest.py::test_run_action_passes_approved_scope_to_real_child_environment_validation
+2 failed, 25 passed in 0.45s

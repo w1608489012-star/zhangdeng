@@ -1,0 +1,8 @@
+{
+  "helper_root": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\helpers",
+  "run_id": "fix01-runner-final-20261214T115105009",
+  "product_repo": "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01",
+  "test_marker": "43c389c179124e98bcd36a34e935cce2",
+  "interpreter": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "test_root": "D:\\codex\\.tg01-fixture-runs\\fix01-runner-final-20261214T115105009\\root"
+}
