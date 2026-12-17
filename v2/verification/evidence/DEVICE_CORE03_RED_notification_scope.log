@@ -1,0 +1,10 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ DeviceCore03RedTests.test_history_updates_use_dedicated_shell_notification __
+v2\app\tests\test_device_core03.py:279: in test_history_updates_use_dedicated_shell_notification
+    shell.deviceHistoryChanged.connect(lambda: history_updates.append(True))
+E   AttributeError: 'ShellBridge' object has no attribute 'deviceHistoryChanged'. Did you mean: 'deviceHistoryEnabled'?
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_history_updates_use_dedicated_shell_notification
+1 failed in 0.58s
+EXIT_CODE=1

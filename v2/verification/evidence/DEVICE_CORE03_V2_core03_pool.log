@@ -1,0 +1,86 @@
+.....F.F....F.                                                           [100%]
+================================== FAILURES ===================================
+_ DeviceCore03RedTests.test_history_completion_is_not_published_before_worker_thread_stops _
+
+self = <test_device_core03.DeviceCore03RedTests testMethod=test_history_completion_is_not_published_before_worker_thread_stops>
+
+    def test_history_completion_is_not_published_before_worker_thread_stops(self):
+        bridge = DeviceHistoryBridge(enabled=True, database_path=self.database)
+        completed_thread_states = []
+    
+        def observe_completion():
+            if not bridge.loading:
+                thread = bridge._thread
+                completed_thread_states.append(thread.isRunning() if thread is not None else False)
+    
+        bridge.changed.connect(observe_completion)
+        try:
+            bridge.refresh()
+            deadline = time.monotonic() + 5
+            while bridge.loading and time.monotonic() < deadline:
+                self.app.processEvents()
+                time.sleep(0.002)
+            self.app.processEvents()
+>           self.assertFalse(bridge.loading, "history refresh did not finish")
+E           AssertionError: True is not false : history refresh did not finish
+
+tests\test_device_core03.py:304: AssertionError
+_ DeviceCore03RedTests.test_history_worker_starter_exists_and_closes_without_restarting _
+
+self = <test_device_core03.DeviceCore03RedTests testMethod=test_history_worker_starter_exists_and_closes_without_restarting>
+
+    def test_history_worker_starter_exists_and_closes_without_restarting(self):
+        bridge = DeviceHistoryBridge(enabled=True, database_path=self.database)
+        try:
+            self.assertTrue(callable(getattr(bridge, "_start_worker", None)),
+                            "history refresh needs its dedicated worker starter")
+            bridge.refresh()
+            deadline = time.monotonic() + 5
+            while bridge.loading and time.monotonic() < deadline:
+                self.app.processEvents()
+                time.sleep(0.002)
+            self.app.processEvents()
+>           self.assertFalse(bridge.loading)
+E           AssertionError: True is not false
+
+tests\test_device_core03.py:321: AssertionError
+_ DeviceCore03RedTests.test_repeated_history_refreshes_dispatch_once_and_finish_cleanly _
+
+self = <test_device_core03.DeviceCore03RedTests testMethod=test_repeated_history_refreshes_dispatch_once_and_finish_cleanly>
+
+    def test_repeated_history_refreshes_dispatch_once_and_finish_cleanly(self):
+        calls = []
+    
+        class CountingHistory:
+            def __init__(self, _path):
+                calls.append("open")
+    
+            def load_snapshot(self):
+                return {
+                    "summary": {"sample_count": 0, "read_duration_ms": 0.0},
+                    "health_cases": [],
+                    "health_case_total": 0,
+                    "health_cases_limited": False,
+                }
+    
+            def load_case_detail(self, _case_id):
+                raise AssertionError("snapshot refresh must not load a case detail")
+    
+        bridge = DeviceHistoryBridge(enabled=True, database_path=self.database)
+        try:
+            with patch("device_history_bridge.DeviceHistoryService", CountingHistory):
+                for _ in range(8):
+                    bridge.refresh()
+                    deadline = time.monotonic() + 5
+                    while bridge.loading and time.monotonic() < deadline:
+                        self.app.processEvents()
+                        time.sleep(0.002)
+>                   self.assertFalse(bridge.loading, "history refresh did not finish")
+E                   AssertionError: True is not false : history refresh did not finish
+
+tests\test_device_core03.py:354: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_device_core03.py::DeviceCore03RedTests::test_history_completion_is_not_published_before_worker_thread_stops
+FAILED tests/test_device_core03.py::DeviceCore03RedTests::test_history_worker_starter_exists_and_closes_without_restarting
+FAILED tests/test_device_core03.py::DeviceCore03RedTests::test_repeated_history_refreshes_dispatch_once_and_finish_cleanly
+3 failed, 11 passed in 20.07s

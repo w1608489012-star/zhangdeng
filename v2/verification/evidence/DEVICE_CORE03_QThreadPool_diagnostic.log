@@ -1,0 +1,31 @@
+POOL_DIAG_RUN 1
+F
+================================== FAILURES ===================================
+_ DeviceHistoryTests.test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read _
+
+self = <test_device_core02.DeviceHistoryTests testMethod=test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read>
+
+    def test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read(self):
+        with tempfile.TemporaryDirectory(prefix="zd-device-core02-bridge-") as temp:
+            path = Path(temp) / "isolated.sqlite3"
+            store = LocalStore(path)
+            store.record_sample(_sample(0))
+            store.close()
+            bridge = DeviceHistoryBridge(enabled=True, database_path=path, synthetic_fixture=True)
+            try:
+                started = time.perf_counter()
+                bridge.refresh()
+                elapsed = time.perf_counter() - started
+                self.assertTrue(bridge.loading)
+                self.assertLess(elapsed, 1.0)
+                deadline = time.monotonic() + 8
+                while bridge.loading and time.monotonic() < deadline:
+                    QTest.qWait(5)
+                    QCoreApplication.processEvents()
+>               self.assertFalse(bridge.loading)
+E               AssertionError: True is not false
+
+tests\test_device_core02.py:341: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_device_core02.py::DeviceHistoryTests::test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read
+1 failed in 8.63s

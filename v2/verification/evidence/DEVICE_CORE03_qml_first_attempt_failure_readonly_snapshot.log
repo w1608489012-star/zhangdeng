@@ -1,0 +1,11 @@
+.........F.....                                                          [100%]
+================================== FAILURES ===================================
+_ DeviceCore02QmlTests.test_health_question_confirmation_cancel_and_resolution_are_separate _
+v2\app\tests\test_device_core02_qml.py:287: in test_health_question_confirmation_cancel_and_resolution_are_separate
+    before_cancel = self._health_database_snapshot()
+v2\app\tests\test_device_core02_qml.py:151: in _health_database_snapshot
+    connection = sqlite3.connect(uri, uri=True)
+E   sqlite3.OperationalError: unable to open database file
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_health_question_confirmation_cancel_and_resolution_are_separate
+1 failed, 14 passed in 8.18s
