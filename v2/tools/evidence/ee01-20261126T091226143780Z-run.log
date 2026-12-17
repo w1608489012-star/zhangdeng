@@ -1,0 +1,33 @@
+.......F.....                                                            [100%]
+================================== FAILURES ===================================
+____ test_coordination_separates_unavailable_evidence_from_scenario_draft _____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x27ec8892710) at 0x0000027EC90D38C0>
+
+    def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
+        warnings = []
+        engine, _component, window = _window(qapp, "CoordinationPage", qml_warnings=warnings)
+        try:
+            page = _find(window, "coordinationInsightsPage")
+            for section in ("tasks", "insights", "proactive", "scenarios"):
+                assert page.selectSection(section)
+                QCoreApplication.processEvents()
+                evidence_status = _find(window, "coordinationEvidenceStatus")
+                assert "本地证据不可用或尚未读取" in str(evidence_status.property("text"))
+            assert page.selectSection("scenario-editor")
+            page.beginNewScenario()
+            page.setProperty("scenarioName", "合成情境")
+            page.setProperty("scenarioDescription", "状态条件与建议均为草稿")
+            QCoreApplication.processEvents()
+            assert str(_find(window, "scenarioDraftName").property("text")) == "合成情境"
+>           assert "尚未保存" in str(_find(window, "scenarioDraftStatus").property("text"))
+E           assert '尚未保存' in '情境服务未接入；页面草稿不会保存到本地服务。'
+E            +  where '情境服务未接入；页面草稿不会保存到本地服务。' = str('情境服务未接入；页面草稿不会保存到本地服务。')
+E            +    where '情境服务未接入；页面草稿不会保存到本地服务。' = <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000027ECB2DE4C0>('text')
+E            +      where <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000027ECB2DE4C0> = <PySide6.QtQuick.QQuickItem(0x27ed67b9920, name="scenarioDraftStatus", parent=0x27ed67b72b0, geometry=0,255 616x12) at 0x0000027ECB2DE4C0>.property
+E            +        where <PySide6.QtQuick.QQuickItem(0x27ed67b9920, name="scenarioDraftStatus", parent=0x27ed67b72b0, geometry=0,255 616x12) at 0x0000027ECB2DE4C0> = _find(<PySide6.QtQuick.QQuickWindow(0x27ed61b2a20 active exposed, visibility=QWindow::Windowed, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x0000027ECB1BE240>, 'scenarioDraftStatus')
+
+v2\app\tests\test_gui_closure04.py:242: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure04.py::test_coordination_separates_unavailable_evidence_from_scenario_draft
+1 failed, 12 passed in 1.96s

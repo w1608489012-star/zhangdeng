@@ -1,0 +1,160 @@
+{
+ "source": "D:\\codex\\zhangdeng-final-batch00-fix03",
+ "source_head": "bc38633f04dc4c76b530eed1d5a4fdab6b43fa43",
+ "generated": "2026-12-17T17:35:31",
+ "note": "Isolated WIP preservation snapshot (buqi2). Raw bytes preserved (core.autocrlf=false). Not a product commit.",
+ "files": [
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091226143780Z-collect.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "3c25b1420c1c15e637cc9ce84be93309c5354798e12421b1448238be938b84f1",
+   "size": 1461
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091226143780Z-run.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "2393ad63a7b38021706d695478f0c5398fbeb2c523eba256ade1df3df17f1d2b",
+   "size": 2833
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091801957988Z-collect.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "3c25b1420c1c15e637cc9ce84be93309c5354798e12421b1448238be938b84f1",
+   "size": 1461
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091801957988Z-run.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "0614d6feaf0328fe292c2e553ed7ee0792aea535d80456385b4c0c33efb39393",
+   "size": 4952
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091926921337Z-run.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "dad92b68c42765594082465e5b3d9660a3dc5ab423eb01e463827ef1be1dbcd2",
+   "size": 5431
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T092010978760Z-run.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "f526e24b5c78b945ed9b897f1b95173e8d9be5a1e1d861b335e7eec6449a1272",
+   "size": 5671
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T092054188982Z-run.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "ce5d1e024bf28a1a62ab8cd5988171bf34e508cf3daba875bb806e6dc6310fc0",
+   "size": 101
+  },
+  {
+   "path": "v2/construction/FINAL_BATCH00_FIX03_WINDOWS_ACCEPTANCE_REPORT.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "1a6b3780a88ab8b77418bc189304a0ff4bc86318a1e4325173386f8edc23da14",
+   "size": 22440
+  },
+  {
+   "path": "v2/construction/FINAL_BATCH00_FIX03_WINDOWS_ACCEPTANCE_REPORT.md.sha256",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8150912bc805d0152259a3979d8db7d4ee4e06b4c9c3b5307e69c095593f88c8",
+   "size": 115
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091226143780Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "7aeaf483c7ab9c5f88ba0ff82f2b7b5eeba8aa1bf73dc813740b50c15a135dd9",
+   "size": 5678
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091642925533Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "570f8d2553097f50c7d3d0c426f41789dbf0d8d47cf8e31d8718b605ba588e7d",
+   "size": 732
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091801957988Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "87d7ba02ec4c60a00dd0edd3df176b8362ff8a08a208d5a868378fea4a85b610",
+   "size": 5678
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091926921337Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d19c808d6568f9a4501d28bc89a6f5450803a09eee5737c00ce61c20a5b7161f",
+   "size": 5676
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T092010978760Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "bd827602f9fc7cb25f50d04e1e02e23696d713dacb2cc9e0279b2580b9c59c63",
+   "size": 5676
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T092054188982Z-summary.json",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "9320e4be1876c4128a94bf106d1a961ac22c5ae8621c60c2310e855709845c93",
+   "size": 5553
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091642925533Z-preflight.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "28daabba0e96d43d85ea7420360875cdb8870ff0ca82c6d54e81e25ddcde6c08",
+   "size": 40
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T091926921337Z-collect.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "930538067e07aa38f141335d4b5dd3216196bdcf635ff87a6e451d1ecf2eb1df",
+   "size": 1461
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T092010978760Z-collect.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "930538067e07aa38f141335d4b5dd3216196bdcf635ff87a6e451d1ecf2eb1df",
+   "size": 1461
+  },
+  {
+   "path": "v2/tools/evidence/ee01-20261126T092054188982Z-collect.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "930538067e07aa38f141335d4b5dd3216196bdcf635ff87a6e451d1ecf2eb1df",
+   "size": 1461
+  }
+ ]
+}
