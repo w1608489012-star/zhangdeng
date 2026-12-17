@@ -608,7 +608,10 @@ def test_device_trends_page_uses_shared_title_and_wraps_report_text():
         app = object.__new__(SuperBrainApp)
         app.root = root
         app._simple_windows = {}
-        app.trends = SimpleNamespace(format_text=lambda: "实际历史记录文本")
+        app.trends = SimpleNamespace(
+            summarize=lambda: {"sample_count": 2},
+            format_text=lambda _summary: "实际历史记录文本",
+        )
         app.open_trends()
         root.update_idletasks()
 
@@ -628,10 +631,60 @@ def test_device_trends_page_uses_shared_title_and_wraps_report_text():
         )
         report = next(widget for widget in descendants if isinstance(widget, tk.Text))
         assert report.cget("wrap") == "word"
+        assert "已读取 2 条本机采样" in next(
+            widget for widget in descendants if isinstance(widget, ttk.LabelFrame)
+            and widget.cget("text") == "数据状态"
+        ).winfo_children()[0].cget("text")
+        assert report.get("1.0", tk.END).strip() == "实际历史记录文本"
         assert not any(
             isinstance(widget, ttk.Scrollbar) and widget.cget("orient") == "horizontal"
             for widget in descendants
         )
+    finally:
+        root.destroy()
+
+
+def test_device_trends_empty_state_does_not_render_zero_metrics():
+    import tkinter as tk
+    from tkinter import ttk
+    from types import SimpleNamespace
+    from super_brain.app import SuperBrainApp
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"真实 Tk 窗口不可用：{exc}")
+    try:
+        root.withdraw()
+        configure_ui_styles(ttk.Style(root), UIPreferences(), "Microsoft YaHei UI")
+        app = object.__new__(SuperBrainApp)
+        app.root = root
+        app._simple_windows = {}
+        app.trends = SimpleNamespace(summarize=lambda: {
+            "sample_count": 0, "event_count": 2, "unresolved_cases": [{}, {}],
+        })
+        app.open_trends()
+        root.update_idletasks()
+        window = app._simple_windows["device_trends"]
+        descendants = []
+        pending = list(window.winfo_children())
+        while pending:
+            widget = pending.pop()
+            descendants.append(widget)
+            pending.extend(widget.winfo_children())
+        status = next(
+            widget for widget in descendants if isinstance(widget, ttk.LabelFrame)
+            and widget.cget("text") == "数据状态"
+        ).winfo_children()[0].cget("text")
+        report = next(widget for widget in descendants if isinstance(widget, tk.Text))
+        content = report.get("1.0", tk.END)
+        assert status == "暂无有效采样；CPU、频率、内存和供电趋势暂不可计算。"
+        assert "暂无设备采样记录" in content
+        assert "不会用 0 代替缺失数据" in content
+        assert "已保存的本地候选异常事件：2 条" in content
+        assert "尚有待处理或观察的健康记录：2 条" in content
+        assert "CPU 使用率：" not in content
+        assert "0.0%" not in content
     finally:
         root.destroy()
 
