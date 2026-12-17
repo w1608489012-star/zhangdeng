@@ -1,0 +1,114 @@
+.......FFFF.                                                             [100%]
+================================== FAILURES ===================================
+_ TestGuiClosure01.test_navigation_is_routed_through_the_existing_shell_guard _
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x0000028403D26B10>
+
+    def test_navigation_is_routed_through_the_existing_shell_guard(self):
+        app_qml = (QML_ROOT / "App.qml").read_text(encoding="utf-8")
+        assert "onOpenFeature: function(route) { window.requestNavigate(route) }" in app_qml
+        assert 'onOpenSkills: window.requestNavigate("personal-skills")' in app_qml
+        assert "onOpenCommands: window.openCommandPalette()" in app_qml
+        assert 'skillBridge.unresolved' in app_qml
+        assert 'knowledgeBridge.dirty' in app_qml
+>       assert 'sequence: "Ctrl+K"' in app_qml
+E       assert 'sequence: "Ctrl+K"' in 'import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "components"\nimport "pages"\nimport "theme" ...0\n                wrapMode: Text.Wrap\n                Layout.fillWidth: true\n            }\n        }\n    }\n}\n\n'
+
+v2\app\tests\test_gui_closure01.py:289: AssertionError
+_ TestGuiClosure01.test_home_quick_entry_copy_is_derived_from_session_capabilities _
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x0000028403D26E10>
+
+    def test_home_quick_entry_copy_is_derived_from_session_capabilities(self):
+        home_qml = (QML_ROOT / "pages" / "HomePage.qml").read_text(encoding="utf-8")
+        assert "function quickEntryNote(route)" in home_qml
+        assert "fileSearch.enabled" in home_qml
+        assert "shell.deviceEnabled" in home_qml
+>       assert "主题与密度可保存到 V2 专属偏好" in home_qml
+E       assert '主题与密度可保存到 V2 专属偏好' in 'import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "../components"\nimport "../theme" as Theme\n...icked: root.navigate("coordination")\n                    }\n                }\n            }\n        }\n    }\n}\n\n'
+
+v2\app\tests\test_gui_closure01.py:305: AssertionError
+_ TestGuiClosure01.test_home_quick_entry_status_changes_with_experiment_bridges _
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x0000028403D26F90>
+
+    def test_home_quick_entry_status_changes_with_experiment_bridges(self):
+        engine = QQmlApplicationEngine()
+        warnings = []
+        engine.warnings.connect(
+            lambda values: warnings.extend(warning.toString() for warning in values)
+        )
+        shell = _Context(False, "demo")
+        shell.set_values(
+            savedName="合成空间", homeRecentStatus="无记录", homeDeviceStatus="未采样",
+            deviceStatusSummary="设备监测已开始", deviceSampleCount=1,
+            deviceCpuText="合成测试", deviceMemoryText="合成测试", homeRunStatus="无运行",
+            modeNotice="只读合成演示",
+        )
+        workspace = _Context(False)
+        workspace.set_values(
+            selectedId="", savedName="", workspaces=[], stale=False, dirty=False,
+            status="", version=0, selectedEnabled=False,
+        )
+        history = _Context(False)
+        history.set_values(
+            workspaceId="", runs=[], status="", hasSelection=False,
+            detailIsLatestForCurrentWorkspace=False, detailConsistency="unknown",
+        )
+        plan = _Context(False)
+        plan.set_values(belongsToSelectedWorkspace=False, lifecycle="none")
+        bridges = {
+            "shell": shell, "workspaceCore": workspace, "workspaceHistory": history,
+            "planPreview": plan, "fileSearch": _Context(False),
+            "fileRenamePreview": _Context(False), "fileTaskHistory": _Context(False),
+        }
+        for name, bridge in bridges.items():
+            engine.rootContext().setContextProperty(name, bridge)
+        engine.load(QUrl.fromLocalFile(str(QML_ROOT / "pages" / "HomePage.qml")))
+        roots = engine.rootObjects()
+        assert roots
+        page = roots[0]
+        window = QQuickWindow()
+        window.setGeometry(0, 0, 900, 650)
+        page.setParentItem(window.contentItem())
+        page.setWidth(900)
+        page.setHeight(650)
+        window.show()
+        QCoreApplication.processEvents()
+        try:
+            assert warnings == []
+>           assert "当前未启用" in page.quickEntryNote("files")
+E           assert '当前未启用' in '当前会话未接入文件搜索；打开页面可查看真实状态'
+E            +  where '当前会话未接入文件搜索；打开页面可查看真实状态' = <PySide6.QtCore.MetaFunction object at 0x000002840ED3A870>('files')
+E            +    where <PySide6.QtCore.MetaFunction object at 0x000002840ED3A870> = <PySide6.QtQuick.QQuickItem(0x284101337b0, id="root", name="homePage", parent=0x284103aea50, geometry=0,0 900x650) at 0x000002840ED16B80>.quickEntryNote
+
+v2\app\tests\test_gui_closure01.py:353: AssertionError
+---------------------------- Captured stderr call -----------------------------
+TypeError: 'NoneType' object is not callable
+____ TestGuiClosure01.test_reviewed_qml_sources_match_the_tested_ui_blobs _____
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x0000028403D26120>
+
+    def test_reviewed_qml_sources_match_the_tested_ui_blobs(self):
+        expected = {
+            "pages/AllFeaturesPage.qml": "2ffe6baaad3616fd84b62c86a7cfd646ad71060932272f4f7913ca82eb8dbab6",
+            "pages/FeatureCatalog.js": "f741554f7386662855b6b285e9f33c44a14513408bfe7df6cc42b6a2e120425e",
+            "pages/HomePage.qml": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355",
+            "App.qml": "72e28787a550e4ceadf51ca2857af631aaecf5b6fe39254c4f2c364ccffc2738",
+            "components/Sidebar.qml": "42e4083ffdfe260623c9e529e3cb5cf97e412e14f5d3a9620a97adcbeb3c9d81",
+        }
+        for relative, digest in expected.items():
+            path = QML_ROOT / relative
+>           assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, relative
+E           AssertionError: App.qml
+E           assert '966ab8389bc9...dea37d45172e7' == '72e28787a550...c364ccffc2738'
+E             - 72e28787a550e4ceadf51ca2857af631aaecf5b6fe39254c4f2c364ccffc2738
+E             + 966ab8389bc919685536fe9acea09883ac564d29861d6f59145dea37d45172e7
+
+v2\app\tests\test_gui_closure01.py:146: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_navigation_is_routed_through_the_existing_shell_guard
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_home_quick_entry_copy_is_derived_from_session_capabilities
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_home_quick_entry_status_changes_with_experiment_bridges
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_reviewed_qml_sources_match_the_tested_ui_blobs
+4 failed, 8 passed in 1.34s

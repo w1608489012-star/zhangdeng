@@ -1,0 +1,39 @@
+.......F.....                                                            [100%]
+================================== FAILURES ===================================
+____ test_coordination_separates_unavailable_evidence_from_scenario_draft _____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x27ec79ec750) at 0x0000027EC8253680>
+
+    def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
+        engine, _component, window = _window(qapp, "CoordinationPage")
+        try:
+            page = _find(window, "coordinationInsightsPage")
+            for section in ("tasks", "insights", "proactive", "scenarios"):
+                assert page.selectSection(section)
+                QCoreApplication.processEvents()
+>               assert _find(window, "coordinationEvidenceStatus")
+
+v2\app\tests\test_gui_closure04.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = <PySide6.QtQuick.QQuickWindow(0x27ed4f105b0, visibility=QWindow::Hidden, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x0000027ECA235BC0>
+name = 'coordinationEvidenceStatus'
+
+    def _find(root, name: str):
+        matches = root.findChildren(QObject, name)
+        stack = [root.contentItem() if callable(getattr(root, "contentItem", None)) else root]
+        while stack:
+            item = stack.pop()
+            if item.objectName() == name and item not in matches:
+                matches.append(item)
+            children = getattr(item, "childItems", None)
+            if callable(children):
+                stack.extend(children())
+>       assert matches, f"QML item not found: {name}"
+E       AssertionError: QML item not found: coordinationEvidenceStatus
+E       assert []
+
+v2\app\tests\test_gui_closure04.py:86: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure04.py::test_coordination_separates_unavailable_evidence_from_scenario_draft
+1 failed, 12 passed in 1.52s

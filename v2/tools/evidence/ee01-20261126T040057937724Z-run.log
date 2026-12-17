@@ -1,0 +1,21 @@
+...F......                                                               [100%]
+================================== FAILURES ===================================
+_ test_settings_center_has_real_categories_live_preferences_and_mode_statuses _
+
+    def test_settings_center_has_real_categories_live_preferences_and_mode_statuses():
+        source = _read("v2/app/qml/pages/SettingsPage.qml")
+        for marker in (
+            'objectName: "settingsCategoryPanel"', 'objectName: "settingsContentScrollView"',
+            'objectName: "themeLightButton"', 'objectName: "themeDarkButton"',
+            'objectName: "densityStandardButton"', 'objectName: "densityCompactButton"',
+            'objectName: "settingsWorkspaceStatus"', 'objectName: "settingsFileStatus"',
+            'objectName: "settingsSafetyNotice"', 'objectName: "restoreSettingsDialog"',
+            "shell.modeLabel", "shell.modeNotice", "fileSearch.persistentMode",
+        ):
+>           assert marker in source
+E           assert 'fileSearch.persistentMode' in 'import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "../components"\nimport "../theme" as Theme\n...DensityValue"\n        visible: false\n        text: Theme.Palette.densityMode === "compact" ? "紧凑" : "标准"\n    }\n}\n'
+
+v2\app\tests\test_gui_closure03.py:219: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure03.py::test_settings_center_has_real_categories_live_preferences_and_mode_statuses
+1 failed, 9 passed in 0.97s
