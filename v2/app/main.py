@@ -103,6 +103,7 @@ def main() -> int:
             plan_adapter,
             workspace_history,
             plan_view_changed=plan_preview.notify_changed,
+            workspace_status_changed=workspace_core.changed.emit,
         )
         workspace_core.set_coordinator(workspace_coordinator)
         plan_preview.set_coordinator(workspace_coordinator)

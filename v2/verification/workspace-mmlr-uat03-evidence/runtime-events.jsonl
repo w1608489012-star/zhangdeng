@@ -1,0 +1,2 @@
+{"duplicate_id_sha256": "a73bac3325042b0af8bcb3e67b0edd56baf0be3673e50a5b2878f78a81e6705a", "duplicate_items": 0, "event": "seed", "same_display_name": true, "target_id_sha256": "fb0d77b4dbeea316a0509b1ed86cbef95e8ebba66f814057f6864a722c628927", "target_items": 2, "temp_root_relative": "v2/verification/workspace-mmlr-uat03-evidence/isolated-temp"}
+{"database_removed": true, "event": "cleanup", "table_counts_before_shutdown": {"permission_audit": 7, "task_events": 0, "tasks": 0, "workspace_runs": 0}, "temp_root_removed": true}
