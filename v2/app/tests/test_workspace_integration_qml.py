@@ -70,6 +70,7 @@ class WorkspaceIntegrationQmlTests(unittest.TestCase):
             self.plan_adapter,
             self.workspace_history,
             plan_view_changed=self.plan_preview.notify_changed,
+            workspace_status_changed=self.core.changed.emit,
         )
         self.core.set_coordinator(self.coordinator)
         self.plan_preview.set_coordinator(self.coordinator)
@@ -201,6 +202,20 @@ class WorkspaceIntegrationQmlTests(unittest.TestCase):
         self.assertTrue(self.history_adapter.select_run(0, expected_workspace_id=self.workspace_a))
         self.assertEqual(self.history_adapter.detail.consistency, "verified_cancelled")
 
+    def test_verified_cancel_clears_obsolete_switch_warning_in_visible_status_notice(self):
+        self.click("generateLaunchPlan")
+        self.core.selectWorkspace(self.workspace_b)
+        QCoreApplication.processEvents()
+        notice = self.find("coreWorkspaceStatus")
+        self.assertIn("存在未解决的启动前计划", notice.property("text"))
+
+        self.plan_preview.cancelPlan()
+        QCoreApplication.processEvents()
+        QTest.qWait(30)
+
+        self.assertNotIn("存在未解决的启动前计划", notice.property("text"))
+        self.assertIn("已核验取消", notice.property("text"))
+
     def test_leaving_workspace_cancels_once_and_reentry_reads_history_by_id(self):
         self.click("generateLaunchPlan")
         self.assertEqual(self.plan_adapter.lifecycle, "awaiting_authorization")
@@ -223,3 +238,4 @@ class WorkspaceIntegrationQmlTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
