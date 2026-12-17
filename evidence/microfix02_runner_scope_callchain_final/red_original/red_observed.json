@@ -1,0 +1,17 @@
+{
+  "baseline_commit": "789c217f37633ddc221b0cb9d2416687594cdcf6",
+  "baseline_runner_git_blob": "740310700aaaed881b1607da10070e08c9b97b8b",
+  "baseline_runner_sha256": "b2fa37742b7420b9c0e26d1ec9162bcfb69777de6e6edb8f653802d8d5bc4377",
+  "scope": "file_organization_native_windows01",
+  "environment": "synthetic profile and roots; native preflight replaced only to reach child environment validator; no pytest child launched and no native file-operation test executed",
+  "exit_code": 2,
+  "status": "BLOCKED",
+  "execution_status": "NOT_RUN",
+  "failure_reason": {
+    "code": "runner_internal_error",
+    "type": "NameError",
+    "message": "an unexpected runner error prevented a trustworthy result"
+  },
+  "collected_node_count": 0,
+  "preflight_log": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\evidence\\microfix02_runner_scope_callchain_final\\red_original\\preflight_observed.log"
+}

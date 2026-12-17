@@ -1,0 +1,55 @@
+...........F..                                                           [100%]
+================================== FAILURES ===================================
+_______ test_recovery_labels_are_safe_and_files_page_renders_them_in_qt _______
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000027775434A10>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='f3db2ee510a846008967217aed01ffc8', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x0000027772E6C040>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002777547F880>
+
+    def test_recovery_labels_are_safe_and_files_page_renders_them_in_qt(
+        recovery_services, seed_plan_factory, seed_item_factory,
+    ):
+        store, permissions, source, destination = recovery_services
+        bridge, plans, _filesystem = _new_recovery_bridge(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory,
+        )
+        raw = bridge.refreshRecovery()[0]
+        assert raw["planState"] == "unknown"
+        assert raw["outcome"] == "observed_no_effect"
+        assert raw["planStateLabel"] == "结果尚未确认"
+        assert raw["outcomeLabel"] == "只读核验未发现已记录的文件变化"
+        assert "unknown" not in raw["planStateLabel"]
+        assert "observed_no_effect" not in raw["outcomeLabel"]
+    
+        app = _ensure_qt_app()
+        search = FileSearchBridge(_PersistentSearchViewAdapter(), None)
+        rename_preview = FileRenamePreviewBridge(None, search, None)
+        task_history = FileTaskHistoryBridge(None, search)
+        engine = QQmlApplicationEngine()
+        context = engine.rootContext()
+        context.setContextProperty("fileOrganization", bridge)
+        context.setContextProperty("fileSearch", search)
+        context.setContextProperty("fileRenamePreview", rename_preview)
+        context.setContextProperty("fileTaskHistory", task_history)
+        engine.load(QUrl.fromLocalFile(str(FILES_PAGE)))
+        roots = engine.rootObjects()
+        assert roots, "FilesPage.qml did not load in the approved Qt6 environment"
+        root = roots[0]
+        root.setProperty("width", 900)
+        root.setProperty("height", 650)
+        app.processEvents()
+        texts = [str(child.property("text")) for child in root.findChildren(QObject)
+                 if child.property("text") is not None]
+        combined = "\n".join(texts)
+        repeaters = [
+            (child.metaObject().className(), child.objectName(), child.property("count"),
+>            repr(child.property("model")), repr(child.itemAt(0)) if child.property("count") else None)
+            for child in root.findChildren(QObject)
+            if "Repeater" in child.metaObject().className()
+        ]
+E       TypeError: Unknown type used to call meta function (that may be a signal): QQuickItem*
+
+..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py:455: TypeError
+=========================== short test summary info ===========================
+FAILED ..\handoff\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\candidate\tests\test_file_organization_assembly_candidate.py::test_recovery_labels_are_safe_and_files_page_renders_them_in_qt
+1 failed, 13 passed in 3.33s

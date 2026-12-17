@@ -1,0 +1,13 @@
+{
+  "test_root": "D:\\codex\\.tg01-fixture-runs\\fix01-assembly-final-20261214T115537231\\root",
+  "qt_platform": "offscreen",
+  "test_marker": "46e01e4a8c24499a96325ce141a31e73",
+  "product_tree": "781826ca57819629e57fcc2339421e911eeba3be",
+  "product_HEAD": "768fe0e88590c34efa0c747d287712a415bbe165",
+  "run_id": "fix01-assembly-final-20261214T115537231",
+  "interpreter": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "candidate_HEAD": "2b1662efd7f32ef0975b6d3120be3bd05701f624",
+  "helper_root": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\helpers",
+  "product_repo": "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01",
+  "product_app_tree": "52fdced7f532b6d33356f69257e2ce9a6e17f584"
+}

@@ -1,0 +1,20 @@
+{
+  "run_id": "scope-callchain-46788c65d0ce4e76bc569d9bb9f1d547",
+  "command": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\tests\\test_formal_runner_admission_selftest.py"
+  ],
+  "python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "cwd": "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01",
+  "exit_code": 1,
+  "test_root": "D:\\codex\\.tg01-file-organization-runs\\scope-callchain-46788c65d0ce4e76bc569d9bb9f1d547\\root",
+  "evidence_root": "D:\\codex\\.tg01-file-organization-runs\\scope-callchain-46788c65d0ce4e76bc569d9bb9f1d547",
+  "helper_root": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\helpers",
+  "official_safety_plugin_loaded": false,
+  "result_summary": "2 failed, 25 passed in 0.45s"
+}

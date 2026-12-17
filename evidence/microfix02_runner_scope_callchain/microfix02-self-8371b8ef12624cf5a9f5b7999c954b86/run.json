@@ -1,0 +1,23 @@
+{
+  "run_id": "scope-callchain-aadd6e52e7d346f5a5fd5a9a5146a29a",
+  "command": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "D:\\codex\\handoff\\tg01-microfix02-4116100981af447a8dbf3ad401116395",
+    "-q",
+    "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\tests\\test_formal_runner_admission_selftest.py"
+  ],
+  "python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "cwd": "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01",
+  "exit_code": 0,
+  "test_root": "D:\\codex\\.tg01-file-organization-runs\\scope-callchain-aadd6e52e7d346f5a5fd5a9a5146a29a\\root",
+  "evidence_root": "D:\\codex\\.tg01-file-organization-runs\\scope-callchain-aadd6e52e7d346f5a5fd5a9a5146a29a",
+  "helper_root": "D:\\codex\\handoff\\FINAL_BATCH05_FILE_ORGANIZATION_TEST_GOVERNANCE01\\candidate\\helpers",
+  "pytest_basetemp": "D:\\codex\\handoff\\tg01-microfix02-4116100981af447a8dbf3ad401116395",
+  "official_safety_plugin_loaded": false,
+  "result_summary": "27 passed in 0.94s"
+}

@@ -1,0 +1,1 @@
+PowerShell metadata capture quoting error before pytest launch; no test was executed.
