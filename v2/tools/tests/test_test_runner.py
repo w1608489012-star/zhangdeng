@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import importlib.util
 from pathlib import Path
 
 import pytest
@@ -76,7 +77,7 @@ def test_skill_core01_is_the_only_newly_authorized_named_scope():
             runner.select_scope({"scopes": {scope: {"execution": "static_only"}}}, scope, "run")
 
 
-def test_skill_core02_is_explicitly_approved_without_widening_other_scopes():
+def test_skill_core02_is_explicitly_approved_without_widening_other_scopes(monkeypatch):
     catalog, inventory = runner.load_manifests()
     scope = runner.select_scope(catalog, "skill_core02", "run")
     assert scope["execution"] == "approved"
@@ -102,6 +103,34 @@ def test_skill_core02_is_explicitly_approved_without_widening_other_scopes():
             )
     with pytest.raises(runner.RunnerError, match="unknown scope"):
         runner.select_scope(catalog, "unapproved_scope", "run")
+
+    guard_path = runner.repo_file(runner.SAFETY_PLUGIN)
+    spec = importlib.util.spec_from_file_location("tg01_guard_identity_probe", guard_path)
+    assert spec is not None and spec.loader is not None
+    guard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guard)
+    product_pins_path = runner.repo_file(runner.NATIVE_PRODUCT_IDENTITY_REL_PATH)
+    product_pins = json.loads(product_pins_path.read_text(encoding="utf-8"))["product"]
+    manifest_identity = {
+        "HEAD": product_pins["commit"],
+        "tree": product_pins["tree"],
+        "parent": product_pins["parent"],
+        "app_tree": product_pins["app_tree"],
+    }
+    assert manifest_identity == runner.FROZEN_BACKEND_IDENTITY == guard.TG01_FROZEN_PRODUCT_IDENTITY
+    monkeypatch.setenv("ZD_TG01_NATIVE_SOURCE_ROOT", str(runner.ROOT.resolve(strict=True)))
+    monkeypatch.setenv(
+        "ZD_TG01_NATIVE_SOURCE_SHA256_JSON",
+        json.dumps(guard.TG01_FORMAL_SOURCE_HASHES, sort_keys=True),
+    )
+    monkeypatch.setenv(
+        "ZD_TG01_PRODUCT_IDENTITY_JSON",
+        json.dumps(runner.FROZEN_BACKEND_IDENTITY, sort_keys=True),
+    )
+    assert guard._tg01_source_map_ok() is True
+    wrong_identity = dict(runner.FROZEN_BACKEND_IDENTITY, tree="0" * 40)
+    monkeypatch.setenv("ZD_TG01_PRODUCT_IDENTITY_JSON", json.dumps(wrong_identity, sort_keys=True))
+    assert guard._tg01_source_map_ok() is False
 
 
 def test_forbidden_tk_base_and_parameterized_nodes_are_rejected():
@@ -162,11 +191,50 @@ def test_runner_blocks_forbidden_collected_node_before_pytest(tmp_path: Path, mo
     assert calls == []
 
 
-def test_safety_plugin_digest_mismatch_is_rejected_without_execution():
+def test_safety_plugin_digest_mismatch_is_rejected_without_execution(tmp_path: Path, monkeypatch):
     scope = {"root_kind": "repo", "source_sha256": {}}
     catalog = {"safety_plugin": {"sha256": "0" * 64}}
     with pytest.raises(runner.RunnerError, match="safety plugin"):
         runner.verify_sources(catalog, scope)
+
+    catalog, _inventory = runner.load_manifests()
+    contract_scope = catalog["scopes"]["file_organization_contract01"]
+    dependencies = {
+        "src/super_brain/__init__.py",
+        "src/super_brain/authorization_lock.py",
+        "src/super_brain/file_operations.py",
+        "src/super_brain/models.py",
+        "src/super_brain/storage.py",
+    }
+    pins = contract_scope["source_sha256"]
+    assert dependencies <= pins.keys()
+    for dependency in dependencies:
+        assert runner.digest_file(runner.repo_file(dependency)) == pins[dependency]
+    runner.verify_sources(catalog, contract_scope)
+
+    drifted = tmp_path / "file_operations.py"
+    drifted.write_bytes(runner.repo_file("src/super_brain/file_operations.py").read_bytes() + b"\n# drift\n")
+    original_repo_file = runner.repo_file
+    monkeypatch.setattr(
+        runner, "repo_file",
+        lambda relative: drifted if relative == "src/super_brain/file_operations.py" else original_repo_file(relative),
+    )
+    with pytest.raises(runner.RunnerError, match="source hash changed"):
+        runner.verify_sources(catalog, contract_scope)
+
+    monkeypatch.setattr(runner, "repo_file", original_repo_file)
+    identity = {
+        "branch": runner.FILE_ORGANIZATION_BRANCH,
+        "app_tree": contract_scope["target_app_tree"],
+        "app_worktree_clean": True,
+        "app_delta_paths": [],
+        "src_delta_paths": [],
+        "src_worktree_clean": True,
+    }
+    runner.validate_product_target(identity, contract_scope, catalog)
+    identity["src_delta_paths"] = ["src/super_brain/file_operations.py"]
+    with pytest.raises(runner.RunnerError, match="V1 source dependencies"):
+        runner.validate_product_target(identity, contract_scope, catalog)
 
 
 def test_trusted_v09_script_hash_mismatch_is_rejected():

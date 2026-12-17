@@ -10,6 +10,7 @@ from pathlib import Path
 import secrets
 import subprocess
 import sys
+import tempfile
 
 import pytest
 
@@ -59,12 +60,50 @@ def _run_lock_child(local_app_data: Path, marker_token: str):
     )
 
 
+def _short_owned_lock_root(tmp_path: Path) -> tuple[Path, Path, str]:
+    """Create a marker-owned lock fixture directly under this Runner's private temp root."""
+    temp_root = Path(tempfile.gettempdir()).resolve(strict=True)
+    base = tmp_path.parents[2]
+    resolved_base = base.resolve(strict=True)
+    if not resolved_base.is_relative_to(temp_root):
+        pytest.fail("PFD lock fixture base escaped the Runner temporary root")
+    current = resolved_base
+    while True:
+        info = current.lstat()
+        if current.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
+            pytest.fail("PFD lock fixture base contains a reparse point")
+        if current == temp_root:
+            break
+        if current.parent == current:
+            pytest.fail("PFD lock fixture base did not reach the Runner temporary root")
+        current = current.parent
+
+    marker_token = secrets.token_hex(24)
+    root = resolved_base / ("pfd-" + marker_token[:12])
+    local_app_data = root / "LocalAppData"
+    layout = persistence.PRODUCT_PROFILE_LAYOUT["product"]
+    write_probe = local_app_data / layout[0] / layout[1] / (".write-check-" + "0" * 32)
+    if len(str(write_probe)) > 240:
+        pytest.fail(f"PFD owned temp path exceeds the 240-character safety budget: {len(str(write_probe))}")
+    root.mkdir(exist_ok=False)
+    with (root / ".pfd-startup-lock-owned").open("x", encoding="ascii") as marker:
+        marker.write(marker_token)
+    local_app_data.mkdir()
+    return root, local_app_data, marker_token
+
+
 @pytest.mark.skipif(os.name != "nt", reason="Windows byte-range lock contract")
 def test_second_process_gets_confirmed_busy_and_first_process_data_stays_unchanged(tmp_path):
-    local_app_data = tmp_path / "LocalAppData"
-    local_app_data.mkdir()
-    marker_token = secrets.token_hex(24)
-    (tmp_path / ".pfd-startup-lock-owned").write_text(marker_token, encoding="ascii")
+    _fixture_root, local_app_data, marker_token = _short_owned_lock_root(tmp_path)
+    helper_args = [str(LOCK_CHILD), str(APP_ROOT), str(SRC_ROOT), str(local_app_data), marker_token]
+    child_kwargs = dict(
+        capture_output=True, text=True, encoding="utf-8", timeout=30,
+        cwd=str(REPO), shell=False,
+    )
+    with pytest.raises(RuntimeError, match="blocked an unreviewed child process"):
+        subprocess.run([sys.executable, "-X", "utf8", "-B", *helper_args], **child_kwargs)
+    with pytest.raises(RuntimeError, match="blocked an unreviewed child process"):
+        subprocess.run([sys.executable, "-B", *helper_args, "unexpected"], **child_kwargs)
     profile_root = persistence.resolve_persistent_data_root(
         local_app_data, profile="product",
     )
@@ -95,8 +134,7 @@ def test_second_process_gets_confirmed_busy_and_first_process_data_stays_unchang
 def test_access_denied_is_not_classified_as_another_instance(tmp_path, monkeypatch):
     import msvcrt
 
-    local_app_data = tmp_path / "LocalAppData"
-    local_app_data.mkdir()
+    _fixture_root, local_app_data, _marker_token = _short_owned_lock_root(tmp_path)
     profile_root = persistence.resolve_persistent_data_root(
         local_app_data, profile="product",
     )
@@ -116,8 +154,7 @@ def test_access_denied_is_not_classified_as_another_instance(tmp_path, monkeypat
 def test_unrecognized_lock_failure_is_unverified_not_busy_or_access(tmp_path, monkeypatch):
     import msvcrt
 
-    local_app_data = tmp_path / "LocalAppData"
-    local_app_data.mkdir()
+    _fixture_root, local_app_data, _marker_token = _short_owned_lock_root(tmp_path)
     profile_root = persistence.resolve_persistent_data_root(
         local_app_data, profile="product",
     )
@@ -137,8 +174,7 @@ def test_unrecognized_lock_failure_is_unverified_not_busy_or_access(tmp_path, mo
 def test_lock_probe_exception_is_unverified_and_fail_closed(tmp_path, monkeypatch):
     import msvcrt
 
-    local_app_data = tmp_path / "LocalAppData"
-    local_app_data.mkdir()
+    _fixture_root, local_app_data, _marker_token = _short_owned_lock_root(tmp_path)
     profile_root = persistence.resolve_persistent_data_root(
         local_app_data, profile="product",
     )

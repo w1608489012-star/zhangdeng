@@ -96,6 +96,12 @@ from pathlib import Path
 TG01_HELPER_HASHES = {'file_org_latch_child.py': 'e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e', 'file_org_sidecar_crash_child.py': '6a4b39eb22a2cd1eb9281e541acd72e018534af4f87f7807908b88d3e0ce90ea', 'file_org_native_crash_child.py': '89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2', 'file_org_junction_child.py': 'd5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114'}
 TG01_CANDIDATE_SOURCE_HASHES = {'candidate/native_tests/test_file_organization_native_windows_candidate.py': '78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9', 'candidate/native_tests/native_support.py': 'a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac', 'candidate/helpers/file_org_native_crash_child.py': '89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2', 'candidate/helpers/file_org_junction_child.py': 'd5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114', 'candidate/contracts/product_source_pins.json': '4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246'}
 TG01_FORMAL_SOURCE_HASHES = {'v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py': '78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9', 'v2/app/tests/file_organization_native/native_support.py': 'a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac', 'v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py': '89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2', 'v2/app/evidence/knowledge_core02_children/file_org_junction_child.py': 'd5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114', 'v2/app/evidence/knowledge_core02_children/product_source_pins.json': '1eabde72a3d41b11460f79b9fe1e0eff551f7ff403b1841cf270b63d235c150a'}
+TG01_FROZEN_PRODUCT_IDENTITY = {
+    "HEAD": "e027890c030196eebb81fba173b2d7036d3300de",
+    "tree": "1942693c2e28d757673b81ee72893e880a6a40ed",
+    "parent": "484d9bd2e7f2f9d9f916625898968a44c187cd3f",
+    "app_tree": "7008d833702e4e536131041ac4c744209e8c76c8",
+}
 TG01_PROFILE = re.compile(r"^tg01-[0-9a-f]{32}$")
 TG01_MARKER = re.compile(r"^[0-9a-f]{32}$")
 TG01_PLAN = re.compile(
@@ -196,13 +202,7 @@ def _tg01_source_map_ok():
         source_root = Path(os.environ["ZD_TG01_NATIVE_SOURCE_ROOT"]).absolute()
         source_map = json.loads(os.environ["ZD_TG01_NATIVE_SOURCE_SHA256_JSON"])
         identity = json.loads(os.environ["ZD_TG01_PRODUCT_IDENTITY_JSON"])
-        expected_identity = {
-            "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
-            "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
-            "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
-            "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd",
-        }
-        if identity != expected_identity:
+        if identity != TG01_FROZEN_PRODUCT_IDENTITY:
             return False
         if source_map not in (TG01_CANDIDATE_SOURCE_HASHES, TG01_FORMAL_SOURCE_HASHES):
             return False
@@ -405,12 +405,23 @@ def _safe_child(command, kwargs) -> bool:
     # Reviewed V2 helper scripts; only these exact source blobs and documented
     # flag tuples may be run. The child inherits the selected isolated test roots.
     if len(command) >= 2:
-        script = Path(str(command[1]))
+        # The PFD lock child has one explicitly approved interpreter form:
+        # [the exact current interpreter, "-B", the pinned helper, 4 fixed args].
+        # No other interpreter options or helper may use this form.
+        pfd_no_bytecode_form = (
+            len(command) >= 3 and command[0] == sys.executable and command[1] == "-B"
+        )
+        script_index = 2 if pfd_no_bytecode_form else 1
+        if script_index >= len(command):
+            return False
+        script = Path(str(command[script_index]))
         for name, digest in HELPER_HASHES.items():
             trusted = CHILD_ROOT / name
             if _normalized(script) != _normalized(trusted) or _sha256(trusted) != digest:
                 continue
-            extra = tuple(str(x) for x in command[2:])
+            if (name == "pfd_startup_lock_child.py") != pfd_no_bytecode_form:
+                return False
+            extra = tuple(str(x) for x in command[script_index + 1:])
             if name == "non_file_mode_import.py" and extra not in _NON_FILE_ARGS:
                 return False
             if name == "pfd_startup_lock_child.py":

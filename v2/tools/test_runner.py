@@ -82,7 +82,7 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "1d8447ff999bec357930cdc6c5439a4c5d8dd7121b84e3f1729b4379184d35a1"
+EXPECTED_CATALOG_SHA256 = "083a79dadcbcad1c1c5568d79241b367130b89a59eb6d4be2248873c96a80b17"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
 SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01"})
 RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01"})
@@ -414,10 +414,14 @@ def observe_product_git_identity() -> dict[str, Any]:
     app_delta_text = _git_capture("diff", "--name-only", f"{baseline}..HEAD", "--", "v2/app")
     app_delta_paths = [line.strip().replace("\\", "/") for line in app_delta_text.splitlines() if line.strip()]
     app_status = _git_capture("status", "--porcelain=v1", "--untracked-files=all", "--", "v2/app")
+    src_delta_text = _git_capture("diff", "--name-only", f"{baseline}..HEAD", "--", "src")
+    src_delta_paths = [line.strip().replace("\\", "/") for line in src_delta_text.splitlines() if line.strip()]
+    src_status = _git_capture("status", "--porcelain=v1", "--untracked-files=all", "--", "src")
     identity = {"branch": branch, "HEAD": head, "tree": tree, "parent": parent,
                 "app_tree": app_tree, "candidate_app_tree": candidate_app_tree,
                 "frozen_product_commit": baseline, "app_delta_paths": app_delta_paths,
-                "app_worktree_clean": not bool(app_status)}
+                "app_worktree_clean": not bool(app_status), "src_delta_paths": src_delta_paths,
+                "src_worktree_clean": not bool(src_status)}
     if any(not re.fullmatch(r"[0-9a-f]{40}", identity[key])
            for key in ("HEAD", "tree", "parent", "app_tree", "candidate_app_tree", "frozen_product_commit")):
         raise RunnerError("git_identity", "the repository returned a malformed Git object identity")
@@ -432,6 +436,8 @@ def validate_product_target(identity: dict[str, Any], scope: dict[str, Any],
         raise RunnerError("target_app_tree", "the frozen product application tree differs from the reviewed assembly target")
     if not identity.get("app_worktree_clean"):
         raise RunnerError("app_worktree_dirty", "the governed application test overlay is not committed and clean")
+    if identity.get("src_delta_paths") or not identity.get("src_worktree_clean"):
+        raise RunnerError("source_dependency_drift", "the frozen V1 source dependencies changed in the governed overlay")
     approved_pins: dict[str, set[str]] = {}
     for candidate_scope in catalog.get("scopes", {}).values():
         if candidate_scope.get("execution") != "approved":
