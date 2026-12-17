@@ -1,0 +1,76 @@
+.....F                                                                   [100%]
+================================== FAILURES ===================================
+_ test_main_wires_services_only_for_persistent_session_and_page_has_live_controls _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_main_wires_services_only_0')
+
+    def test_main_wires_services_only_for_persistent_session_and_page_has_live_controls(tmp_path):
+        root = Path(__file__).resolve().parents[1]
+        main = (root / "main.py").read_text(encoding="utf-8")
+        page = (root / "qml" / "pages" / "CoordinationPage.qml").read_text(encoding="utf-8")
+        catalog = (root / "qml" / "pages" / "FeatureCatalog.js").read_text(encoding="utf-8")
+        assert "if options.dev_app_workspace_persistent:" in main
+        assert "ScenarioInsightLabAdapter" in main and "scenarioInsight" in main
+        assert "scenarioInsight.refresh()" in page
+        assert "saveScenarioCard" in page and "resolveScenarioRoute" in page
+        assert "scenarioAdvice" not in main
+        assert "parent.modelData.enabled" not in page
+        assert "parent.modelData.proactiveEnabled" not in page
+        assert "parent.parent.modelData" not in page
+        assert "scenarioCardDelegate.modelData.enabled" in page
+        assert "scenarioCardDelegate.modelData.scenarioId" in page
+        assert "任务事实服务未接入" not in catalog
+        assert "V1 本地设备说明与今日摘要" in catalog and "主动协调服务尚未接入" not in catalog
+        assert "情境建议目录" in catalog and "目录数据未接入" not in catalog
+    
+        assert os.environ.get("QT_QPA_PLATFORM") == "offscreen"
+        assert os.environ.get("QT_QUICK_BACKEND") == "software"
+        from PySide6.QtCore import QObject, QPointF, QUrl
+        from PySide6.QtGui import QGuiApplication
+        from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
+        from PySide6.QtQuick import QQuickWindow
+        from PySide6.QtQuickControls2 import QQuickStyle
+        from scenario_insight_bridge import ScenarioInsightBridge
+        from domain.scenario_insight_lab import ScenarioInsightLabAdapter
+        from file_rename_preview_bridge import FileRenamePreviewBridge
+        from shell_bridge import ShellBridge
+    
+        QQuickStyle.setStyle("Basic")
+        app = QGuiApplication.instance() or QGuiApplication([])
+        store, core, workflows, automation, data_dir = _services(tmp_path)
+        adapter = ScenarioInsightLabAdapter(
+            core, data_dir=data_dir, persistent_session=True,
+            workflow_service=workflows, automation_service=automation,
+            now=lambda: NOW,
+        )
+        engine = QQmlApplicationEngine()
+        bridge = ScenarioInsightBridge(adapter, parent=engine)
+        window = None
+        popup = None
+        engine.rootContext().setContextProperty("scenarioInsight", bridge)
+        engine.addImportPath(str(root / "qml"))
+        page_path = root / "qml" / "pages" / "CoordinationPage.qml"
+        component = QQmlComponent(engine)
+        source = '''
+    import QtQuick
+    import QtQuick.Controls
+    import "pages"
+    Window {
+        visible: true
+        width: 900
+        height: 650
+        CoordinationPage { anchors.fill: parent }
+    }
+    '''
+        component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(page_path)))
+        try:
+            window = component.create()
+>           assert window is not None, "真实候选 CoordinationPage.qml 必须可加载"
+E           AssertionError: 真实候选 CoordinationPage.qml 必须可加载
+E           assert None is not None
+
+v2\app\tests\test_product_realuse14.py:299: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse14.py::test_main_wires_services_only_for_persistent_session_and_page_has_live_controls
+1 failed, 5 passed in 2.52s
+
