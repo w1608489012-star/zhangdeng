@@ -1,0 +1,293 @@
+"""Read-only V2 views over the inherited V1 device history tables.
+
+The only write path for manual observations is DeviceMonitorSession and V1 LocalStore.
+History queries open a SQLite mode=ro connection and never construct LocalStore normally,
+because its constructor performs schema checks/migrations.
+"""
+from __future__ import annotations
+
+import sqlite3
+import time
+from pathlib import Path
+from typing import Iterable
+from urllib.parse import quote
+
+from super_brain.storage import LocalStore
+from super_brain.trends import TrendAnalyzer
+
+MAX_HEALTH_CASES = 100
+MAX_HEALTH_NOTES = 100
+MAX_CASE_OCCURRENCES = 100
+MAX_CANDIDATE_EVENTS = 50
+MAX_EVENT_DAYS = 90
+
+
+class BoundedRows:
+    """Expose a true total while iterating only the requested recent rows."""
+
+    def __init__(self, total_count: int, rows: Iterable[sqlite3.Row]) -> None:
+        self.total_count = max(0, int(total_count))
+        self.rows = tuple(rows)
+
+    def __len__(self) -> int:
+        return self.total_count
+
+    def __bool__(self) -> bool:
+        return self.total_count > 0
+
+    def __iter__(self):
+        return iter(self.rows)
+
+
+class ReadOnlyLocalStore(LocalStore):
+    """Use inherited LocalStore query methods without migration or write capability."""
+
+    @classmethod
+    def open_existing(cls, database_path: Path) -> "ReadOnlyLocalStore":
+        path = Path(database_path).resolve()
+        if not path.is_file():
+            raise FileNotFoundError("隔离历史数据库尚未创建")
+        uri_path = quote(path.as_posix(), safe="/:")
+        connection = sqlite3.connect(
+            f"file:{uri_path}?mode=ro",
+            uri=True,
+            timeout=1.0,
+        )
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA query_only = ON")
+        if int(connection.execute("PRAGMA query_only").fetchone()[0]) != 1:
+            connection.close()
+            raise RuntimeError("历史连接未进入只读状态")
+        instance = cls.__new__(cls)
+        instance.database_path = path
+        instance.connection = connection
+        return instance
+
+    def health_cases(self, unresolved_only: bool = False) -> BoundedRows:
+        where = "WHERE c.status != 'resolved'" if unresolved_only else ""
+        total = int(self.connection.execute(
+            f"SELECT COUNT(*) FROM health_cases c {where}"
+        ).fetchone()[0])
+        rows = self.connection.execute(
+            f"""SELECT c.*,
+                       (SELECT COUNT(*) FROM health_case_occurrences o
+                        WHERE o.health_case_id = c.id) AS occurrence_count
+                FROM health_cases c {where}
+                ORDER BY c.updated_at_utc DESC, c.id DESC LIMIT ?""",
+            (MAX_HEALTH_CASES,),
+        ).fetchall()
+        return BoundedRows(total, rows)
+
+    def case_occurrences(self, health_case_id: int | None = None) -> BoundedRows:
+        if health_case_id is None:
+            total = int(self.connection.execute(
+                "SELECT COUNT(*) FROM health_case_occurrences"
+            ).fetchone()[0])
+            rows = self.connection.execute(
+                """SELECT * FROM health_case_occurrences
+                   ORDER BY occurred_at_utc DESC, id DESC LIMIT ?""",
+                (MAX_CASE_OCCURRENCES,),
+            ).fetchall()
+        else:
+            total = int(self.connection.execute(
+                "SELECT COUNT(*) FROM health_case_occurrences WHERE health_case_id = ?",
+                (health_case_id,),
+            ).fetchone()[0])
+            rows = self.connection.execute(
+                """SELECT * FROM health_case_occurrences WHERE health_case_id = ?
+                   ORDER BY occurred_at_utc, id LIMIT ?""",
+                (health_case_id, MAX_CASE_OCCURRENCES),
+            ).fetchall()
+        return BoundedRows(total, rows)
+
+    def event_statistics(self) -> tuple[int, dict[str, int]]:
+        total = int(self.connection.execute(
+            "SELECT COUNT(*) FROM anomaly_events"
+        ).fetchone()[0])
+        rows = self.connection.execute(
+            """SELECT day, count FROM (
+                   SELECT substr(started_at_utc, 1, 10) AS day, COUNT(*) AS count
+                   FROM anomaly_events GROUP BY day ORDER BY day DESC LIMIT ?
+               ) ORDER BY day""",
+            (MAX_EVENT_DAYS,),
+        )
+        return total, {str(row["day"]): int(row["count"]) for row in rows}
+
+
+class DeviceHistoryService:
+    """Produce bounded, privacy-filtered snapshots through V1 analysis/query APIs."""
+
+    def __init__(self, database_path: Path, sample_interval_seconds: int = 10) -> None:
+        self.database_path = Path(database_path)
+        self.sample_interval_seconds = max(1, int(sample_interval_seconds))
+
+    def load_snapshot(self) -> dict:
+        started = time.perf_counter()
+        store = ReadOnlyLocalStore.open_existing(self.database_path)
+        try:
+            store.connection.execute("BEGIN")
+            analyzer = TrendAnalyzer(store, self.sample_interval_seconds)
+            raw = analyzer.summarize()
+            event_total = int(raw["event_count"])
+            event_days = dict(raw["event_distribution_by_day"])
+            event_days_limited = len(event_days) >= MAX_EVENT_DAYS and event_total > sum(event_days.values())
+            cases = store.health_cases()
+            visible_cases = list(cases.rows)
+            summary = {
+                key: raw[key]
+                for key in (
+                    "sample_count", "first_sample", "last_sample",
+                    "sample_interval_seconds", "cpu_percent", "cpu_frequency_ghz",
+                    "memory_percent", "missing_counts", "invalid_counts",
+                    "missing_reasons", "gap_count", "largest_gap_seconds",
+                    "power_counts", "power_change_count", "power_changes",
+                    "power_changes_limited", "sample_series", "sample_series_limited",
+                    "event_count", "events_limited",
+                )
+            }
+            summary["event_count"] = event_total
+            summary["event_distribution_by_day"] = event_days
+            summary["event_distribution_limited"] = event_days_limited
+            summary["unresolved_case_count"] = len(store.health_cases(unresolved_only=True))
+            summary["health_cases_limited"] = cases.total_count > len(visible_cases)
+            summary["candidate_events"] = [
+                _candidate_event(row, index)
+                for index, row in enumerate(raw["events"][:MAX_CANDIDATE_EVENTS], start=1)
+            ]
+            summary["candidate_events_limited"] = raw["event_count"] > len(summary["candidate_events"])
+            format_source = dict(raw)
+            format_source["event_distribution_by_day"] = event_days
+            formatted_text = analyzer.format_text(format_source)
+            summary["formatted_text"] = formatted_text[:16000]
+            summary["formatted_text_limited"] = len(formatted_text) > 16000
+            summary["read_duration_ms"] = (time.perf_counter() - started) * 1000.0
+            summary["source_mode"] = "真实隔离设备实验"
+            return {
+                "summary": summary,
+                "health_cases": [_case_list_item(row) for row in visible_cases],
+                "health_case_total": cases.total_count,
+                "health_cases_limited": cases.total_count > len(visible_cases),
+            }
+        finally:
+            try:
+                store.connection.rollback()
+            finally:
+                store.close()
+
+    def load_case_detail(self, case_id: int) -> dict:
+        numeric_id = _validate_case_id(case_id)
+        store = ReadOnlyLocalStore.open_existing(self.database_path)
+        try:
+            store.connection.execute("BEGIN")
+            cases = store.health_cases()
+            row = next((item for item in cases.rows if int(item["id"]) == numeric_id), None)
+            if row is None:
+                raise LookupError("所选健康记录已不存在或超出当前可见范围")
+            notes = store.health_notes(numeric_id, limit=MAX_HEALTH_NOTES)
+            note_total = int(store.connection.execute(
+                "SELECT COUNT(*) FROM health_notes WHERE health_case_id = ?",
+                (numeric_id,),
+            ).fetchone()[0])
+            occurrences = store.case_occurrences(numeric_id)
+            diagnostics = store.connection.execute(
+                """SELECT provider, result, occurred_at_utc, provenance,
+                          evidence_source, confidence, notes
+                   FROM diagnostic_records WHERE health_case_id = ?
+                   ORDER BY occurred_at_utc DESC, id DESC LIMIT ?""",
+                (numeric_id, MAX_HEALTH_NOTES),
+            ).fetchall()
+            return {
+                "case": _case_detail_item(row),
+                "notes": [_note_item(note) for note in notes[:MAX_HEALTH_NOTES]],
+                "notes_limited": note_total > min(note_total, MAX_HEALTH_NOTES),
+                "occurrences": [_occurrence_item(item) for item in occurrences.rows],
+                "occurrences_total": occurrences.total_count,
+                "occurrences_limited": occurrences.total_count > len(occurrences.rows),
+                "diagnostics": [_diagnostic_item(item) for item in diagnostics],
+            }
+        finally:
+            try:
+                store.connection.rollback()
+            finally:
+                store.close()
+
+
+def _validate_case_id(value: int) -> int:
+    if isinstance(value, bool):
+        raise ValueError("健康记录身份无效")
+    try:
+        numeric = int(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("健康记录身份无效") from exc
+    if numeric <= 0:
+        raise ValueError("健康记录身份无效")
+    return numeric
+
+
+def _case_list_item(row: sqlite3.Row) -> dict:
+    return {
+        "id": int(row["id"]),
+        "category": str(row["category"]),
+        "title": str(row["title"]),
+        "status": str(row["status"]),
+        "provenance": str(row["provenance"]),
+        "evidence_source": str(row["evidence_source"]),
+        "created_at_utc": str(row["created_at_utc"]),
+        "updated_at_utc": str(row["updated_at_utc"]),
+        "resolved_at_utc": str(row["resolved_at_utc"] or ""),
+        "occurrence_count": int(row["occurrence_count"]),
+    }
+
+
+def _case_detail_item(row: sqlite3.Row) -> dict:
+    item = _case_list_item(row)
+    item.update({
+        "details": str(row["details"]),
+        "confidence": row["confidence"],
+    })
+    return item
+
+
+def _note_item(row: sqlite3.Row) -> dict:
+    return {
+        "note_kind": str(row["note_kind"]),
+        "content": str(row["content"]),
+        "provenance": str(row["provenance"]),
+        "evidence_source": str(row["evidence_source"]),
+        "confidence": row["confidence"],
+        "created_at_utc": str(row["created_at_utc"]),
+        "resolved_at_utc": str(row["resolved_at_utc"] or ""),
+    }
+
+
+def _occurrence_item(row: sqlite3.Row) -> dict:
+    return {
+        "occurred_at_utc": str(row["occurred_at_utc"]),
+        "provenance": str(row["provenance"]),
+        "evidence_source": str(row["evidence_source"]),
+        "linked_candidate_event": row["anomaly_event_id"] is not None,
+    }
+
+
+def _diagnostic_item(row: sqlite3.Row) -> dict:
+    return {
+        "provider": str(row["provider"]),
+        "result": str(row["result"]),
+        "occurred_at_utc": str(row["occurred_at_utc"]),
+        "provenance": str(row["provenance"]),
+        "evidence_source": str(row["evidence_source"]),
+        "confidence": row["confidence"],
+        "notes": str(row["notes"]),
+    }
+
+
+def _candidate_event(row: dict, index: int) -> dict[str, str]:
+    return {
+        "token": f"candidate-{index}",
+        "rule": str(row.get("rule_name") or "本地规则"),
+        "started_at_utc": str(row.get("started_at_utc") or ""),
+        "detected_at_utc": str(row.get("detected_at_utc") or ""),
+        "ended_at_utc": str(row.get("ended_at_utc") or ""),
+        "status": str(row.get("status") or "unknown"),
+        "label": "规则候选事件 · 未确诊硬件故障",
+    }

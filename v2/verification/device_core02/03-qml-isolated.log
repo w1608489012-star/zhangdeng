@@ -1,0 +1,11 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.0.0 -- D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\codex\device-core02-worktree\v2\app
+plugins: anyio-4.2.0
+collecting ... collected 2 items
+
+tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_manual_record_visible_save_reread_detail_and_clear_on_tab_change PASSED [ 50%]
+tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_trend_panel_is_reachable_and_default_mode_never_enables_history PASSED [100%]
+
+============================== 2 passed in 1.34s ==============================

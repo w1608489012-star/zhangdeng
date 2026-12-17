@@ -1,0 +1,528 @@
+{
+ "source": "D:\\codex\\device-core02-worktree",
+ "source_head": "1cf5d46846ca796e2a7aa6460c2424f6bc408ab5",
+ "generated": "2026-12-17T17:33:43",
+ "note": "Isolated WIP preservation snapshot (buqi2). Raw bytes preserved (core.autocrlf=false). Not a product commit.",
+ "files": [
+  {
+   "path": "v2/verification/device_core02/02-targeted-green.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "c319552f148800d9881b5609958fafe8227e06b1d3f5444f802d1087c570ef44",
+   "size": 3424
+  },
+  {
+   "path": "v2/verification/device_core02/03-qml-isolated.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "248cb900e0d56535a606b924cec59ccc3299d96f38d15f5ab97eb0b1fe8b7bb1",
+   "size": 708
+  },
+  {
+   "path": "v2/verification/device_core02/04-core-and-qml-sequence.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "707adb929a8413f1f47ca3e4510c28df1c717092a9b27403019c13e834eed680",
+   "size": 5429
+  },
+  {
+   "path": "v2/verification/device_core02/05-thread-lifecycle-green.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "b8a4c957c60b0b46152bbb4c0f1c4608f9f6d09b26d2a4a3b6d3068198281d68",
+   "size": 2254
+  },
+  {
+   "path": "v2/verification/device_core02/07-domain-green.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "c406cf531eb610b574cce7659e6fbf694fe2570318ac36a454fc8f254cc9663e",
+   "size": 3638
+  },
+  {
+   "path": "v2/verification/device_core02/08-thread-repro.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "7d6c8fc57e124da8a61f9f771190f9fdbe02a6698ccc3a41aa0db15c3a7a1eb3",
+   "size": 552
+  },
+  {
+   "path": "v2/verification/device_core02/09-domain-sequence.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "8e7751e4d247f77477b3f0957c38685ba1321722125aad8814f4b4567c5e74d1",
+   "size": 1975
+  },
+  {
+   "path": "v2/verification/device_core02/10-device-core02-green-repeated.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "98cf80f9005aae586f677c48d3b386016cd79a1861dc4188f704ebf525540799",
+   "size": 864
+  },
+  {
+   "path": "v2/verification/device_core02/18-v1-regressions.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "0c714d89b3fbb7ac685c03969a0672b8f717d2a47bb1530591de7ceb934f8748",
+   "size": 11544
+  },
+  {
+   "path": "v2/verification/device_core02/25-v2-remote-base-snapshot.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "unique",
+   "sha256": "e9d849999de21a93a355e51f5d532390d9aa2983f37f6a69ce9ec0e76722447a",
+   "size": 439690
+  },
+  {
+   "path": "v2/app/domain/file_task_history.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "589431a3202123f1fa4f0939627d8f5760b9fa188352ca42d15b43191b59c06e",
+   "size": 38794
+  },
+  {
+   "path": "v2/app/domain/workspace_coordination.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "518823582dc2378be8790bf994f07a15a220b16ece420bb76f3e7c01eedebbe8",
+   "size": 3793
+  },
+  {
+   "path": "v2/app/main.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "0277a11f1a7faf2f0dcb42f97ce62a98f24c93e3ac7f71538eb30a3c9a55685b",
+   "size": 10020
+  },
+  {
+   "path": "v2/app/qml/App.qml",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ce9f221339df8e567dbf6da3b559a502dce13567fd3dc84c154de0df44814d40",
+   "size": 12551
+  },
+  {
+   "path": "v2/app/qml/pages/FilesPage.qml",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "879f9045186c8f2d9046df709b8ff41bdbaec39ced86e46c6f8196758457a486",
+   "size": 30555
+  },
+  {
+   "path": "v2/app/qml/pages/HomePage.qml",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "53aaf47b170e1b15c54927c9d3bf88f74602d93d54878963587b10f401806018",
+   "size": 16242
+  },
+  {
+   "path": "v2/app/shell_bridge.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d846e88d03f5ffbfea764fedc322e0ea4177668c1cd0a662772ddeb4c5fa5f34",
+   "size": 16008
+  },
+  {
+   "path": "v2/app/tests/test_file_task_history.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "0dd3b69257d232b7c8b88af05d6199b4457231ab45350d4bd999ca2892195c5d",
+   "size": 44163
+  },
+  {
+   "path": "v2/app/tests/test_file_task_history_qml.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d82780995298c44b20dbaaaab21edf0d0ec6045178c47edc5eecb9152f7f1faa",
+   "size": 9603
+  },
+  {
+   "path": "v2/app/tests/test_product_integration_qml.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "9fd635713a7f88888fdea20104bcb0bccbfe40b101ff9f9aa4aa9c266d29868d",
+   "size": 26785
+  },
+  {
+   "path": "v2/app/tests/test_workspace_integration.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "b628909dca47d1448054f83f8b6aa0885a8312bca5fa99cec55807db661571c5",
+   "size": 11436
+  },
+  {
+   "path": "v2/app/tests/test_workspace_integration_qml.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "585a0951ee25a45a2c11d779129829fef33d571eadb504a4b807c86e9d7adede",
+   "size": 11897
+  },
+  {
+   "path": "v2/app/device_history_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c8deb66be70240b45ac8e80c84f0cddd699cafb45f4b44a97492c712327c9f9e",
+   "size": 11687
+  },
+  {
+   "path": "v2/app/device_monitor_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "86d28d51298b9d18a6cf79e70ca3503e88eb438f4e60e207e90a5139cfa3978c",
+   "size": 16522
+  },
+  {
+   "path": "v2/app/domain/device_history.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "f0bc45604aa632e83c69327dfee8d95c5667b43a5f748ddc90ba7484e8688fa0",
+   "size": 12109
+  },
+  {
+   "path": "v2/app/domain/device_monitor.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "781d81d43ceefdfc745e1e21d7e81a2dee570302dd26ceaa5e63eec705823467",
+   "size": 9708
+  },
+  {
+   "path": "v2/app/qml/components/TrendLineChart.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "9402965631fb51a261d269c5f9da7a53ab519c30550481482d9d60b83347c4bd",
+   "size": 2965
+  },
+  {
+   "path": "v2/app/qml/pages/DeviceHealthPanel.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "1419a1e3d00c5a9c7514efbb5fc5576073e3d2098a0c6dd9b563b000132406e8",
+   "size": 15053
+  },
+  {
+   "path": "v2/app/qml/pages/DeviceLivePanel.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f5928952fad491b2f11457f3a961622d0b1f0fa7b3aa780781d2da6691a8ca34",
+   "size": 12860
+  },
+  {
+   "path": "v2/app/qml/pages/DevicePage.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "eff9f1337f0862181f0b10ee16ed9b777a645c1a9b2f5da2651721aead7dea93",
+   "size": 1574
+  },
+  {
+   "path": "v2/app/qml/pages/DeviceTrendsPanel.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "2fb013a95782b793d94315a95b18df5703bf50dc14b3941a0322b105f6e770a2",
+   "size": 14832
+  },
+  {
+   "path": "v2/app/tests/test_device_core01.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "516034c3ecaea63f4c4f48da0c54d955dfc0effa45064745e04a6be3d8ac474e",
+   "size": 7012
+  },
+  {
+   "path": "v2/app/tests/test_device_core01_mode.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "113042dbd9ea33776e5deccb6c8f5296a736d94b4d374874327910985c64e5dc",
+   "size": 1447
+  },
+  {
+   "path": "v2/app/tests/test_device_core01_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ff5d681b98752be8f657f368c900f0b3e49d2aab430168da12a81c94f40a175b",
+   "size": 6051
+  },
+  {
+   "path": "v2/app/tests/test_device_core02.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8cd932a749cf6ff0f6a67732927ffbd6cc2f1e70603cfbc2c50035141241b93b",
+   "size": 19119
+  },
+  {
+   "path": "v2/app/tests/test_device_core02_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "7faadf2ce2a6b1d198c779c97262cc7dbd62805a2ba91c68bdcb74bca969ae73",
+   "size": 11088
+  },
+  {
+   "path": "v2/construction/DEVICE_CORE01_REPORT.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "44e30b11a1d67bc74a68d1d6b8dd5cf0e152fe69d1ecc75ba122adcfc3052124",
+   "size": 9658
+  },
+  {
+   "path": "v2/construction/DEVICE_CORE02_TASK_20261118.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "93c0b25d75a029c39676e8d246826aacf4c0e0b5a9272410172cf56a128f38fe",
+   "size": 10639
+  },
+  {
+   "path": "v2/verification/V2_COVERAGE01_43_UI_MATRIX.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d1af7fcf23af61b6a4e3ca2529769b6372707424dc9311b571078b7e94909bf9",
+   "size": 22264
+  },
+  {
+   "path": "v2/verification/V2_COVERAGE01_FUNCTION_LEDGER.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e61dd6cea185559abdf9b0530244cf84e06587db1dad4272102ee302b7cf75fc",
+   "size": 16104
+  },
+  {
+   "path": "v2/verification/V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "68ba7fb7cf8b5be757a05caf935b6ace3b1baeb87ca6a07a20c7f5802fdd6e2c",
+   "size": 15658
+  },
+  {
+   "path": "v2/verification/V2_COVERAGE01_REPORT.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "040020d43409e8d4abb5457cd7bb1f9e7a8460e2eff5ffcbe605e595233ff7b2",
+   "size": 13562
+  },
+  {
+   "path": "v2/verification/device_core02/29-remote-tree-verification.txt",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3812ce9cac8d9ec414d10a8dbc86585db9d0733b40464f23fd6e6511e0df100c",
+   "size": 1775
+  },
+  {
+   "path": "v2/verification/device_core02/01-red-device-profile-freshness.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "19127132083e3862655b5e0fd3131f973fd6172aa13c3c5e67fb07c1331e9970",
+   "size": 1304
+  },
+  {
+   "path": "v2/verification/device_core02/06-device-core02-green.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "31ebcbfc51ff36946b32747f0a52d252f4d1942a58c635063ed6d572066acbd3",
+   "size": 3638
+  },
+  {
+   "path": "v2/verification/device_core02/11-device-core02-green-repeated.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "afdd9a2ec1900f6322cbc0cb693ee6886fdf5eb84ec6e6d7dd8caf68185b4c99",
+   "size": 363
+  },
+  {
+   "path": "v2/verification/device_core02/12-v2-full-final.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "13bc7a1f55a829b5fd70cd21de5e60497ce126f085174ad4febb90fbb5ee4f2b",
+   "size": 4596
+  },
+  {
+   "path": "v2/verification/device_core02/13-targeted-device-green.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "9ca4b5904f70f452e248998c8e5065bda34cbffb3ec53d921a93305f5e0d1960",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/device_core02/14-v2-full-final.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "848ff0a8b074910da8696f3829047c0b75e1f6745abc76d28a2e537a3071759a",
+   "size": 368
+  },
+  {
+   "path": "v2/verification/device_core02/15-v09-unit.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "888953602d7d93d28a56b939a2bd4b702cd67184bf61bf7ea2bce7aee44547cc",
+   "size": 128
+  },
+  {
+   "path": "v2/verification/device_core02/16-v09-pycompile.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "c1e97067c5f479a44a6f57297a0a8f87a59d181c3c529910f8bf059094bc3abb",
+   "size": 13
+  },
+  {
+   "path": "v2/verification/device_core02/17-v09-qml-smoke.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "736c36680cf16cfd71ebd709b476dacec6ab3be3e116c62cb73f9d96bc49e890",
+   "size": 722
+  },
+  {
+   "path": "v2/verification/device_core02/19-v1-regressions-final.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "a64a08070555cc0aebb09dccea2e09daa3acd205960be31782b9de672a1bab50",
+   "size": 2959
+  },
+  {
+   "path": "v2/verification/device_core02/20-v1-device-related-regressions.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "856f48c965dd6e9990362534b4a6e514db620648a4c202c5eec805e6b7af69b1",
+   "size": 265
+  },
+  {
+   "path": "v2/verification/device_core02/21-targeted-device-final.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "e3e2c0fd392a8532b1f70b72cca2170437fd6aabb392b03ada01cd135badc06c",
+   "size": 3275
+  },
+  {
+   "path": "v2/verification/device_core02/22-unittest-targeted-retry.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "9cb0d7dce1c7b5f1b2a4c2aa3bcb80e932ad865258f0214cc183c751f79a9a7b",
+   "size": 2997
+  },
+  {
+   "path": "v2/verification/device_core02/23-static-checks-final.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "3cddb656565c301ac9f4f1f9da76d4d4c15191c11b7a4c9658bfa580adec126a",
+   "size": 164
+  },
+  {
+   "path": "v2/verification/device_core02/24-long-history-observation.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "68bf165485a543462c79918ed2317c9c6289c58a7341e2b1003fdec5a27fe6bf",
+   "size": 147
+  },
+  {
+   "path": "v2/verification/device_core02/26-v2-remote-snapshot-final.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "62bdbe4cdafa8a2edefad07db60a7845eef725eda551862ac8f9043f73a54ff1",
+   "size": 368
+  },
+  {
+   "path": "v2/verification/device_core02/27-v1-clean-remote-snapshot.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "ef8f61feb23ffd9c6173c791289184fb42424b8a5b5a9e40421de2c3cc07fc54",
+   "size": 1993
+  },
+  {
+   "path": "v2/verification/device_core02/28-v1-remote-snapshot-final.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "083e91ffbd9501d113e7af2cf7a4e8ba838e8d0f3938107021b0b5a64d5d6013",
+   "size": 277
+  },
+  {
+   "path": "v2/verification/device_core02/30-clean-snapshot-compileall.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "482f8e224043ef02c65352502c151a88512a063e4b00127183082217d2d71713",
+   "size": 321
+  },
+  {
+   "path": "v2/verification/device_core02/visible-launch-900x650.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "eol-only",
+   "sha256": "f2eaa1b3f9b19557070b25ac2d0e44de76d86fc2b15a80359fcd047043c9cbac",
+   "size": 1410
+  },
+  {
+   "path": "v2/verification/device_core02/visible-launch-900x650.stderr.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "v2/verification/device_core02/visible-launch-900x650.stdout.log",
+   "status": "!!",
+   "ignored": true,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  }
+ ]
+}

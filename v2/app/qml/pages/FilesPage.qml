@@ -610,7 +610,7 @@ Item {
                     }
                     Label {
                         objectName: "fileTaskHistoryDetailNotice"
-                        text: fileTaskHistory.selectedDetail.history_notice
+                        text: String(fileTaskHistory.selectedDetail.history_notice || "")
                         color: Theme.Palette.warningText
                         font.pixelSize: 9
                         wrapMode: Text.Wrap

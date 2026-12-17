@@ -1,0 +1,11 @@
+RUN=1
+.............F..                                                         [100%]
+================================== FAILURES ===================================
+_ DeviceCore02QmlTests.test_qml_profile_marks_stored_fact_unverified_when_next_read_is_missing _
+tests\test_device_core02_qml.py:253: in test_qml_profile_marks_stored_fact_unverified_when_next_read_is_missing
+    self.assertIn("��ֵ�ѱ仯", fresh.property("text"))
+E   AssertionError: '��ֵ�ѱ仯' not found in '���ζ�ȡ�ɹ� �� �״μ�¼ �� ����ˢ�� 2026-11-18T12:02:28.079+00:00 UTC'
+=========================== short test summary info ===========================
+FAILED tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_qml_profile_marks_stored_fact_unverified_when_next_read_is_missing
+1 failed, 15 passed in 5.06s
+EXIT_CODE=1

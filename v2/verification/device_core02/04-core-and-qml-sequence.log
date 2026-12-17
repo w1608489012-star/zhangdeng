@@ -1,0 +1,58 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.0.0 -- D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\codex\device-core02-worktree\v2\app
+plugins: anyio-4.2.0
+collecting ... collected 14 items
+
+tests/test_device_core02.py::VisibleWindowSizeTests::test_controlled_window_sizes_are_parsed_as_logical_dimensions PASSED [  7%]
+tests/test_device_core02.py::VisibleWindowSizeTests::test_invalid_or_too_small_window_size_is_rejected PASSED [ 14%]
+tests/test_device_core02.py::DeviceProfileFreshnessTests::test_partial_missing_same_changed_failure_and_recovery_are_distinguished PASSED [ 21%]
+tests/test_device_core02.py::DeviceProfileFreshnessTests::test_refresh_error_bridge_marks_previous_values_unverified PASSED [ 28%]
+tests/test_device_core02.py::HealthRecordTests::test_invalid_manual_record_does_not_write PASSED [ 35%]
+tests/test_device_core02.py::HealthRecordTests::test_manual_observation_and_note_save_then_reread_with_source_and_time PASSED [ 42%]
+tests/test_device_core02.py::HealthRecordTests::test_note_failure_preserves_case_and_reports_partial_save PASSED [ 50%]
+tests/test_device_core02.py::DeviceHistoryTests::test_disabled_device_bridge_does_not_instantiate_sampler_or_write PASSED [ 57%]
+tests/test_device_core02.py::DeviceHistoryTests::test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read PASSED [ 64%]
+tests/test_device_core02.py::DeviceHistoryTests::test_long_history_is_streamed_and_presented_with_bounded_points PASSED [ 71%]
+tests/test_device_core02.py::DeviceHistoryTests::test_read_only_history_does_not_change_sqlite_and_connection_cannot_write PASSED [ 78%]
+tests/test_device_core02.py::DeviceHistoryTests::test_trend_summary_covers_gaps_missing_invalid_and_candidate_events PASSED [ 85%]
+Fatal Python error: Aborted
+
+Current thread 0x00003dd8 (most recent call first):
+  File "D:\codex\device-core02-worktree\v2\app\tests\test_device_core02_qml.py", line 138 in test_manual_record_visible_save_reread_detail_and_clear_on_tab_change
+  File "C:\Users\16084\anaconda3\Lib\unittest\case.py", line 589 in _callTestMethod
+  File "C:\Users\16084\anaconda3\Lib\unittest\case.py", line 634 in run
+  File "C:\Users\16084\anaconda3\Lib\unittest\case.py", line 690 in __call__
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\unittest.py", line 333 in runtest
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\runner.py", line 169 in pytest_runtest_call
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_callers.py", line 39 in _multicall
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_manager.py", line 80 in _hookexec
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_hooks.py", line 265 in __call__
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\runner.py", line 262 in <lambda>
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\runner.py", line 341 in from_call
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\runner.py", line 261 in call_runtest_hook
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\runner.py", line 222 in call_and_report
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\runner.py", line 133 in runtestprotocol
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\runner.py", line 114 in pytest_runtest_protocol
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_callers.py", line 39 in _multicall
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_manager.py", line 80 in _hookexec
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_hooks.py", line 265 in __call__
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\main.py", line 350 in pytest_runtestloop
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_callers.py", line 39 in _multicall
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_manager.py", line 80 in _hookexec
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_hooks.py", line 265 in __call__
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\main.py", line 325 in _main
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\main.py", line 271 in wrap_session
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\main.py", line 318 in pytest_cmdline_main
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_callers.py", line 39 in _multicall
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_manager.py", line 80 in _hookexec
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pluggy\_hooks.py", line 265 in __call__
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\config\__init__.py", line 169 in main
+  File "C:\Users\16084\anaconda3\Lib\site-packages\_pytest\config\__init__.py", line 192 in console_main
+  File "C:\Users\16084\anaconda3\Lib\site-packages\pytest\__main__.py", line 5 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+
+Extension modules: _wmi, shiboken6.Shiboken, PySide6.QtCore, PySide6.QtGui, PySide6.QtWidgets, PySide6.QtTest, PySide6.QtNetwork, PySide6.QtOpenGL, PySide6.QtQml, PySide6.QtQuick, PySide6.QtQuickControls2 (total: 11)
+tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_manual_record_visible_save_reread_detail_and_clear_on_tab_change 

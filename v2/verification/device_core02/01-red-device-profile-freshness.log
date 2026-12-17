@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ DeviceProfileFreshnessRedTests.test_missing_current_fact_is_not_reported_as_successful_refresh _
+
+self = <test_device_core02.DeviceProfileFreshnessRedTests testMethod=test_missing_current_fact_is_not_reported_as_successful_refresh>
+
+    def test_missing_current_fact_is_not_reported_as_successful_refresh(self):
+        sampler = SequencedFacts([
+            {"manufacturer": ("Synthetic vendor", "synthetic test")},
+            {},
+        ])
+        with tempfile.TemporaryDirectory(prefix="zd-device-core02-red-") as temp:
+            session = DeviceMonitorSession(Path(temp) / "isolated.sqlite3", sampler_factory=lambda: sampler)
+            try:
+                first, _ = session.refresh_automatic_facts()
+>               self.assertEqual(first[0]["refresh_state"], "current_changed")
+E               KeyError: 'refresh_state'
+
+v2\app\tests\test_device_core02.py:34: KeyError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_device_core02.py::DeviceProfileFreshnessRedTests::test_missing_current_fact_is_not_reported_as_successful_refresh
+1 failed in 0.32s
