@@ -1,0 +1,18 @@
+DEVICE-CORE03 initial RED reproduction (5 failed)
+
+test_clearing_inflight_detail_must_invalidate_late_result
+  Failure: clearing the selected detail did not invalidate an already-running request; the old detail repopulated the cleared state.
+
+test_old_case_detail_must_not_replace_new_selection
+  Failure: a delayed response for case A replaced the currently selected case B.
+
+test_health_note_append_confirmation_and_resolution_are_distinct
+  Error: DeviceMonitorSession had no append_health_note implementation.
+
+test_invalid_notes_and_resolved_cases_do_not_write
+  Error: DeviceMonitorSession had no append_health_note implementation, so validation and no-write behavior could not run.
+
+test_trend_series_keeps_real_time_coordinates_and_gap_after_downsampling
+  Failure: returned points lacked timestamp_epoch; real-time placement and gap-preserving rendering were not possible.
+
+Result: 5 failed. The RED run reproduced stale async detail, missing health-note flow, and absent trend time coordinates. No user data was used.

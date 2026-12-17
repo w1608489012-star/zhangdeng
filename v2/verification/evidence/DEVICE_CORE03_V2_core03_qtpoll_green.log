@@ -1,0 +1,25 @@
+.......F......                                                           [100%]
+================================== FAILURES ===================================
+_ DeviceCore03RedTests.test_history_worker_starter_exists_and_closes_without_restarting _
+
+self = <test_device_core03.DeviceCore03RedTests testMethod=test_history_worker_starter_exists_and_closes_without_restarting>
+
+    def test_history_worker_starter_exists_and_closes_without_restarting(self):
+        bridge = DeviceHistoryBridge(enabled=True, database_path=self.database)
+        try:
+            self.assertTrue(callable(getattr(bridge, "_start_worker", None)),
+                            "history refresh needs its dedicated worker starter")
+            bridge.refresh()
+            deadline = time.monotonic() + 5
+            while bridge.loading and time.monotonic() < deadline:
+                self.app.processEvents()
+                time.sleep(0.002)
+            self.app.processEvents()
+            self.assertFalse(bridge.loading)
+>           self.assertIsNotNone(bridge._thread)
+E           AssertionError: unexpectedly None
+
+tests\test_device_core03.py:322: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_device_core03.py::DeviceCore03RedTests::test_history_worker_starter_exists_and_closes_without_restarting
+1 failed, 13 passed in 5.61s

@@ -1,0 +1,33 @@
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+_ DeviceCore03RedTests.test_clearing_inflight_detail_must_invalidate_late_result _
+v2\app\tests\test_device_core03.py:51: in test_clearing_inflight_detail_must_invalidate_late_result
+    self.assertEqual(bridge.selectedHealthDetail, {}, "��պ�ٵ����鲻�����³���")
+E   AssertionError: {'case': {'title': '��������'}, 'notes': [], 'occurrences': []} != {}
+E   - {'case': {'title': '��������'}, 'notes': [], 'occurrences': []}
+E   + {} : ��պ�ٵ����鲻�����³���
+_ DeviceCore03RedTests.test_health_note_append_confirmation_and_resolution_are_distinct _
+v2\app\tests\test_device_core03.py:105: in test_health_note_append_confirmation_and_resolution_are_distinct
+    observation_id = session.append_health_note(case_id, "observation", "�����۲�")
+E   AttributeError: 'DeviceMonitorSession' object has no attribute 'append_health_note'
+___ DeviceCore03RedTests.test_invalid_notes_and_resolved_cases_do_not_write ___
+v2\app\tests\test_device_core03.py:147: in test_invalid_notes_and_resolved_cases_do_not_write
+    session.append_health_note(case_id, kind, content)
+E   AttributeError: 'DeviceMonitorSession' object has no attribute 'append_health_note'
+__ DeviceCore03RedTests.test_old_case_detail_must_not_replace_new_selection ___
+v2\app\tests\test_device_core03.py:66: in test_old_case_detail_must_not_replace_new_selection
+    self.assertEqual(bridge.selectedHealthDetail, {}, "A �ľ����󲻵ø��ǵ�ǰѡ�� B")
+E   AssertionError: {'case': {'title': 'A �ľ�����'}, 'notes': [], 'occurrences': []} != {}
+E   - {'case': {'title': 'A �ľ�����'}, 'notes': [], 'occurrences': []}
+E   + {} : A �ľ����󲻵ø��ǵ�ǰѡ�� B
+_ DeviceCore03RedTests.test_trend_series_keeps_real_time_coordinates_and_gap_after_downsampling _
+v2\app\tests\test_device_core03.py:93: in test_trend_series_keeps_real_time_coordinates_and_gap_after_downsampling
+    self.assertTrue(all("timestamp_epoch" in point for point in series))
+E   AssertionError: False is not true
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_clearing_inflight_detail_must_invalidate_late_result
+FAILED v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_health_note_append_confirmation_and_resolution_are_distinct
+FAILED v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_invalid_notes_and_resolved_cases_do_not_write
+FAILED v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_old_case_detail_must_not_replace_new_selection
+FAILED v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_trend_series_keeps_real_time_coordinates_and_gap_after_downsampling
+5 failed in 4.88s

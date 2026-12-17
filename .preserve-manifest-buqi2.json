@@ -1,0 +1,2591 @@
+{
+ "source": "D:\\codex\\handoff\\preserve-phase2-gap-fill-20261209-205602\\device-core03-full\\tree",
+ "source_head": "HEAD",
+ "note": "Raw-byte preservation of working-tree files whose earlier WIP/snapshot copies were stored with CRLF converted to LF (system core.autocrlf=true). Files stored under original paths. Source repo has no commits; orphan snapshot of listed working-tree files only.",
+ "files": [
+  {
+   "path": "v2/app/device_history_bridge.py",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "700a9625eaf836f21c94649c3ce30f75142906a184d75c2e75860c8e3f288032",
+   "size": 20115
+  },
+  {
+   "path": "v2/app/device_monitor_bridge.py",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e80a47dcfea2a499d0f13a561c79cc1905a3cbdca6eb476d26628b736cf839f3",
+   "size": 23462
+  },
+  {
+   "path": "v2/app/domain/device_history.py",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "963049dab0ea558d60df9cd776b125855bf8f8c7a5a9b61f53cae622c0ea9b70",
+   "size": 16156
+  },
+  {
+   "path": "v2/app/domain/device_monitor.py",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "0f00f94d6adaef896c96e668233c035615189e9c5e60c0fd35ec5eee7490400e",
+   "size": 17248
+  },
+  {
+   "path": "v2/app/qml/components/TrendLineChart.qml",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d6b01225e630a1fe4583d0c46e078a7d776addc015e1e9d84627783b20a105a3",
+   "size": 6130
+  },
+  {
+   "path": "v2/app/qml/pages/DeviceHealthPanel.qml",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "a4f94705c53ce72c4e253157f8073596e00dec144ce58051cce454e4d5992868",
+   "size": 22624
+  },
+  {
+   "path": "v2/app/qml/pages/DevicePage.qml",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "c1a022dbe22fb35cb5ead5a03fbe26139453c133230dccf2af755ed7cb9eb699",
+   "size": 2237
+  },
+  {
+   "path": "v2/app/shell_bridge.py",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "96eae19a7bbb76db62f18903a58c86e1095bb1a7e19bee7fbd1625b3b35a85ee",
+   "size": 19226
+  },
+  {
+   "path": "v2/app/tests/test_device_core02.py",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "cce646e672d8c6b6ecded890b02f9f143229a7e39085000ff76bcc4fadabab9d",
+   "size": 19181
+  },
+  {
+   "path": "v2/app/tests/test_device_core02_qml.py",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e29d1c4b8642043ae0894a2390d8cd49e93c067252affb478549b1bc06f9f072",
+   "size": 18886
+  },
+  {
+   "path": "v2/app/tests/test_device_core03.py",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "46243c34f8a961113d96409b83722c4310bc65adefe63d2bb1d98f67cd76c52a",
+   "size": 19195
+  },
+  {
+   "path": "v2/construction/DEVICE_CORE03_REPORT.md",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "c4dfce087d035de8cfb6385e2d2c6e9bf8d583490197b2a2d258dcebc75974f5",
+   "size": 11373
+  },
+  {
+   "path": "v2/verification/V2_COVERAGE01_43_UI_MATRIX.md",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "28e34ae9c59a19def8fec39693c1a092543b59eb489aa15e26e22ec7041058c4",
+   "size": 26233
+  },
+  {
+   "path": "v2/verification/V2_COVERAGE01_FUNCTION_LEDGER.md",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "9faad11e143ae961240a171369c366e866f4f30ef7b49e29efe3e1cbbf955ff2",
+   "size": 20493
+  },
+  {
+   "path": "v2/verification/V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d74d29afbc20b2a2a88f850d6a17a166cb50b7d96b015fcc4139ae6376e27c2e",
+   "size": 16581
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_v2_full_final.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "b7cc4b4ca4a585ca7f67e311cb438166af5439ecb7d0a139ad6a4b2569b5ea7c",
+   "size": 368
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_RED_history_notification_sanitized.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e2d0849b6a75ea52673f9fdc557a25ce70efc00ceb0f9a195f71892e470b4dc8",
+   "size": 327
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_RED_initial_sanitized.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "30af53a9d4375aeb18221bc0a83212054e85c961c9937c4906071bac2fed0d38",
+   "size": 1028
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_RED_worker_order_sanitized.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "a548db518c85e05a4fd7e52f8be7e04c12adf2405ba63723648ed424cbc21e1d",
+   "size": 535
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V09_regression_final.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "7be5724b22cc76d336ee68088e43fd9b689c6fb06f44c272160e00cf8bc2be0c",
+   "size": 115
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V1_full_failures_sanitized.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "eb9ac85c0ada97854384ad58720dd3e8b69c909a50e4279a58f327df6cb671dd",
+   "size": 1615
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V1_relevant_regressions_final.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "38a07ca93ace43b8033772af2cfc9982953bace81c638c60dec58f8e33614110",
+   "size": 276
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V1_runner_setup_sanitized.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "075cd33042390e9b13213dcb5a5cda16c6f15c03b6a5033f2523b78552fb8b8a",
+   "size": 387
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_core03_qtpoll_exit_code.txt",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+   "size": 3
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_core03_qtpoll_final.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "7b9286fcd374454ab33da69304f34f381a1d5ab411ad6a2f070505ec36774b64",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_compileall_exit_code.txt",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+   "size": 3
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_compileall_final.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_coverage_matrix_ids.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ec7501dea5cab8255ffacf955bae1a8a8255c059aacf899cd27cf598f78f0539",
+   "size": 272
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_git_diff_check.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d8be4917596b9ec950605eebd59eddfd0d0ac0190b5c035c34483eb399561318",
+   "size": 83
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_git_diff_check_exit_code.txt",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+   "size": 3
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_perf_smoke.py",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "84fb9593f219f5c8f39dd0e4b1ef4955085f44db546c852c1e0a56f373c8b322",
+   "size": 4812
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_perf_smoke_exit_code.txt",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+   "size": 3
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_perf_smoke_output.log",
+   "status": " A",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "0ef696456ed074cb37813799fa6793e2c97a0d3bdc70ba2b1a5de04a78bbdef8",
+   "size": 371
+  },
+  {
+   "path": "pyproject.toml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "2f5fe4f55131b302a7be0f50cdc1768b4f56f8b1b34232c94a071c316b895926",
+   "size": 576
+  },
+  {
+   "path": "remote_ref/v2/app/device_history_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ce363fea57847430108c483ef4260c22a6b5ba6b0239c510635ec4765443dee8",
+   "size": 11686
+  },
+  {
+   "path": "remote_ref/v2/app/device_monitor_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "64eba1f1e92440121d5800f9e8703921101854a76abcac5af578f8317ed9516b",
+   "size": 16521
+  },
+  {
+   "path": "remote_ref/v2/app/domain/device_history.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "f0bc45604aa632e83c69327dfee8d95c5667b43a5f748ddc90ba7484e8688fa0",
+   "size": 12109
+  },
+  {
+   "path": "remote_ref/v2/app/domain/device_monitor.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "b7226cd142ab426fd9e175dd584236423cc083f57d539061743ba7eccca567df",
+   "size": 9707
+  },
+  {
+   "path": "remote_ref/v2/app/qml/components/TrendLineChart.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "9402965631fb51a261d269c5f9da7a53ab519c30550481482d9d60b83347c4bd",
+   "size": 2965
+  },
+  {
+   "path": "remote_ref/v2/app/qml/pages/DeviceHealthPanel.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "9151e6aed78649d2eedaf5e8d5ed040df1cc510ff3eb83b4f51b4020c815dba6",
+   "size": 15052
+  },
+  {
+   "path": "remote_ref/v2/app/shell_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d846e88d03f5ffbfea764fedc322e0ea4177668c1cd0a662772ddeb4c5fa5f34",
+   "size": 16008
+  },
+  {
+   "path": "remote_ref/v2/app/tests/test_device_core02.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8cd932a749cf6ff0f6a67732927ffbd6cc2f1e70603cfbc2c50035141241b93b",
+   "size": 19119
+  },
+  {
+   "path": "remote_ref/v2/app/tests/test_device_core02_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "af5bb508ca00c126b54cf482c74f3a1625ce12a4fe39e35b817f5ebab9a29ede",
+   "size": 11080
+  },
+  {
+   "path": "src/super_brain/__init__.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "59b028079f9c1d024bd69280666631a28d00ad212c5bccaea5765e7040bd629b",
+   "size": 244
+  },
+  {
+   "path": "src/super_brain/__main__.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "df9e00148151f02484be40fd539eee79e2b94a99010db37ebd729e893c9e1c53",
+   "size": 33
+  },
+  {
+   "path": "src/super_brain/app.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "83afb9f032b2da3129ea907433e6da0db8f90aca30e385f799dc91543aa61568",
+   "size": 230543
+  },
+  {
+   "path": "src/super_brain/applications.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c71d1de3813ef0f044972928f76f26bead6e4a89b92aaa6a8b62b724d510e58f",
+   "size": 4230
+  },
+  {
+   "path": "src/super_brain/assets/zhangdeng/ico/zhangdeng_windows_adaptive_dark.ico",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "fc6e0fc4e6a9d6e2d032fd0480276eec1c340a4bddf896f639818090e7323ce6",
+   "size": 94736
+  },
+  {
+   "path": "src/super_brain/assets/zhangdeng/ico/zhangdeng_windows_adaptive_light.ico",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "824f6b2e7b74e74ce45b5d2330a00996be579358d1df2646e8b03383c288fab1",
+   "size": 79483
+  },
+  {
+   "path": "src/super_brain/assets/zhangdeng/png/zhangdeng_A1_dark_24.png",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "675ed7faf0e5dea3b4a9cbc539c636a6b924f86aeeeb4276347e873784b9e816",
+   "size": 1077
+  },
+  {
+   "path": "src/super_brain/assets/zhangdeng/png/zhangdeng_A1_light_24.png",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "95d4f68d9bb54469119a25c79510aabed57efedc6dd77326e515fb410fc9f91b",
+   "size": 1012
+  },
+  {
+   "path": "src/super_brain/assets/zhangdeng/png/zhangdeng_A2_dark_64.png",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "70373e2bdb816da492b301b52eeafc28693ec3b53b2fae82e8a07f8b9d1de99f",
+   "size": 7140
+  },
+  {
+   "path": "src/super_brain/assets/zhangdeng/png/zhangdeng_A2_light_64.png",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "213f8cfa23502c782f36690931f94e3173234c6527f0054a0fc85576492bdd3a",
+   "size": 6167
+  },
+  {
+   "path": "src/super_brain/assets/zhangdeng/png/zhangdeng_A3_dark_20.png",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d4930b8ba89a2964e3201ba062c8a6a062021981ea4e993d8a3d81b54d8dfe4b",
+   "size": 643
+  },
+  {
+   "path": "src/super_brain/assets/zhangdeng/png/zhangdeng_A3_light_20.png",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ebbefa643885f652a3daef72ea27094c220c139b236b6accc0546946d2b59a47",
+   "size": 610
+  },
+  {
+   "path": "src/super_brain/authorization_lock.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "297bd2a72c53504ebf3f48359ed6940869d4205327a610d44ccd91f7774b8272",
+   "size": 6404
+  },
+  {
+   "path": "src/super_brain/automation.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "b86c893a33656653e7eac53ef31c9a153fbce376fed5c90944d9eba1ecbdddb3",
+   "size": 60664
+  },
+  {
+   "path": "src/super_brain/automation_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e3192071efb0d7321ead3629ff1ab85747d4b58e41ab409d0b46f21c63b04221",
+   "size": 82991
+  },
+  {
+   "path": "src/super_brain/automation_rules.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "0fe3a1beee3ebd690ece2d12bcb766d9443fe5ed8719eb7fb5ae5b232d36e738",
+   "size": 112191
+  },
+  {
+   "path": "src/super_brain/automation_rules_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3a70d4dfae0c5eec01e7a2b531cbfb647d9077cb590fe56637feea7655ad2280",
+   "size": 47802
+  },
+  {
+   "path": "src/super_brain/brand_assets.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "74b7d6f573f80f376ca562b776780222e30e1570104f9008ab6e3cc6b876cb5b",
+   "size": 1686
+  },
+  {
+   "path": "src/super_brain/clipboard.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "eef8849af86e8f71ca9b03144612609620240fc099ef104aa605c63dd6118110",
+   "size": 19539
+  },
+  {
+   "path": "src/super_brain/config.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "6e609660961c3f677d98059c4bb05da8739527bdd0d7652581c2876a8ee385c3",
+   "size": 2863
+  },
+  {
+   "path": "src/super_brain/control_center.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "cf2a87fa872a7b698f396cb4a7381faea406cea008a193509db3ecf910171c45",
+   "size": 14928
+  },
+  {
+   "path": "src/super_brain/coordination.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e6c1dce1401f915771ea121bc0ddf4783aa7b99739c8b0a732f781b2ee158776",
+   "size": 65035
+  },
+  {
+   "path": "src/super_brain/coordination_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "5b7e72e2a17082cd7164bf924befbdde77926bc29f9e87378982f2ca92ca8145",
+   "size": 14954
+  },
+  {
+   "path": "src/super_brain/device_profile.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c54a5a98cf09e2c100d824bbcde9c38a5e027b0a9a64b578263031d204defca4",
+   "size": 2420
+  },
+  {
+   "path": "src/super_brain/diagnostics.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "9936ef53e84c312b6cd92ac363fe42d855ac98ca50a1472ae46b44710358f83e",
+   "size": 55794
+  },
+  {
+   "path": "src/super_brain/diagnostics_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "22d30a0b628a1a86ad5c225808467499e8f581d6e1452612db2a93e1d66b2c13",
+   "size": 15761
+  },
+  {
+   "path": "src/super_brain/file_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "6b5f0816f9cef0c008365d3d8d04ef78ce9366828f536ac8bd8b9836ed8173e6",
+   "size": 69432
+  },
+  {
+   "path": "src/super_brain/file_operations.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "37b7ca9924eeb2864dd07fba6f021d51b81ffff1262f61f8b1834b143ac44806",
+   "size": 68477
+  },
+  {
+   "path": "src/super_brain/insights.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "1f65709e232429c4b873b1a6006427fab1b34c4f380fd90a5c9217bd62537030",
+   "size": 46959
+  },
+  {
+   "path": "src/super_brain/insights_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "edc7f261c9dd98fb6f11b91add0efb11f0661bfaad0db49aa9fba6c0fce6cbae",
+   "size": 10597
+  },
+  {
+   "path": "src/super_brain/launcher.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "315576ab1717b4f6a095673e6e301919126343066972c9dbcd9fbc4a293ac6f1",
+   "size": 6048
+  },
+  {
+   "path": "src/super_brain/models.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "24af39517aa330ef18dfb6ad42d94aeb3bd348ef2e9e4a7f0e2a4950fe8d1728",
+   "size": 2193
+  },
+  {
+   "path": "src/super_brain/monitor.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3e2dc11133998664e3f7853ad451b3ef5cd396b0ff06ff806ac419394c081024",
+   "size": 2427
+  },
+  {
+   "path": "src/super_brain/navigation.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "0dea3569f8e4fbc72db9b1d430fc66ab647da4aca65825c65708ee83ed26fab2",
+   "size": 12948
+  },
+  {
+   "path": "src/super_brain/navigation_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a09ea86974e9ae6daa282a1bae2e8bd6aa49db4e632c0ce0f679c6b792cf5bf4",
+   "size": 29314
+  },
+  {
+   "path": "src/super_brain/permissions.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "4f38813e82deedf08c8e7edb77ec66cd5b0bc6b6d43ab549b550f30ec44af17d",
+   "size": 65713
+  },
+  {
+   "path": "src/super_brain/personal_knowledge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "693cbbbc467ccf33a98e0b43ec30565c22cf455249a2d08937b1270cc08b3a44",
+   "size": 75424
+  },
+  {
+   "path": "src/super_brain/personal_knowledge_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "40772c11ada40f4bcbd10962b64ea8c648fd6bcd68680d06d441cb19a4bb721c",
+   "size": 37098
+  },
+  {
+   "path": "src/super_brain/personal_skill_templates.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d65a5954980527ad0eb87049faa30d1653410cf5a2b291dd13e24f93366d78d8",
+   "size": 56701
+  },
+  {
+   "path": "src/super_brain/personal_skill_templates_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "cba38c869ae08eb46e2de2515c26b517a099331b7d2c257563712f1ba7150335",
+   "size": 46448
+  },
+  {
+   "path": "src/super_brain/proactive_coordination.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e7dc25b9c1221c771e087de76cb82648cbfc626bb3231e10bab771d51b7cf71a",
+   "size": 54972
+  },
+  {
+   "path": "src/super_brain/proactive_coordination_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f654e500680627fa0ca261ea62402d7e44b6ead30d88c6a711dac0667096b58a",
+   "size": 12844
+  },
+  {
+   "path": "src/super_brain/quick_commands.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c74be34262322bd28dd232de6f0cf5e77084bfa02855fe1130ae467d25d8360d",
+   "size": 34926
+  },
+  {
+   "path": "src/super_brain/quick_commands_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a35affade6682513b4be8ca19de9d3de893199b36bb7043513ecc2a075b77653",
+   "size": 16774
+  },
+  {
+   "path": "src/super_brain/quick_control_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f134a3d5cc1cfa8f5c556c42572830597e286ebf2a2abe97fe2e792ddce0bf9a",
+   "size": 14080
+  },
+  {
+   "path": "src/super_brain/report.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8f942daeb4175719e9e23a1fbc9bb799c5c655e44acc797d21cdc69f89d0dcb4",
+   "size": 18597
+  },
+  {
+   "path": "src/super_brain/resource_policy.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "13237b33ac2210abc0eae1ceb16695c875e1ad47e39695c2d5a4dea32dcfda54",
+   "size": 8069
+  },
+  {
+   "path": "src/super_brain/rules.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "cfc5c47b3cd92444009f3beec2020f05832e3d61a71062faad585d256c360e92",
+   "size": 6357
+  },
+  {
+   "path": "src/super_brain/s1_ui_theme.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8e825dce4fd9494e514e4ee67e3781b9e07c855e244270ff561ee987ef675db8",
+   "size": 11773
+  },
+  {
+   "path": "src/super_brain/sampler.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3aa483849a8d17110060efa56c8e4005706465866d78c8400547bf49f43e119a",
+   "size": 14070
+  },
+  {
+   "path": "src/super_brain/scenario_advice.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "2cd4faf274f0caf5198badeb89a627c2ef046c8a6ab68cabf4ec630e8b4cde59",
+   "size": 14230
+  },
+  {
+   "path": "src/super_brain/scenario_explanation.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d32624f431f514190e1209ea8931a973faa9b139b65c2f66d642487217419ff9",
+   "size": 16789
+  },
+  {
+   "path": "src/super_brain/scenarios.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "b530c00ac5dfdc70c07e293993580630c2bb57cab8c1ab38c8585606ed68cd06",
+   "size": 35791
+  },
+  {
+   "path": "src/super_brain/scenarios_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "4ac6bde4583c34fa9478c1d5f6db4177bdea4cf2a74e96d269d818fbe52cabcd",
+   "size": 39320
+  },
+  {
+   "path": "src/super_brain/session.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "0982848171aeab8002ec148466d8c57086241a8b060a55b986c42a8d5e8f4228",
+   "size": 901
+  },
+  {
+   "path": "src/super_brain/settings_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f5b13b1f4b91737242f62f94089eb98726b696f759140b394449e63149b60290",
+   "size": 25105
+  },
+  {
+   "path": "src/super_brain/single_instance.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "985e6b8d71f3c1b95a9f3db7556edce55971d7ee836ffe984954be696203aecb",
+   "size": 4356
+  },
+  {
+   "path": "src/super_brain/skills.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "597bfd28d29168a74e50f71a82b80bbc30a7f2f4042476c37fc1bed787bb48f5",
+   "size": 7810
+  },
+  {
+   "path": "src/super_brain/storage.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3eff3ebf5d11a603ac93460b4ff0ea2ebd1b1f6bf4fe05b5431dacbb78e1a74d",
+   "size": 219905
+  },
+  {
+   "path": "src/super_brain/tasking.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "66fdb7b05a344d9b8ec08bd84b369b8b104eb2192e39b34781000346de3463f1",
+   "size": 40290
+  },
+  {
+   "path": "src/super_brain/trends.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "04364b963f5a82c386f725f719d3ec2a77e3f587a1f28b7de538fcbb703f71c7",
+   "size": 12619
+  },
+  {
+   "path": "src/super_brain/ui_copy.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "9c1b19b9530f69d5a5524d03114909ba2d0768e4a94cccbb3176f1eefd737f96",
+   "size": 8124
+  },
+  {
+   "path": "src/super_brain/ui_preferences.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "6815da0a7d44b4bec3287fcc9abe2da9f8dfd641e5fb29427190c39f6e22c500",
+   "size": 22217
+  },
+  {
+   "path": "src/super_brain/window_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "48270b4c369b6583a67aec4aeb608c1d6fbdf17fedf14b14fe361436423aa9e2",
+   "size": 23259
+  },
+  {
+   "path": "src/super_brain/window_lifecycle.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f2cb7125929fadafaed7fa415ac590dd9d29b15ecab87812ed2394327d7aeff5",
+   "size": 943
+  },
+  {
+   "path": "src/super_brain/window_service.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "796a415a95a58e6d865ea2c31aec153593150ee9a7a25811729249aaaaab3904",
+   "size": 10694
+  },
+  {
+   "path": "src/super_brain/windowing.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "ed22d7aa4566ba8439ef439ae46ee05efa15b798b4276af26198a68fbc1e4748",
+   "size": 19595
+  },
+  {
+   "path": "src/super_brain/worker_lock.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "906afc7f957036ba963adedb628c99297f793fad26669b6132bc52554f52f135",
+   "size": 5796
+  },
+  {
+   "path": "src/super_brain/workflow.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "1060d1b4356b85cba637cc4bc019accc34dcf20eba9c2fe45a9867e242966800",
+   "size": 115942
+  },
+  {
+   "path": "src/super_brain/workflow_examples.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e457b921f548a0fcca0f9b7f5a7d7bec49913d71612a4d91328e0e093df5e55c",
+   "size": 2330
+  },
+  {
+   "path": "src/super_brain/workflow_gui.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a6de36ae06b0ca6c418138200c34bc1269c8a9cf30f0383bc72f9aa7c48ab919",
+   "size": 42368
+  },
+  {
+   "path": "tests/fixtures/sb004b-schema-v8.sqlite3",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "b8c3df7900dc082493b6eeb370f8938787df1b0a5decaa213fe58572dfcb3ae6",
+   "size": 458752
+  },
+  {
+   "path": "tests/fixtures/sb005a-schema-v9.sqlite3",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "484276aa801fdb723565ea80ac4b577fed9228672aad66be13b6abe7b0bc6f7b",
+   "size": 540672
+  },
+  {
+   "path": "tests/fixtures/sb005e-schema-v10.sqlite3",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "1b43ca3a07578be37c4d3babbed902337128c18cbc0bf094e632d67cd07ffbce",
+   "size": 552960
+  },
+  {
+   "path": "tests/fixtures/sb006a-schema-v11.sqlite3",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "a9e3316ffd67077782069de03ee8f343a79b384bbbc36d7dd5fa75bc0f9273d3",
+   "size": 581632
+  },
+  {
+   "path": "tests/review_sb004c_fix01_independent.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "30e5672611a664bea709897ffbb948d0a637a231d6b4b9b1ef3bbffc5a7943e7",
+   "size": 3858
+  },
+  {
+   "path": "tests/test_compare_noai_baseline.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f21069134658a76112649094ec348c4fd2dc0870920de5b0a72ecdbfc5b9bc6e",
+   "size": 7717
+  },
+  {
+   "path": "tests/test_g6b_win01_fix01_layout.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "ddc13fb168f5d0c6067a7d8cd50a382c2a9e529595af4feb0d1bf011cab4f923",
+   "size": 5632
+  },
+  {
+   "path": "tests/test_g6b_win01_fix02_monitor_poll.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "9d392cec19820289998ac99e463f0e0895e32fd112afa7077db0fe816344e512",
+   "size": 11442
+  },
+  {
+   "path": "tests/test_lifecycle.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "eb924a738364bc817f2e409dd43f870346d328238fa6c6c2d148ee46e087831c",
+   "size": 2467
+  },
+  {
+   "path": "tests/test_noai_retirement.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a9bf1f4201d7fffd1851d0490f01e276c9b5009e63afbd4d39b9446edac37ed5",
+   "size": 2082
+  },
+  {
+   "path": "tests/test_rules.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "56b86688bc4d0bc29a3ed140cc6af1fb11d11f526b80c57bf533af0d3c4f241c",
+   "size": 7896
+  },
+  {
+   "path": "tests/test_sb004a_fix01_independent.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8dfcf52890eda1de42f056fdf25afb8cba8dec1263dc2981457b619352ba0353",
+   "size": 3180
+  },
+  {
+   "path": "tests/test_sb004a_fix01_worker_recovery.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "b5a8559907a6bce65aa3b0edcb9711bd63f786c4a681fd41e66d151065cbb68d",
+   "size": 8763
+  },
+  {
+   "path": "tests/test_sb005b_quick_commands.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d7eb9d187a83c4e7254f1d29480ea57e43f13531be32e40f8c5de868434d704a",
+   "size": 32861
+  },
+  {
+   "path": "tests/test_sb005c_fix01.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "0a2e078c1f0f5cb61ec2f70a3fdb6ee5c515eadbc2dfbe83ee52027be6e75f4f",
+   "size": 7177
+  },
+  {
+   "path": "tests/test_sb005c_text.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3ec38d58b41dd95e754987d41ecebec54655f21b700408017d65e7a2f20fe1cc",
+   "size": 12578
+  },
+  {
+   "path": "tests/test_sb005d_diagnostics.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "6626a3e1634f6181b7f4ce33cf69a827c1197d4a7c1ddafa7210462a6efcd690",
+   "size": 21816
+  },
+  {
+   "path": "tests/test_sb005e_navigation.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "9f752b1a59432e087a61b5120b9b6cce4a03afdc767cdd2e7af6a2eb27ba945f",
+   "size": 34506
+  },
+  {
+   "path": "tests/test_sb006a_scenarios.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "22f4ab63aa150c5a88f89a1cddbcba57c916f33b4bc6d6b1874b233a45aa91f8",
+   "size": 32109
+  },
+  {
+   "path": "tests/test_sb006b_advice.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "fdb3d02805002aedab0fdc74931131a8990f0f8eeed3a2b8a7d9a6e6badba474",
+   "size": 25300
+  },
+  {
+   "path": "tests/test_sb006b_fix01.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "de16a49289a2a1dbe72810c5c2ab8f5b4f23b0ca7ea913ce720b1726e00cf7bc",
+   "size": 13603
+  },
+  {
+   "path": "tests/test_sb006b_fix02.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "2c8b522463f5b45713e22d660b2c056ed351c2afb6343a53bf6b472f300ced98",
+   "size": 7564
+  },
+  {
+   "path": "tests/test_sb006b_fix03.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d704617befc7ff5249850473e4e322ec0bf799bab03f34ad62ea12dc55d662a8",
+   "size": 12136
+  },
+  {
+   "path": "tests/test_sb006c_g1.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c7d2cc2ecc615c2deadeaade752f4f7a7cc989f94e519df26e98bb719c63e75e",
+   "size": 21100
+  },
+  {
+   "path": "tests/test_sb007a_g2.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "49a71854ec44b9d4d220242d1166b1de55d3424fcda718626545e16381f76dac",
+   "size": 20818
+  },
+  {
+   "path": "tests/test_sb007b_g3_personal_knowledge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "5822d77d0651b47112bfb67a8d443e76909cfdf194530c2d6e884ab0d77925d3",
+   "size": 49562
+  },
+  {
+   "path": "tests/test_sb007c_g4_personal_skill_templates.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a722e84235b8d7d3d3d5fbb4dd447ca7f898ffd8bf0adeadbcc42b17408c870d",
+   "size": 20715
+  },
+  {
+   "path": "tests/test_sb008b_g6a_prep.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "5dbfd346300b58aedcc34530dc635c4899b86d0b3a136e4cac844dc292fbc602",
+   "size": 8115
+  },
+  {
+   "path": "tests/test_sb009a_ui01.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d64995fd06ee5b8de4871ba56b47df859f232480f155c2fb2baa26a09a799fd3",
+   "size": 9705
+  },
+  {
+   "path": "tests/test_sb009b_ui02.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "50faf5b3814eb10c41931f6cef6566de5166cb294ca06adb4ed04464636e6982",
+   "size": 12073
+  },
+  {
+   "path": "tests/test_sb009c_ui03.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "0bd068e1af2be781a58b134f2125d5eef5d0baece53db87c65c3066f37b809b3",
+   "size": 13137
+  },
+  {
+   "path": "tests/test_sb010c_aic03_proactive_coordination.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "53fcd5930b30fb2307b73a28fdada530acf3bc7a6d32ed86b2ebbd0f61487d31",
+   "size": 26049
+  },
+  {
+   "path": "tests/test_shutdown.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "6d20a826a4f5f0ba69d3298a7f05041b3d724084c0784cacb50b5e383d055675",
+   "size": 2598
+  },
+  {
+   "path": "tests/test_single_instance.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d855a34617b81ad5be688d8fb94d2462751500f92461e1276a3a235137ca6dae",
+   "size": 5982
+  },
+  {
+   "path": "tests/test_ui_close01_regressions.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "9575b28ce30b4ddf71a9e2cbf97798fd2fbff167c470095264918d9cf24c3bf7",
+   "size": 59512
+  },
+  {
+   "path": "tests/test_ui_copy01.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "1eb50766f0e170579c55e5493a56d93ee3b3939da5343ea9b48cf4d6b73df830",
+   "size": 7037
+  },
+  {
+   "path": "tests/test_ui_copy02.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "0f37b3e7a8d5faaefdb7028cc9e51c6a106b5e897eca65e7be0e789f00397625",
+   "size": 21170
+  },
+  {
+   "path": "tests/test_ui_v21_integrate01.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "6303c9acafedad28bc2bcb51dd7ef4f7eb69f02b4e23fe6b8194cf530fd33b5c",
+   "size": 13888
+  },
+  {
+   "path": "tests/test_v02.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e2250b9076d18ef475fd93cd4996c5ccad6027c4e037e04a4fe892bc3aa04112",
+   "size": 25046
+  },
+  {
+   "path": "tests/test_v03a.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "2895328fab814d67378e82f04cea97ea9d3b26725ec17aeaa737bfe1b848d99e",
+   "size": 46519
+  },
+  {
+   "path": "tests/test_v03b.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "9c5676478dba9efb977bdfe685427d53ec4efb7d96f84875023888b2621e6eb6",
+   "size": 50537
+  },
+  {
+   "path": "tests/test_v03c.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "5696561f72840e1e82da99ca5b60f17a7f011c68e8dd9103eaba8631efd21c76",
+   "size": 44784
+  },
+  {
+   "path": "tests/test_v04a.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "fb1fd7621255c70cf8b42198d52c5a5a85514e42ac2ba8f27268bd6439686eb5",
+   "size": 35704
+  },
+  {
+   "path": "tests/test_v04c.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "dc941416a5e3819d114c0f92b0ee9491cebd80054346b1060f2cf0efb175c6df",
+   "size": 43360
+  },
+  {
+   "path": "tests/test_v05a.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "22b05b222c8419c1b981f23f848e66af6526d84c4c60353d64a80f91daf21f09",
+   "size": 17967
+  },
+  {
+   "path": "tests/test_v05a_fix01_win32_abi.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "ce48400b268a08db5ff3ad8f0fc603e20ebcc632927a7d2ebe9c06ff1cf5e788",
+   "size": 7493
+  },
+  {
+   "path": "tests/test_workflow.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "b525488bccd89a69b1dd151665727b6d710075390bac0c8efa9e58efe7da3d47",
+   "size": 54735
+  },
+  {
+   "path": "tests/test_zd_dpi_clarity01_manifest.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8703a89f38515ffc019bf510af1519a7451b213ecae4f5676861b132153e82c9",
+   "size": 1651
+  },
+  {
+   "path": "tests/test_zd_final_uat_file_window_layout.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "06813bace017793af62e61f46f75a825f189b64de1b30a5f9b7db4838a00f62a",
+   "size": 5316
+  },
+  {
+   "path": "tests/test_zd_history_windows_path_alias.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "556e891b2ed720435420a824654ef383d5aaa480e8b1b11ec7f2dcdeb679679f",
+   "size": 3803
+  },
+  {
+   "path": "tests/test_zd_ui_issue37_review_fix01.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "93be63202f107a5289925a87ad09a5e90caeb375a2f433c10209a15e957eef93",
+   "size": 6412
+  },
+  {
+   "path": "tests/test_zd_ui_mmlr01_home_loop01.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "58ba9554443dd26d509487241a39e5ba97e27b4c134867cf047f2a9225289289",
+   "size": 13389
+  },
+  {
+   "path": "tests/test_zd_ui_s1_theme.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "9027393c8d129dc7700622927ded65ff4b7fea252eaf31f3eb90c956cdf56731",
+   "size": 28023
+  },
+  {
+   "path": "tests/test_zd_ui_unify01_workspace_pilot.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8a55998f16717e3bfaf3543d7f27a7a28d6c4f0cbf735d54f59261071c9b0aaa",
+   "size": 8879
+  },
+  {
+   "path": "tests/test_zd_ui_unify02_device_family.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "630b4078071d8dd19e140176968439e876ec32d1a0c2d8cc8c5681ec7b344fc6",
+   "size": 12075
+  },
+  {
+   "path": "tests/test_zd_ui_unify03_all_pages.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "cc538876252a1fd9a9c0bd3df63bf61552f3617ba5ba38f5a14efb12e131ed3a",
+   "size": 20282
+  },
+  {
+   "path": "tests/test_zd_ux_fix01_visual_hierarchy.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "17a56bedca0b56e2cf47643e0cea919c68df9432ff98917620e30c573ca4645c",
+   "size": 23584
+  },
+  {
+   "path": "v2/app/command_nav_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e63f8b5fac883cb1866405bd85bf351fba799b3854a38ca7783fceae52a46065",
+   "size": 5809
+  },
+  {
+   "path": "v2/app/data/shell_fixture.json",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "44cb4b556680e1b175596c9fa9b1d64a620c50345019cbf4cd736b848584683d",
+   "size": 602
+  },
+  {
+   "path": "v2/app/deferred_device_shutdown.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "c0d6d83cf8486ae442799766fb142be47e0ed0a949e68ac19000a8c86329588d",
+   "size": 3607
+  },
+  {
+   "path": "v2/app/device_core04_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "357c271771b311b434f0b5f2c53c9bbbf696a7962b0bcd9c93feb91163d54175",
+   "size": 16415
+  },
+  {
+   "path": "v2/app/domain/__init__.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "545d3ed3b9d91257722b394b1dccaab146f4c1854e263d5a805843f7560cf9a9",
+   "size": 38
+  },
+  {
+   "path": "v2/app/domain/command_navigation.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "5f94a4c1f44fff305021a95c127762bcf2d64f36f8b2d8ef4a46db70be09c9bc",
+   "size": 15990
+  },
+  {
+   "path": "v2/app/domain/device_core04.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "007818d61025af192d250c7d2bb2d3acb34166ec2983e52e0811eb0f562728b1",
+   "size": 29207
+  },
+  {
+   "path": "v2/app/domain/file_rename_preview.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "560b2e65a37b4d0eed226abab36b3625d65d6664a685e0217519e441d18af32b",
+   "size": 21847
+  },
+  {
+   "path": "v2/app/domain/file_search.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8bce83a24a716ceb00cef4737048e904728f0cf94bc1fb538bb3a4e1b1afbb18",
+   "size": 39202
+  },
+  {
+   "path": "v2/app/domain/file_task_history.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "7c872faec648c4a6937982fb45da9cafb30f0b71575fbdf37862d14e55ebe9ca",
+   "size": 38048
+  },
+  {
+   "path": "v2/app/domain/plan_preview.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "7aaa11d34a18d7fd770929a4ebce5d5308caf7d371d6e66ff70eba3e185f1852",
+   "size": 29047
+  },
+  {
+   "path": "v2/app/domain/workspace_coordination.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "518823582dc2378be8790bf994f07a15a220b16ece420bb76f3e7c01eedebbe8",
+   "size": 3793
+  },
+  {
+   "path": "v2/app/domain/workspace_core.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "c224f461b616eb90806c4bf6f8d091a66bf1bc33de1055253a3f536e062121b5",
+   "size": 20007
+  },
+  {
+   "path": "v2/app/domain/workspace_history.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "a1ef204ee8b22d085aeec03bdedb7ff525951f719f378e0d8e0acf3023ecc4eb",
+   "size": 36057
+  },
+  {
+   "path": "v2/app/domain/workspace_state.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "7dcc32c8e0ff90f787cead9a38364c7ccd44689d4fb543af4e3ba58fc1092aed",
+   "size": 4431
+  },
+  {
+   "path": "v2/app/file_rename_preview_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "12f3b8967e23adb689576463ccbe399431f9a63af22a8ca11358e64a08fa2912",
+   "size": 5811
+  },
+  {
+   "path": "v2/app/file_search_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "787a902b090dcc753a5732ce6114e6017cb3c0818d469d682accdbed1093f1b4",
+   "size": 8186
+  },
+  {
+   "path": "v2/app/file_task_history_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "3201d15645b7902f69d9ef16b78d53046300b7ef2dc8277893cf5e2dc5be378c",
+   "size": 2774
+  },
+  {
+   "path": "v2/app/main.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d3a3aacae46f41472475f488482d0b8e08abc0444ddc4d47dcdf51c00b255e0a",
+   "size": 11106
+  },
+  {
+   "path": "v2/app/plan_preview_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "5b7166635be1f18818a9077dc73fdba821a785e2b2e3bdfad7e71765b5997a2e",
+   "size": 4768
+  },
+  {
+   "path": "v2/app/qml/App.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ce9f221339df8e567dbf6da3b559a502dce13567fd3dc84c154de0df44814d40",
+   "size": 12551
+  },
+  {
+   "path": "v2/app/qml/components/SectionCard.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "195210ce1d7f945f6460ab9fe24e19c813e816343bd3d9a52172a01023ab9bce",
+   "size": 1124
+  },
+  {
+   "path": "v2/app/qml/components/Sidebar.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "5668750c2bce85d65f48336e5cdc79f91f757f29e888e7615d2b8d7657a4f800",
+   "size": 5060
+  },
+  {
+   "path": "v2/app/qml/components/StatusNotice.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "fffb7fd6df92b0b9cf58125aedffeaace7325feede78302da46b6fa59ad936e9",
+   "size": 677
+  },
+  {
+   "path": "v2/app/qml/components/TopBar.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "413ed74d22a52a2dbff5ebcf822956202e6d1340a390fa66b3e9e0499f4d5ae8",
+   "size": 1867
+  },
+  {
+   "path": "v2/app/qml/pages/DeviceLivePanel.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c3f5044ec506159983aad94af39b599f7c0397f4ad1e8822aa38a2065a2cf539",
+   "size": 12862
+  },
+  {
+   "path": "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "601022095e4c206e20e3bf3c0ddf0a9361fdae1b738fa5d98a6bcb1a9231cd4c",
+   "size": 13227
+  },
+  {
+   "path": "v2/app/qml/pages/DeviceTrendsPanel.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c15f5371a7d107fc99dcea32a65892f769a649bed677d2532a0800fcb8269e40",
+   "size": 14834
+  },
+  {
+   "path": "v2/app/qml/pages/FilesPage.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "f10e98ac55c0804df9c72df1ba747f5e02a6111f90a28bbc72a8b1072c132083",
+   "size": 30556
+  },
+  {
+   "path": "v2/app/qml/pages/HomePage.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "53aaf47b170e1b15c54927c9d3bf88f74602d93d54878963587b10f401806018",
+   "size": 16242
+  },
+  {
+   "path": "v2/app/qml/pages/PlaceholderPage.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "f1dae408386011282b28a0841e5f20413445303041f14d5b36a9bc00daf130ff",
+   "size": 1455
+  },
+  {
+   "path": "v2/app/qml/pages/SettingsPage.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "7a16af698a4edef43f604cdbaa5c3b2effa90045e94394b72e3829c17a4f052b",
+   "size": 215
+  },
+  {
+   "path": "v2/app/qml/pages/WorkspaceCorePage.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "49579bbe351248380fe60c8765fc318d1cc88e515ea18f3cd7b81c8aabb08c7b",
+   "size": 37604
+  },
+  {
+   "path": "v2/app/qml/pages/WorkspacePage.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "7c77adc6fab4d824586e648502f785e09e0278437a511b8931b20c907d0fc8c0",
+   "size": 13723
+  },
+  {
+   "path": "v2/app/qml/theme/Palette.qml",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "3f8e6a7153e51462f573411520de5868f0d4d5dc0c963cb2c8f59f61a19b3de2",
+   "size": 2301
+  },
+  {
+   "path": "v2/app/qml/theme/qmldir",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "544b025e3207aa5511d994a50979adf3174758e8f6b4cfbb03f2ad2b92b97a3f",
+   "size": 56
+  },
+  {
+   "path": "v2/app/tests/test_command_navigation.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "b0d3f909f382be7c3aad74651eb67df7038ca9b4b7d7388c3d9d702fd32de712",
+   "size": 18812
+  },
+  {
+   "path": "v2/app/tests/test_command_navigation_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "485c653f5782d807d4382e703258d441187d4738385b8f66a0461c5dbc73ba90",
+   "size": 9494
+  },
+  {
+   "path": "v2/app/tests/test_device_core01.py",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "be2de21952ef0df2c8ac6d2e542affe58c4e4beea8e290c65b281f0c22042e52",
+   "size": 7014
+  },
+  {
+   "path": "v2/app/tests/test_device_core01_mode.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "113042dbd9ea33776e5deccb6c8f5296a736d94b4d374874327910985c64e5dc",
+   "size": 1447
+  },
+  {
+   "path": "v2/app/tests/test_device_core01_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ff5d681b98752be8f657f368c900f0b3e49d2aab430168da12a81c94f40a175b",
+   "size": 6051
+  },
+  {
+   "path": "v2/app/tests/test_device_core04.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "85315ea6a4eefdc22d4d7d8046a533295452212947932061719a3c2cb4aa0237",
+   "size": 27580
+  },
+  {
+   "path": "v2/app/tests/test_file_rename_preview.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "fc49a5f84380a4d3855634dc24284bcda2a47cb73dc868f0f8cbc232d6436c1a",
+   "size": 22463
+  },
+  {
+   "path": "v2/app/tests/test_file_search.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "0eb94e4dc4f1f5a8abdff1990d7fd516576c3f89e2383515e515ab5bacb9e689",
+   "size": 19647
+  },
+  {
+   "path": "v2/app/tests/test_file_search_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "1274eda1096406ba883cdca93674743877dd95be33f6d35e27967e85c8098758",
+   "size": 23647
+  },
+  {
+   "path": "v2/app/tests/test_file_task_history.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e0c5bf10be59ccccf1ea6078021d7324857df3e5345d2bd247b85a62ddd9cd3b",
+   "size": 43295
+  },
+  {
+   "path": "v2/app/tests/test_file_task_history_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d82780995298c44b20dbaaaab21edf0d0ec6045178c47edc5eecb9152f7f1faa",
+   "size": 9603
+  },
+  {
+   "path": "v2/app/tests/test_plan_preview.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ee9b1d08a817da9b49f7a6721ba0f5bad510870fc64dca6146f79e0bace85201",
+   "size": 17947
+  },
+  {
+   "path": "v2/app/tests/test_plan_preview_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "c534f7cf4c686deb62cc248a7fcc99bc4e6c4f301f966b332907889bcd66af60",
+   "size": 10099
+  },
+  {
+   "path": "v2/app/tests/test_product_integration.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "342bff296673d30e7e814fdb83a8aaa3feba4c95d6e4a83a587ada8df12fc8ab",
+   "size": 6136
+  },
+  {
+   "path": "v2/app/tests/test_product_integration_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d3c3a52f89ab2fbbfbeab341cd6200711bb4c3981e3a56f00e418fc0146db46b",
+   "size": 26786
+  },
+  {
+   "path": "v2/app/tests/test_qml_smoke.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "4b7d76e43888aeef33059490dc945a3963c88e1c28878fe33799846c182b0a3c",
+   "size": 8982
+  },
+  {
+   "path": "v2/app/tests/test_workspace_core.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "c75c6200081cf107bfdf2015c9c48cc315c2e1b07bbe787171d3176b63673f24",
+   "size": 16200
+  },
+  {
+   "path": "v2/app/tests/test_workspace_core_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "f69aa6f332f7a350ff2c00652ecbe6eb5f20a1a291920219e2fc255d9f8379cf",
+   "size": 6235
+  },
+  {
+   "path": "v2/app/tests/test_workspace_history.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "cda167fbec70536bfd2120a3a344decf22bf91bf8c9f44d166ef53f25275f289",
+   "size": 23473
+  },
+  {
+   "path": "v2/app/tests/test_workspace_history_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "74f053ec5d60a40e2ad36bcc7bedbd7c4533f32fcffac34fbf7583315d4ae808",
+   "size": 11390
+  },
+  {
+   "path": "v2/app/tests/test_workspace_integration.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "b628909dca47d1448054f83f8b6aa0885a8312bca5fa99cec55807db661571c5",
+   "size": 11436
+  },
+  {
+   "path": "v2/app/tests/test_workspace_integration_qml.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "585a0951ee25a45a2c11d779129829fef33d571eadb504a4b807c86e9d7adede",
+   "size": 11897
+  },
+  {
+   "path": "v2/app/tests/test_workspace_state.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "ddafa11b104aebb5fc9e19c6742c0720782a9971004018ec2a0fb5046787bdbe",
+   "size": 3890
+  },
+  {
+   "path": "v2/app/workspace_core_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "01d6c9f7e241634d55787ccd87f9264f2e2cbb7af9baf98406b3500ccabbeb9d",
+   "size": 12852
+  },
+  {
+   "path": "v2/app/workspace_history_bridge.py",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "eba9ea0b694614513f0a62d6e50286c8cd337614c8c367bad1b105fd96f91e45",
+   "size": 5653
+  },
+  {
+   "path": "v2/construction/DEVICE_CORE04_REPORT.md",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "699a7196becf03fb0f37bb767b770a47f7b259699932b57d99d449f8cef77b8a",
+   "size": 14036
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_domain_async.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "b76406f6398bb34b30477abdc66038b01f7cfe3c316c706ba2bbc2592ecadafb",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_health_confirmation_deferred_refresh.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "6ab532c2672b6aebc6ba3a8736b9f5a21c6de85d549ff3321dc02050f47958b0",
+   "size": 3694
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_notification_scope.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3ebadcc171e6712ee65c4bae698560f831f356829e2149e779ec5348389ebb41",
+   "size": 113
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_targeted_final_serial.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "dc95ae39dab0261d9fd145078740d98abb6ea2454e3aa9911b6919b368ff653e",
+   "size": 3750
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_targeted_repeated.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "b3c8848544c90b710820b953a80cf07d43b4e306c85eb167e10dff7b9677fb68",
+   "size": 3664
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_targeted_retry.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8431c98384e00ed50b59547dd4cadfc6201b4023547dd5602bfa74cbd75a404e",
+   "size": 114
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_thread_completion_order.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "632f45b2e14cabdaa43a586682a58aa34c1d0eaf7fd8cdaf10e28ba955195790",
+   "size": 113
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_threadpool_queued_delivery.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e2d0d7eb9acc4a43bf2fd14ba284db151c19dfa047b40f1cec3ba453fecc1591",
+   "size": 1652
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_trend_qml_after_notification_fix.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d24c73b0e4221758a20fbf5c14a2223b53453da0a100337ba9a0a719f7823757",
+   "size": 113
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_trend_qml_repeated_after_canvas_test_scope.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "412682911a3b6b1e3cb08c63fba09f91483813e8c11ddc49554cc250728f6cb6",
+   "size": 2252
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_v2_full.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "409e964089a4c38c9c3aa80ffb1bb4190e29273556d4096a67a562ecfcd437d0",
+   "size": 381
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_v2_module_isolated_summary.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "90375c0249a1a9fd856343ad923e65a9953e851bbf16de3d967bd5258304e566",
+   "size": 3656
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_GREEN_worker_lifecycle.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "89343a492c88de438b2995d56f91757591611c6ae2e89118280693a0177d58b3",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_QML_core02_after_double_delete_fix.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "b2763590f948cf537659abc3b6aa4fd94c81978e7eb378ded0a51400926a2333",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_QML_core02_after_wait_fix.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "936ef528268fd5daf6b4357f62c4e532cc5432553c739f620d15f2f3c4b3a1cc",
+   "size": 3592
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_QThreadPool_diag_slot.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c8e4f48ac11f3cca15745931b62ad959baae1c4a3ae9031d4dcf386fcfbefb41",
+   "size": 5118
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_QThreadPool_diagnostic.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "86d64a6be515460f2baf5f640be62fa1e7b2bb28feb34d0d1b58ca60a53b369b",
+   "size": 1591
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_QThreadPool_diagnostic2.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8cf2ec71f595ca478262e4a3735acbfa3e799145a1bbaf383006564fa4407a02",
+   "size": 1665
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_RED_initial.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "b4006350428547e34b57239c34e2957599ef25a9b9ec2d50f807692c1ad9026f",
+   "size": 3019
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_RED_notification_scope.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "4448444ebbc9062b90af20e4a91475c6723b22d6c7c0b42c95247a5ad4669c04",
+   "size": 773
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_RED_thread_completion_order.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d640d71d21f7a60506789cc26d1fe6efda8e23606f608274e9fd7f0636ba8694",
+   "size": 767
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_RED_worker_starter_regression.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "9701d3b9d28c9cdee247a85196e0579140f4b00798065ab0bfc2a70718c6abb7",
+   "size": 1184
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V09_regression.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e8060d0e67ffe478a78855e019e2bb236b753b5b49ca634f379788a64db90c60",
+   "size": 128
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V1_full_regression.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a2a50b75dc3b29faa9333e9463dcaea4fc37719e62d6385059eaed89d7ca44fc",
+   "size": 30948
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V1_full_regression_complete_workspace.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "39d6e9a44566365d92c7d021621e038f8ef201d5e324c6816227d454abbf0009",
+   "size": 9873
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V1_relevant_regressions.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "7cc0db51d80fd584905238948414869de28010b3f4d199f0f371534f94d41e24",
+   "size": 1915
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V1_relevant_regressions_complete_workspace.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "2490ca2302eaedc6feb02788f928a2970f495741ace134181cb317e072ec25c9",
+   "size": 289
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_core02_pool.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "7fd5d7acec2bda7832c55bc751c56592708a622f583b69a0060bdd277e1c6029",
+   "size": 1663
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_core02_qml_deferred_notify.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "e50cefdeddb782f47b28e276d925b5611e4927ae7814c20f1d3d9439468181e8",
+   "size": 3474
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_core02_qml_pool.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d64a1755b2780a5a8ef7ed038a53786f4871e2077c78980ad465af9d98f19533",
+   "size": 6926
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_core02_qml_qtpoll_green.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "2f5f801b2ee3c1124a0f9c62b8c031adcbf186315115cd3601fd74553ba08d89",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_core02_qml_thread_finished_final.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "ffee1ddeaf774bfd0ca45d2a4dd0f2117703c4916b7785e387b3c0c13132ba9c",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_core02_qtpoll_green.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "86c190e716c1dad61e743440bf4f9a35b20a9b112ddd6da7d65899cb61896f5f",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_core03_pool.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "11fcd446115ac33691350161c41b4923d685b5a72773c211adde6081f8f8425d",
+   "size": 4395
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_core03_qtpoll_green.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "ced023c1dbedc5007732d1c08d6e96f93f735a6bb643f2bcf73566648bae677f",
+   "size": 1407
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_command_navigation.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "198ed0ce51f338ca555a145337977bceebdd6b46b8a123ab3497bf25ab191dfb",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_command_navigation_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "214fbe818fce31208f77a497a98727b30774ee2f617cdb5d4a4a2f2b07361fbd",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core01.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "68565c2dc4ab145876d6a2e339963170dbdf1fa640eb5a86ba3000024fd59b95",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core01_mode.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "cda0ba5bf78c92d80d211cc92cb993cd928d0d196350eccd7e260823b9802bae",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core01_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "2d777308e56487c0080501f3258d5d8697cf7288c65d17645cc504e94163b476",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core02.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "6e45389e3b52e02b3db567d3bda9f6c24df814e4b220ba0f8d24c4e5066cb821",
+   "size": 3524
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core02_after_lifecycle_fix.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a5e04909d0bf76a2ac40de3c06953fd5acc48ccdfb1172e192bdf966d9a4175f",
+   "size": 2036
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core02_final.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "6c1628d3fcbe69c27769935cf6d7266e5adac942c475402716587a0ceb1571e9",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core02_lifecycle_poll.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "afb93a932c2b8893fc3481397e2f45e14ed8c5feb8539eb4f9f98aa232f579a9",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core02_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "1b19756d275140d9e6b1a09dfc7efa33d403992aaffd24695a97e3a05ea2037a",
+   "size": 3623
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core02_qml_canvas_suppressed.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f1102dde86aa108fddd90f57308d9fcc77f0e4602918e516850c7b15f439d128",
+   "size": 3824
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core02_qml_final.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "6e66d38a8590fd67b8188669c471fa740283eebb9d2a0102f52d60ab35494427",
+   "size": 3592
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core02_qml_lifecycle_poll.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "83c0fef6ee90a0c3bfc712cee16e83cfcff30824f0663e88ad98175354a4a859",
+   "size": 3927
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core03.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "83b19f56b80f26bc655c343d73017406261dacca8af6c0df8125c1cb3896f6e4",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core03_final.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "60fac68c3ca7d9819b8eb7ee544fd00a18fb1a7bae0958f603a05d275a7032b7",
+   "size": 1407
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_device_core03_lifecycle_poll.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "da4f4cea7f7bb9e1704fe6beea952f062b18d5a2384a9f5ddf1613479041f3aa",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_file_rename_preview.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d5098671f8d0172eb53bc820d1322ab02980bd5cf4a6938844f9b6cb3b3f2219",
+   "size": 102
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_file_search.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f09b4d58a70ba14e4409329bda5078d19fe5878a3fc3195b2a5cf5bd52927b36",
+   "size": 112
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_file_search_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "3695c615b7b5c9e514deb42aa442179b1e4b91c63a34091f48da4056256f1cae",
+   "size": 102
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_file_task_history.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f21b3abf9b7509d95c72a15335fbd54a97cce0b0d891b7a8ea69cd06f8930bc4",
+   "size": 102
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_file_task_history_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "ace59a896d6a7bdbd4e8480b19dd5fa9f3d66bc21d03aed6db1886bcccfee0cb",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_plan_preview.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "967b3ff59c3038a0458eca0fecd950666945caa13d1c2334cd2f1d93117ff495",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_plan_preview_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f7306a2d24890092961834e9bdc44e163135745ef292f06fcbf12f6a912cb9d6",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_product_integration.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "952b5ad38368a4a16ba6d3717ef34414ef79379c34d0b7e3b85dcd707123992b",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_product_integration_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "abbd1e0d8995129c4428f2a7a45f7c976916a22079778ee65096ecaf798c75ff",
+   "size": 102
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_qml_smoke.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "49869d956c35ea56e585240e210ae88e5a5286d3c3ec101a531e6bcda85bdc88",
+   "size": 917
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_workspace_core.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8ae5d46dd2d0b0fe9035c191ac437215b8af253b399de46d300d58a8fa92fe54",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_workspace_core_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "80a49dfa261a7e2ad5e7885fe00669b445b9a446a1645bf34d2354726e1e2a56",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_workspace_history.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "d735bb0aef126847ca5b05fffee009a7c5804f50debfe86f2d6a917898ddfa86",
+   "size": 101
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_workspace_history_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "ed7ba5bda32d1147039d4bd04612b0a4c95c7976f71c1483743c6ccee338f823",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_workspace_integration.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "f9054489f86c672c40d93cee17396aa17ff4837c864766c343fbd8dc80e66722",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_workspace_integration_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "7b08669ed21df24abe1c912a787a4e5bf3511066b5b3b8943d1933619a7f5b3b",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_V2_test_workspace_state.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "75bf6a1df410cba536a57b17410da75b4ccfba9b2eda4b5bdd413edc4671e7fb",
+   "size": 975
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_health_qml_delayed_notify_experiment.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "b619cadf6678407503e777b25f9ee90317f32c6f378e54fd0638c20ad0cb5851",
+   "size": 3378
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_native_abort_after_thread_lifecycle_canvas_enabled.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "a3097ae63fc4de2deeaaebb4649585fda1ea6bc5a4400c2ded6afb99acb37d21",
+   "size": 5289
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_native_abort_parallel_compileall_and_qml.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "c9f01e082cc213b535bcd0371050c4b6d704b1de1f20368dd97043591e529826",
+   "size": 3640
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_native_abort_qml_before_lifecycle_fix.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8c257ebdecb951a61c3aa44c287194903b07a366153033146258225630f3c217",
+   "size": 3650
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_native_abort_trend_qml_canvas_enabled.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "06e92033e8a2ac574287b389bbb842d97037b1f6d45de9c4c1dfb2aa58cdf5a3",
+   "size": 3778
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_native_abort_trend_qml_canvas_enabled_software.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "0871fcd726f3d62b9c4d216ee63c7ce09ef04809fcbf110a7e6ee13bf5fde5d7",
+   "size": 4888
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_perf_resource_capture.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "081f7045bee0d032ed3bfdaaef22bec6a0ce3ec480e1a271bc2104a6237b89cc",
+   "size": 71
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_perf_smoke_stderr.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_qml_first_attempt_failure_readonly_snapshot.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "2d98a35e9b02f71fdcdc2ebd8aae9bd8c3696429be1a5da45a817a41f068fb57",
+   "size": 861
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_qml_health_confirmation_isolated.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "430f605f29d89c7b8c644116b4007a98736230524c4364d515e9aa5e220827f5",
+   "size": 22
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_test_authoring_error_thread_guard.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "93ba24c780ff83de71b1a66cde1bad2dc85ab7d7b19906a47d951fdc5abc3c41",
+   "size": 719
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE03_thread_reuse_guard_GREEN.log",
+   "status": "??",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "786dfffa5b3c8743f93694885d51282942336bcf4091ad1d7b9773046b379516",
+   "size": 113
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE04_GREEN_cancel_binding_test.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "acb50bc88917f57929611d63c707e0ccd387dae970fefba6e9100a81f12eba7b",
+   "size": 98
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE04_GREEN_targeted.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "942258f76f176579e37352ad017999ae295d206ce5e911096e56374518237d97",
+   "size": 100
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE04_RED_preconditions.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "90900e47c3249729de1280ae0d88e7acfcdf0996a60db40a655060d1dc9be650",
+   "size": 1308
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE04_V09_regression.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "0e244d38148ae8b53fd852ab9ba0b694302a5df72955e887070c3da64c7ecaf1",
+   "size": 111
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE04_V1_relevant_regressions.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "268b54274613ef3175454041c90ac4f8b619514cc6b53aad4adb7f098e835faa",
+   "size": 261
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE04_V2_full.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "8cf2590dec86275702a13e22a7f8d4fd15b2882a63dd4b8371b55f8785770f61",
+   "size": 363
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE04_compileall.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "0ff92255f519d2d677794154ab0d9a8a9a5b26b674b4c60339532d5bcfa62111",
+   "size": 78
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE04_coverage_matrix_ids.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "e06e87d31cfc388dbb9c8c360264e77c1e029ee82e945733c8911197a8f5cdbe",
+   "size": 103
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE04_git_diff_check.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "bfecc568bf56d22881badf4a25a16756f2caddf116296a7d95687ea73373436e",
+   "size": 116
+  },
+  {
+   "path": "v2/verification/evidence/DEVICE_CORE04_git_diff_check_initial.log",
+   "status": "??",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "77c76f89c301f5696e54fce396f8bdfb3f22fff641f7cfdb3d2f9ca63f18a9e7",
+   "size": 450
+  }
+ ]
+}
