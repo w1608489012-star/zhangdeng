@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261214T050327323314Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "VERIFIED",
+  "action": "verify",
+  "scope": "file_organization_native_windows01",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 16,
+  "durations_seconds": {
+    "collection": 1.063
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_same_volume_move_identity_hash_and_no_overwrite",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_same_parent_move_is_rejected_without_side_effect",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_temp_cleanup_is_identity_bound_and_confirmed",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_cross_volume_copy_2800000_bytes_retains_source",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_cross_volume_cancel_after_first_chunk_cleans_only_owned_temp",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_injected_write_failure_cleans_only_unpublished_temp",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/domain/file_organization_bridge.py": "197db1c5dc10e4702cfc569eab27cf72db2ae8703ccaaa4ae87a7dfdc6931893",
+      "v2/app/domain/file_organization_executor.py": "7fd14bb033f8ac535a3f162e815cce051352925b09508be98c8da48e7821e31a",
+      "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
+      "v2/app/domain/file_organization_plan.py": "d1510ed237ea369ffc10cbf1144fbf042e7792c16103461d5e65c944c2c32935",
+      "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
+      "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af",
+      "v2/app/evidence/knowledge_core02_children/product_source_pins.json": "4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246",
+      "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
+      "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py": "e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e",
+      "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
+      "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
+      "v2/app/evidence/knowledge_core02_test_safety.py": "4b7e5440b7aef1f0a01bcb9bae03008c5fe37177bba33df277a02d2d2e2c7c8f",
+      "v2/app/tests/file_organization_native/native_support.py": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
+      "v2/tools/test_runner.py": "e7cc1ddaecd8d85b1d48eca70f197274e28425355eb2493b14b2654002392fe3"
+    },
+    "safety_plugin_sha256": "4b7e5440b7aef1f0a01bcb9bae03008c5fe37177bba33df277a02d2d2e2c7c8f",
+    "runner_sha256_canonical": "e7cc1ddaecd8d85b1d48eca70f197274e28425355eb2493b14b2654002392fe3"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261214T050327323314Z-collect.log"
+  },
+  "expected_node_count": 16,
+  "product_identity": {
+    "branch": "v2-final-batch05-layout-redesign-implement01",
+    "HEAD": "14ca19548b28b5b58f52612eb0285b8309489737",
+    "tree": "10c4449a0f6eb89d321dd5f94da5aa5435391d1b",
+    "parent": "768fe0e88590c34efa0c747d287712a415bbe165",
+    "app_tree": "69d7c823be8909a4e3cfd93b95c0cbe89bc1c8a0",
+    "app_worktree_clean": true
+  },
+  "target_app_tree": "69d7c823be8909a4e3cfd93b95c0cbe89bc1c8a0",
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

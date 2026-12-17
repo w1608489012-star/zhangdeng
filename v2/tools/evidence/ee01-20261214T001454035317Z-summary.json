@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261214T001454035317Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "PRESENT_NOT_VERIFIED",
+  "action": "verify",
+  "scope": "file_organization_native_windows01",
+  "status": "BLOCKED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": "preflight",
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {},
+  "exit_code": 2,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {},
+  "source": {},
+  "evidence_files": {
+    "preflight_log": "v2/tools/evidence/ee01-20261214T001454035317Z-preflight.log"
+  },
+  "failure_reason": {
+    "code": "path_type",
+    "message": "only reviewed Python or QML source files are permitted"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261217T021030944501Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "VERIFIED",
+  "action": "run",
+  "scope": "file_organization_contract01",
+  "status": "BLOCKED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": "preflight",
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {},
+  "exit_code": 2,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {},
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/domain/file_organization_bridge.py": "d89e4f72eade6b546dd468533d9fb15c93d29cff4b14be3a57885c221cac50ea",
+      "v2/app/domain/file_organization_executor.py": "3ca6aeb76813d5d268b39b6adb9962c502b9ea6bf94251d8dbce6749cf4b3d44",
+      "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
+      "v2/app/domain/file_organization_plan.py": "3d5d5be315d24070ef4e2960477dcb480918183d6c6271aed6b9047e2831fc05",
+      "v2/app/domain/file_organization_store.py": "a90acbc6cf76efaa08f61751a98e40e863604612dd2c02fa1c64c816c5f3742a",
+      "v2/app/domain/file_organization_windows.py": "7fb9d5acb9c2dd8d6bc9c341a3cbf1368c91704dfeb542c2c7fd9c8c100f5d27",
+      "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
+      "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py": "e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e",
+      "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
+      "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
+      "v2/app/evidence/knowledge_core02_test_safety.py": "077d28488f805d6cc902af279b752438c973c9e15f814cfb0edec93f42c4529c",
+      "v2/app/tests/file_organization/_synthetic_plan.py": "46c32472e0d8611b78fadaac870549a2a4b51283560bf39bfed155b83f084b09",
+      "v2/app/tests/file_organization/conftest.py": "756691970a1950f0f58cef31f08792e8a4e6a05f0ed61e709b33fe8941cc98d5",
+      "v2/app/tests/file_organization/test_file_organization_central_fix01.py": "4b96382edbd909394f135584a9f789fce2b344b28c511fa70491314988c44948",
+      "v2/app/tests/file_organization/test_file_organization_contracts.py": "c8524dcafca82d6ecfc4374e8fa2b260930c82a790a4bef8b7a14856d578aeda",
+      "v2/app/tests/file_organization/test_file_organization_process_recovery.py": "df20b352743bbbeacf29d11e456ae15b8f9ecd59905740bf8a4653afe895bf6c",
+      "v2/tools/test_runner.py": "1d4ff1e2b70c7683c4a4a548f7d54c009cb2405c2bcf493c60feb59de5ce8fa6",
+      "v2/app/domain/file_organization_recovery.py": "62b58df3055d7e3079f46e3136b583ae861a509fb2a7c1ff331c910b6b6dd7e1",
+      "v2/app/domain/organization_search_guard.py": "6a116b6a664b34492034920794e810103e83602e28052e1c1b2771a3a88c48eb",
+      "v2/app/domain/shutdown_evidence.py": "d28386b4ba04269f23e6d6dad20cae877827dc3abadbe481e1e08233e0fcb022",
+      "v2/app/evidence/knowledge_core02_children/product_source_pins.json": "1eabde72a3d41b11460f79b9fe1e0eff551f7ff403b1841cf270b63d235c150a"
+    },
+    "safety_plugin_sha256": "077d28488f805d6cc902af279b752438c973c9e15f814cfb0edec93f42c4529c",
+    "runner_sha256_canonical": "1d4ff1e2b70c7683c4a4a548f7d54c009cb2405c2bcf493c60feb59de5ce8fa6"
+  },
+  "evidence_files": {
+    "preflight_log": "v2/tools/evidence/ee01-20261217T021030944501Z-preflight.log"
+  },
+  "expected_node_count": 55,
+  "product_identity": {
+    "branch": "v2-final-batch05-layout-redesign-implement01",
+    "HEAD": "6cfbe5f8d3a1d4c325c3cf935f42485bc363ce80",
+    "tree": "e7902ae0bb72a01b7452cafd63ecfddfd9a4f455",
+    "parent": "e027890c030196eebb81fba173b2d7036d3300de",
+    "app_tree": "7008d833702e4e536131041ac4c744209e8c76c8",
+    "candidate_app_tree": "ec15d2d1b8a9f7de01abccaa6e34ae20625b2490",
+    "frozen_product_commit": "e027890c030196eebb81fba173b2d7036d3300de",
+    "app_delta_paths": [
+      "v2/app/evidence/knowledge_core02_children/pfd_startup_lock_child.py",
+      "v2/app/evidence/knowledge_core02_children/product_source_pins.json",
+      "v2/app/evidence/knowledge_core02_test_safety.py",
+      "v2/app/tests/test_gui_closure01.py",
+      "v2/app/tests/test_gui_closure04.py",
+      "v2/app/tests/test_pfd_uat_fix01.py",
+      "v2/app/tests/test_skill_core02.py",
+      "v2/app/tests/test_skill_visible_fix01.py"
+    ],
+    "app_worktree_clean": false
+  },
+  "target_app_tree": "7008d833702e4e536131041ac4c744209e8c76c8",
+  "failure_reason": {
+    "code": "app_worktree_dirty",
+    "message": "the governed application test overlay is not committed and clean"
+  }
+}
