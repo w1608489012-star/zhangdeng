@@ -120,6 +120,17 @@ def main() -> int:
         finally:
             connection.close()
 
+    class SyntheticClaimSearchGuard:
+        """Test-only process-local guard; FR-01 isolates the SQLite claim boundary."""
+        @staticmethod
+        def check():
+            return None
+
+    # A crash child is a new process, so the parent's in-memory search guard is
+    # intentionally unavailable. Seed only a bounded synthetic guard for this
+    # exact transaction-boundary scenario; permission and plan checks stay real.
+    planner._session_sources[args.plan_id] = (SyntheticClaimSearchGuard(), 1)
+
     def authorizer(action, arg1, arg2, _database, _source):
         if (action == sqlite3.SQLITE_UPDATE and arg1 == "organize_plans"
                 and arg2 == "state"):

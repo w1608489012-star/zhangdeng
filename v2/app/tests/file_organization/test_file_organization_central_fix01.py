@@ -399,7 +399,7 @@ def test_recovery_review_does_not_accept_ambiguous_observation(
     )
     observation = executor.inspect_incomplete_readonly(plan_id)[0]
     assert observation["outcome"] == "ambiguous"
-    with pytest.raises(FileOrganizationExecutionError, match="现场证据不足；保持阻断"):
+    with pytest.raises(FileOrganizationExecutionError, match="现场仍有临时对象或歧义；必须保持 Profile 阻断"):
         executor.confirm_recovery_review(
             plan_id, "accept_observed_facts", observation["evidence_sha256"], user_confirmed=True
         )

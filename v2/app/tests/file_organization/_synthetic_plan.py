@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
+import threading
 import time
 import uuid
 
@@ -103,6 +104,25 @@ class _SearchSnapshot:
     @staticmethod
     def _organization_plan_authorization_is_current(_context):
         return True
+
+    def organization_execution_guard(self, context):
+        """Thread-safe synthetic guard for executor concurrency boundary tests."""
+        return _SyntheticThreadSafeSearchGuard(self, context)
+
+
+class _SyntheticThreadSafeSearchGuard:
+    def __init__(self, adapter, context):
+        self.adapter = adapter
+        self.context = context
+        self._operation_lock = threading.RLock()
+
+    def operation_lock(self):
+        return self._operation_lock
+
+    def check(self):
+        if not self.adapter._organization_plan_authorization_is_current(self.context):
+            from domain.organization_search_guard import SearchSessionChanged
+            raise SearchSessionChanged("合成搜索授权已变化；请重新规划。")
 
 
 def prepare_ready_plan(store, permissions: FileOrganizationPermissions,
