@@ -1146,7 +1146,7 @@
         "v2/app/qml/pages/FilesPage.qml": "3551a96b4bc29feb89624ed3e1d4f8f582e526cf5811352e50feae25f97ee1cb",
         "v2/app/evidence/knowledge_core02_test_safety.py": "e88352fd0c3b2ca3ed149a1c9d612cec9ea3678e5a454b8d72da91687cba50c2",
         "v2/app/tests/file_organization/conftest.py": "756691970a1950f0f58cef31f08792e8a4e6a05f0ed61e709b33fe8941cc98d5",
-        "v2/app/tests/file_organization/test_file_organization_assembly.py": "2ab9461e51972de1ad3cae4aebcc87f9f8e1101e0f0ffa22b790899c2347b44f",
+        "v2/app/tests/file_organization/test_file_organization_assembly.py": "b8f8ff7900de2f9639731fd498844c1babeee982f8fdccaa9702a179e1fa082d",
         "v2/tools/test_runner.py": "1d4ff1e2b70c7683c4a4a548f7d54c009cb2405c2bcf493c60feb59de5ce8fa6",
         "v2/app/domain/file_organization_recovery.py": "62b58df3055d7e3079f46e3136b583ae861a509fb2a7c1ff331c910b6b6dd7e1",
         "v2/app/domain/organization_search_guard.py": "6a116b6a664b34492034920794e810103e83602e28052e1c1b2771a3a88c48eb",

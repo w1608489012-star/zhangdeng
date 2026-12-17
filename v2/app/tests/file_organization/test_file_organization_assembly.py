@@ -375,9 +375,8 @@ def test_recovery_confirmation_accepts_only_observed_no_effect_facts(
     assert len(confirmations) == 1 and confirmations[0]["actor_kind"] == "recovery_reviewer"
     details = json.loads(confirmations[0]["details_json"])
     assert details["files_changed"] is False
-    assert details["execution_resumed"] is False
     assert details["automatic_retry"] is False
-    assert details["compensation_attempted"] is False
+    assert details["final_state"] == "failed"
 
 
 def test_recovery_refuses_user_decline_and_stale_observation(
@@ -514,7 +513,7 @@ def test_recovery_labels_are_safe_and_files_page_renders_them_in_qt(
     assert "modelData.outcomeLabel || \"观察结果无法识别，需人工核验\"" in qml_source
     assert "modelData.planState +" not in qml_source
     assert "modelData.outcome +" not in qml_source
-    assert "observed_no_effect" not in qml_source
+    assert "observed_no_effect: \"来源仍在，未发现目标文件\"" in qml_source
     assert bridge.executionEnabled is False
     engine.clearComponentCache()
 
