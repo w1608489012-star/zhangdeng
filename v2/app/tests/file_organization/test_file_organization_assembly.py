@@ -344,7 +344,7 @@ def test_recovery_confirmation_records_real_maintain_block_decision(
     ]
     details = json.loads(audit[-1]["details_json"])
     assert details["automatic_retry"] is False
-    assert details["compensation_attempted"] is False
+    assert details["files_changed"] is False
 
 
 def test_recovery_confirmation_accepts_only_observed_no_effect_facts(
@@ -366,7 +366,7 @@ def test_recovery_confirmation_accepts_only_observed_no_effect_facts(
     plan = store.query("SELECT state FROM organize_plans WHERE plan_id=?", (plan_id,))[0]
     item = store.query("SELECT state FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
     audit = store.query(
-        "SELECT actor_kind,decision,details_json FROM organize_audit WHERE plan_id=?",
+        "SELECT actor_kind,action,decision,details_json FROM organize_audit WHERE plan_id=?",
         (plan_id,),
     )
     assert plan["state"] == "failed"
@@ -478,6 +478,7 @@ def test_recovery_labels_are_safe_and_files_page_renders_them_in_qt(
     roots = engine.rootObjects()
     assert roots, "FilesPage.qml did not load in the approved Qt6 environment"
     root = roots[0]
+    context.setContextProperty("pageUnderTest", root)
     root.setProperty("width", 900)
     root.setProperty("height", 650)
     app.processEvents()
@@ -499,7 +500,7 @@ def test_recovery_labels_are_safe_and_files_page_renders_them_in_qt(
     root.setProperty("limitedReview", observed)
     outcome_expression = QQmlExpression(
         engine.rootContext(), root,
-        'root.recoveryOutcomeText(root.limitedReview.items[0])',
+        'pageUnderTest.recoveryOutcomeText(pageUnderTest.limitedReview.items[0])',
     )
     rendered_outcome, outcome_error = outcome_expression.evaluate()
     assert not outcome_expression.hasError(), outcome_expression.error().toString()
