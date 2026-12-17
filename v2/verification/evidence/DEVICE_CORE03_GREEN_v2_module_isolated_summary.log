@@ -1,0 +1,26 @@
+V2 per-module isolated process run
+test_command_navigation_qml.py exit=0 ...                                                                      [100%] | 3 passed in 2.26s
+test_command_navigation.py exit=0 ...................                                                      [100%] | 19 passed in 2.92s
+test_device_core01_mode.py exit=0 ...                                                                      [100%] | 3 passed in 0.22s
+test_device_core01_qml.py exit=0 ..                                                                       [100%] | 2 passed in 1.21s
+test_device_core01.py exit=0 .....                                                                    [100%] | 5 passed in 0.88s
+test_device_core02_qml.py exit=3  | Extension modules: _wmi, shiboken6.Shiboken, PySide6.QtCore, PySide6.QtGui, PySide6.QtNetwork, PySide6.QtQml, PySide6.QtOpenGL, PySide6.QtQuick, PySide6.QtQuickControls2, PySide6.QtWidgets, PySide6.QtTest (total: 11)
+test_device_core02.py exit=3 Extension modules: _wmi, shiboken6.Shiboken, PySide6.QtCore, PySide6.QtGui, PySide6.QtWidgets, PySide6.QtTest, PySide6.QtNetwork, PySide6.QtOpenGL, PySide6.QtQml, PySide6.QtQuick, PySide6.QtQuickControls2 (total: 11) | ........
+test_device_core03.py exit=0 ..............                                                           [100%] | 14 passed in 5.33s
+test_file_rename_preview.py exit=0 .....................                                                    [100%] | 21 passed in 16.18s
+test_file_search_qml.py exit=0 ..........                                                               [100%] | 10 passed in 21.95s
+test_file_search.py exit=0 ..............s..                                                        [100%] | 16 passed, 1 skipped in 7.90s
+test_file_task_history_qml.py exit=0 ..                                                                       [100%] | 2 passed in 2.82s
+test_file_task_history.py exit=0 ..............................                                           [100%] | 30 passed in 27.20s
+test_plan_preview_qml.py exit=0 ....                                                                     [100%] | 4 passed in 2.69s
+test_plan_preview.py exit=0 ..................                                                       [100%] | 18 passed in 3.76s
+test_product_integration_qml.py exit=0 .............                                                            [100%] | 13 passed in 13.15s
+test_product_integration.py exit=0 .....                                                                    [100%] | 5 passed in 1.88s
+test_qml_smoke.py exit=2 !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!! | 1 error in 0.40s
+test_workspace_core_qml.py exit=0 .                                                                        [100%] | 1 passed in 0.98s
+test_workspace_core.py exit=0 ....................                                                     [100%] | 20 passed in 3.07s
+test_workspace_history_qml.py exit=0 ...                                                                      [100%] | 3 passed in 2.14s
+test_workspace_history.py exit=0 ..................                                                       [100%] | 18 passed in 3.53s
+test_workspace_integration_qml.py exit=0 .....                                                                    [100%] | 5 passed in 3.74s
+test_workspace_integration.py exit=0 .......                                                                  [100%] | 7 passed in 1.61s
+test_workspace_state.py exit=2 !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!! | 1 error in 0.20s

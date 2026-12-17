@@ -1,0 +1,32 @@
+POOL_DIAG_STATE 0 (1, 1, 1, 'snapshot', {'summary': {'sample_count': 1, 'first_sample': '2026-11-18T00:00:00+00:00', 'last_sample': '2026-11-18T00:00:00+00:00', 'sample_interval_seconds': 10, 'cpu_percent': {'count': 1, 'average': 20.0, 'minimum': 20.0, 'maximum': 20.0}, 'cpu_frequency_ghz': {'count': 1, 'average': 2.0, 'minimum': 2.0, 'maximum': 2.0}, 'memory_percent': {'count': 1, 'average': 40.0, 'minimum': 40.0, 'maximum': 40.0}, 'missing_counts': {'cpu_percent': 0, 'cpu_frequency_ghz': 0, 'memory_total_bytes': 0, 'memory_percent': 0, 'power_state': 0}, 'invalid_counts': {'cpu_percent': 0, 'cpu_frequency_ghz': 0, 'memory_total_bytes': 0, 'memory_percent': 0, 'power_state': 0}, 'missing_reasons': [], 'gap_count': 0, 'largest_gap_seconds': None, 'power_counts': {'plugged_in': 1}, 'power_change_count': 0, 'power_changes': [], 'power_changes_limited': False, 'sample_series_limited': False, 'event_count': 0, 'events_limited': False, 'sample_series': [{'time': '2026-11-18T00:00:00+00:00', 'timestamp_epoch': 1794960000.0, 'timestamp_valid': True, 'power_state': 'plugged_in', 'cpu_percent': 20.0, 'break_before_cpu_percent': False, 'cpu_frequency_ghz': 2.0, 'break_before_cpu_frequency_ghz': False, 'memory_percent': 40.0, 'break_before_memory_percent': False}], 'sample_series_count': 1, 'time_axis_zone': 'UTC', 'gap_threshold_seconds': 15.0, 'event_distribution_by_day': {}, 'event_distribution_limited': False, 'unresolved_case_count': 0, 'health_cases_limited': False, 'candidate_events': [], 'candidate_events_limited': False, 'formatted_text': '��ʷ���ƣ����ڱ��� SQLite ��¼��\nͳ��ʱ�䷶Χ��2026-11-18T00:00:00+00:00 �� 2026-11-18T00:00:00+00:00 UTC���� 1 �����������ü�� 10 �롣\nCPU ʹ���ʣ���Ч 1 ����ƽ�� 20.00%����� 20.00%����� 20.00%\nCPU Ƶ�ʣ���Ч 1 ����ƽ�� 2.00 GHz����� 2.00 GHz����� 2.00 GHz\n�ڴ�ʹ���ʣ���Ч 1 ����ƽ�� 40.00%����� 40.00%����� 40.00%\nȱʧ������CPU ʹ���� 0��CPU Ƶ�� 0���ڴ����� 0���ڴ�ʹ���� 0��δ֪���� 0��\n��Ч / Խ��������CPU ʹ���� 0��CPU Ƶ�� 0���ڴ����� 0���ڴ�ʹ���� 0����Դ״̬ 0��\n���������ԣ����� 0 ���������ü�� 1.5 ���Ŀյ������յ� ����\n����״̬�仯��0 �Ρ�\n�����쳣��Ƶ��ѡ�¼���0 �Ρ�\n�ɽ�����ʾ��\n  - ������ʷ��δ��¼��ѡ�쳣�¼����ⲻ����������Ӳ�����⡣\n������ʾ�����Թ�������ʷ��¼���ܣ�������Ԥ���Ӳ��������ϡ�\n��������ͼʹ�ñ������ݰ�ʱ����ȳ�����ȱʧֵ��ʾΪ �������ȳ�����ĩβ���£�\n  2026-11-18T00:00:00+00:00��CPU 20.00%��Ƶ�� 2.00 GHz������ �Ѳ��', 'formatted_text_limited': False, 'read_duration_ms': 362.2381000313908, 'source_mode': '��ʵ�����豸ʵ��'}, 'health_cases': [], 'health_case_total': 0, 'health_cases_limited': False}, '')
+F
+================================== FAILURES ===================================
+_ DeviceHistoryTests.test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read _
+
+self = <test_device_core02.DeviceHistoryTests testMethod=test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read>
+
+    def test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read(self):
+        with tempfile.TemporaryDirectory(prefix="zd-device-core02-bridge-") as temp:
+            path = Path(temp) / "isolated.sqlite3"
+            store = LocalStore(path)
+            store.record_sample(_sample(0))
+            store.close()
+            bridge = DeviceHistoryBridge(enabled=True, database_path=path, synthetic_fixture=True)
+            try:
+                started = time.perf_counter()
+                bridge.refresh()
+                elapsed = time.perf_counter() - started
+                self.assertTrue(bridge.loading)
+                self.assertLess(elapsed, 1.0)
+                deadline = time.monotonic() + 8
+                while bridge.loading and time.monotonic() < deadline:
+                    QTest.qWait(5)
+                    QCoreApplication.processEvents()
+                print("POOL_DIAG_STATE", bridge._thread_pool.activeThreadCount(), bridge._completed_payload, flush=True)
+>               self.assertFalse(bridge.loading)
+E               AssertionError: True is not false
+
+tests\test_device_core02.py:342: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_device_core02.py::DeviceHistoryTests::test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read
+1 failed in 8.78s

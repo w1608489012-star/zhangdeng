@@ -1,0 +1,7 @@
+DEVICE-CORE03 history notification RED reproduction
+
+Test: test_history_updates_use_dedicated_shell_notification
+Error: ShellBridge did not expose the expected deviceHistoryChanged signal.
+Result: 1 failed, exit code 1.
+
+The shell now provides a dedicated history notification. Final full V2 regression: 254 passed, 1 skipped.

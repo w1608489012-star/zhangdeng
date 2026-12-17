@@ -1,0 +1,2 @@
+exit_code=1
+scope=single Python process; 12,000 synthetic rows; no GUI
