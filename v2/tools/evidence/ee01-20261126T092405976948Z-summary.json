@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261126T092405976948Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "PRESENT_NOT_VERIFIED",
+  "action": "run",
+  "scope": "efficiency_smoke,skill_core01,skill_core02,skill_visible_fix01,gui_closure01,gui_closure02,gui_closure03,gui_closure04,function_closure01,function_closure02,function_closure03,function_closure04,function_closure05,product_realuse01,product_realuse02,product_realuse02_fix01,product_realuse03,product_realuse04,product_realuse05,product_realuse06,product_realuse07,product_realuse08,product_realuse09,product_realuse10,product_realuse11,product_realuse12,product_realuse13,product_realuse14",
+  "status": "BLOCKED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": "preflight",
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {},
+  "exit_code": 2,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {},
+  "source": {},
+  "evidence_files": {
+    "preflight_log": "v2/tools/evidence/ee01-20261126T092405976948Z-preflight.log"
+  },
+  "failure_reason": {
+    "code": "scope_unknown",
+    "message": "unknown scope; no test command was started"
+  }
+}
