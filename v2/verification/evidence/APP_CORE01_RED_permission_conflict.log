@@ -1,0 +1,9 @@
+APP-CORE01 RED evidence (PowerShell transcript normalized for readable UTF-8)
+Test: test_inconsistent_target_and_grant_are_reported_and_not_silently_repaired
+Command: pytest v2/app/tests/test_app_core01.py::test_inconsistent_target_and_grant_are_reported_and_not_silently_repaired -q -rs
+Exit code: 1
+Fixture: the preseeded synthetic target remained disabled while its application.launch grant was changed to enabled.
+Failing assertion: a new register preview must be rejected while target/grant facts conflict.
+Observed: ApplicationCatalogAdapter.prepare_action(..., "register") returned True, creating an unsafe confirmation preview.
+No confirmation was run; the database was not changed by this failing preview-only test. The RED result proves the conflict guard was missing.
+Note: the initial Windows PowerShell capture mangled the Chinese synthetic location label; the failing test, assertion, return value, and exit code are preserved here exactly in normalized form.

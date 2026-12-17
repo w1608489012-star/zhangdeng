@@ -1,0 +1,737 @@
+"""Isolated V2 application catalog adapter backed by the existing V1 services."""
+from __future__ import annotations
+
+import ctypes
+from ctypes import wintypes
+from contextlib import contextmanager, nullcontext
+from dataclasses import dataclass
+import json
+import os
+from pathlib import Path
+import secrets
+import stat
+import threading
+import time
+from typing import Iterator, Mapping
+
+from super_brain.applications import ApplicationValidationError, inspect_executable
+
+
+_SKILL = "app.launch"
+_PERMISSION = "application.launch"
+_AUDIT_ACTIONS = ("application_registered", "application_reauthorized", "application_grant_changed")
+_ACTION_LABELS = {
+    "application_registered": "登记合成应用并写入授权",
+    "application_reauthorized": "重新登记并恢复授权",
+    "application_grant_changed": "变更目标授权",
+}
+_REPARSE = 0x400
+_DIRECTORY = 0x10
+_SHARE_READ = 1
+_GENERIC_READ = 0x80000000
+_OPEN_EXISTING = 3
+_OPEN_REPARSE_POINT = 0x00200000
+
+
+class ApplicationCatalogError(ValueError):
+    """Safe, user-facing validation failure."""
+
+
+@dataclass(frozen=True)
+class _Candidate:
+    key: str
+    name: str
+    location: str
+    path: Path
+    canonical: str
+    kind: str
+
+
+class _FILETIME(ctypes.Structure):
+    _fields_ = [("low", wintypes.DWORD), ("high", wintypes.DWORD)]
+
+
+class _FILE_INFO(ctypes.Structure):
+    _fields_ = [
+        ("attributes", wintypes.DWORD),
+        ("created", _FILETIME), ("accessed", _FILETIME), ("written", _FILETIME),
+        ("volume", wintypes.DWORD), ("size_high", wintypes.DWORD), ("size_low", wintypes.DWORD),
+        ("links", wintypes.DWORD), ("index_high", wintypes.DWORD), ("index_low", wintypes.DWORD),
+    ]
+
+
+@contextmanager
+def _hold_read_only_file(path: Path) -> Iterator[None]:
+    """Prevent write/delete/replace while V1 performs its path-based identity check."""
+    if os.name == "nt":
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        create = kernel.CreateFileW
+        create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+                           wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+        create.restype = wintypes.HANDLE
+        get_info = kernel.GetFileInformationByHandle
+        get_info.argtypes = [wintypes.HANDLE, ctypes.POINTER(_FILE_INFO)]
+        get_info.restype = wintypes.BOOL
+        close = kernel.CloseHandle
+        close.argtypes = [wintypes.HANDLE]
+        close.restype = wintypes.BOOL
+        handle = create(str(path), _GENERIC_READ, _SHARE_READ, None, _OPEN_EXISTING,
+                        _OPEN_REPARSE_POINT, None)
+        if handle == ctypes.c_void_p(-1).value:
+            raise ApplicationCatalogError("无法锁定核对合成文件；未执行操作。")
+
+        def info():
+            result = _FILE_INFO()
+            if not get_info(handle, ctypes.byref(result)):
+                raise ApplicationCatalogError("无法核对合成文件身份；未执行操作。")
+            if result.attributes & (_REPARSE | _DIRECTORY) or result.links != 1:
+                raise ApplicationCatalogError("目标存在链接或不是普通文件；为保护范围已拒绝操作。")
+            return result
+
+        def identity(item):
+            return (
+                item.volume, item.index_high, item.index_low, item.size_high, item.size_low,
+                item.written.high, item.written.low, item.attributes, item.links,
+            )
+
+        try:
+            before = info()
+            yield
+            if identity(before) != identity(info()):
+                raise ApplicationCatalogError("合成文件身份在操作期间变化；未确认结果。")
+        finally:
+            close(handle)
+        return
+
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError as exc:
+        raise ApplicationCatalogError("无法核对合成文件身份；未执行操作。") from exc
+    try:
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode) or getattr(before, "st_nlink", 1) != 1:
+            raise ApplicationCatalogError("目标不是无链接的普通文件；为保护范围已拒绝操作。")
+        yield
+        after, current = os.fstat(fd), path.lstat()
+        if ((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+            != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+            or (before.st_dev, before.st_ino) != (current.st_dev, current.st_ino)
+            or stat.S_ISLNK(current.st_mode)):
+            raise ApplicationCatalogError("合成文件身份在操作期间变化；未确认结果。")
+    finally:
+        os.close(fd)
+
+
+class ApplicationCatalogAdapter:
+    """Owns session tokens and presentation-safe rows, never the shared LocalStore."""
+
+    def __init__(self, tasks, *, isolated_root: str | Path) -> None:
+        self._tasks, self._store = tasks, tasks.store
+        self._root = Path(isolated_root).resolve(strict=True)
+        self._fixture_root = self._root / "synthetic-application-catalog"
+        self._lock = threading.RLock()
+        self._closed, self._active = False, True
+        self._generation = 0
+        self._candidate_tokens: dict[str, str] = {}
+        self._keys_by_token: dict[str, str] = {}
+        self._selected_key: str | None = None
+        self._preview: dict[str, object] | None = None
+        self._preview_public: dict[str, str] = {}
+        self._status = "应用实验尚未刷新。"
+        self._candidates: dict[str, _Candidate] = {}
+        self._rows: list[dict[str, object]] = []
+        self._history: list[dict[str, str]] = []
+        self._history_truncated = False
+        self._history_scope_limited = False
+        self._create_fixtures()
+        self.refresh()
+
+    @property
+    def status(self) -> str:
+        return self._status
+
+    @property
+    def candidates(self) -> list[dict[str, object]]:
+        return [dict(row) for row in self._rows]
+
+    @property
+    def selected(self) -> dict[str, object]:
+        return next((dict(row) for row in self._rows if row.get("selected")), {})
+
+    @property
+    def history(self) -> list[dict[str, str]]:
+        return [dict(row) for row in self._history]
+
+    @property
+    def history_truncated(self) -> bool:
+        return self._history_truncated
+
+    @property
+    def history_notice(self) -> str:
+        if self._history_truncated:
+            return "仅显示该合成目标最近 20 条相关记录。"
+        if self._history_scope_limited:
+            return "历史查询以最近 1000 个记录序号为边界，目标可能还有更早记录未显示。"
+        return ""
+
+    @property
+    def preview(self) -> dict[str, str]:
+        return dict(self._preview_public)
+
+    @property
+    def preview_open(self) -> bool:
+        return self._preview is not None
+
+    @property
+    def selected_token(self) -> str:
+        return self._candidate_tokens.get(self._selected_key or "", "")
+
+    @property
+    def session_notice(self) -> str:
+        return ("仅使用本次临时数据库与不可运行的合成 .exe。登记、重新授权、停用或启用会写入隔离记录；"
+                "应用启动、系统应用扫描和外部进程始终锁定。")
+
+    def _create_fixtures(self) -> None:
+        self._fixture_root.mkdir(parents=False, exist_ok=False)
+        layout = (
+            ("same_a", "同名样例.exe", "合成目录 A", "duplicates/a", "未登记样例"),
+            ("same_b", "同名样例.exe", "合成目录 B", "duplicates/b", "未登记样例"),
+            ("different", "演示工具.exe", "合成目录 C", "unique", "未登记样例"),
+            ("disabled", "预置停用样例.exe", "预置目录 D", "registered", "预置停用样例"),
+        )
+        payload = b"Zhangdeng V2 synthetic marker only; intentionally not a runnable PE executable.\n"
+        for key, name, label, relative, kind in layout:
+            directory = self._fixture_root.joinpath(*relative.split("/"))
+            directory.mkdir(parents=True, exist_ok=False)
+            path = directory / name
+            with path.open("xb") as stream:
+                stream.write(payload)
+            self._candidates[key] = _Candidate(
+                key, name, label, path, os.path.normcase(str(path.resolve(strict=True))), kind,
+            )
+
+        # Fixture setup uses V1's real registration and grant path, then leaves the sample revoked.
+        seeded = self._candidates["disabled"]
+        with self._guarded_candidate(seeded.key):
+            target_id = self._tasks.register_application(str(seeded.path))
+            self._tasks.set_application_enabled(target_id, False)
+
+    def _assert_fixture_path(self, candidate: _Candidate) -> None:
+        path = candidate.path
+        try:
+            # Reject links before calling resolve so an untrusted link is never followed first.
+            lexical_root = os.path.normcase(str(self._fixture_root.absolute()))
+            lexical_path = os.path.normcase(str(path.absolute()))
+            if os.path.commonpath([lexical_root, lexical_path]) != lexical_root:
+                raise ApplicationCatalogError("合成目标超出隔离目录；已拒绝访问。")
+            current = path
+            while True:
+                facts = current.lstat()
+                attrs = int(getattr(facts, "st_file_attributes", 0))
+                if stat.S_ISLNK(facts.st_mode) or attrs & _REPARSE:
+                    raise ApplicationCatalogError("检测到链接或重解析点；为保护范围已拒绝操作。")
+                if current == path:
+                    if not stat.S_ISREG(facts.st_mode) or getattr(facts, "st_nlink", 1) != 1:
+                        raise ApplicationCatalogError("目标不是无链接的普通合成文件；已拒绝操作。")
+                elif not stat.S_ISDIR(facts.st_mode):
+                    raise ApplicationCatalogError("隔离路径组件不是普通目录；已拒绝操作。")
+                if current == Path(current.anchor):
+                    break
+                current = current.parent
+
+            resolved_root = self._fixture_root.resolve(strict=True)
+            resolved_path = path.resolve(strict=True)
+            if (os.path.normcase(str(resolved_root)) != lexical_root
+                or os.path.normcase(str(resolved_path)) != lexical_path):
+                raise ApplicationCatalogError("隔离实验路径身份异常；已拒绝访问。")
+            if os.path.commonpath([os.path.normcase(str(resolved_root)),
+                                   os.path.normcase(str(resolved_path))]) != os.path.normcase(str(resolved_root)):
+                raise ApplicationCatalogError("合成目标超出隔离目录；已拒绝访问。")
+        except ApplicationCatalogError:
+            raise
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise ApplicationCatalogError("无法核对隔离实验路径；未执行操作。") from exc
+
+    @contextmanager
+    def _guarded_candidate(self, key: str) -> Iterator[tuple[str, dict[str, int]]]:
+        candidate = self._candidates.get(key)
+        if candidate is None:
+            raise ApplicationCatalogError("没有匹配的合成目标；未执行操作。")
+        self._assert_fixture_path(candidate)
+        with _hold_read_only_file(candidate.path):
+            self._assert_fixture_path(candidate)
+            try:
+                resolved, canonical, identity = inspect_executable(candidate.path)
+            except ApplicationValidationError as exc:
+                raise ApplicationCatalogError("合成应用身份核对失败；未执行操作。") from exc
+            if (os.path.normcase(str(resolved)) != os.path.normcase(str(candidate.path))
+                or canonical != candidate.canonical):
+                raise ApplicationCatalogError("合成应用实际位置发生变化；未执行操作。")
+            self._assert_fixture_path(candidate)
+            yield canonical, dict(identity)
+
+    def _target_rows(self, canonical: str) -> list[dict[str, object]]:
+        rows = self._store.connection.execute(
+            """SELECT id, display_name, executable_path, canonical_path, file_identity_json,
+                      enabled, created_at_utc, updated_at_utc
+                 FROM application_targets WHERE canonical_path = ? ORDER BY id LIMIT 2""",
+            (canonical,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def _grant_rows(self, target_id: int) -> list[dict[str, object]]:
+        rows = self._store.connection.execute(
+            """SELECT id, skill_id, permission, target_id, enabled, created_at_utc, updated_at_utc
+                 FROM permission_grants
+                WHERE target_id = ? AND skill_id = ? AND permission = ? ORDER BY id LIMIT 2""",
+            (target_id, _SKILL, _PERMISSION),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def _skill_enabled(self) -> bool | None:
+        try:
+            return bool(self._tasks.skills.get(_SKILL).enabled)
+        except Exception:
+            return None
+
+    def _audit_max(self, target_id: int) -> int:
+        # Global primary-key watermark is cheap and conservatively invalidates a preview
+        # if any newer audit fact appears while the user is confirming.
+        row = self._store.connection.execute(
+            "SELECT COALESCE(MAX(id), 0) AS latest_id FROM permission_audit"
+        ).fetchone()
+        return int(row["latest_id"]) if row else 0
+
+    def _facts(self, key: str) -> dict[str, object]:
+        candidate = self._candidates[key]
+        identity = None
+        file_error = ""
+        try:
+            with self._guarded_candidate(key) as (_canonical, current):
+                identity = current
+        except ApplicationCatalogError as exc:
+            file_error = str(exc)
+        targets = self._target_rows(candidate.canonical)
+        target = targets[0] if len(targets) == 1 else None
+        grants = self._grant_rows(int(target["id"])) if target else []
+        return {
+            "candidate_key": key, "canonical_path": candidate.canonical,
+            "file_identity": identity, "file_error": file_error,
+            "target_rows": targets, "grant_rows": grants,
+            "skill_enabled": self._skill_enabled(),
+            "audit_max": self._audit_max(int(target["id"])) if target else 0,
+        }
+
+    @staticmethod
+    def _decode_identity(value: object) -> dict[str, int] | None:
+        try:
+            parsed = json.loads(str(value))
+            if not isinstance(parsed, dict):
+                return None
+            return {str(k): int(v) for k, v in parsed.items()}
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return None
+
+    def _public_row(self, key: str, token: str, facts: dict[str, object]) -> dict[str, object]:
+        candidate = self._candidates[key]
+        targets = facts["target_rows"]
+        target = targets[0] if len(targets) == 1 else None
+        grants = facts["grant_rows"] if target else []
+        skill = facts["skill_enabled"]
+        current_identity = facts["file_identity"]
+        registered = target is not None
+        conflict = len(targets) > 1
+
+        if not registered:
+            registration = "未登记"
+            identity_text = "文件身份可核验" if current_identity is not None else "文件身份不可核验"
+            grant_text, target_enabled, grant_enabled = "尚无目标授权", False, None
+        else:
+            target_enabled = bool(target["enabled"])
+            stored_identity = self._decode_identity(target["file_identity_json"])
+            identity_ok = current_identity is not None and stored_identity == current_identity
+            identity_text = ("身份一致" if identity_ok else
+                             "身份已变化，需重新登记" if current_identity is not None else "身份不可核验")
+            if len(grants) == 1:
+                grant_enabled = bool(grants[0]["enabled"])
+                conflict = target_enabled != grant_enabled
+                grant_text = (("已授权" if grant_enabled else "已撤权")
+                              if not conflict else "目标与授权记录矛盾")
+            else:
+                grant_enabled, conflict, grant_text = None, True, "授权记录缺失或重复"
+            registration = "已登记且启用" if target_enabled else "已登记但已停用"
+
+        check_ok = bool(
+            registered and target_enabled and grant_enabled is True and skill is True
+            and current_identity is not None and identity_text == "身份一致" and not conflict
+        )
+        check_text = "未满足只读权限检查"
+        if check_ok and target is not None:
+            try:
+                self._tasks.permissions.check_application_launch(_SKILL, int(target["id"]))
+                check_text = "V1 权限门只读检查通过"
+            except Exception:
+                check_text = "V1 权限门只读检查未通过"
+
+        return {
+            "token": token,
+            "display_name": candidate.name,
+            "location_label": candidate.location,
+            "fixture_label": candidate.kind,
+            "selected": key == self._selected_key,
+            "registration_text": registration,
+            "registered": registered,
+            "target_enabled": target_enabled,
+            "grant_text": grant_text,
+            "grant_enabled": grant_enabled,
+            "skill_text": ("全局启动技能已启用" if skill is True else
+                           "全局启动技能已停用" if skill is False else "全局技能状态未知"),
+            "skill_enabled": skill is True,
+            "identity_text": identity_text,
+            "file_safe": current_identity is not None,
+            "permission_check_text": check_text,
+            "execution_text": "本批应用启动锁定",
+            "status_text": ("授权记录需核查" if conflict else
+                            "目标身份需重新登记" if registered and identity_text != "身份一致" else
+                            "文件范围无法核验" if current_identity is None else
+                            "已登记；目标授权与全局技能状态分别显示" if registered else
+                            "可预览登记；登记会同时授予目标启动权限"),
+            "can_register": current_identity is not None and len(targets) <= 1 and not conflict,
+            "can_enable": bool(registered and not conflict and not target_enabled
+                              and grant_enabled is False and identity_text == "身份一致"),
+            # Revocation remains available for a stale/missing file if the exact DB target/grant agree.
+            "can_disable": bool(registered and not conflict and target_enabled and grant_enabled is True),
+            "has_conflict": conflict,
+        }
+
+    def _read_history(self, target_id: int | None) -> None:
+        self._history, self._history_truncated = [], False
+        self._history_scope_limited = False
+        if target_id is None:
+            return
+        latest = int(self._store.connection.execute(
+            "SELECT COALESCE(MAX(id), 0) FROM permission_audit"
+        ).fetchone()[0])
+        lower = max(1, latest - 999)
+        self._history_scope_limited = lower > 1
+        rows = self._store.connection.execute(
+            """SELECT id, action, decision, occurred_at_utc FROM permission_audit
+                WHERE id >= ? AND id <= ? AND target_id = ? AND skill_id = ? AND permission = ?
+                  AND action IN (?, ?, ?)
+                ORDER BY occurred_at_utc DESC, id DESC LIMIT 21""",
+            (lower, latest, target_id, _SKILL, _PERMISSION, *_AUDIT_ACTIONS),
+        ).fetchall()
+        self._history_truncated = len(rows) > 20
+        for row in rows[:20]:
+            action, decision = str(row["action"]), str(row["decision"])
+            if action not in _ACTION_LABELS or decision not in {"granted", "revoked"}:
+                continue
+            self._history.append({
+                "action_text": _ACTION_LABELS[action],
+                "decision_text": "已授予" if decision == "granted" else "已撤权",
+                "occurred_at": str(row["occurred_at_utc"]),
+                "source_text": "本次隔离实验记录",
+            })
+
+    @property
+    def history_notice(self) -> str:
+        if self._history_truncated:
+            return "仅显示该合成目标最近 20 条相关记录。"
+        if self._history_scope_limited:
+            return "历史查询以最近 1000 个记录序号为边界，目标可能还有更早记录未显示。"
+        return ""
+
+    @staticmethod
+    def _fingerprint(value: object) -> str:
+        return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+
+    def _refresh_rows_only(self) -> None:
+        self._rows = [
+            self._public_row(key, self._candidate_tokens[key], self._facts(key))
+            for key in self._candidates
+        ]
+        target_id = None
+        if self._selected_key:
+            rows = self._target_rows(self._candidates[self._selected_key].canonical)
+            if len(rows) == 1:
+                target_id = int(rows[0]["id"])
+        self._read_history(target_id)
+
+    def _refresh(self, status: str | None = None) -> None:
+        previous = self._selected_key
+        self._generation += 1
+        self._preview, self._preview_public = None, {}
+        self._candidate_tokens.clear()
+        self._keys_by_token.clear()
+        for key in self._candidates:
+            token = secrets.token_urlsafe(24)
+            self._candidate_tokens[key] = token
+            self._keys_by_token[token] = key
+        if previous not in self._candidates:
+            self._selected_key = next(iter(self._candidates), None)
+        self._refresh_rows_only()
+        for row in self._rows:
+            if row["selected"]:
+                row["history_count"] = len(self._history)
+        self._status = status or (
+            "应用与权限页面未激活；确认令牌已失效。" if not self._active
+            else "已从本次临时数据库刷新应用、目标授权及有限相关历史。"
+        )
+
+    def refresh(self) -> None:
+        with self._lock:
+            if not self._closed:
+                self._refresh()
+
+    def select_candidate(self, token: str) -> bool:
+        with self._lock:
+            if self._closed or not self._active:
+                self._status = "页面未激活；未选择目标。"
+                return False
+            key = self._keys_by_token.get(token)
+            if key is None:
+                self._status = "目标列表已变化；未选择旧项目，请刷新。"
+                return False
+            self._selected_key = key
+            self._preview, self._preview_public = None, {}
+            self._refresh(status="已选择合成目标；登记状态、授权及历史均来自隔离数据库。")
+            return True
+
+    def prepare_action(self, token: str, action: str) -> bool:
+        with self._lock:
+            if self._closed or not self._active:
+                self._status = "应用页面未激活；未生成操作确认。"
+                return False
+            key = self._keys_by_token.get(token)
+            if key is None or action not in {"register", "enable", "disable"}:
+                self._status = "目标或操作已失效；未生成确认，也未写入记录。"
+                return False
+            self._selected_key = key
+            self._preview, self._preview_public = None, {}
+            try:
+                if action == "disable":
+                    # Revocation is DB-only and remains available if the fixture file is stale.
+                    facts = self._facts(key)
+                else:
+                    with self._guarded_candidate(key):
+                        facts = self._facts(key)
+            except ApplicationCatalogError as exc:
+                self._status = str(exc)
+                self._refresh()
+                return False
+
+            targets = facts["target_rows"]
+            target = targets[0] if len(targets) == 1 else None
+            grants = facts["grant_rows"] if target else []
+            identity = facts["file_identity"]
+            if action != "disable" and identity is None:
+                self._status = "文件身份无法核验；未生成确认。请检查隔离实验状态。"
+                self._refresh(status=self._status)
+                return False
+            if len(targets) > 1:
+                self._status = "发现重复目标记录；拒绝登记或授权变更。"
+                self._refresh(status=self._status)
+                return False
+            if action == "register" and target is not None and (
+                len(grants) != 1 or bool(target["enabled"]) != bool(grants[0]["enabled"])
+            ):
+                self._status = "目标与授权记录不一致；拒绝重新登记，未自动修复或变更。"
+                self._refresh(status=self._status)
+                return False
+            if action in {"enable", "disable"}:
+                if target is None or len(grants) != 1:
+                    self._status = "目标或授权记录不完整；请先核查，未生成确认。"
+                    self._refresh(status=self._status)
+                    return False
+                if bool(target["enabled"]) != bool(grants[0]["enabled"]):
+                    self._status = "目标与授权状态矛盾；未自动修复或变更。"
+                    self._refresh(status=self._status)
+                    return False
+                if action == "enable":
+                    if bool(target["enabled"]):
+                        self._status = "目标和授权已经启用；没有新增写入。"
+                        self._refresh(status=self._status)
+                        return False
+                    if self._decode_identity(target["file_identity_json"]) != identity:
+                        self._status = "文件身份已变化；需单独预览并确认重新登记。"
+                        self._refresh(status=self._status)
+                        return False
+                else:
+                    if not bool(target["enabled"]):
+                        self._status = "目标已停用并撤权；没有新增写入。"
+                        self._refresh(status=self._status)
+                        return False
+
+            if action == "register":
+                if target is None:
+                    title, label = "登记合成应用并确认授权", "登记并授权"
+                    summary = (f"位置：{self._candidates[key].location}。V1 登记会同时建立应用目标并授予 "
+                               "app.launch / application.launch；只写入本次隔离数据库。")
+                else:
+                    title, label = "重新登记并恢复目标授权", "重新登记并授权"
+                    summary = (f"位置：{self._candidates[key].location}。V1 会更新文件身份、重新启用目标并恢复 "
+                               "application.launch 授权；这是明确的重新授权操作，只影响本次隔离数据库。")
+            elif action == "enable":
+                title, label = "重新启用并授权", "启用并恢复授权"
+                summary = (f"位置：{self._candidates[key].location}。将启用该目标并恢复其 application.launch "
+                           "授权；不会开启全局技能，也不会启动应用。")
+            else:
+                title, label = "停用并撤销目标授权", "停用并撤权"
+                summary = (f"位置：{self._candidates[key].location}。将停用该目标并撤销其 application.launch "
+                           "授权；不会停止正在运行的程序。")
+
+            self._preview = {
+                "token": secrets.token_urlsafe(32),
+                "generation": self._generation,
+                "candidate_key": key,
+                "action": action,
+                "fingerprint": self._fingerprint(facts),
+                "expires_at": time.monotonic() + 120.0,
+            }
+            self._preview_public = {
+                "title": title, "summary": summary, "action_label": label,
+                "token_hint": "确认只对当前所选合成目标及其当前状态有效。",
+            }
+            self._status = "已生成只读确认预览；尚未登记、授权或变更记录。"
+            self._refresh_rows_only()
+            return True
+
+    def _operation_snapshot(self, key: str) -> dict[str, object]:
+        facts = self._facts(key)
+        tasks_count = int(self._store.connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0])
+        return {"facts": facts, "tasks_count": tasks_count}
+
+    def _verify_written(self, key: str, action: str, before: dict, after: dict) -> bool:
+        facts = after["facts"]
+        targets = facts["target_rows"]
+        if len(targets) != 1:
+            return False
+        target = targets[0]
+        target_id = int(target["id"])
+        grants = facts["grant_rows"]
+        if len(grants) != 1 or int(after["tasks_count"]) != int(before["tasks_count"]):
+            return False
+        expected_enabled = action != "disable"
+        if action == "register":
+            candidate = self._candidates[key]
+            if (not bool(target["enabled"])
+                or self._decode_identity(target["file_identity_json"]) != facts["file_identity"]
+                or str(target["canonical_path"]) != candidate.canonical
+                or str(target["display_name"]) != candidate.path.stem
+                or not bool(grants[0]["enabled"])):
+                return False
+            expected_action = ("application_reauthorized"
+                               if before["facts"]["target_rows"] else "application_registered")
+            expected_decision = "granted"
+        else:
+            if bool(target["enabled"]) != expected_enabled or bool(grants[0]["enabled"]) != expected_enabled:
+                return False
+            expected_action = "application_grant_changed"
+            expected_decision = "granted" if expected_enabled else "revoked"
+
+        before_targets = before["facts"]["target_rows"]
+        after_max = int(facts["audit_max"])
+        before_max = int(before["facts"]["audit_max"]) if before_targets else 0
+        if after_max <= before_max:
+            return False
+        audit = self._store.connection.execute(
+            """SELECT action, decision, skill_id, permission, target_id
+                 FROM permission_audit WHERE id > ? AND id = ?
+                   AND target_id = ? AND skill_id = ? AND permission = ?
+                 LIMIT 2""",
+            (before_max, after_max, target_id, _SKILL, _PERMISSION),
+        ).fetchall()
+        return (
+            len(audit) == 1
+            and str(audit[0]["action"]) == expected_action
+            and str(audit[0]["decision"]) == expected_decision
+            and str(audit[0]["skill_id"]) == _SKILL
+            and str(audit[0]["permission"]) == _PERMISSION
+        )
+
+    def confirm_action(self) -> bool:
+        with self._lock:
+            preview = self._preview
+            self._preview, self._preview_public = None, {}
+            if self._closed or not self._active:
+                self._refresh(status="应用页面未激活；确认已失效，未写入记录。")
+                return False
+            if not preview:
+                self._refresh(status="没有有效操作确认；未写入记录。")
+                return False
+            if (int(preview["generation"]) != self._generation
+                or time.monotonic() > float(preview["expires_at"])):
+                self._refresh(status="确认已过期或列表已变化；未写入记录，请重新核对。")
+                return False
+
+            key, action = str(preview["candidate_key"]), str(preview["action"])
+            guard = nullcontext() if action == "disable" else self._guarded_candidate(key)
+            try:
+                with guard:
+                    before = self._operation_snapshot(key)
+                    if self._fingerprint(before["facts"]) != str(preview["fingerprint"]):
+                        self._refresh(status="目标、权限或全局技能状态已变化；旧确认失效，未执行写入。")
+                        return False
+                    error = None
+                    try:
+                        if action == "register":
+                            self._tasks.register_application(str(self._candidates[key].path))
+                        else:
+                            target = before["facts"]["target_rows"][0]
+                            self._tasks.set_application_enabled(int(target["id"]), action == "enable")
+                    except Exception as exc:
+                        error = exc
+                    after = self._operation_snapshot(key)
+                    verified = self._verify_written(key, action, before, after)
+                    if verified:
+                        status = ("操作已提交并回读核验；应用启动仍锁定。" if error is None else
+                                  "授权记录已提交并回读核验，但后续通知异常；请刷新，不要重复操作。")
+                        result = True
+                    elif (self._fingerprint(after["facts"]) == self._fingerprint(before["facts"])
+                          and after["tasks_count"] == before["tasks_count"]):
+                        status, result = "操作未完成；回读确认数据未变化，没有自动重试。", False
+                    else:
+                        status, result = "操作结果不确定；已禁止自动重试，请刷新核对隔离记录。", False
+            except ApplicationCatalogError as exc:
+                status, result = str(exc), False
+            except Exception:
+                status, result = "无法核实操作结果；已禁止自动重试，请刷新记录。", False
+            self._refresh(status=status)
+            return result
+
+    def cancel_preview(self) -> None:
+        with self._lock:
+            pending = self._preview is not None
+            self._preview, self._preview_public = None, {}
+            if not self._closed:
+                message = ("已取消确认预览；登记、授权与审计记录未因取消而写入。"
+                           if pending else "没有待取消的确认预览；未写入记录。")
+                self._refresh(status=message)
+
+    def set_page_active(self, active: bool) -> None:
+        with self._lock:
+            if self._closed:
+                return
+            active = bool(active)
+            if self._active == active:
+                if active:
+                    self._refresh()
+                return
+            self._active = active
+            if active:
+                self._refresh(status="已返回应用页面；选择及权限状态已重新读取。")
+            else:
+                self._preview, self._preview_public = None, {}
+                self._generation += 1
+                self._status = "已离开应用页面；所有待确认操作均已失效。"
+
+    def close(self) -> None:
+        with self._lock:
+            self._active = False
+            self._preview, self._preview_public = None, {}
+            self._candidate_tokens.clear()
+            self._keys_by_token.clear()
+            self._rows.clear()
+            self._history.clear()
+            self._closed = True
+            self._status = "应用实验适配器已关闭。"

@@ -19,6 +19,8 @@ ApplicationWindow {
     property var focusBeforeCommandPalette: null
 
     Component.onCompleted: {
+        if (typeof appCatalog !== "undefined")
+            appCatalog.setPageActive(shell.currentPage === "apps")
         shell.setDeviceHistoryPageActive(false)
         if (typeof deviceCore04 !== "undefined")
             deviceCore04.setPageActive(false)
@@ -27,6 +29,8 @@ ApplicationWindow {
     Connections {
         target: shell
         function onCurrentPageChanged() {
+            if (typeof appCatalog !== "undefined")
+                appCatalog.setPageActive(shell.currentPage === "apps")
             if (shell.currentPage !== "device") {
                 shell.setDeviceHistoryPageActive(false)
                 shell.clearDeviceHealthDetail()
@@ -101,7 +105,11 @@ ApplicationWindow {
                     if (shell.currentPage === "apps") return appsComponent
                     return allComponent
                 }
-                onLoaded: window.syncDevicePageLifecycle()
+                onLoaded: {
+                    window.syncDevicePageLifecycle()
+                    if (typeof appCatalog !== "undefined")
+                        appCatalog.setPageActive(shell.currentPage === "apps")
+                }
             }
         }
     }
@@ -118,7 +126,7 @@ ApplicationWindow {
     Component { id: filesComponent; FilesPage {} }
     Component { id: settingsComponent; SettingsPage {} }
     Component { id: deviceComponent; DevicePage {} }
-    Component { id: appsComponent; PlaceholderPage { pageTitle: "应用与权限"; description: "应用登记与授权管理目前未接入。" } }
+    Component { id: appsComponent; AppsPage {} }
     Component { id: allComponent; PlaceholderPage { pageTitle: "全部功能"; description: "功能目录目前未接入。" } }
 
     Shortcut {
