@@ -1,18 +1,18 @@
 {
   "product": {
     "branch": "v2-final-batch05-layout-redesign-implement01",
-    "commit": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
-    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
-    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
-    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd",
+    "commit": "e027890c030196eebb81fba173b2d7036d3300de",
+    "tree": "1942693c2e28d757673b81ee72893e880a6a40ed",
+    "parent": "484d9bd2e7f2f9d9f916625898968a44c187cd3f",
+    "app_tree": "7008d833702e4e536131041ac4c744209e8c76c8",
     "repository": "D:/codex/zhangdeng-final-batch05-layout-redesign-implement01"
   },
   "source_sha256": {
-    "v2/app/domain/file_organization_bridge.py": "197db1c5dc10e4702cfc569eab27cf72db2ae8703ccaaa4ae87a7dfdc6931893",
-    "v2/app/domain/file_organization_executor.py": "7fd14bb033f8ac535a3f162e815cce051352925b09508be98c8da48e7821e31a",
+    "v2/app/domain/file_organization_bridge.py": "d89e4f72eade6b546dd468533d9fb15c93d29cff4b14be3a57885c221cac50ea",
+    "v2/app/domain/file_organization_executor.py": "3ca6aeb76813d5d268b39b6adb9962c502b9ea6bf94251d8dbce6749cf4b3d44",
     "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
-    "v2/app/domain/file_organization_plan.py": "d1510ed237ea369ffc10cbf1144fbf042e7792c16103461d5e65c944c2c32935",
-    "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
-    "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af"
+    "v2/app/domain/file_organization_plan.py": "3d5d5be315d24070ef4e2960477dcb480918183d6c6271aed6b9047e2831fc05",
+    "v2/app/domain/file_organization_store.py": "a90acbc6cf76efaa08f61751a98e40e863604612dd2c02fa1c64c816c5f3742a",
+    "v2/app/domain/file_organization_windows.py": "7fb9d5acb9c2dd8d6bc9c341a3cbf1368c91704dfeb542c2c7fd9c8c100f5d27"
   }
 }

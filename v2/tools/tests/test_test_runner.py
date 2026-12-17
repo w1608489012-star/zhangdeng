@@ -89,7 +89,11 @@ def test_skill_core02_is_explicitly_approved_without_widening_other_scopes():
     assert catalog["scopes"]["skill_core01"]["expected_node_count"] == 20
     assert {name for name, item in catalog["scopes"].items()
             if item["execution"] == "approved"} == runner.RUN_SCOPES
-    assert len(catalog["scopes"]) == 34
+    assert len(catalog["scopes"]) == 37
+    approved = [item for item in catalog["scopes"].values() if item["execution"] == "approved"]
+    static_only = [item for item in catalog["scopes"].values() if item["execution"] == "static_only"]
+    assert len(approved) == 32 and sum(item["expected_node_count"] for item in approved) == 479
+    assert len(static_only) == 5 and sum(item["expected_node_count"] for item in static_only) == 1002
     assert not {"v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"} & runner.RUN_SCOPES
     for scope_id in ("v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"):
         with pytest.raises(runner.RunnerError, match="inventory-only"):

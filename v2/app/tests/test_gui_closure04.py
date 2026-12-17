@@ -301,13 +301,14 @@ def test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings
     assert all(f'id: "{item}"' in source for item in expected)
     assert 'id: "skills-apps-tasks-skills", label: "通用技能目录", kind: "标签", route: "skills-catalog"' in source
     assert 'id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts"' in source
-    assert "主题、密度及应用内快捷键由 V2 偏好服务保存" in source
-    assert "不修改系统热键或 V1 设置" in source
+    assert "主题、密度及应用内快捷键保存在界面偏好设置中" in source
+    assert "不修改系统热键或其他应用设置" in source
     assert 'capability: "file-search"' in source
     assert 'capability: "file-rename-preview"' in source
     assert 'capability: "file-history"' in source
     assert "只读文件名与元数据搜索" in source
-    assert "真实重命名执行保持锁定" in source
+    assert "实际修改文件暂未开放" in source
+    assert "不会读取正文或执行重命名" in source
     assert "活动记录来自本地服务事实" in source
     assert "总开关和规则授权分开核验" in source
     assert "设置偏好与持久化不属于本分支基线" not in source
@@ -1063,7 +1064,7 @@ def test_generic_skill_catalog_uses_v1_declarations_and_never_offers_execution(q
     assert len(items) == 9
     assert any(item["skill_id"] == "workflow.engine" for item in items)
     assert all(item["source"] and item["permissions"] for item in items)
-    assert all("未知" in item["enabled_status"] and "不可" in item["execution_eligibility"] for item in items)
+    assert all("待核对" in item["enabled_status"] and "不可" in item["execution_eligibility"] for item in items)
     engine, _component, window = _window(qapp, "SkillsCatalogPage", skill_catalog=bridge)
     try:
         assert _find(window, "genericSkill_workflow.engine")
@@ -1667,7 +1668,7 @@ def test_formal_home_pocket_is_symmetric_and_routes_once_without_writes(qapp, tm
             ("homePocketWork", "workspace", "homePocketKnowledge"),
             ("homePocketKnowledge", "personal-knowledge", "homePocketAutomation"),
             ("homePocketAutomation", "automation", "homePocketTools"),
-            ("homePocketTools", "all", None),
+            ("homePocketTools", "device", None),
         )
         for button_name, route, next_button_name in pocket_routes:
             start = home_qml.index(f'objectName: "{button_name}"')
@@ -1744,7 +1745,7 @@ def test_formal_home_pocket_is_symmetric_and_routes_once_without_writes(qapp, tm
         for button_name, expected_page in (
             ("homePocketKnowledge", "personal-knowledge"),
             ("homePocketAutomation", "automation"),
-            ("homePocketTools", "all"),
+            ("homePocketTools", "device"),
         ):
             assert state["shell"].navigate("home")
             QCoreApplication.processEvents()
@@ -1805,6 +1806,12 @@ def test_formal_ctrl_k_mouse_candidate_navigates_once_without_execution_writes(q
         navigations = []
         shell.currentPageChanged.connect(lambda: navigations.append(shell.currentPage))
         _mouse_click_item(state["window"], candidate)
+        assert command_nav.selectedIndex == 0, "鼠标点击应仅明确选择结果"
+        assert shell.currentPage == "home", "选择结果本身不得导航或执行"
+        _find(state["window"], "commandSearchInput").forceActiveFocus(Qt.OtherFocusReason)
+        QCoreApplication.processEvents()
+        QTest.keyClick(state["window"], Qt.Key_Return)
+        QCoreApplication.processEvents()
         assert shell.currentPage == "workspace"
         assert navigations == ["workspace"], f"候选点击重复导航: {navigations}"
         assert state["workspace_core"].selectedId == state["target_id"]
@@ -1838,7 +1845,9 @@ Window {
     width: 520; height: 270; visible: true
     property int activationCount: 0
     color: Theme.Palette.canvas
-    property color expectedDisabledText: Theme.Palette.mutedInk
+    property color expectedDisabledText: Theme.Palette.textSubtle
+    property color expectedPrimaryFill: Theme.Palette.primary
+    property color expectedPrimaryText: Theme.Palette.primaryText
     function applyAppearance() {
         Theme.Palette.themeMode = requestedThemeMode
         Theme.Palette.densityMode = requestedDensityMode
@@ -1891,15 +1900,15 @@ Window {
     try:
         primary = _find(window, "renderedPrimary")
         danger = _find(window, "renderedDanger")
-        expected_height = 32 if density == "compact" else 40
+        expected_height = 32 if density == "compact" else 36
         controls = [
             primary, danger,
             _find(window, "renderedTextField"),
             _find(window, "renderedComboBox"),
         ]
         text_field, combo_box = controls[2], controls[3]
-        expected_primary_fill = QColor("#83CCFF" if theme == "dark" else "#076BA8")
-        expected_primary_text = QColor("#10283A" if theme == "dark" else "#FFFFFF")
+        expected_primary_fill = QColor(window.property("expectedPrimaryFill"))
+        expected_primary_text = QColor(window.property("expectedPrimaryText"))
         primary_foreground, primary_background, _shape = rendered_colors(primary)
         assert bool(primary.property("highlighted"))
         assert primary_background == expected_primary_fill
@@ -1995,8 +2004,14 @@ Window {
     try:
         formal["shell"].navigate("workspace")
         QCoreApplication.processEvents()
+        _type_ascii_qquick(
+            formal["window"], _find(formal["window"], "coreWorkspaceDescriptionInput"),
+            "button-style-draft",
+        )
+        QCoreApplication.processEvents()
         save_button = _find(formal["window"], "saveCoreWorkspace")
         assert bool(save_button.property("highlighted"))
+        assert bool(save_button.property("enabled")), "有效脏草稿的保存按钮应处于启用状态"
         foreground, background, _shape = rendered_colors(save_button)
         assert background == expected_primary_fill
         assert foreground == expected_primary_text

@@ -82,7 +82,7 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "0c39aba66dac32e7f3e49609958bb894600f9cbb3fc834479bc8fa8d1519517b"
+EXPECTED_CATALOG_SHA256 = "33ff1ad237bc4ffe09ad8904a5a6417ca82457b2420dd57785b2bc1fd82d566a"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
 SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01"})
 RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11", "product_realuse12", "product_realuse13", "product_realuse14", "final_batch01", "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01"})
@@ -400,30 +400,52 @@ def _git_capture(*args: str) -> str:
 
 
 def observe_product_git_identity() -> dict[str, Any]:
-    """Record the changing commit identity while pinning the reviewed app tree."""
+    """Separate the frozen product baseline from the governed test candidate."""
     if not (ROOT / ".git").exists():
         raise RunnerError("git_identity", "file-organization admission requires the original Git checkout")
     head = _git_capture("rev-parse", "--verify", "HEAD")
     tree = _git_capture("rev-parse", "--verify", "HEAD^{tree}")
     parent = _git_capture("rev-parse", "--verify", "HEAD^")
-    app_tree = _git_capture("rev-parse", "--verify", "HEAD:v2/app")
     branch = _git_capture("symbolic-ref", "--quiet", "--short", "HEAD")
+    baseline = FROZEN_BACKEND_IDENTITY["HEAD"]
+    app_tree = _git_capture("rev-parse", "--verify", f"{baseline}:v2/app")
+    candidate_app_tree = _git_capture("rev-parse", "--verify", "HEAD:v2/app")
+    _git_capture("merge-base", "--is-ancestor", baseline, "HEAD")
+    app_delta_text = _git_capture("diff", "--name-only", f"{baseline}..HEAD", "--", "v2/app")
+    app_delta_paths = [line.strip().replace("\\", "/") for line in app_delta_text.splitlines() if line.strip()]
     app_status = _git_capture("status", "--porcelain=v1", "--untracked-files=all", "--", "v2/app")
     identity = {"branch": branch, "HEAD": head, "tree": tree, "parent": parent,
-                "app_tree": app_tree, "app_worktree_clean": not bool(app_status)}
+                "app_tree": app_tree, "candidate_app_tree": candidate_app_tree,
+                "frozen_product_commit": baseline, "app_delta_paths": app_delta_paths,
+                "app_worktree_clean": not bool(app_status)}
     if any(not re.fullmatch(r"[0-9a-f]{40}", identity[key])
-           for key in ("HEAD", "tree", "parent", "app_tree")):
+           for key in ("HEAD", "tree", "parent", "app_tree", "candidate_app_tree", "frozen_product_commit")):
         raise RunnerError("git_identity", "the repository returned a malformed Git object identity")
     return identity
 
 
-def validate_product_target(identity: dict[str, Any], scope: dict[str, Any]) -> None:
+def validate_product_target(identity: dict[str, Any], scope: dict[str, Any],
+                            catalog: dict[str, Any]) -> None:
     if identity.get("branch") != FILE_ORGANIZATION_BRANCH:
         raise RunnerError("git_branch", "file-organization tests require the reviewed product branch")
     if identity.get("app_tree") != scope.get("target_app_tree"):
-        raise RunnerError("target_app_tree", "the checked-out product application tree differs from the reviewed assembly target")
+        raise RunnerError("target_app_tree", "the frozen product application tree differs from the reviewed assembly target")
     if not identity.get("app_worktree_clean"):
-        raise RunnerError("app_worktree_dirty", "the product application worktree has uncommitted or untracked files")
+        raise RunnerError("app_worktree_dirty", "the governed application test overlay is not committed and clean")
+    approved_pins: dict[str, set[str]] = {}
+    for candidate_scope in catalog.get("scopes", {}).values():
+        if candidate_scope.get("execution") != "approved":
+            continue
+        for path, digest in candidate_scope.get("source_sha256", {}).items():
+            approved_pins.setdefault(path, set()).add(digest)
+    for changed_path in identity.get("app_delta_paths", []):
+        if not (changed_path.startswith("v2/app/tests/") or changed_path.startswith("v2/app/evidence/")):
+            raise RunnerError("product_source_drift", "the governed candidate changes frozen product implementation")
+        pins = approved_pins.get(changed_path, set())
+        if len(pins) != 1:
+            raise RunnerError("app_overlay_pin", "an application test/evidence change lacks one consistent approved pin")
+        if digest_file(repo_file(changed_path)) not in pins:
+            raise RunnerError("app_overlay_pin", "an application test/evidence change differs from its approved pin")
 
 
 def _guard_assignment(name: str) -> Any:
@@ -530,7 +552,8 @@ def _windows_volume_info(path: Path) -> dict[str, Any]:
         raise RunnerError("native_volume", "local NTFS volume state could not be verified") from None
 
 
-def _native_preflight(identity: dict[str, Any], scope: dict[str, Any]) -> dict[str, Any]:
+def _native_preflight(identity: dict[str, Any], scope: dict[str, Any],
+                      catalog: dict[str, Any]) -> dict[str, Any]:
     token = _windows_token_state()
     if token["is_appcontainer"] != 0:
         raise RunnerError("native_appcontainer", "native Windows scope is blocked inside an AppContainer",
@@ -547,7 +570,7 @@ def _native_preflight(identity: dict[str, Any], scope: dict[str, Any]) -> dict[s
         raise RunnerError("native_python_pin", "native tests require the exact interpreter pinned by the safety guard",
                           details={"expected_python": str(expected_python_path),
                                    "actual_python": str(current_python)})
-    validate_product_target(identity, scope)
+    validate_product_target(identity, scope, catalog)
     configured_parent = os.environ.get("ZD_TG01_NATIVE_CROSS_ROOT_PARENT", "")
     if not configured_parent:
         raise RunnerError("native_cross_volume_config", "a separately provisioned, marked NTFS volume root is required")
@@ -709,16 +732,16 @@ FILE_ORGANIZATION_SCOPES = frozenset({
     "file_organization_contract01", "file_organization_assembly01", "file_organization_native_windows01",
 })
 STRICT_COMPLETE_SCOPES = FILE_ORGANIZATION_SCOPES
-FILE_ORGANIZATION_TARGET_APP_TREE = "88a8e1777da2ea13cfaa02699b84897cdbacd173"
+FILE_ORGANIZATION_TARGET_APP_TREE = "7008d833702e4e536131041ac4c744209e8c76c8"
 FILE_ORGANIZATION_BRANCH = "v2-final-batch05-layout-redesign-implement01"
 NATIVE_PRODUCT_IDENTITY_REL_PATH = "v2/app/evidence/knowledge_core02_children/product_source_pins.json"
 NATIVE_PARENT_MARKER = ".zd-tg01-native-parent-owned"
 NATIVE_ROOT_MARKER = ".zd-tg01-native-owned"
 FROZEN_BACKEND_IDENTITY = {
-    "HEAD": "bd95b204bd07f3ff225e1f6ab881805b7fc9f3f8",
-    "tree": "25fa3bf5b5d0da25950f49086d28e1ea5d0e76ea",
-    "parent": "cc6a42ac2105b95cbec4724f590dc262d2968141",
-    "app_tree": "eb2eeafba489b27647fdec42fa2ce5938899efdd",
+    "HEAD": "e027890c030196eebb81fba173b2d7036d3300de",
+    "tree": "1942693c2e28d757673b81ee72893e880a6a40ed",
+    "parent": "484d9bd2e7f2f9d9f916625898968a44c187cd3f",
+    "app_tree": "7008d833702e4e536131041ac4c744209e8c76c8",
 }
 
 
@@ -1114,7 +1137,7 @@ def run_action(action: str, scope_id: str) -> tuple[int, dict[str, Any]]:
             summary["product_identity"] = product_identity
             summary["target_app_tree"] = scope["target_app_tree"]
             summary["native_git_checkout"] = "VERIFIED"
-            validate_product_target(product_identity, scope)
+            validate_product_target(product_identity, scope, catalog)
         if action == "verify" and scope["execution"] == "static_only":
             summary.update({"status": "STATIC_VERIFIED", "failure_phase": None,
                             "expected_node_count": len(expected), "exit_code": 0})
@@ -1128,7 +1151,7 @@ def run_action(action: str, scope_id: str) -> tuple[int, dict[str, Any]]:
         if action == "run" and scope_id == "file_organization_native_windows01":
             if product_identity is None:
                 raise RunnerError("git_identity", "the native scope lacks an observed product identity")
-            native_preflight = _native_preflight(product_identity, scope)
+            native_preflight = _native_preflight(product_identity, scope, catalog)
             summary["native_preflight"] = native_preflight
         with tempfile.TemporaryDirectory(prefix="ee01-tests-") as temp_name:
             temp = Path(temp_name).resolve(strict=True)

@@ -32,11 +32,11 @@ from workspace_core_bridge import create_isolated_bridge
 
 QML_SOURCE_SHA256 = {
     # Exact formal UI source identities reviewed for the Batch04 component integration.
-    "v2/app/qml/pages/PersonalSkillsPage.qml": "c757f26dacde43eeaa71c1d0dc17d33519f4a1fc49e1d2219f65c5d733de8479",
-    "v2/app/qml/components/SectionCard.qml": "a14c0e4ae6b2830012cabe23fe0a24bd12c3c1376c9f80146cda36e66dbc3dfb",
+    "v2/app/qml/pages/PersonalSkillsPage.qml": "1666878109ae89801cd9ded85d3db4d85fdbe157c978eb50f70b822ff2c92814",
+    "v2/app/qml/components/SectionCard.qml": "3c936658cc2861918e64e0ed4c1bbb551bb4c1f76eb06d3ac2cf4a58c3d59559",
     "v2/app/qml/components/StatusNotice.qml": "c4d4216b9f3785335960e7ce6e5647321ae8115059cdf6d9567e033eeab9499f",
-    "v2/app/qml/theme/Palette.qml": "10beed1899273ba4441ad47fa52f04c9ddf477cb1e5aa744194ded203afca2d8",
-    "v2/app/qml/theme/qmldir": "3a335594340ee0692947946d7c802146fef98807a328df70dba555a897ead807",
+    "v2/app/qml/theme/Palette.qml": "26d61e47363abb35d647666ff4f1a76f0075951fcc59d8c1470a0d7dc91abde2",
+    "v2/app/qml/theme/qmldir": "3f0d1363bbaf309d788ec471cd61cd594778bc08dd0d0a210d2f997d866bcb39",
 }
 
 

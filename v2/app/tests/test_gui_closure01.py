@@ -230,13 +230,13 @@ class TestGuiClosure01:
 
     def test_reviewed_qml_sources_match_the_tested_ui_blobs(self):
         expected = {
-            "pages/AllFeaturesPage.qml": "81143896257659955e974bc0da9daa3e03f9e13f8b1db459f8d592eacc6b5550",
-            "pages/FeatureCatalog.js": "d835a78c324f48e4bb73f55f564bd23f2c5c120a6c1a3b5ba47ff2dc6d3332c0",
-            "pages/HomePage.qml": "c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba",
+            "pages/AllFeaturesPage.qml": "ab701f3163d094cf6ebcbe36fef8c1429cb64c4ccddd32f125b0b595cb2b122f",
+            "pages/FeatureCatalog.js": "2e280ac67481ec36667ec9d848e14d37f1d63a04dc549d7471419f6e91cbf1ef",
+            "pages/HomePage.qml": "e568ba11598c0c5edc6f9240f3f2ec0e8b8244575b3764ec31842b9e0f4c4564",
             # Pin the integrated shell with the Batch01 close guards; its
             # navigation and shortcut contracts are asserted below.
-            "App.qml": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
-            "components/Sidebar.qml": "1347b5f3636775ed02d26c4262c2c70d410f7bc2a204492600f20aa140f2cd92",
+            "App.qml": "0efd74118c02cbcdba31983e1dbf16bccf8fd53e2a9366b2fc7d2da7f96133c7",
+            "components/Sidebar.qml": "3464d01dd1066716265b613f780309872574b1fe3650a4fbd198efa389be0805",
         }
         for relative, digest in expected.items():
             path = QML_ROOT / relative
@@ -317,27 +317,34 @@ class TestGuiClosure01:
     def test_isolated_capability_status_tracks_the_active_session(self):
         file_status = self._find("featureStatus_files")
         assert file_status is not None
-        assert file_status.property("text") == "当前会话未连接"
+        assert file_status.property("text") == "当前模式未启用"
+        files_accessible = str(self._find("featureAction_files").property("accessibleLabel"))
+        assert "不会读取正文或执行重命名" in files_accessible
+        assert "缺失数据不会显示为成功或空结果" in files_accessible
 
         self.context["shell"].set_session_mode("isolated_filelab")
         self.context["fileSearch"].set_enabled(True)
         QCoreApplication.processEvents()
-        assert file_status.property("text") == "页面已接入 · 操作按服务状态核验"
+        assert file_status.property("text") == "结果待核对"
         rename_status = self._find("featureStatus_file-rename-preview")
         history_status = self._find("featureStatus_file-task-details")
-        assert rename_status.property("text") == "当前会话未连接"
-        assert history_status.property("text") == "当前会话未连接"
+        assert rename_status.property("text") == "暂未开放（安全复核中）"
+        assert history_status.property("text") == "当前模式未启用"
+        rename_accessible = str(self._find("featureAction_file-rename-preview").property("accessibleLabel"))
+        assert "安全复核尚未完成，当前保持锁定" in rename_accessible
         self.context["fileRenamePreview"].set_enabled(True)
         self.context["fileTaskHistory"].set_enabled(True)
         QCoreApplication.processEvents()
         file_status = self._find("featureStatus_files")
-        assert file_status.property("text") == "页面已接入 · 操作按服务状态核验"
+        assert file_status.property("text") == "结果待核对"
+        assert rename_status.property("text") == "暂未开放（安全复核中）"
+        assert history_status.property("text") == "结果待核对"
 
     def test_unconnected_entries_show_status_without_claiming_a_route(self):
         assert self._find("featureAction_personal-skill-editor") is not None
         assert self._find("featureAction_files") is not None
         assert self._find("featureAction_workflow").property("text") == "打开页面"
-        assert self._find("featureStatus_workflow").property("text") == "当前会话未连接"
+        assert self._find("featureStatus_workflow").property("text") == "当前模式未启用"
         assert self._find("featureAction_workspace-clipboard-text") is not None
 
     def test_activation_uses_navigation_palette_or_status_without_side_effects(self):
@@ -412,7 +419,7 @@ class TestGuiClosure01:
         assert "workspaceHistoryState.enabled" in home_qml
         assert 'planPreviewState.lifecycle === "unknown"' in home_qml
         assert "当前计划状态未知，需核查" in home_qml
-        assert 'title: "继续工作"' in home_qml
+        assert 'text: "继续工作"' in home_qml
         assert 'title: "四次元口袋"' in home_qml
         assert 'objectName: "homePocketGrid"' in home_qml
         assert 'objectName: "homeFavorite_" + index' in home_qml

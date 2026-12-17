@@ -25,8 +25,9 @@ HELPER_HASHES = {
     "product_realuse04_reopen.py": "392950e1da5c3d813ffb64ce1467f872059502c81019858b9bb80db57614f556",
     "product_realuse05_window.py": "449b80a473e5b05e9a716c05a3eab91e6c2c1b79dcee0d7f675b8ba4f0c663ae",
     "final_batch01_migration_conpty.py": "c8af1c0edf1b95903e25b6ca20e1378ac11b4744613b604b50d5bef18b517a1b",
+    "pfd_startup_lock_child.py": "2b51f4996033e18803f1dafcfa97a12eb1e4f6469735105682b29989a1f19b8b",
 }
-FINAL_BATCH01_MAIN_SHA256 = "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289"
+FINAL_BATCH01_MAIN_SHA256 = "f8ce6415e8d60a073086567abf3de276d98388cbe731613bcd186a70bcfe16c3"
 PLAN_IMPORT_CODE_SHA256 = "6a5a2b528467659b77d0432f168bccee130e790ec6b13d5bc323adb92785d044"
 V09_CRASH_WORKER_SHA256 = "a6e33d2a0f170f9b1fb3f34f2c6b3ff091e4837d8bab563f9b33d1b19c22bf96"
 V09_NTFS_PROBE_SHA256 = "d114dc7efdc8d629917e4a4b2d799ba978d83f94a1ab8ddaa4d7262ffdc417d2"
@@ -94,7 +95,7 @@ from pathlib import Path
 
 TG01_HELPER_HASHES = {'file_org_latch_child.py': 'e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e', 'file_org_sidecar_crash_child.py': '016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f', 'file_org_native_crash_child.py': '89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2', 'file_org_junction_child.py': 'd5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114'}
 TG01_CANDIDATE_SOURCE_HASHES = {'candidate/native_tests/test_file_organization_native_windows_candidate.py': '78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9', 'candidate/native_tests/native_support.py': 'a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac', 'candidate/helpers/file_org_native_crash_child.py': '89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2', 'candidate/helpers/file_org_junction_child.py': 'd5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114', 'candidate/contracts/product_source_pins.json': '4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246'}
-TG01_FORMAL_SOURCE_HASHES = {'v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py': '78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9', 'v2/app/tests/file_organization_native/native_support.py': 'a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac', 'v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py': '89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2', 'v2/app/evidence/knowledge_core02_children/file_org_junction_child.py': 'd5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114', 'v2/app/evidence/knowledge_core02_children/product_source_pins.json': '4f15b9558a167e30f52242c7ce18a98de5f7d3f86b44cfaeab80f865919d9246'}
+TG01_FORMAL_SOURCE_HASHES = {'v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py': '78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9', 'v2/app/tests/file_organization_native/native_support.py': 'a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac', 'v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py': '89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2', 'v2/app/evidence/knowledge_core02_children/file_org_junction_child.py': 'd5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114', 'v2/app/evidence/knowledge_core02_children/product_source_pins.json': 'c747626bc489cc1089126e71a7fe7e1fac768bd33186d34ceebe414ad6c69f11'}
 TG01_PROFILE = re.compile(r"^tg01-[0-9a-f]{32}$")
 TG01_MARKER = re.compile(r"^[0-9a-f]{32}$")
 TG01_PLAN = re.compile(
@@ -412,6 +413,48 @@ def _safe_child(command, kwargs) -> bool:
             extra = tuple(str(x) for x in command[2:])
             if name == "non_file_mode_import.py" and extra not in _NON_FILE_ARGS:
                 return False
+            if name == "pfd_startup_lock_child.py":
+                if len(extra) != 4:
+                    return False
+                app_root, src_root, local_app_data, marker_token = extra
+                if (_normalized(app_root) != _normalized(APP_ROOT)
+                        or _normalized(src_root) != _normalized(REPOSITORY_ROOT / "src")
+                        or not re.fullmatch(r"[0-9a-f]{48}", marker_token)):
+                    return False
+                try:
+                    temp_root = Path(tempfile.gettempdir()).resolve(strict=True)
+                    local_root = Path(local_app_data)
+                    resolved_local = local_root.resolve(strict=True)
+                    if (local_root.name != "LocalAppData" or not resolved_local.is_dir()
+                            or not resolved_local.is_relative_to(temp_root)):
+                        return False
+                    current = local_root
+                    while True:
+                        info = current.lstat()
+                        if current.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
+                            return False
+                        if current == temp_root:
+                            break
+                        if current.parent == current:
+                            return False
+                        current = current.parent
+                    marker = resolved_local.parent / ".pfd-startup-lock-owned"
+                    marker_info = marker.lstat()
+                    if (marker.is_symlink() or getattr(marker_info, "st_file_attributes", 0) & 0x400
+                            or not marker.is_file()
+                            or marker.read_text(encoding="ascii") != marker_token):
+                        return False
+                except (OSError, ValueError):
+                    return False
+                return (
+                    _normalized(kwargs.get("cwd", "")) == _normalized(REPOSITORY_ROOT)
+                    and _safe_kwargs(kwargs, timeout=30, env_delta={
+                        "QT_QPA_PLATFORM": "offscreen",
+                        "QT_QUICK_BACKEND": "software",
+                        "PYTHONUTF8": "0",
+                        "PYTHONIOENCODING": "utf-8",
+                    })
+                )
             if name == "product_realuse04_reopen.py":
                 if len(extra) != 1:
                     return False

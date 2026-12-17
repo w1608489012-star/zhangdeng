@@ -19,7 +19,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 APP_ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY_ROOT = APP_ROOT.parents[1]
-PERSONAL_SKILLS_QML_SHA256 = "c757f26dacde43eeaa71c1d0dc17d33519f4a1fc49e1d2219f65c5d733de8479"
+PERSONAL_SKILLS_QML_SHA256 = "1666878109ae89801cd9ded85d3db4d85fdbe157c978eb50f70b822ff2c92814"
 if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 if str(REPOSITORY_ROOT / "src") not in sys.path:
