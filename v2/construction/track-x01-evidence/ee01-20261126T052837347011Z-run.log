@@ -1,0 +1,66 @@
+...F...                                                                  [100%]
+================================== FAILURES ===================================
+____ test_window_search_workspace_identity_preview_and_v1_switch_are_real _____
+
+isolated_app_data_root = WindowsPath('<REPO_ROOT>/v2/tools/evidence/pr05-9t9lv68b')
+
+    def test_window_search_workspace_identity_preview_and_v1_switch_are_real(isolated_app_data_root):
+        core, registration = _persistent_session(isolated_app_data_root)
+        processes = []
+        adapter = None
+        try:
+            target_ids = _register_two_apps(core, registration)
+            processes = [_spawn_window(Path(sys.executable), "A"), _spawn_window(PYTHONW, "B")]
+            _require_shared_fixture_windows(processes)
+            assert _minimize_owned_window(_fixture_owner_pid(processes[0]), "A"), "could not minimize the exact controlled test window"
+            backend = RegisteredApplicationWindowBackend(registration)
+            adapter = WindowSwitchLabAdapter(
+                core.tasks, isolated_root=core.isolated_root, fixture=None,
+                live_backend=backend, application_adapter=registration, workspace_core=core,
+            )
+            adapter.set_page_active(True)
+            _wait_for_windows(adapter, 2)
+            assert len({row["token"] for row in adapter.window_rows}) == len(adapter.window_rows)
+            chosen = next(row for row in adapter.window_rows if row["application_name"].casefold() == "python")
+            assert chosen["minimized"] is True
+            adapter.set_search_query(chosen["application_name"])
+            assert any(row["application_name"].casefold() == "python" for row in adapter.window_rows)
+            chosen = next(row for row in adapter.window_rows if row["application_name"].casefold() == "python")
+            adapter.set_search_query(chosen["title"])
+            assert len(adapter.window_rows) >= 1
+            chosen = next(row for row in adapter.window_rows if row["application_name"].casefold() == "python")
+            before = core.tasks.store.connection.total_changes
+            assert adapter.select_window(chosen["token"])
+            assert adapter.prepare_preview(chosen["token"]), adapter.status
+            preview = adapter.preview
+            assert "确认后" in preview["notice"]
+            assert "系统拒绝时如实反馈" in preview["notice"]
+            assert "不绕过限制" in preview["notice"]
+            assert adapter.cancel_preview(preview["token"])
+            assert core.tasks.store.connection.total_changes == before
+            assert adapter.select_window(chosen["token"])
+            assert adapter.prepare_preview(chosen["token"]), adapter.status
+            token = adapter.preview["token"]
+            result = adapter.confirm_switch(token)
+            assert not adapter.preview_open
+            assert adapter.backend_activation_count == 1
+            history = adapter.history_rows[0]
+            assert history["verification"] in {"verified_live_success", "verified_live_failure"}
+            audits = core.tasks.store.permission_audit(limit=100)
+            # history_rows is privacy-safe and only exposes label/verification.
+            task_row = core.tasks.store.connection.execute(
+                "SELECT task_id FROM tasks WHERE skill_id='desktop.window.switch' "
+                "ORDER BY created_at_utc DESC, task_id DESC LIMIT 1"
+            ).fetchone()
+            assert task_row is not None, "live switch should have written an isolated task"
+            task_id = str(task_row["task_id"] if hasattr(task_row, "keys") else task_row[0])
+            task_audits = [row for row in audits if str(row["task_id"]) == task_id]
+>           assert [row["action"] for row in task_audits] == ["window_switch_confirmation", "execution_gate"]
+E           AssertionError: assert ['execution_g...confirmation'] == ['window_swit...ecution_gate']
+E             At index 0 diff: 'execution_gate' != 'window_switch_confirmation'
+E             Use -v to get more diff
+
+v2\app\tests\test_product_realuse05.py:509: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse05.py::test_window_search_workspace_identity_preview_and_v1_switch_are_real
+1 failed, 6 passed in 3.76s

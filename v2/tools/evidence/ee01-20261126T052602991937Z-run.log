@@ -1,0 +1,42 @@
+...F...                                                                  [100%]
+================================== FAILURES ===================================
+____ test_window_search_workspace_identity_preview_and_v1_switch_are_real _____
+
+isolated_app_data_root = WindowsPath('<REPO_ROOT>/v2/tools/evidence/pr05-mw0uwxmf')
+
+    def test_window_search_workspace_identity_preview_and_v1_switch_are_real(isolated_app_data_root):
+        core, registration = _persistent_session(isolated_app_data_root)
+        processes = []
+        adapter = None
+        try:
+            target_ids = _register_two_apps(core, registration)
+            processes = [_spawn_window(Path(sys.executable), "A"), _spawn_window(PYTHONW, "B")]
+            _require_shared_fixture_windows(processes)
+            assert _minimize_owned_window(_fixture_owner_pid(processes[0]), "A"), "could not minimize the exact controlled test window"
+            backend = RegisteredApplicationWindowBackend(registration)
+            adapter = WindowSwitchLabAdapter(
+                core.tasks, isolated_root=core.isolated_root, fixture=None,
+                live_backend=backend, application_adapter=registration, workspace_core=core,
+            )
+            adapter.set_page_active(True)
+            _wait_for_windows(adapter, 2)
+            assert len({row["token"] for row in adapter.window_rows}) == len(adapter.window_rows)
+            chosen = next(row for row in adapter.window_rows if row["application_name"].casefold() == "python")
+            assert chosen["minimized"] is True
+            adapter.set_search_query(chosen["application_name"])
+            assert any(row["application_name"].casefold() == "python" for row in adapter.window_rows)
+            chosen = next(row for row in adapter.window_rows if row["application_name"].casefold() == "python")
+            adapter.set_search_query(chosen["title"])
+            assert len(adapter.window_rows) >= 1
+            chosen = next(row for row in adapter.window_rows if row["application_name"].casefold() == "python")
+            before = core.tasks.store.connection.total_changes
+            assert adapter.select_window(chosen["token"])
+            assert adapter.prepare_preview(chosen["token"]), adapter.status
+            preview = adapter.preview
+>           assert "本次确认" in preview["notice"]
+E           AssertionError: assert '本次确认' in '确认后 V1 会写入隔离任务及一次性授权，再核验当前完整窗口身份并请求 Windows 前台切换；系统拒绝时如实反馈，不绕过限制。'
+
+v2\app\tests\test_product_realuse05.py:487: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse05.py::test_window_search_workspace_identity_preview_and_v1_switch_are_real
+1 failed, 6 passed in 3.62s
