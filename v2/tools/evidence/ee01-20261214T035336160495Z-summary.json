@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261214T035336160495Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "VERIFIED",
+  "action": "run",
+  "scope": "file_organization_native_windows01",
+  "status": "BLOCKED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": "preflight",
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {},
+  "exit_code": 2,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {},
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/domain/file_organization_bridge.py": "197db1c5dc10e4702cfc569eab27cf72db2ae8703ccaaa4ae87a7dfdc6931893",
+      "v2/app/domain/file_organization_executor.py": "7fd14bb033f8ac535a3f162e815cce051352925b09508be98c8da48e7821e31a",
+      "v2/app/domain/file_organization_permissions.py": "b1c52cda1b28eb9227d48bc9067d04f6a16fa708eeeb76c57ba797e47cebd8e9",
+      "v2/app/domain/file_organization_plan.py": "d1510ed237ea369ffc10cbf1144fbf042e7792c16103461d5e65c944c2c32935",
+      "v2/app/domain/file_organization_store.py": "a637bff45fe77bf79aac75ca347a5762c6966dea0b08d43ac355960a5e4ebdde",
+      "v2/app/domain/file_organization_windows.py": "947ca092ff8143125cb5dce693000220329e09428fe3474acf4e60fda67d51af",
+      "v2/app/evidence/knowledge_core02_children/file_org_junction_child.py": "d5e79cb6d85c5d4e462e2d0306bb3cecfee5e3d9615517af1c4f01423cd35114",
+      "v2/app/evidence/knowledge_core02_children/file_org_latch_child.py": "e24f5bab2106e8e89f648f91799fb1564dba79de0b0e27800e06a11224b1b03e",
+      "v2/app/evidence/knowledge_core02_children/file_org_native_crash_child.py": "89350cc8ed44fb68b61750b2383b5de17c83d3022dec1d0a2b81957684f423d2",
+      "v2/app/evidence/knowledge_core02_children/file_org_sidecar_crash_child.py": "016b6f4794240d2fd00ddf99620aedb4639a99b89e9ad831db39c3152d2a889f",
+      "v2/app/evidence/knowledge_core02_test_safety.py": "4b7e5440b7aef1f0a01bcb9bae03008c5fe37177bba33df277a02d2d2e2c7c8f",
+      "v2/app/tests/file_organization_native/native_support.py": "a6b93566a9d2e440c51f8b7283c676d579277cadd34531e0e5945fe9a629afac",
+      "v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py": "78a1448d3d9ff1b01c377bcddfe65daf42e4a98f306e4368cd59e5bc9cfb52a9",
+      "v2/tools/test_runner.py": "42cfc64f9942ec5a13e193c06dcca97e256809d13f522c598abea0a183cfc629"
+    },
+    "safety_plugin_sha256": "4b7e5440b7aef1f0a01bcb9bae03008c5fe37177bba33df277a02d2d2e2c7c8f",
+    "runner_sha256_canonical": "42cfc64f9942ec5a13e193c06dcca97e256809d13f522c598abea0a183cfc629"
+  },
+  "evidence_files": {
+    "preflight_log": "v2/tools/evidence/ee01-20261214T035336160495Z-preflight.log"
+  },
+  "expected_node_count": 16,
+  "product_identity": {
+    "branch": "v2-final-batch05-layout-redesign-implement01",
+    "HEAD": "768fe0e88590c34efa0c747d287712a415bbe165",
+    "tree": "781826ca57819629e57fcc2339421e911eeba3be",
+    "parent": "0cea2e90179e48f12f7e2ebb45c7ff70c141a058",
+    "app_tree": "52fdced7f532b6d33356f69257e2ce9a6e17f584",
+    "app_worktree_clean": true
+  },
+  "target_app_tree": "52fdced7f532b6d33356f69257e2ce9a6e17f584",
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "failure_reason": {
+    "code": "native_appcontainer",
+    "message": "native Windows scope is blocked inside an AppContainer"
+  },
+  "native_preflight": {
+    "status": "BLOCKED",
+    "elevation": 0,
+    "is_appcontainer": 1
+  }
+}

@@ -1,0 +1,90 @@
+..........................................F..........F.                  [100%]
+================================== FAILURES ===================================
+_________ test_recovery_review_does_not_accept_ambiguous_observation __________
+
+same_root_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000027409139AF0>, <domain.file_organization_permis...olume_serial_hex='0000000000000001', file_id_hex='dc48d7e5dbf245fc8c97b563165ecbdd', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x0000027406880220>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x00000274091137E0>
+
+    def test_recovery_review_does_not_accept_ambiguous_observation(
+        same_root_services, seed_plan_factory, seed_item_factory
+    ):
+        store, permissions, source, destination = same_root_services
+        plan_id, _item_id, executor, _fs = _recovery_case(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory, "ambiguous"
+        )
+        observation = executor.inspect_incomplete_readonly(plan_id)[0]
+        assert observation["outcome"] == "ambiguous"
+        with pytest.raises(FileOrganizationExecutionError, match="现场仍有临时对象或歧义；必须保持 Profile 阻断"):
+            executor.confirm_recovery_review(
+                plan_id, "accept_observed_facts", observation["evidence_sha256"], user_confirmed=True
+            )
+        assert store.query("SELECT state FROM organize_plans WHERE plan_id=?", (plan_id,))[0]["state"] == "unknown"
+        assert store.query(
+            "SELECT audit_id FROM organize_audit WHERE plan_id=? AND action='recovery_review_confirmed'",
+            (plan_id,),
+        ) == []
+    
+        missing_id, _item_id, missing_executor, _missing_fs = _recovery_case(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory, "no_effect"
+        )
+        with store.transaction() as connection:
+            connection.execute("DELETE FROM organize_execution_owners WHERE plan_id=?", (missing_id,))
+>       with pytest.raises(FileOrganizationExecutionError, match="历史执行进程身份记录缺失"):
+E       Failed: DID NOT RAISE <class 'domain.file_organization_executor.FileOrganizationExecutionError'>
+
+v2\app\tests\file_organization\test_file_organization_central_fix01.py:417: Failed
+___________ test_fr01_real_executor_claim_interrupted_before_commit ___________
+
+test_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T022231367768Z/root/case-555915ca470948ca9e5a4a87fa7ac7db')
+grant_factory = <function grant_factory.<locals>.factory at 0x0000027409190B80>
+
+    def test_fr01_real_executor_claim_interrupted_before_commit(
+        test_root, grant_factory
+    ):
+        profile_id = "tg01-" + uuid.uuid4().hex
+        store = _create_profile(test_root, "profile-fr01-claim", profile_id)
+        permissions = FileOrganizationPermissions(store)
+        permissions.set_skill_enabled(True, user_confirmed=True)
+        source = permissions.grant_directory(
+            grant_factory("fr01-source"), permissions.SOURCE,
+            recursive_scope=True, user_confirmed=True,
+        )
+        destination = permissions.grant_directory(
+            grant_factory("fr01-destination", volume=source.volume_serial_hex),
+            permissions.DESTINATION, recursive_scope=True, user_confirmed=True,
+        )
+        plan_id, ticket_hash = _valid_claim_fixture(store, source, destination)
+        sidecar = store.path
+        store.checkpoint_and_close()
+    
+        helper = Path(os.environ["ZD_TG01_HELPER_ROOT"]) / "file_org_sidecar_crash_child.py"
+        command = [
+            sys.executable, str(helper), "--root", str(test_root),
+            "--marker", os.environ["ZD_FO_TEST_MARKER"],
+            "--profile-id", profile_id, "--plan-id", plan_id,
+            "--scenario", "claim_precommit", "--ticket-hash", ticket_hash,
+        ]
+        child = subprocess.run(
+            command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+            capture_output=True, text=True, encoding="utf-8", timeout=20,
+        )
+>       assert child.returncode == 79, child.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<REPO_ROOT>\v2\app\evidence\knowledge_core02_children\file_org_sidecar_crash_child.py", line 157, in <module>
+E             raise SystemExit(main())
+E                              ^^^^^^
+E           File "<REPO_ROOT>\v2\app\evidence\knowledge_core02_children\file_org_sidecar_crash_child.py", line 152, in main
+E             executor._claim(args.plan_id, args.ticket_hash)
+E           File "<REPO_ROOT>\v2\app\domain\file_organization_executor.py", line 1046, in _claim
+E             raise FileOrganizationExecutionError("执行门禁已关闭")
+E         domain.file_organization_executor.FileOrganizationExecutionError: 执行门禁已关闭
+E         
+E       assert 1 == 79
+E        +  where 1 = CompletedProcess(args=['<WINDOWS_PATH> '<WINDOWS_PATH> 执行门禁已关闭\n').returncode
+
+v2\app\tests\file_organization\test_file_organization_process_recovery.py:67: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_recovery_review_does_not_accept_ambiguous_observation
+FAILED v2/app/tests/file_organization/test_file_organization_process_recovery.py::test_fr01_real_executor_claim_interrupted_before_commit
+2 failed, 53 passed in 6.87s

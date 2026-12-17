@@ -1,0 +1,84 @@
+.......FF.FF..                                                           [100%]
+================================== FAILURES ===================================
+_______ test_recovery_confirmation_records_real_maintain_block_decision _______
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000019BC45F1CD0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='877b7d070b1b4274af0fd4164914c3d2', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x0000019BC1CC7600>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x0000019BC461B920>
+
+    def test_recovery_confirmation_records_real_maintain_block_decision(
+        recovery_services, seed_plan_factory, seed_item_factory,
+    ):
+        store, permissions, source, destination = recovery_services
+        bridge, plans, _filesystem = _new_recovery_bridge(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory,
+        )
+        plan_id, item_id = plans[0]
+        observations = bridge.refreshRecovery()
+>       assert observations[0]["outcome"] == "observed_no_effect"
+E       KeyError: 'outcome'
+
+v2\app\tests\file_organization\test_file_organization_assembly.py:326: KeyError
+______ test_recovery_confirmation_accepts_only_observed_no_effect_facts _______
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000019BC465D2B0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='641769bf992c4f34bf5618affbf17886', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x0000019BC1CC7600>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x0000019BC4678EA0>
+
+    def test_recovery_confirmation_accepts_only_observed_no_effect_facts(
+        recovery_services, seed_plan_factory, seed_item_factory,
+    ):
+        store, permissions, source, destination = recovery_services
+        bridge, plans, _filesystem = _new_recovery_bridge(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory,
+        )
+        plan_id, item_id = plans[0]
+>       assert bridge.refreshRecovery()[0]["outcome"] == "observed_no_effect"
+E       KeyError: 'outcome'
+
+v2\app\tests\file_organization\test_file_organization_assembly.py:357: KeyError
+_____ test_resolved_observation_does_not_unblock_another_unresolved_plan ______
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000019BC465E060>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='6c123b8f2a654de3be85fc908c97f242', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x0000019BC1CC7600>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x0000019BC4679260>
+
+    def test_resolved_observation_does_not_unblock_another_unresolved_plan(
+        recovery_services, seed_plan_factory, seed_item_factory,
+    ):
+        store, permissions, source, destination = recovery_services
+        bridge, plans, _filesystem = _new_recovery_bridge(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory, count=2,
+        )
+        observations = bridge.refreshRecovery()
+        assert len(observations) == 2
+        result = bridge.recordRecoveryReview(plans[0][0], "accept_observed_facts", True)
+>       assert result["ok"] is True
+E       assert False is True
+
+v2\app\tests\file_organization\test_file_organization_assembly.py:413: AssertionError
+_______ test_recovery_labels_are_safe_and_files_page_renders_them_in_qt _______
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x0000019BC465EAE0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='4bdcbd09a3494c1b92532720e60552a4', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x0000019BC1CC7600>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x0000019BC4678C20>
+
+    def test_recovery_labels_are_safe_and_files_page_renders_them_in_qt(
+        recovery_services, seed_plan_factory, seed_item_factory,
+    ):
+        store, permissions, source, destination = recovery_services
+        bridge, plans, _filesystem = _new_recovery_bridge(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory,
+        )
+        raw = bridge.refreshRecovery()[0]
+        assert raw["planState"] == "unknown"
+>       assert raw["outcome"] == "observed_no_effect"
+E       KeyError: 'outcome'
+
+v2\app\tests\file_organization\test_file_organization_assembly.py:432: KeyError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/file_organization/test_file_organization_assembly.py::test_recovery_confirmation_records_real_maintain_block_decision
+FAILED v2/app/tests/file_organization/test_file_organization_assembly.py::test_recovery_confirmation_accepts_only_observed_no_effect_facts
+FAILED v2/app/tests/file_organization/test_file_organization_assembly.py::test_resolved_observation_does_not_unblock_another_unresolved_plan
+FAILED v2/app/tests/file_organization/test_file_organization_assembly.py::test_recovery_labels_are_safe_and_files_page_renders_them_in_qt
+4 failed, 10 passed in 1.25s

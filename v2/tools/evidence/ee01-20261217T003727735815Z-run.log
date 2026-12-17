@@ -1,0 +1,43 @@
+...F....F...                                                             [100%]
+================================== FAILURES ===================================
+_ TestGuiClosure01.test_isolated_capability_status_tracks_the_active_session __
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001E725BF4350>
+
+    def test_isolated_capability_status_tracks_the_active_session(self):
+        file_status = self._find("featureStatus_files")
+        assert file_status is not None
+        assert file_status.property("text") == "当前模式未启用"
+        files_accessible = str(self._find("featureAction_files").property("accessibleLabel"))
+        assert "不会读取正文或执行重命名" in files_accessible
+        assert "缺失数据不会显示为成功或空结果" in files_accessible
+    
+        self.context["shell"].set_session_mode("isolated_filelab")
+        self.context["fileSearch"].set_enabled(True)
+        QCoreApplication.processEvents()
+>       assert file_status.property("text") == "当前可用"
+E       AssertionError: assert '结果待核对' == '当前可用'
+E         - 当前可用
+E         + 结果待核对
+
+v2\app\tests\test_gui_closure01.py:328: AssertionError
+_ TestGuiClosure01.test_home_quick_entry_copy_is_derived_from_session_capabilities _
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001E725BC3FE0>
+
+    def test_home_quick_entry_copy_is_derived_from_session_capabilities(self):
+        home_qml = (QML_ROOT / "pages" / "HomePage.qml").read_text(encoding="utf-8")
+        assert "function workspaceSummary()" in home_qml
+        assert "function taskSummary()" in home_qml
+        assert "workspaceCoreState.stale" in home_qml
+        assert "workspaceHistoryState.enabled" in home_qml
+        assert 'planPreviewState.lifecycle === "unknown"' in home_qml
+        assert "当前计划状态未知，需核查" in home_qml
+>       assert 'title: "继续工作"' in home_qml
+E       assert 'title: "继续工作"' in 'import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "../components"\nimport "../theme" as Theme\n...nt.pixelSize: 12\n                    wrapMode: Text.Wrap\n                }\n            }\n\n        }\n    }\n}\n\n'
+
+v2\app\tests\test_gui_closure01.py:422: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_isolated_capability_status_tracks_the_active_session
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_home_quick_entry_copy_is_derived_from_session_capabilities
+2 failed, 10 passed in 2.34s

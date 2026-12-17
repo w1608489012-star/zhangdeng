@@ -1,0 +1,150 @@
+.......FF..F..                                                           [100%]
+================================== FAILURES ===================================
+_______ test_recovery_confirmation_records_real_maintain_block_decision _______
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002468B9354C0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='385092f0863345e68039497304a3164b', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x0000024689087600>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002468B95F880>
+
+    def test_recovery_confirmation_records_real_maintain_block_decision(
+        recovery_services, seed_plan_factory, seed_item_factory,
+    ):
+        store, permissions, source, destination = recovery_services
+        bridge, plans, _filesystem = _new_recovery_bridge(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory,
+        )
+        plan_id, item_id = plans[0]
+        observation = bridge.inspectRecoveryWithConsent(plan_id, True)
+        assert observation["ok"] is True
+        assert observation["outcome"] == "observed_no_effect"
+        result = bridge.confirmLimitedRecovery(
+            plan_id, observation["review_token"], "maintain_block", True, False, ""
+        )
+        assert result["ok"] is True
+        assert result["filesystem_changed"] is False
+        plan = store.query("SELECT state FROM organize_plans WHERE plan_id=?", (plan_id,))[0]
+        item = store.query("SELECT state FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
+        audit = store.query(
+            "SELECT actor_kind,action,decision,details_json FROM organize_audit WHERE plan_id=?",
+            (plan_id,),
+        )
+        assert plan["state"] == "unknown"
+        assert item["state"] == "unknown"
+        assert [(row["actor_kind"], row["action"], row["decision"]) for row in audit] == [
+            ("recovery_reviewer", "recovery_inspect_granted", "granted"),
+            ("recovery_reviewer", "recovery_review_confirmed", "maintain_block"),
+        ]
+        details = json.loads(audit[-1]["details_json"])
+        assert details["automatic_retry"] is False
+>       assert details["compensation_attempted"] is False
+E       KeyError: 'compensation_attempted'
+
+v2\app\tests\file_organization\test_file_organization_assembly.py:347: KeyError
+______ test_recovery_confirmation_accepts_only_observed_no_effect_facts _______
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002468B977EC0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='111f77d7603d42c19b11641dd8f452cd', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x0000024689087600>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002468B9A0CC0>
+
+    def test_recovery_confirmation_accepts_only_observed_no_effect_facts(
+        recovery_services, seed_plan_factory, seed_item_factory,
+    ):
+        store, permissions, source, destination = recovery_services
+        bridge, plans, _filesystem = _new_recovery_bridge(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory,
+        )
+        plan_id, item_id = plans[0]
+        observation = bridge.inspectRecoveryWithConsent(plan_id, True)
+        assert observation["ok"] is True
+        assert observation["outcome"] == "observed_no_effect"
+        result = bridge.confirmLimitedRecovery(
+            plan_id, observation["review_token"], "accept_observed_facts", True, False, ""
+        )
+        assert result["ok"] is True
+        assert bridge.profileRecoveryBlocked is False
+        plan = store.query("SELECT state FROM organize_plans WHERE plan_id=?", (plan_id,))[0]
+        item = store.query("SELECT state FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
+        audit = store.query(
+            "SELECT actor_kind,decision,details_json FROM organize_audit WHERE plan_id=?",
+            (plan_id,),
+        )
+        assert plan["state"] == "failed"
+        assert item["state"] == "failed_no_effect"
+>       confirmations = [row for row in audit if row["action"] == "recovery_review_confirmed"]
+E       IndexError: No item with that key
+
+v2\app\tests\file_organization\test_file_organization_assembly.py:374: IndexError
+_______ test_recovery_labels_are_safe_and_files_page_renders_them_in_qt _______
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000002468B975F40>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='121dded2f8eb4048b9123eee3a1dd359', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x0000024689087600>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002468B9A0EA0>
+
+    def test_recovery_labels_are_safe_and_files_page_renders_them_in_qt(
+        recovery_services, seed_plan_factory, seed_item_factory,
+    ):
+        store, permissions, source, destination = recovery_services
+        bridge, plans, _filesystem = _new_recovery_bridge(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory,
+        )
+        raw = bridge.refreshRecovery()[0]
+        assert raw["planState"] == "unknown"
+        assert raw["planStateLabel"] == "结果尚未确认"
+        assert raw["reason"] == "请先授权一次只读核查；软件不会自动处理文件。"
+        assert "outcome" not in raw
+        assert "unknown" not in raw["planStateLabel"]
+    
+        observed = bridge.inspectRecoveryWithConsent(plans[0][0], True)
+        assert observed["ok"] is True
+        assert observed["outcome"] == "observed_no_effect"
+    
+        app = _ensure_qt_app()
+        search = FileSearchBridge(_PersistentSearchViewAdapter(), None)
+        rename_preview = FileRenamePreviewBridge(None, search, None)
+        task_history = FileTaskHistoryBridge(None, search)
+        engine = QQmlApplicationEngine()
+        context = engine.rootContext()
+        context.setContextProperty("fileOrganization", bridge)
+        context.setContextProperty("fileSearch", search)
+        context.setContextProperty("fileRenamePreview", rename_preview)
+        context.setContextProperty("fileTaskHistory", task_history)
+        engine.load(QUrl.fromLocalFile(str(FILES_PAGE)))
+        roots = engine.rootObjects()
+        assert roots, "FilesPage.qml did not load in the approved Qt6 environment"
+        root = roots[0]
+        root.setProperty("width", 900)
+        root.setProperty("height", 650)
+        app.processEvents()
+        bridge.refreshRecovery()
+        app.processEvents()
+        app.processEvents()
+        label_expression = QQmlExpression(
+            engine.rootContext(), root,
+            '"待人工核验 · " + fileOrganization.recoveryObservations[0].planStateLabel '
+            '+ " · 观察结果无法识别，需人工核验 · " + fileOrganization.recoveryObservations[0].reason',
+        )
+        rendered_label, evaluation_error = label_expression.evaluate()
+        assert not label_expression.hasError(), label_expression.error().toString()
+        assert evaluation_error is False
+        assert rendered_label == (
+            "待人工核验 · 结果尚未确认 · 观察结果无法识别，需人工核验 · "
+            "请先授权一次只读核查；软件不会自动处理文件。"
+        )
+        root.setProperty("limitedReview", observed)
+        outcome_expression = QQmlExpression(
+            engine.rootContext(), root,
+            'root.recoveryOutcomeText(root.limitedReview.items[0])',
+        )
+        rendered_outcome, outcome_error = outcome_expression.evaluate()
+>       assert not outcome_expression.hasError(), outcome_expression.error().toString()
+E       AssertionError: <Unknown File>:0: ReferenceError: root is not defined
+E       assert not True
+E        +  where True = <built-in method hasError of PySide6.QtQml.QQmlExpression object at 0x000002468DDCA2C0>()
+E        +    where <built-in method hasError of PySide6.QtQml.QQmlExpression object at 0x000002468DDCA2C0> = <PySide6.QtQml.QQmlExpression(0x2468d321080) at 0x000002468DDCA2C0>.hasError
+
+v2\app\tests\file_organization\test_file_organization_assembly.py:505: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/file_organization/test_file_organization_assembly.py::test_recovery_confirmation_records_real_maintain_block_decision
+FAILED v2/app/tests/file_organization/test_file_organization_assembly.py::test_recovery_confirmation_accepts_only_observed_no_effect_facts
+FAILED v2/app/tests/file_organization/test_file_organization_assembly.py::test_recovery_labels_are_safe_and_files_page_renders_them_in_qt
+3 failed, 11 passed in 2.65s

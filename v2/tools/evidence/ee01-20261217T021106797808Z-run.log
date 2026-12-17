@@ -1,0 +1,478 @@
+..........................................F......FFFFF.                  [100%]
+================================== FAILURES ===================================
+_________ test_recovery_review_does_not_accept_ambiguous_observation __________
+
+same_root_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000001F5E8314860>, <domain.file_organization_permis...olume_serial_hex='0000000000000001', file_id_hex='d7e4b8f8444a486ca23bd4c8da886456', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x000001F5E5A20220>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000001F5E82B77E0>
+
+    def test_recovery_review_does_not_accept_ambiguous_observation(
+        same_root_services, seed_plan_factory, seed_item_factory
+    ):
+        store, permissions, source, destination = same_root_services
+        plan_id, _item_id, executor, _fs = _recovery_case(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory, "ambiguous"
+        )
+        observation = executor.inspect_incomplete_readonly(plan_id)[0]
+        assert observation["outcome"] == "ambiguous"
+        with pytest.raises(FileOrganizationExecutionError, match="现场证据不足；保持阻断"):
+>           executor.confirm_recovery_review(
+                plan_id, "accept_observed_facts", observation["evidence_sha256"], user_confirmed=True
+            )
+
+v2\app\tests\file_organization\test_file_organization_central_fix01.py:403: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\file_organization_executor.py:816: in confirm_recovery_review
+    return self._confirm_recovery_review_locked(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.file_organization_executor.FileOrganizationExecutor object at 0x000001F5E8316540>
+plan_id = 'tg01-861918eba0f941d69e699e1e5c4dadd5'
+decision = 'accept_observed_facts'
+evidence_sha256 = 'd67e4a57e1c4adbebd37c9ad25a5f2f38659b17cc368d9aab8dabfdeedf44d4f'
+
+    def _confirm_recovery_review_locked(self, plan_id: str, decision: str, evidence_sha256: str, *,
+                                        user_confirmed: bool) -> dict[str, object]:
+        """Append an explicit reviewer decision; optionally settle only proven facts."""
+        if user_confirmed is not True:
+            raise FileOrganizationExecutionError("人工恢复复核需要明确确认")
+        with self._lock:
+            if plan_id in self._active:
+                raise FileOrganizationExecutionError("此整理操作仍在本进程处理中；不能并发确认恢复事实")
+        if decision not in {"maintain_block", "accept_observed_facts"}:
+            raise FileOrganizationExecutionError("人工复核决定不在允许范围")
+        if (type(evidence_sha256) is not str or len(evidence_sha256) != 64
+                or any(char not in "0123456789abcdef" for char in evidence_sha256)):
+            raise FileOrganizationExecutionError("复核证据摘要格式无效")
+        # Consume before observing again, including on any later failure.
+        # Concurrent submissions and replay cannot append a second audit.
+        with self._lock:
+            receipt = self._review_receipts.get(evidence_sha256)
+            if receipt is None or receipt[0] != plan_id or receipt[2] <= time.monotonic():
+                raise FileOrganizationExecutionError("只读事实已变化或复核凭据已失效；请重新核验后再记录")
+            del self._review_receipts[evidence_sha256]
+        observed = self._observe_recovery_plan(plan_id)
+        if not hmac.compare_digest(str(observed["evidence_sha256"]), receipt[1]):
+            raise FileOrganizationExecutionError("只读事实已变化；请重新核验后再记录")
+        if time.monotonic() >= receipt[2]:
+            raise FileOrganizationExecutionError("复核观察已过期；请重新核验后再记录")
+        if str(observed["outcome"]) not in _RECOVERY_OUTCOMES:
+            raise FileOrganizationExecutionError("复核结果不在允许的观察范围")
+        observed_items = {str(item["item_id"]): item for item in observed["items"]}
+        resolved_facts: list[dict[str, object]] = []
+        with self.store.transaction() as connection:
+            row = connection.execute(
+                "SELECT * FROM organize_plans WHERE plan_id=? AND profile_id=?",
+                (plan_id, self.store.profile_id),
+            ).fetchone()
+            if row is None or str(row["state"]) not in {"running", "cancel_requested", "unknown", "needs_manual"}:
+                raise FileOrganizationExecutionError("待复核计划状态已变化；没有追加复核记录")
+            from .file_organization_recovery import _review_owner_safe
+            owner = connection.execute(
+                "SELECT * FROM organize_execution_owners WHERE plan_id=?", (plan_id,)).fetchone()
+            if self.latched or not _review_owner_safe(row, owner, self):
+                raise FileOrganizationExecutionError("原执行状态无法确认；保持阻断")
+            if observed.get("plan_record_sha256") != _recovery_row_sha256(row, _RECOVERY_PLAN_FIELDS):
+                raise FileOrganizationExecutionError("计划授权快照在观察后变化；没有收敛任何状态")
+            item_rows = connection.execute(
+                "SELECT * FROM organize_plan_items WHERE plan_id=? ORDER BY ordinal", (plan_id,)
+            ).fetchall()
+            profile_blocked_after = True
+            if decision == "accept_observed_facts":
+                source, destination = self.planner._snapshots_from_plan(row, connection=connection)
+                self.planner._assert_grants_current(
+                    connection, source, destination, expected_skill_revision=int(row["skill_revision"])
+                )
+                if not item_rows:
+                    raise FileOrganizationExecutionError("规划没有可核对项目；保持阻断")
+                first_item = item_rows[0]
+                if (source.volume_serial_hex != str(first_item["source_root_volume_hex"])
+                        or source.file_id_hex != str(first_item["source_root_file_id_hex"])
+                        or destination.volume_serial_hex != str(first_item["destination_root_volume_hex"])
+                        or destination.file_id_hex != str(first_item["destination_root_file_id_hex"])):
+                    raise FileOrganizationExecutionError("授权目录身份在观察后变化；保持阻断")
+                for item_row in item_rows:
+                    item_id = str(item_row["item_id"])
+                    fact = observed_items.get(item_id)
+                    if (fact is None or str(fact.get("item_state", "")) != str(item_row["state"])
+                            or fact.get("record_snapshot_sha256")
+                            != _recovery_row_sha256(item_row, _RECOVERY_ITEM_FIELDS)):
+                        raise FileOrganizationExecutionError("项目账本在观察后变化；没有收敛任何状态")
+                    state = str(item_row["state"])
+                    outcome = str(fact["outcome"])
+                    if state in {"not_attempted", "skipped_conflict", "skipped_by_user"}:
+                        if outcome != "observed_no_effect":
+                            raise FileOrganizationExecutionError("未启动项目的实际事实不一致；保持阻断")
+                        continue
+                    if state in {"succeeded_move", "succeeded_copy_source_retained", "failed_no_effect"}:
+                        # Already terminal facts must remain exactly as written;
+                        # the observer's classification is a consistency check.
+                        if outcome not in {"observed_no_effect", "observed_target_only", "observed_source_and_target"}:
+                            raise FileOrganizationExecutionError("既有终态与现场事实不一致；保持阻断")
+                        continue
+                    if state not in {"running", "unknown", "needs_manual", "planned"}:
+                        raise FileOrganizationExecutionError("项目状态不能通过人工事实收敛")
+                    now = _utc_text(_utc_now())
+                    if outcome == "observed_no_effect":
+                        if state == "planned":
+                            connection.execute(
+                                "UPDATE organize_plan_items SET state='not_attempted',phase='terminal',updated_at_utc=? "
+                                "WHERE item_id=? AND plan_id=? AND state='planned'",
+                                (now, item_id, plan_id),
+                            )
+                            resolved_facts.append({"item_id": item_id, "state": "not_attempted"})
+                        else:
+                            existing_effect = str(item_row["side_effect_code"])
+                            if existing_effect not in {"none", "intent_recorded", "temp_cleanup_confirmed"}:
+                                raise FileOrganizationExecutionError("账本记录存在副作用；不能确认无效果")
+                            connection.execute(
+                                "UPDATE organize_plan_items SET state='failed_no_effect',phase='terminal',"
+                                "side_effect_code=?,error_class='RecoveryReviewerConfirmedNoEffect',"
+                                "operation_finished_at_utc=?,updated_at_utc=? "
+                                "WHERE item_id=? AND plan_id=? AND state=?",
+                                ("temp_cleanup_confirmed" if existing_effect == "temp_cleanup_confirmed" else "none",
+                                 now, now, item_id, plan_id, state),
+                            )
+                            resolved_facts.append({"item_id": item_id, "state": "failed_no_effect"})
+                    elif outcome == "observed_target_only":
+                        if (str(fact.get("operation_mode")) != "same_volume_move"
+                                or fact.get("target_identity_observed") != fact.get("source_identity_expected")
+                                or item_row["operation_started_at_utc"] is None):
+                            raise FileOrganizationExecutionError("目标事实不能证明本计划已完成移动")
+                        identity_json = _canonical_json(fact["target_identity_observed"])
+                        connection.execute(
+                            "UPDATE organize_plan_items SET state='succeeded_move',phase='terminal',"
+                            "side_effect_code='same_volume_move_published',destination_file_identity_json=?,"
+                            "operation_finished_at_utc=?,updated_at_utc=? WHERE item_id=? AND plan_id=? AND state=?",
+                            (identity_json, now, now, item_id, plan_id, state),
+                        )
+                        resolved_facts.append({"item_id": item_id, "state": "succeeded_move",
+                                               "identity": fact["target_identity_observed"]})
+                    elif outcome == "observed_source_and_target":
+                        if (str(fact.get("operation_mode")) != "cross_volume_copy_keep_source"
+                                or fact.get("target_sha256_verified") is not True
+                                or not fact.get("target_identity_observed")
+                                or item_row["operation_started_at_utc"] is None):
+                            raise FileOrganizationExecutionError("跨卷目标身份或哈希不能证明本计划已完成复制")
+                        identity_json = _canonical_json(fact["target_identity_observed"])
+                        digest = str(fact["target_sha256_observed"])
+                        connection.execute(
+                            "UPDATE organize_plan_items SET state='succeeded_copy_source_retained',phase='terminal',"
+                            "side_effect_code='cross_volume_copy_published_source_retained',"
+                            "destination_file_identity_json=?,source_sha256=?,destination_sha256=?,"
+                            "operation_finished_at_utc=?,updated_at_utc=? WHERE item_id=? AND plan_id=? AND state=?",
+                            (identity_json, digest, digest, now, now, item_id, plan_id, state),
+                        )
+                        resolved_facts.append({"item_id": item_id, "state": "succeeded_copy_source_retained",
+                                               "identity": fact["target_identity_observed"], "sha256": digest})
+                    else:
+>                       raise FileOrganizationExecutionError("现场仍有临时对象或歧义；必须保持 Profile 阻断")
+E                       domain.file_organization_executor.FileOrganizationExecutionError: 现场仍有临时对象或歧义；必须保持 Profile 阻断
+
+v2\app\domain\file_organization_executor.py:954: FileOrganizationExecutionError
+
+During handling of the above exception, another exception occurred:
+
+same_root_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000001F5E8314860>, <domain.file_organization_permis...olume_serial_hex='0000000000000001', file_id_hex='d7e4b8f8444a486ca23bd4c8da886456', revision=1, recursive_scope=True))
+seed_plan_factory = <function seed_plan at 0x000001F5E5A20220>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000001F5E82B77E0>
+
+    def test_recovery_review_does_not_accept_ambiguous_observation(
+        same_root_services, seed_plan_factory, seed_item_factory
+    ):
+        store, permissions, source, destination = same_root_services
+        plan_id, _item_id, executor, _fs = _recovery_case(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory, "ambiguous"
+        )
+        observation = executor.inspect_incomplete_readonly(plan_id)[0]
+        assert observation["outcome"] == "ambiguous"
+>       with pytest.raises(FileOrganizationExecutionError, match="现场证据不足；保持阻断"):
+E       AssertionError: Regex pattern did not match.
+E        Regex: '现场证据不足；保持阻断'
+E        Input: '现场仍有临时对象或歧义；必须保持 Profile 阻断'
+
+v2\app\tests\file_organization\test_file_organization_central_fix01.py:402: AssertionError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[revoke] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000001F5E8317290>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='6a5ba0ba97ee4b74ad9be524a97c3133', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000001F5E8330E00>
+seed_plan_factory = <function seed_plan at 0x000001F5E5A20220>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000001F5E8330FE0>
+mutation = 'revoke'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+        plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+        first = FileOrganizationExecutor(planner, fs, store)
+        second = FileOrganizationExecutor(planner, fs, store)
+        first_event, second_event = threading.Event(), threading.Event()
+        first._active[plan_id] = first_event
+        second._active[plan_id] = second_event
+    
+        # Exercise the actual concurrency boundary: the first guarded synthetic I/O
+        # step is in flight while the permission mutation commits on another thread
+        # of control. The next chunk must not start after the committed invalidation.
+        io_started = threading.Event()
+        release_io = threading.Event()
+        worker_result: dict[str, object] = {"completed_io_steps": 0, "next_step_opened": False}
+    
+        def worker() -> None:
+            try:
+                with first._chunk_guard(plan_id, item_id, ticket_hash, cancel_event=first_event):
+                    worker_result["completed_io_steps"] = int(worker_result["completed_io_steps"]) + 1
+                    io_started.set()
+                    if not release_io.wait(timeout=5):
+                        worker_result["worker_error"] = "bounded synthetic I/O barrier timed out"
+                        return
+                # This is the next operation boundary. It must observe either the
+                # listener cancellation or the durable plan invalidation.
+                worker_result["next_step_attempted"] = True
+                with first._chunk_guard(plan_id, item_id, ticket_hash, cancel_event=first_event):
+                    worker_result["next_step_opened"] = True
+            except (FileOrganizationExecutionError, _StopPlan) as exc:
+                worker_result["stop_type"] = type(exc).__name__
+            except BaseException as exc:  # surfaced below; never converted to product denial
+                worker_result["worker_error"] = f"{type(exc).__name__}: {exc}"
+    
+        worker_thread = threading.Thread(target=worker, name="tg01-revoke-during-synthetic-io", daemon=True)
+        worker_thread.start()
+>       assert io_started.wait(timeout=5), "worker did not enter the first guarded I/O step"
+E       AssertionError: worker did not enter the first guarded I/O step
+E       assert False
+E        +  where False = <bound method Event.wait of <threading.Event at 0x1f5e8247d40: unset>>(timeout=5)
+E        +    where <bound method Event.wait of <threading.Event at 0x1f5e8247d40: unset>> = <threading.Event at 0x1f5e8247d40: unset>.wait
+
+v2\app\tests\file_organization\test_file_organization_central_fix01.py:684: AssertionError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_directory] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000001F5E8317B90>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='d516e7e3adb3419d90c5623f484e6b67', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000001F5E8331080>
+seed_plan_factory = <function seed_plan at 0x000001F5E5A20220>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000001F5E852D580>
+mutation = 'disable_directory'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+        plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+        first = FileOrganizationExecutor(planner, fs, store)
+        second = FileOrganizationExecutor(planner, fs, store)
+        first_event, second_event = threading.Event(), threading.Event()
+        first._active[plan_id] = first_event
+        second._active[plan_id] = second_event
+    
+        # Exercise the actual concurrency boundary: the first guarded synthetic I/O
+        # step is in flight while the permission mutation commits on another thread
+        # of control. The next chunk must not start after the committed invalidation.
+        io_started = threading.Event()
+        release_io = threading.Event()
+        worker_result: dict[str, object] = {"completed_io_steps": 0, "next_step_opened": False}
+    
+        def worker() -> None:
+            try:
+                with first._chunk_guard(plan_id, item_id, ticket_hash, cancel_event=first_event):
+                    worker_result["completed_io_steps"] = int(worker_result["completed_io_steps"]) + 1
+                    io_started.set()
+                    if not release_io.wait(timeout=5):
+                        worker_result["worker_error"] = "bounded synthetic I/O barrier timed out"
+                        return
+                # This is the next operation boundary. It must observe either the
+                # listener cancellation or the durable plan invalidation.
+                worker_result["next_step_attempted"] = True
+                with first._chunk_guard(plan_id, item_id, ticket_hash, cancel_event=first_event):
+                    worker_result["next_step_opened"] = True
+            except (FileOrganizationExecutionError, _StopPlan) as exc:
+                worker_result["stop_type"] = type(exc).__name__
+            except BaseException as exc:  # surfaced below; never converted to product denial
+                worker_result["worker_error"] = f"{type(exc).__name__}: {exc}"
+    
+        worker_thread = threading.Thread(target=worker, name="tg01-revoke-during-synthetic-io", daemon=True)
+        worker_thread.start()
+>       assert io_started.wait(timeout=5), "worker did not enter the first guarded I/O step"
+E       AssertionError: worker did not enter the first guarded I/O step
+E       assert False
+E        +  where False = <bound method Event.wait of <threading.Event at 0x1f5e8316690: unset>>(timeout=5)
+E        +    where <bound method Event.wait of <threading.Event at 0x1f5e8316690: unset>> = <threading.Event at 0x1f5e8316690: unset>.wait
+
+v2\app\tests\file_organization\test_file_organization_central_fix01.py:684: AssertionError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_skill] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000001F5E854BFB0>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='1ac8910008864e9cb8b34522c179b9de', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000001F5E852DE40>
+seed_plan_factory = <function seed_plan at 0x000001F5E5A20220>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000001F5E852D440>
+mutation = 'disable_skill'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+        plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+        first = FileOrganizationExecutor(planner, fs, store)
+        second = FileOrganizationExecutor(planner, fs, store)
+        first_event, second_event = threading.Event(), threading.Event()
+        first._active[plan_id] = first_event
+        second._active[plan_id] = second_event
+    
+        # Exercise the actual concurrency boundary: the first guarded synthetic I/O
+        # step is in flight while the permission mutation commits on another thread
+        # of control. The next chunk must not start after the committed invalidation.
+        io_started = threading.Event()
+        release_io = threading.Event()
+        worker_result: dict[str, object] = {"completed_io_steps": 0, "next_step_opened": False}
+    
+        def worker() -> None:
+            try:
+                with first._chunk_guard(plan_id, item_id, ticket_hash, cancel_event=first_event):
+                    worker_result["completed_io_steps"] = int(worker_result["completed_io_steps"]) + 1
+                    io_started.set()
+                    if not release_io.wait(timeout=5):
+                        worker_result["worker_error"] = "bounded synthetic I/O barrier timed out"
+                        return
+                # This is the next operation boundary. It must observe either the
+                # listener cancellation or the durable plan invalidation.
+                worker_result["next_step_attempted"] = True
+                with first._chunk_guard(plan_id, item_id, ticket_hash, cancel_event=first_event):
+                    worker_result["next_step_opened"] = True
+            except (FileOrganizationExecutionError, _StopPlan) as exc:
+                worker_result["stop_type"] = type(exc).__name__
+            except BaseException as exc:  # surfaced below; never converted to product denial
+                worker_result["worker_error"] = f"{type(exc).__name__}: {exc}"
+    
+        worker_thread = threading.Thread(target=worker, name="tg01-revoke-during-synthetic-io", daemon=True)
+        worker_thread.start()
+>       assert io_started.wait(timeout=5), "worker did not enter the first guarded I/O step"
+E       AssertionError: worker did not enter the first guarded I/O step
+E       assert False
+E        +  where False = <bound method Event.wait of <threading.Event at 0x1f5e850c980: unset>>(timeout=5)
+E        +    where <bound method Event.wait of <threading.Event at 0x1f5e850c980: unset>> = <threading.Event at 0x1f5e850c980: unset>.wait
+
+v2\app\tests\file_organization\test_file_organization_central_fix01.py:684: AssertionError
+_ test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[narrow_scope] _
+
+recovery_services = (<domain.file_organization_store.FileOrganizationStore object at 0x000001F5E850E390>, <domain.file_organization_permis...olume_serial_hex='0000000000000002', file_id_hex='d59c1b84b402481fa78b78f912d0aa58', revision=1, recursive_scope=True))
+grant_factory = <function grant_factory.<locals>.factory at 0x000001F5E852DC60>
+seed_plan_factory = <function seed_plan at 0x000001F5E5A20220>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000001F5E852D940>
+mutation = 'narrow_scope'
+
+    @pytest.mark.parametrize("mutation", ["revoke", "disable_directory", "disable_skill", "narrow_scope"])
+    def test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors(
+        recovery_services, grant_factory, seed_plan_factory, seed_item_factory, mutation
+    ):
+        store, permissions, source, destination = recovery_services
+        plan_id, item_id, ticket_hash, fs, planner = _seed_running_guard_plan(
+            store, permissions, source, destination, seed_plan_factory, seed_item_factory
+        )
+        first = FileOrganizationExecutor(planner, fs, store)
+        second = FileOrganizationExecutor(planner, fs, store)
+        first_event, second_event = threading.Event(), threading.Event()
+        first._active[plan_id] = first_event
+        second._active[plan_id] = second_event
+    
+        # Exercise the actual concurrency boundary: the first guarded synthetic I/O
+        # step is in flight while the permission mutation commits on another thread
+        # of control. The next chunk must not start after the committed invalidation.
+        io_started = threading.Event()
+        release_io = threading.Event()
+        worker_result: dict[str, object] = {"completed_io_steps": 0, "next_step_opened": False}
+    
+        def worker() -> None:
+            try:
+                with first._chunk_guard(plan_id, item_id, ticket_hash, cancel_event=first_event):
+                    worker_result["completed_io_steps"] = int(worker_result["completed_io_steps"]) + 1
+                    io_started.set()
+                    if not release_io.wait(timeout=5):
+                        worker_result["worker_error"] = "bounded synthetic I/O barrier timed out"
+                        return
+                # This is the next operation boundary. It must observe either the
+                # listener cancellation or the durable plan invalidation.
+                worker_result["next_step_attempted"] = True
+                with first._chunk_guard(plan_id, item_id, ticket_hash, cancel_event=first_event):
+                    worker_result["next_step_opened"] = True
+            except (FileOrganizationExecutionError, _StopPlan) as exc:
+                worker_result["stop_type"] = type(exc).__name__
+            except BaseException as exc:  # surfaced below; never converted to product denial
+                worker_result["worker_error"] = f"{type(exc).__name__}: {exc}"
+    
+        worker_thread = threading.Thread(target=worker, name="tg01-revoke-during-synthetic-io", daemon=True)
+        worker_thread.start()
+>       assert io_started.wait(timeout=5), "worker did not enter the first guarded I/O step"
+E       AssertionError: worker did not enter the first guarded I/O step
+E       assert False
+E        +  where False = <bound method Event.wait of <threading.Event at 0x1f5e850e3c0: unset>>(timeout=5)
+E        +    where <bound method Event.wait of <threading.Event at 0x1f5e850e3c0: unset>> = <threading.Event at 0x1f5e850e3c0: unset>.wait
+
+v2\app\tests\file_organization\test_file_organization_central_fix01.py:684: AssertionError
+___________ test_fr01_real_executor_claim_interrupted_before_commit ___________
+
+test_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T021106797808Z/root/case-f7568cb05d53450daf644229a214990b')
+grant_factory = <function grant_factory.<locals>.factory at 0x000001F5E852DB20>
+
+    def test_fr01_real_executor_claim_interrupted_before_commit(
+        test_root, grant_factory
+    ):
+        profile_id = "tg01-" + uuid.uuid4().hex
+        store = _create_profile(test_root, "profile-fr01-claim", profile_id)
+        permissions = FileOrganizationPermissions(store)
+        permissions.set_skill_enabled(True, user_confirmed=True)
+        source = permissions.grant_directory(
+            grant_factory("fr01-source"), permissions.SOURCE,
+            recursive_scope=True, user_confirmed=True,
+        )
+        destination = permissions.grant_directory(
+            grant_factory("fr01-destination", volume=source.volume_serial_hex),
+            permissions.DESTINATION, recursive_scope=True, user_confirmed=True,
+        )
+        plan_id, ticket_hash = _valid_claim_fixture(store, source, destination)
+        sidecar = store.path
+        store.checkpoint_and_close()
+    
+        helper = Path(os.environ["ZD_TG01_HELPER_ROOT"]) / "file_org_sidecar_crash_child.py"
+        command = [
+            sys.executable, str(helper), "--root", str(test_root),
+            "--marker", os.environ["ZD_FO_TEST_MARKER"],
+            "--profile-id", profile_id, "--plan-id", plan_id,
+            "--scenario", "claim_precommit", "--ticket-hash", ticket_hash,
+        ]
+        child = subprocess.run(
+            command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+            capture_output=True, text=True, encoding="utf-8", timeout=20,
+        )
+>       assert child.returncode == 79, child.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<REPO_ROOT>\v2\app\evidence\knowledge_core02_children\file_org_sidecar_crash_child.py", line 146, in <module>
+E             raise SystemExit(main())
+E                              ^^^^^^
+E           File "<REPO_ROOT>\v2\app\evidence\knowledge_core02_children\file_org_sidecar_crash_child.py", line 141, in main
+E             executor._claim(args.plan_id, args.ticket_hash)
+E           File "<REPO_ROOT>\v2\app\domain\file_organization_executor.py", line 1042, in _claim
+E             self.planner.assert_search_guard(plan_id)
+E           File "<REPO_ROOT>\v2\app\domain\file_organization_plan.py", line 804, in assert_search_guard
+E             raise FileOrganizationPlanError("原搜索会话不存在；只能查看记录，不能继续执行")
+E         domain.file_organization_plan.FileOrganizationPlanError: 原搜索会话不存在；只能查看记录，不能继续执行
+E         
+E       assert 1 == 79
+E        +  where 1 = CompletedProcess(args=['<WINDOWS_PATH> '<WINDOWS_PATH> 原搜索会话不存在；只能查看记录，不能继续执行\n').returncode
+
+v2\app\tests\file_organization\test_file_organization_process_recovery.py:67: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_recovery_review_does_not_accept_ambiguous_observation
+FAILED v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[revoke]
+FAILED v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_directory]
+FAILED v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[disable_skill]
+FAILED v2/app/tests/file_organization/test_file_organization_central_fix01.py::test_authorization_change_broadcasts_and_blocks_later_steps_in_two_executors[narrow_scope]
+FAILED v2/app/tests/file_organization/test_file_organization_process_recovery.py::test_fr01_real_executor_claim_interrupted_before_commit
+6 failed, 49 passed in 26.71s

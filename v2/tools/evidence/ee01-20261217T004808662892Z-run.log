@@ -1,0 +1,36 @@
+.............F.......                                                    [100%]
+================================== FAILURES ===================================
+_ test_formal_ctrl_k_mouse_candidate_navigates_once_without_execution_writes __
+
+qapp = <PySide6.QtGui.QGuiApplication(0x22425213fe0) at 0x0000022428135B00>
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_formal_ctrl_k_mouse_candi0')
+
+    def test_formal_ctrl_k_mouse_candidate_navigates_once_without_execution_writes(qapp, tmp_path):
+        state = _formal_app(qapp, tmp_path, "命令起始空间", "命令面板精确目标")
+        try:
+            command_nav = state["command_nav"]
+            shell = state["shell"]
+            command_nav.openPalette("home")
+            command_nav.updateQuery("命令面板精确目标")
+            QCoreApplication.processEvents()
+            assert command_nav.resultCount == 1
+            target = command_nav.navigator.results[0]
+            assert target.workspace_id == state["target_id"]
+            candidate = _find(state["window"], "commandResult_0")
+            before = _sqlite_table_counts(state["store"])
+            navigations = []
+            shell.currentPageChanged.connect(lambda: navigations.append(shell.currentPage))
+            _mouse_click_item(state["window"], candidate)
+            assert command_nav.selectedIndex == 0, "鼠标点击应仅明确选择结果"
+            assert shell.currentPage == "home", "选择结果本身不得导航或执行"
+            QTest.keyClick(state["window"], Qt.Key_Return)
+            QCoreApplication.processEvents()
+>           assert shell.currentPage == "workspace"
+E           AssertionError: assert 'home' == 'workspace'
+E             - workspace
+E             + home
+
+v2\app\tests\test_gui_closure04.py:1813: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure04.py::test_formal_ctrl_k_mouse_candidate_navigates_once_without_execution_writes
+1 failed, 20 passed in 18.07s

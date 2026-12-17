@@ -1,0 +1,145 @@
+..............................F......................FF                  [100%]
+================================== FAILURES ===================================
+_______ test_process_subprocess_latch_survives_executor_reconstruction ________
+
+test_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261214T002642128011Z/root/case-76ed20b0643146f49206442766a097ff')
+
+    def test_process_subprocess_latch_survives_executor_reconstruction(test_root):
+        helper = Path(os.environ["ZD_TG01_HELPER_ROOT"]) / "file_org_latch_child.py"
+        marker = os.environ["ZD_FO_TEST_MARKER"]
+        profile_id = "tg01-" + uuid.uuid4().hex
+        command = [sys.executable, str(helper), "--root", str(test_root), "--marker", marker,
+                   "--profile-id", profile_id]
+>       result = subprocess.run(
+            command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+            capture_output=True, text=True, encoding="utf-8", timeout=15,
+        )
+
+v2\app\tests\file_organization\test_file_organization_contracts.py:496: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> '--marker', '9140bf04d3274b62b4ddf0e727d70051', ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:597: RuntimeError
+___________ test_fr01_real_executor_claim_interrupted_before_commit ___________
+
+test_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261214T002642128011Z/root/case-2cd4566f99b549a689610ac3637278df')
+grant_factory = <function grant_factory.<locals>.factory at 0x000002B10A338AE0>
+
+    def test_fr01_real_executor_claim_interrupted_before_commit(
+        test_root, grant_factory
+    ):
+        profile_id = "tg01-" + uuid.uuid4().hex
+        store = _create_profile(test_root, "profile-fr01-claim", profile_id)
+        permissions = FileOrganizationPermissions(store)
+        permissions.set_skill_enabled(True, user_confirmed=True)
+        source = permissions.grant_directory(
+            grant_factory("fr01-source"), permissions.SOURCE,
+            recursive_scope=True, user_confirmed=True,
+        )
+        destination = permissions.grant_directory(
+            grant_factory("fr01-destination", volume=source.volume_serial_hex),
+            permissions.DESTINATION, recursive_scope=True, user_confirmed=True,
+        )
+        plan_id, ticket_hash = _valid_claim_fixture(store, source, destination)
+        sidecar = store.path
+        store.checkpoint_and_close()
+    
+        helper = Path(os.environ["ZD_TG01_HELPER_ROOT"]) / "file_org_sidecar_crash_child.py"
+        command = [
+            sys.executable, str(helper), "--root", str(test_root),
+            "--marker", os.environ["ZD_FO_TEST_MARKER"],
+            "--profile-id", profile_id, "--plan-id", plan_id,
+            "--scenario", "claim_precommit", "--ticket-hash", ticket_hash,
+        ]
+>       child = subprocess.run(
+            command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+            capture_output=True, text=True, encoding="utf-8", timeout=20,
+        )
+
+v2\app\tests\file_organization\test_file_organization_process_recovery.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> '--marker', '9140bf04d3274b62b4ddf0e727d70051', ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:597: RuntimeError
+_______ test_fr08_child_exit_preserves_unknown_in_synthetic_sqlite_only _______
+
+test_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261214T002642128011Z/root/case-eeb348c5de48473aa7196cc8db3eda86')
+grant_factory = <function grant_factory.<locals>.factory at 0x000002B10A338860>
+seed_plan_factory = <function seed_plan at 0x000002B1079DBCE0>
+seed_item_factory = <function seed_item_factory.<locals>.seed at 0x000002B10A338720>
+
+    def test_fr08_child_exit_preserves_unknown_in_synthetic_sqlite_only(
+        test_root, grant_factory, seed_plan_factory, seed_item_factory
+    ):
+        profile_id = "tg01-" + uuid.uuid4().hex
+        store = _create_profile(test_root, "profile-fr08-unknown", profile_id)
+        permissions = FileOrganizationPermissions(store)
+        permissions.set_skill_enabled(True, user_confirmed=True)
+        source = permissions.grant_directory(
+            grant_factory("fr08-source"), permissions.SOURCE,
+            recursive_scope=True, user_confirmed=True,
+        )
+        destination = permissions.grant_directory(
+            grant_factory("fr08-destination", volume="0000000000000002"),
+            permissions.DESTINATION, recursive_scope=False, user_confirmed=True,
+        )
+        plan_id = seed_plan_factory(store, source, destination, "unknown")
+        seed_item_factory(store, plan_id, source, destination, state="unknown")
+        sidecar = store.path
+        store.checkpoint_and_close()
+    
+        helper = Path(os.environ["ZD_TG01_HELPER_ROOT"]) / "file_org_sidecar_crash_child.py"
+        command = [
+            sys.executable, str(helper), "--root", str(test_root),
+            "--marker", os.environ["ZD_FO_TEST_MARKER"],
+            "--profile-id", profile_id, "--plan-id", plan_id,
+            "--scenario", "preserve_unknown",
+        ]
+>       child = subprocess.run(
+            command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+            capture_output=True, text=True, encoding="utf-8", timeout=20,
+        )
+
+v2\app\tests\file_organization\test_file_organization_process_recovery.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> '--marker', '9140bf04d3274b62b4ddf0e727d70051', ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:597: RuntimeError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/file_organization/test_file_organization_contracts.py::test_process_subprocess_latch_survives_executor_reconstruction
+FAILED v2/app/tests/file_organization/test_file_organization_process_recovery.py::test_fr01_real_executor_claim_interrupted_before_commit
+FAILED v2/app/tests/file_organization/test_file_organization_process_recovery.py::test_fr08_child_exit_preserves_unknown_in_synthetic_sqlite_only
+3 failed, 52 passed in 5.31s

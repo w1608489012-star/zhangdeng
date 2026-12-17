@@ -1,0 +1,500 @@
+...FFFF...FFFFFF                                                         [100%]
+================================== FAILURES ===================================
+______ test_native_junction_is_rejected_at_each_directory_boundary[root] ______
+
+native_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T032831339704Z/root')
+placement = 'root'
+
+    @pytest.mark.parametrize("placement", ["root", "intermediate", "leaf-parent", "destination-category"])
+    def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Path, placement: str):
+        fs = WindowsFileSystem()
+        case = _case(native_root, "junction-" + placement)
+        target = case / "unapproved-target"
+        target.mkdir()
+        if placement == "root":
+>           link = _create_fixed_junction(native_root, case, placement)
+
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:347: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:97: in _create_fixed_junction
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> '--marker', 'af116dec040e41d8bd1fe274da38ccc1', ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+__ test_native_junction_is_rejected_at_each_directory_boundary[intermediate] __
+
+native_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T032831339704Z/root')
+placement = 'intermediate'
+
+    @pytest.mark.parametrize("placement", ["root", "intermediate", "leaf-parent", "destination-category"])
+    def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Path, placement: str):
+        fs = WindowsFileSystem()
+        case = _case(native_root, "junction-" + placement)
+        target = case / "unapproved-target"
+        target.mkdir()
+        if placement == "root":
+            link = _create_fixed_junction(native_root, case, placement)
+            with pytest.raises(FileOrganizationWindowsError):
+                fs.open_directory(str(link))
+            return
+    
+        if placement == "intermediate":
+            root = case / "approved-root"
+            root.mkdir()
+>           link = _create_fixed_junction(native_root, case, placement)
+
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:355: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:97: in _create_fixed_junction
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> '--marker', 'af116dec040e41d8bd1fe274da38ccc1', ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+__ test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent] ___
+
+native_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T032831339704Z/root')
+placement = 'leaf-parent'
+
+    @pytest.mark.parametrize("placement", ["root", "intermediate", "leaf-parent", "destination-category"])
+    def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Path, placement: str):
+        fs = WindowsFileSystem()
+        case = _case(native_root, "junction-" + placement)
+        target = case / "unapproved-target"
+        target.mkdir()
+        if placement == "root":
+            link = _create_fixed_junction(native_root, case, placement)
+            with pytest.raises(FileOrganizationWindowsError):
+                fs.open_directory(str(link))
+            return
+    
+        if placement == "intermediate":
+            root = case / "approved-root"
+            root.mkdir()
+            link = _create_fixed_junction(native_root, case, placement)
+            with fs.open_directory(str(root)) as root_handle:
+                with pytest.raises(FileOrganizationWindowsError):
+                    fs.open_directory_relative(root_handle, (link.name,))
+            return
+    
+        if placement == "leaf-parent":
+            root = case / "approved-root"
+            root.mkdir()
+            ordinary_parent = root / "ordinary-parent"
+            ordinary_parent.mkdir()
+>           link = _create_fixed_junction(native_root, case, placement)
+
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:97: in _create_fixed_junction
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> '--marker', 'af116dec040e41d8bd1fe274da38ccc1', ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+_ test_native_junction_is_rejected_at_each_directory_boundary[destination-category] _
+
+native_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T032831339704Z/root')
+placement = 'destination-category'
+
+    @pytest.mark.parametrize("placement", ["root", "intermediate", "leaf-parent", "destination-category"])
+    def test_native_junction_is_rejected_at_each_directory_boundary(native_root: Path, placement: str):
+        fs = WindowsFileSystem()
+        case = _case(native_root, "junction-" + placement)
+        target = case / "unapproved-target"
+        target.mkdir()
+        if placement == "root":
+            link = _create_fixed_junction(native_root, case, placement)
+            with pytest.raises(FileOrganizationWindowsError):
+                fs.open_directory(str(link))
+            return
+    
+        if placement == "intermediate":
+            root = case / "approved-root"
+            root.mkdir()
+            link = _create_fixed_junction(native_root, case, placement)
+            with fs.open_directory(str(root)) as root_handle:
+                with pytest.raises(FileOrganizationWindowsError):
+                    fs.open_directory_relative(root_handle, (link.name,))
+            return
+    
+        if placement == "leaf-parent":
+            root = case / "approved-root"
+            root.mkdir()
+            ordinary_parent = root / "ordinary-parent"
+            ordinary_parent.mkdir()
+            link = _create_fixed_junction(native_root, case, placement)
+            with fs.open_directory(str(root)) as root_handle:
+                with pytest.raises(FileOrganizationWindowsError):
+                    fs.open_directory_relative(root_handle, (ordinary_parent.name, link.name))
+            return
+    
+        destination_root = case / "destination-root"
+        destination_root.mkdir()
+>       link = _create_fixed_junction(native_root, case, placement)
+
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:97: in _create_fixed_junction
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> '--marker', 'af116dec040e41d8bd1fe274da38ccc1', ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+_ test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move] _
+
+native_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T032831339704Z/root')
+scenario = 'before_same_volume_move'
+
+    @pytest.mark.parametrize("scenario", [
+        "before_same_volume_move", "after_same_volume_move", "after_category_directory_create",
+        "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish",
+    ])
+    def test_native_real_process_crash_boundary_is_observed_without_recovery(
+        native_root: Path, scenario: str,
+    ):
+        cross_scenarios = {
+            "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish"
+        }
+        cross_root = None
+        if scenario in cross_scenarios:
+            raw = os.environ.get("ZD_FO_NATIVE_CROSS_ROOT", "")
+            marker = os.environ.get("ZD_FO_NATIVE_CROSS_MARKER", "")
+            if not raw or not marker:
+                pytest.skip("scenario requires a separately provisioned owned second NTFS volume")
+            cross_root = _assert_owned_root(raw, marker)
+        payload_size = 2_800_000 if scenario in cross_scenarios else 2048
+        case, source_dir, destination_dir, source_file = _create_child_case(
+            native_root, cross_root=cross_root, payload_size=payload_size
+        )
+        # Capture content identity while the source still exists. The after-move
+        # boundary intentionally removes that path before the parent can observe it.
+        source_hash = _digest(source_file)
+>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)
+
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:162: in _crash_boundary_child
+    child = subprocess.run(command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> 'before_same_volume_move', '--root', '<WINDOWS_PATH> ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+_ test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move] _
+
+native_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T032831339704Z/root')
+scenario = 'after_same_volume_move'
+
+    @pytest.mark.parametrize("scenario", [
+        "before_same_volume_move", "after_same_volume_move", "after_category_directory_create",
+        "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish",
+    ])
+    def test_native_real_process_crash_boundary_is_observed_without_recovery(
+        native_root: Path, scenario: str,
+    ):
+        cross_scenarios = {
+            "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish"
+        }
+        cross_root = None
+        if scenario in cross_scenarios:
+            raw = os.environ.get("ZD_FO_NATIVE_CROSS_ROOT", "")
+            marker = os.environ.get("ZD_FO_NATIVE_CROSS_MARKER", "")
+            if not raw or not marker:
+                pytest.skip("scenario requires a separately provisioned owned second NTFS volume")
+            cross_root = _assert_owned_root(raw, marker)
+        payload_size = 2_800_000 if scenario in cross_scenarios else 2048
+        case, source_dir, destination_dir, source_file = _create_child_case(
+            native_root, cross_root=cross_root, payload_size=payload_size
+        )
+        # Capture content identity while the source still exists. The after-move
+        # boundary intentionally removes that path before the parent can observe it.
+        source_hash = _digest(source_file)
+>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)
+
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:162: in _crash_boundary_child
+    child = subprocess.run(command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> 'after_same_volume_move', '--root', '<WINDOWS_PATH> ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+_ test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create] _
+
+native_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T032831339704Z/root')
+scenario = 'after_category_directory_create'
+
+    @pytest.mark.parametrize("scenario", [
+        "before_same_volume_move", "after_same_volume_move", "after_category_directory_create",
+        "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish",
+    ])
+    def test_native_real_process_crash_boundary_is_observed_without_recovery(
+        native_root: Path, scenario: str,
+    ):
+        cross_scenarios = {
+            "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish"
+        }
+        cross_root = None
+        if scenario in cross_scenarios:
+            raw = os.environ.get("ZD_FO_NATIVE_CROSS_ROOT", "")
+            marker = os.environ.get("ZD_FO_NATIVE_CROSS_MARKER", "")
+            if not raw or not marker:
+                pytest.skip("scenario requires a separately provisioned owned second NTFS volume")
+            cross_root = _assert_owned_root(raw, marker)
+        payload_size = 2_800_000 if scenario in cross_scenarios else 2048
+        case, source_dir, destination_dir, source_file = _create_child_case(
+            native_root, cross_root=cross_root, payload_size=payload_size
+        )
+        # Capture content identity while the source still exists. The after-move
+        # boundary intentionally removes that path before the parent can observe it.
+        source_hash = _digest(source_file)
+>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)
+
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:162: in _crash_boundary_child
+    child = subprocess.run(command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> '--root', '<WINDOWS_PATH> ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+_ test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk] _
+
+native_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T032831339704Z/root')
+scenario = 'during_cross_volume_chunk'
+
+    @pytest.mark.parametrize("scenario", [
+        "before_same_volume_move", "after_same_volume_move", "after_category_directory_create",
+        "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish",
+    ])
+    def test_native_real_process_crash_boundary_is_observed_without_recovery(
+        native_root: Path, scenario: str,
+    ):
+        cross_scenarios = {
+            "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish"
+        }
+        cross_root = None
+        if scenario in cross_scenarios:
+            raw = os.environ.get("ZD_FO_NATIVE_CROSS_ROOT", "")
+            marker = os.environ.get("ZD_FO_NATIVE_CROSS_MARKER", "")
+            if not raw or not marker:
+                pytest.skip("scenario requires a separately provisioned owned second NTFS volume")
+            cross_root = _assert_owned_root(raw, marker)
+        payload_size = 2_800_000 if scenario in cross_scenarios else 2048
+        case, source_dir, destination_dir, source_file = _create_child_case(
+            native_root, cross_root=cross_root, payload_size=payload_size
+        )
+        # Capture content identity while the source still exists. The after-move
+        # boundary intentionally removes that path before the parent can observe it.
+        source_hash = _digest(source_file)
+>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)
+
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:162: in _crash_boundary_child
+    child = subprocess.run(command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> 'during_cross_volume_chunk', '--root', '<WINDOWS_PATH> ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+_ test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish] _
+
+native_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T032831339704Z/root')
+scenario = 'after_temp_verify_before_publish'
+
+    @pytest.mark.parametrize("scenario", [
+        "before_same_volume_move", "after_same_volume_move", "after_category_directory_create",
+        "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish",
+    ])
+    def test_native_real_process_crash_boundary_is_observed_without_recovery(
+        native_root: Path, scenario: str,
+    ):
+        cross_scenarios = {
+            "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish"
+        }
+        cross_root = None
+        if scenario in cross_scenarios:
+            raw = os.environ.get("ZD_FO_NATIVE_CROSS_ROOT", "")
+            marker = os.environ.get("ZD_FO_NATIVE_CROSS_MARKER", "")
+            if not raw or not marker:
+                pytest.skip("scenario requires a separately provisioned owned second NTFS volume")
+            cross_root = _assert_owned_root(raw, marker)
+        payload_size = 2_800_000 if scenario in cross_scenarios else 2048
+        case, source_dir, destination_dir, source_file = _create_child_case(
+            native_root, cross_root=cross_root, payload_size=payload_size
+        )
+        # Capture content identity while the source still exists. The after-move
+        # boundary intentionally removes that path before the parent can observe it.
+        source_hash = _digest(source_file)
+>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)
+
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:162: in _crash_boundary_child
+    child = subprocess.run(command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> '--root', '<WINDOWS_PATH> ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+_ test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish] _
+
+native_root = WindowsPath('D:/codex/.tg01-file-organization-runs/20261217T032831339704Z/root')
+scenario = 'after_cross_volume_publish'
+
+    @pytest.mark.parametrize("scenario", [
+        "before_same_volume_move", "after_same_volume_move", "after_category_directory_create",
+        "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish",
+    ])
+    def test_native_real_process_crash_boundary_is_observed_without_recovery(
+        native_root: Path, scenario: str,
+    ):
+        cross_scenarios = {
+            "during_cross_volume_chunk", "after_temp_verify_before_publish", "after_cross_volume_publish"
+        }
+        cross_root = None
+        if scenario in cross_scenarios:
+            raw = os.environ.get("ZD_FO_NATIVE_CROSS_ROOT", "")
+            marker = os.environ.get("ZD_FO_NATIVE_CROSS_MARKER", "")
+            if not raw or not marker:
+                pytest.skip("scenario requires a separately provisioned owned second NTFS volume")
+            cross_root = _assert_owned_root(raw, marker)
+        payload_size = 2_800_000 if scenario in cross_scenarios else 2048
+        case, source_dir, destination_dir, source_file = _create_child_case(
+            native_root, cross_root=cross_root, payload_size=payload_size
+        )
+        # Capture content identity while the source still exists. The after-move
+        # boundary intentionally removes that path before the parent can observe it.
+        source_hash = _digest(source_file)
+>       facts = _crash_boundary_child(case, scenario, native_root, cross_root)
+
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\file_organization_native\test_file_organization_native_windows_candidate.py:162: in _crash_boundary_child
+    child = subprocess.run(command, cwd=Path(os.environ["ZD_PRODUCT_REPO"]), shell=False,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '<WINDOWS_PATH> '--root', '<WINDOWS_PATH> ...],)
+kwargs = {'capture_output': True, 'cwd': WindowsPath('<REPO_ROOT>'), 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[root]
+FAILED v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[intermediate]
+FAILED v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[leaf-parent]
+FAILED v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_junction_is_rejected_at_each_directory_boundary[destination-category]
+FAILED v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[before_same_volume_move]
+FAILED v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_same_volume_move]
+FAILED v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_category_directory_create]
+FAILED v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[during_cross_volume_chunk]
+FAILED v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_temp_verify_before_publish]
+FAILED v2/app/tests/file_organization_native/test_file_organization_native_windows_candidate.py::test_native_real_process_crash_boundary_is_observed_without_recovery[after_cross_volume_publish]
+10 failed, 6 passed in 3.15s

@@ -1,0 +1,561 @@
+F............F..FFFF.                                                    [100%]
+================================== FAILURES ===================================
+_ test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings_claims _
+
+    def test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings_claims():
+        source = (APP_ROOT / "qml/pages/FeatureCatalog.js").read_text(encoding="utf-8")
+        expected = {
+            "automation-rule-editor", "automation-rules", "automation-rules-activity",
+            "automation-rules-runs", "automation-workspace-plan", "workflow",
+            "workflow-approval-preview", "workflow-editor", "coordination", "insights",
+            "proactive-coordination", "scenario-editor", "scenarios", "quick-control",
+            "skills-apps-tasks-skills", "workspace-clipboard-text", "workspace-favorite-add",
+            "workspace-favorites",
+        }
+        assert all(f'id: "{item}"' in source for item in expected)
+        assert 'id: "skills-apps-tasks-skills", label: "通用技能目录", kind: "标签", route: "skills-catalog"' in source
+        assert 'id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts"' in source
+        assert "主题、密度及应用内快捷键保存在界面偏好设置中" in source
+        assert "不修改系统热键或其他应用设置" in source
+        assert 'capability: "file-search"' in source
+        assert 'capability: "file-rename-preview"' in source
+        assert 'capability: "file-history"' in source
+        assert "只读文件名与元数据搜索" in source
+>       assert "真实重命名执行保持锁定" in source
+E       assert '真实重命名执行保持锁定' in '.pragma library\n\n// Stable IDs mirror V2_COVERAGE01_43_UI_MATRIX.md. Runtime capability details\n// remain owned by...s", availability: "full", commandPurpose: "detail", detail: "快捷键保存后作用于掌灯应用；冲突校验不注册系统全局热键。" }\n        ]\n    }\n];\n\n'
+
+v2\app\tests\test_gui_closure04.py:310: AssertionError
+_ test_formal_ctrl_k_mouse_candidate_navigates_once_without_execution_writes __
+
+qapp = <PySide6.QtGui.QGuiApplication(0x197509844a0) at 0x0000019751456080>
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_formal_ctrl_k_mouse_candi0')
+
+    def test_formal_ctrl_k_mouse_candidate_navigates_once_without_execution_writes(qapp, tmp_path):
+        state = _formal_app(qapp, tmp_path, "命令起始空间", "命令面板精确目标")
+        try:
+            command_nav = state["command_nav"]
+            shell = state["shell"]
+            command_nav.openPalette("home")
+            command_nav.updateQuery("命令面板精确目标")
+            QCoreApplication.processEvents()
+            assert command_nav.resultCount == 1
+            target = command_nav.navigator.results[0]
+            assert target.workspace_id == state["target_id"]
+            candidate = _find(state["window"], "commandResult_0")
+            before = _sqlite_table_counts(state["store"])
+            navigations = []
+            shell.currentPageChanged.connect(lambda: navigations.append(shell.currentPage))
+            _mouse_click_item(state["window"], candidate)
+            assert command_nav.selectedIndex == 0, "鼠标点击应仅明确选择结果"
+            assert shell.currentPage == "home", "选择结果本身不得导航或执行"
+>           QTest.keyClick(_find(state["window"], "commandSearchInput"), Qt.Key_Return)
+E           TypeError: 'PySide6.QtTest.QTest.keyClick' called with wrong argument types:
+E             PySide6.QtTest.QTest.keyClick(QQuickItem, Key)
+E           Supported signatures:
+E             PySide6.QtTest.QTest.keyClick(widget: PySide6.QtWidgets.QWidget, key: PySide6.QtCore.Qt.Key, /, modifier: PySide6.QtCore.Qt.KeyboardModifier = Instance(Qt.NoModifier), delay: int = -1)
+E             PySide6.QtTest.QTest.keyClick(widget: PySide6.QtWidgets.QWidget, key: int, /, modifier: PySide6.QtCore.Qt.KeyboardModifier = Instance(Qt.NoModifier), delay: int = -1)
+E             PySide6.QtTest.QTest.keyClick(window: PySide6.QtGui.QWindow, key: PySide6.QtCore.Qt.Key, /, modifier: PySide6.QtCore.Qt.KeyboardModifier = Instance(Qt.NoModifier), delay: int = -1)
+E             PySide6.QtTest.QTest.keyClick(window: PySide6.QtGui.QWindow, key: int, /, modifier: PySide6.QtCore.Qt.KeyboardModifier = Instance(Qt.NoModifier), delay: int = -1)
+
+v2\app\tests\test_gui_closure04.py:1810: TypeError
+____ test_formal_button_states_use_readable_rendered_tokens[sky-standard] _____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x197509844a0) at 0x0000019751456080>
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_formal_button_states_use_0')
+theme = 'light', density = 'standard'
+
+    @pytest.mark.parametrize("theme,density", (
+        ("light", "standard"), ("light", "compact"),
+        ("dark", "standard"), ("dark", "compact"),
+    ), ids=("sky-standard", "sky-compact", "night-standard", "night-compact"))
+    def test_formal_button_states_use_readable_rendered_tokens(qapp, tmp_path, theme, density):
+        engine = QQmlApplicationEngine()
+        context = engine.rootContext()
+        context.setContextProperty("requestedThemeMode", theme)
+        context.setContextProperty("requestedDensityMode", density)
+        engine.addImportPath(str(APP_ROOT / "qml"))
+        source = '''\
+    import QtQuick
+    import QtQuick.Controls
+    import QtQuick.Layouts
+    import "components"
+    import "theme" as Theme
+    Window {
+        id: root
+        width: 520; height: 270; visible: true
+        property int activationCount: 0
+        color: Theme.Palette.canvas
+        property color expectedDisabledText: Theme.Palette.textSubtle
+        property color expectedPrimaryFill: Theme.Palette.primary
+        function applyAppearance() {
+            Theme.Palette.themeMode = requestedThemeMode
+            Theme.Palette.densityMode = requestedDensityMode
+        }
+        Component.onCompleted: applyAppearance()
+        ColumnLayout {
+            anchors.centerIn: parent
+            spacing: 12
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 16
+                ZDButton { objectName: "renderedPrimary"; text: "主要操作"; highlighted: true; Layout.preferredWidth: 190; onClicked: root.activationCount += 1 }
+                ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; highlighted: true; Layout.preferredWidth: 130; onClicked: root.activationCount += 1 }
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 12
+                ZDTextField { objectName: "renderedTextField"; placeholderText: "输入名称"; Layout.preferredWidth: 190 }
+                ZDComboBox { objectName: "renderedComboBox"; model: ["设备", "工作流"]; Layout.preferredWidth: 190 }
+            }
+            ZDButton { objectName: "renderedExplicitSecondary"; visible: false; text: "次级"; tone: "secondary"; highlighted: true }
+        }
+    }
+    '''
+        component = QQmlComponent(engine)
+        component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "formal-theme-state-test.qml")))
+        window = component.create()
+        assert window is not None, "正式主题按钮状态样板加载失败: " + " | ".join(
+            error.toString() for error in component.errors()
+        )
+        engine._retained_test_window = window
+        window.show()
+        QCoreApplication.processEvents()
+    
+        def luminance(color):
+            channels = [color.redF(), color.greenF(), color.blueF()]
+            linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+                      for value in channels]
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    
+        def ratio(foreground, background):
+            first, second = luminance(foreground), luminance(background)
+            return (max(first, second) + 0.05) / (min(first, second) + 0.05)
+    
+        def rendered_colors(button):
+            label = _find(button, "zdButtonLabel")
+            background = _find(button, "zdButtonBackground")
+            return QColor(label.property("color")), QColor(background.property("color")), background
+    
+        try:
+            primary = _find(window, "renderedPrimary")
+            danger = _find(window, "renderedDanger")
+            expected_height = 32 if density == "compact" else 40
+            controls = [
+                primary, danger,
+                _find(window, "renderedTextField"),
+                _find(window, "renderedComboBox"),
+            ]
+            text_field, combo_box = controls[2], controls[3]
+            expected_primary_fill = QColor(window.property("expectedPrimaryFill"))
+            expected_primary_text = QColor("#10283A" if theme == "dark" else "#FFFFFF")
+            primary_foreground, primary_background, _shape = rendered_colors(primary)
+            assert bool(primary.property("highlighted"))
+            assert primary_background == expected_primary_fill
+            assert primary_foreground == expected_primary_text
+            danger_foreground, danger_background, _shape = rendered_colors(danger)
+            assert danger_background != expected_primary_fill, "explicit danger tone was overridden by highlighted"
+            secondary = _find(window, "renderedExplicitSecondary")
+            _secondary_foreground, secondary_background, _secondary_shape = rendered_colors(secondary)
+            assert secondary_background != expected_primary_fill, "explicit secondary tone was overridden by highlighted"
+            for control in controls:
+>               assert round(control.property("implicitHeight")) == expected_height
+E               assert 36 == 40
+E                +  where 36 = round(36.0)
+E                +    where 36.0 = <built-in method property of PySide6.QtQuick.QQuickItem object at 0x000001977C2DB3C0>('implicitHeight')
+E                +      where <built-in method property of PySide6.QtQuick.QQuickItem object at 0x000001977C2DB3C0> = <PySide6.QtQuick.QQuickItem(0x19706961410, name="renderedPrimary", parent=0x19708bd9ac0, geometry=0,0 190x36) at 0x000001977C2DB3C0>.property
+
+v2\app\tests\test_gui_closure04.py:1918: AssertionError
+_____ test_formal_button_states_use_readable_rendered_tokens[sky-compact] _____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x197509844a0) at 0x0000019751456080>
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_formal_button_states_use_1')
+theme = 'light', density = 'compact'
+
+    @pytest.mark.parametrize("theme,density", (
+        ("light", "standard"), ("light", "compact"),
+        ("dark", "standard"), ("dark", "compact"),
+    ), ids=("sky-standard", "sky-compact", "night-standard", "night-compact"))
+    def test_formal_button_states_use_readable_rendered_tokens(qapp, tmp_path, theme, density):
+        engine = QQmlApplicationEngine()
+        context = engine.rootContext()
+        context.setContextProperty("requestedThemeMode", theme)
+        context.setContextProperty("requestedDensityMode", density)
+        engine.addImportPath(str(APP_ROOT / "qml"))
+        source = '''\
+    import QtQuick
+    import QtQuick.Controls
+    import QtQuick.Layouts
+    import "components"
+    import "theme" as Theme
+    Window {
+        id: root
+        width: 520; height: 270; visible: true
+        property int activationCount: 0
+        color: Theme.Palette.canvas
+        property color expectedDisabledText: Theme.Palette.textSubtle
+        property color expectedPrimaryFill: Theme.Palette.primary
+        function applyAppearance() {
+            Theme.Palette.themeMode = requestedThemeMode
+            Theme.Palette.densityMode = requestedDensityMode
+        }
+        Component.onCompleted: applyAppearance()
+        ColumnLayout {
+            anchors.centerIn: parent
+            spacing: 12
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 16
+                ZDButton { objectName: "renderedPrimary"; text: "主要操作"; highlighted: true; Layout.preferredWidth: 190; onClicked: root.activationCount += 1 }
+                ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; highlighted: true; Layout.preferredWidth: 130; onClicked: root.activationCount += 1 }
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 12
+                ZDTextField { objectName: "renderedTextField"; placeholderText: "输入名称"; Layout.preferredWidth: 190 }
+                ZDComboBox { objectName: "renderedComboBox"; model: ["设备", "工作流"]; Layout.preferredWidth: 190 }
+            }
+            ZDButton { objectName: "renderedExplicitSecondary"; visible: false; text: "次级"; tone: "secondary"; highlighted: true }
+        }
+    }
+    '''
+        component = QQmlComponent(engine)
+        component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "formal-theme-state-test.qml")))
+        window = component.create()
+        assert window is not None, "正式主题按钮状态样板加载失败: " + " | ".join(
+            error.toString() for error in component.errors()
+        )
+        engine._retained_test_window = window
+        window.show()
+        QCoreApplication.processEvents()
+    
+        def luminance(color):
+            channels = [color.redF(), color.greenF(), color.blueF()]
+            linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+                      for value in channels]
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    
+        def ratio(foreground, background):
+            first, second = luminance(foreground), luminance(background)
+            return (max(first, second) + 0.05) / (min(first, second) + 0.05)
+    
+        def rendered_colors(button):
+            label = _find(button, "zdButtonLabel")
+            background = _find(button, "zdButtonBackground")
+            return QColor(label.property("color")), QColor(background.property("color")), background
+    
+        try:
+            primary = _find(window, "renderedPrimary")
+            danger = _find(window, "renderedDanger")
+            expected_height = 32 if density == "compact" else 40
+            controls = [
+                primary, danger,
+                _find(window, "renderedTextField"),
+                _find(window, "renderedComboBox"),
+            ]
+            text_field, combo_box = controls[2], controls[3]
+            expected_primary_fill = QColor(window.property("expectedPrimaryFill"))
+            expected_primary_text = QColor("#10283A" if theme == "dark" else "#FFFFFF")
+            primary_foreground, primary_background, _shape = rendered_colors(primary)
+            assert bool(primary.property("highlighted"))
+            assert primary_background == expected_primary_fill
+            assert primary_foreground == expected_primary_text
+            danger_foreground, danger_background, _shape = rendered_colors(danger)
+            assert danger_background != expected_primary_fill, "explicit danger tone was overridden by highlighted"
+            secondary = _find(window, "renderedExplicitSecondary")
+            _secondary_foreground, secondary_background, _secondary_shape = rendered_colors(secondary)
+            assert secondary_background != expected_primary_fill, "explicit secondary tone was overridden by highlighted"
+            for control in controls:
+                assert round(control.property("implicitHeight")) == expected_height
+                assert round(control.property("height")) == expected_height
+            for button in (primary, danger):
+                foreground, background, _shape = rendered_colors(button)
+                assert ratio(foreground, background) >= 4.5, (
+                    f"{theme}/{density} normal label contrast below 4.5:1"
+                )
+    
+            normal_foreground, normal_background, _shape = rendered_colors(primary)
+            # Offscreen Qt does not consistently deliver pointer-hover events. The
+            # component exposes a render-only preview hook that exercises the same
+            # production color binding without pretending this is visible GUI input.
+            primary.setProperty("visualHoverPreview", True)
+            QCoreApplication.processEvents()
+            assert bool(primary.property("visualHoverPreview"))
+            hover_foreground, hover_background, _shape = rendered_colors(primary)
+            assert ratio(hover_foreground, hover_background) >= 4.5
+            assert hover_background != normal_background, "悬停未产生实际渲染变化"
+            primary.setProperty("visualHoverPreview", False)
+            QCoreApplication.processEvents()
+    
+            primary_point = primary.mapToScene(QPointF(primary.width() / 2, primary.height() / 2))
+    
+            QTest.mousePress(window, Qt.LeftButton, Qt.NoModifier,
+                             QPoint(round(primary_point.x()), round(primary_point.y())))
+            QCoreApplication.processEvents()
+            assert bool(primary.property("down")), "Qt 原生按下状态未触发"
+            pressed_foreground, pressed_background, _shape = rendered_colors(primary)
+            assert ratio(pressed_foreground, pressed_background) >= 4.5
+            assert pressed_background != hover_background, "按下未产生实际渲染变化"
+            QTest.mouseRelease(window, Qt.LeftButton, Qt.NoModifier,
+                               QPoint(round(primary_point.x()), round(primary_point.y())))
+            assert int(window.property("activationCount")) == 1, "鼠标按下/抬起应只激活一次"
+            for key in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space):
+                primary.forceActiveFocus(Qt.OtherFocusReason)
+                QCoreApplication.processEvents()
+                before = int(window.property("activationCount"))
+                QTest.keyClick(window, key)
+                QCoreApplication.processEvents()
+                assert int(window.property("activationCount")) == before + 1, (
+                    f"键码 {int(key)} 必须恰好激活一次"
+                )
+    
+            danger.forceActiveFocus(Qt.OtherFocusReason)
+            QTest.keyClick(window, Qt.Key_Tab)
+            QCoreApplication.processEvents()
+            assert bool(text_field.property("activeFocus")), "Tab 应从危险按钮到达输入框"
+            QTest.keyClick(window, Qt.Key_Tab)
+            QCoreApplication.processEvents()
+            assert bool(combo_box.property("activeFocus")), "Tab 应从输入框到达下拉框"
+            QTest.keyClick(window, Qt.Key_Tab)
+            QCoreApplication.processEvents()
+            assert bool(primary.property("activeFocus")), "键盘焦点未到达按钮"
+            assert bool(primary.property("visualFocus")), "键盘焦点环状态未触发"
+            assert 'Accessible.name: accessibleLabel.length ? accessibleLabel : text' in (APP_ROOT / "qml/components/ZDButton.qml").read_text(encoding="utf-8")
+            _focus_foreground, focus_background, focus_shape = rendered_colors(primary)
+            focus_border = QColor(focus_shape.property("border.color"))
+            assert ratio(focus_border, focus_background) >= 3.0, "焦点边界对比度低于3:1"
+    
+            primary.setProperty("enabled", False)
+            QCoreApplication.processEvents()
+            disabled_foreground, disabled_fill, disabled_shape = rendered_colors(primary)
+            assert disabled_foreground == QColor(window.property("expectedDisabledText"))
+            alpha = float(disabled_shape.property("opacity"))
+            canvas = QColor(window.property("color"))
+            composite = QColor(
+                round(disabled_fill.red() * alpha + canvas.red() * (1 - alpha)),
+                round(disabled_fill.green() * alpha + canvas.green() * (1 - alpha)),
+                round(disabled_fill.blue() * alpha + canvas.blue() * (1 - alpha)),
+            )
+            assert ratio(disabled_foreground, composite) >= 4.5, "禁用文字对比度低于4.5:1"
+        finally:
+            window.close()
+            engine.deleteLater()
+            QCoreApplication.processEvents()
+    
+        # Also inspect the actual formal page's highlighted save button, rather
+        # than relying only on a component constructed with an explicit tone.
+        formal = _formal_app(
+            qapp, tmp_path / f"formal-button-{theme}-{density}",
+            "button-initial", "button-target", theme=theme, density=density,
+        )
+        try:
+            formal["shell"].navigate("workspace")
+            QCoreApplication.processEvents()
+            save_button = _find(formal["window"], "saveCoreWorkspace")
+            assert bool(save_button.property("highlighted"))
+            foreground, background, _shape = rendered_colors(save_button)
+>           assert background == expected_primary_fill
+E           assert PySide6.QtGui.QColor.fromRgbF(0.952941, 0.976471, 0.992157, 1.000000) == PySide6.QtGui.QColor.fromRgbF(0.027451, 0.419608, 0.658824, 1.000000)
+
+v2\app\tests\test_gui_closure04.py:2006: AssertionError
+___ test_formal_button_states_use_readable_rendered_tokens[night-standard] ____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x197509844a0) at 0x0000019751456080>
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_formal_button_states_use_2')
+theme = 'dark', density = 'standard'
+
+    @pytest.mark.parametrize("theme,density", (
+        ("light", "standard"), ("light", "compact"),
+        ("dark", "standard"), ("dark", "compact"),
+    ), ids=("sky-standard", "sky-compact", "night-standard", "night-compact"))
+    def test_formal_button_states_use_readable_rendered_tokens(qapp, tmp_path, theme, density):
+        engine = QQmlApplicationEngine()
+        context = engine.rootContext()
+        context.setContextProperty("requestedThemeMode", theme)
+        context.setContextProperty("requestedDensityMode", density)
+        engine.addImportPath(str(APP_ROOT / "qml"))
+        source = '''\
+    import QtQuick
+    import QtQuick.Controls
+    import QtQuick.Layouts
+    import "components"
+    import "theme" as Theme
+    Window {
+        id: root
+        width: 520; height: 270; visible: true
+        property int activationCount: 0
+        color: Theme.Palette.canvas
+        property color expectedDisabledText: Theme.Palette.textSubtle
+        property color expectedPrimaryFill: Theme.Palette.primary
+        function applyAppearance() {
+            Theme.Palette.themeMode = requestedThemeMode
+            Theme.Palette.densityMode = requestedDensityMode
+        }
+        Component.onCompleted: applyAppearance()
+        ColumnLayout {
+            anchors.centerIn: parent
+            spacing: 12
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 16
+                ZDButton { objectName: "renderedPrimary"; text: "主要操作"; highlighted: true; Layout.preferredWidth: 190; onClicked: root.activationCount += 1 }
+                ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; highlighted: true; Layout.preferredWidth: 130; onClicked: root.activationCount += 1 }
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 12
+                ZDTextField { objectName: "renderedTextField"; placeholderText: "输入名称"; Layout.preferredWidth: 190 }
+                ZDComboBox { objectName: "renderedComboBox"; model: ["设备", "工作流"]; Layout.preferredWidth: 190 }
+            }
+            ZDButton { objectName: "renderedExplicitSecondary"; visible: false; text: "次级"; tone: "secondary"; highlighted: true }
+        }
+    }
+    '''
+        component = QQmlComponent(engine)
+        component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "formal-theme-state-test.qml")))
+        window = component.create()
+        assert window is not None, "正式主题按钮状态样板加载失败: " + " | ".join(
+            error.toString() for error in component.errors()
+        )
+        engine._retained_test_window = window
+        window.show()
+        QCoreApplication.processEvents()
+    
+        def luminance(color):
+            channels = [color.redF(), color.greenF(), color.blueF()]
+            linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+                      for value in channels]
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    
+        def ratio(foreground, background):
+            first, second = luminance(foreground), luminance(background)
+            return (max(first, second) + 0.05) / (min(first, second) + 0.05)
+    
+        def rendered_colors(button):
+            label = _find(button, "zdButtonLabel")
+            background = _find(button, "zdButtonBackground")
+            return QColor(label.property("color")), QColor(background.property("color")), background
+    
+        try:
+            primary = _find(window, "renderedPrimary")
+            danger = _find(window, "renderedDanger")
+            expected_height = 32 if density == "compact" else 40
+            controls = [
+                primary, danger,
+                _find(window, "renderedTextField"),
+                _find(window, "renderedComboBox"),
+            ]
+            text_field, combo_box = controls[2], controls[3]
+            expected_primary_fill = QColor(window.property("expectedPrimaryFill"))
+            expected_primary_text = QColor("#10283A" if theme == "dark" else "#FFFFFF")
+            primary_foreground, primary_background, _shape = rendered_colors(primary)
+            assert bool(primary.property("highlighted"))
+            assert primary_background == expected_primary_fill
+>           assert primary_foreground == expected_primary_text
+E           assert PySide6.QtGui.QColor.fromRgbF(0.043137, 0.133333, 0.203922, 1.000000) == PySide6.QtGui.QColor.fromRgbF(0.062745, 0.156863, 0.227451, 1.000000)
+
+v2\app\tests\test_gui_closure04.py:1911: AssertionError
+____ test_formal_button_states_use_readable_rendered_tokens[night-compact] ____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x197509844a0) at 0x0000019751456080>
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_formal_button_states_use_3')
+theme = 'dark', density = 'compact'
+
+    @pytest.mark.parametrize("theme,density", (
+        ("light", "standard"), ("light", "compact"),
+        ("dark", "standard"), ("dark", "compact"),
+    ), ids=("sky-standard", "sky-compact", "night-standard", "night-compact"))
+    def test_formal_button_states_use_readable_rendered_tokens(qapp, tmp_path, theme, density):
+        engine = QQmlApplicationEngine()
+        context = engine.rootContext()
+        context.setContextProperty("requestedThemeMode", theme)
+        context.setContextProperty("requestedDensityMode", density)
+        engine.addImportPath(str(APP_ROOT / "qml"))
+        source = '''\
+    import QtQuick
+    import QtQuick.Controls
+    import QtQuick.Layouts
+    import "components"
+    import "theme" as Theme
+    Window {
+        id: root
+        width: 520; height: 270; visible: true
+        property int activationCount: 0
+        color: Theme.Palette.canvas
+        property color expectedDisabledText: Theme.Palette.textSubtle
+        property color expectedPrimaryFill: Theme.Palette.primary
+        function applyAppearance() {
+            Theme.Palette.themeMode = requestedThemeMode
+            Theme.Palette.densityMode = requestedDensityMode
+        }
+        Component.onCompleted: applyAppearance()
+        ColumnLayout {
+            anchors.centerIn: parent
+            spacing: 12
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 16
+                ZDButton { objectName: "renderedPrimary"; text: "主要操作"; highlighted: true; Layout.preferredWidth: 190; onClicked: root.activationCount += 1 }
+                ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; highlighted: true; Layout.preferredWidth: 130; onClicked: root.activationCount += 1 }
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 12
+                ZDTextField { objectName: "renderedTextField"; placeholderText: "输入名称"; Layout.preferredWidth: 190 }
+                ZDComboBox { objectName: "renderedComboBox"; model: ["设备", "工作流"]; Layout.preferredWidth: 190 }
+            }
+            ZDButton { objectName: "renderedExplicitSecondary"; visible: false; text: "次级"; tone: "secondary"; highlighted: true }
+        }
+    }
+    '''
+        component = QQmlComponent(engine)
+        component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "formal-theme-state-test.qml")))
+        window = component.create()
+        assert window is not None, "正式主题按钮状态样板加载失败: " + " | ".join(
+            error.toString() for error in component.errors()
+        )
+        engine._retained_test_window = window
+        window.show()
+        QCoreApplication.processEvents()
+    
+        def luminance(color):
+            channels = [color.redF(), color.greenF(), color.blueF()]
+            linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+                      for value in channels]
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    
+        def ratio(foreground, background):
+            first, second = luminance(foreground), luminance(background)
+            return (max(first, second) + 0.05) / (min(first, second) + 0.05)
+    
+        def rendered_colors(button):
+            label = _find(button, "zdButtonLabel")
+            background = _find(button, "zdButtonBackground")
+            return QColor(label.property("color")), QColor(background.property("color")), background
+    
+        try:
+            primary = _find(window, "renderedPrimary")
+            danger = _find(window, "renderedDanger")
+            expected_height = 32 if density == "compact" else 40
+            controls = [
+                primary, danger,
+                _find(window, "renderedTextField"),
+                _find(window, "renderedComboBox"),
+            ]
+            text_field, combo_box = controls[2], controls[3]
+            expected_primary_fill = QColor(window.property("expectedPrimaryFill"))
+            expected_primary_text = QColor("#10283A" if theme == "dark" else "#FFFFFF")
+            primary_foreground, primary_background, _shape = rendered_colors(primary)
+            assert bool(primary.property("highlighted"))
+            assert primary_background == expected_primary_fill
+>           assert primary_foreground == expected_primary_text
+E           assert PySide6.QtGui.QColor.fromRgbF(0.043137, 0.133333, 0.203922, 1.000000) == PySide6.QtGui.QColor.fromRgbF(0.062745, 0.156863, 0.227451, 1.000000)
+
+v2\app\tests\test_gui_closure04.py:1911: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure04.py::test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings_claims
+FAILED v2/app/tests/test_gui_closure04.py::test_formal_ctrl_k_mouse_candidate_navigates_once_without_execution_writes
+FAILED v2/app/tests/test_gui_closure04.py::test_formal_button_states_use_readable_rendered_tokens[sky-standard]
+FAILED v2/app/tests/test_gui_closure04.py::test_formal_button_states_use_readable_rendered_tokens[sky-compact]
+FAILED v2/app/tests/test_gui_closure04.py::test_formal_button_states_use_readable_rendered_tokens[night-standard]
+FAILED v2/app/tests/test_gui_closure04.py::test_formal_button_states_use_readable_rendered_tokens[night-compact]
+6 failed, 15 passed in 17.12s

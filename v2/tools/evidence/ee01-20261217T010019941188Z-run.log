@@ -1,0 +1,223 @@
+...........FFFF..........                                                [100%]
+================================== FAILURES ===================================
+_ test_second_process_gets_confirmed_busy_and_first_process_data_stays_unchanged _
+
+root = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{c81c413e-cf7f-45dd-9997-31.../Temp/ee01-tests-1zlx8tpm/pytest-of-unknown/pytest-0/test_second_process_gets_confi0/LocalAppData/ZhangdengV2/profile')
+
+    def _verify_write_access(root: Path) -> None:
+        probe = root / (".write-check-" + uuid.uuid4().hex)
+        try:
+>           fd = os.open(probe, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+E           FileNotFoundError: [Errno 2] No such file or directory: '<WINDOWS_PATH>
+
+v2\app\domain\persistent_app_workspace.py:311: FileNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_second_process_gets_confi0')
+
+    @pytest.mark.skipif(os.name != "nt", reason="Windows byte-range lock contract")
+    def test_second_process_gets_confirmed_busy_and_first_process_data_stays_unchanged(tmp_path):
+        local_app_data = tmp_path / "LocalAppData"
+        local_app_data.mkdir()
+        marker_token = secrets.token_hex(24)
+        (tmp_path / ".pfd-startup-lock-owned").write_text(marker_token, encoding="ascii")
+>       profile_root = persistence.resolve_persistent_data_root(
+            local_app_data, profile="product",
+        )
+
+v2\app\tests\test_pfd_uat_fix01.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\persistent_app_workspace.py:355: in resolve_persistent_data_root
+    _verify_write_access(mode)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{c81c413e-cf7f-45dd-9997-31.../Temp/ee01-tests-1zlx8tpm/pytest-of-unknown/pytest-0/test_second_process_gets_confi0/LocalAppData/ZhangdengV2/profile')
+
+    def _verify_write_access(root: Path) -> None:
+        probe = root / (".write-check-" + uuid.uuid4().hex)
+        try:
+            fd = os.open(probe, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            try:
+                os.write(fd, b"v2-persistent-store-check")
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            probe.unlink()
+        except OSError as exc:
+            try:
+                probe.unlink(missing_ok=True)
+            except OSError:
+                pass
+>           raise PersistentWorkspaceError("持久化目录无法完成受控写入核验；已拒绝打开。") from exc
+E           domain.persistent_app_workspace.PersistentWorkspaceError: 持久化目录无法完成受控写入核验；已拒绝打开。
+
+v2\app\domain\persistent_app_workspace.py:323: PersistentWorkspaceError
+__________ test_access_denied_is_not_classified_as_another_instance ___________
+
+root = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{c81c413e-cf7f-45dd-9997-31.../Temp/ee01-tests-1zlx8tpm/pytest-of-unknown/pytest-0/test_access_denied_is_not_clas0/LocalAppData/ZhangdengV2/profile')
+
+    def _verify_write_access(root: Path) -> None:
+        probe = root / (".write-check-" + uuid.uuid4().hex)
+        try:
+>           fd = os.open(probe, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+E           FileNotFoundError: [Errno 2] No such file or directory: '<WINDOWS_PATH>
+
+v2\app\domain\persistent_app_workspace.py:311: FileNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_access_denied_is_not_clas0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024CCD35D010>
+
+    @pytest.mark.skipif(os.name != "nt", reason="Windows CRT error classification")
+    def test_access_denied_is_not_classified_as_another_instance(tmp_path, monkeypatch):
+        import msvcrt
+    
+        local_app_data = tmp_path / "LocalAppData"
+        local_app_data.mkdir()
+>       profile_root = persistence.resolve_persistent_data_root(
+            local_app_data, profile="product",
+        )
+
+v2\app\tests\test_pfd_uat_fix01.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\persistent_app_workspace.py:355: in resolve_persistent_data_root
+    _verify_write_access(mode)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{c81c413e-cf7f-45dd-9997-31.../Temp/ee01-tests-1zlx8tpm/pytest-of-unknown/pytest-0/test_access_denied_is_not_clas0/LocalAppData/ZhangdengV2/profile')
+
+    def _verify_write_access(root: Path) -> None:
+        probe = root / (".write-check-" + uuid.uuid4().hex)
+        try:
+            fd = os.open(probe, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            try:
+                os.write(fd, b"v2-persistent-store-check")
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            probe.unlink()
+        except OSError as exc:
+            try:
+                probe.unlink(missing_ok=True)
+            except OSError:
+                pass
+>           raise PersistentWorkspaceError("持久化目录无法完成受控写入核验；已拒绝打开。") from exc
+E           domain.persistent_app_workspace.PersistentWorkspaceError: 持久化目录无法完成受控写入核验；已拒绝打开。
+
+v2\app\domain\persistent_app_workspace.py:323: PersistentWorkspaceError
+_______ test_unrecognized_lock_failure_is_unverified_not_busy_or_access _______
+
+root = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{c81c413e-cf7f-45dd-9997-31.../Temp/ee01-tests-1zlx8tpm/pytest-of-unknown/pytest-0/test_unrecognized_lock_failure0/LocalAppData/ZhangdengV2/profile')
+
+    def _verify_write_access(root: Path) -> None:
+        probe = root / (".write-check-" + uuid.uuid4().hex)
+        try:
+>           fd = os.open(probe, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+E           FileNotFoundError: [Errno 2] No such file or directory: '<WINDOWS_PATH>
+
+v2\app\domain\persistent_app_workspace.py:311: FileNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_unrecognized_lock_failure0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024CCD53CDD0>
+
+    @pytest.mark.skipif(os.name != "nt", reason="Windows CRT error classification")
+    def test_unrecognized_lock_failure_is_unverified_not_busy_or_access(tmp_path, monkeypatch):
+        import msvcrt
+    
+        local_app_data = tmp_path / "LocalAppData"
+        local_app_data.mkdir()
+>       profile_root = persistence.resolve_persistent_data_root(
+            local_app_data, profile="product",
+        )
+
+v2\app\tests\test_pfd_uat_fix01.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\persistent_app_workspace.py:355: in resolve_persistent_data_root
+    _verify_write_access(mode)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{c81c413e-cf7f-45dd-9997-31.../Temp/ee01-tests-1zlx8tpm/pytest-of-unknown/pytest-0/test_unrecognized_lock_failure0/LocalAppData/ZhangdengV2/profile')
+
+    def _verify_write_access(root: Path) -> None:
+        probe = root / (".write-check-" + uuid.uuid4().hex)
+        try:
+            fd = os.open(probe, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            try:
+                os.write(fd, b"v2-persistent-store-check")
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            probe.unlink()
+        except OSError as exc:
+            try:
+                probe.unlink(missing_ok=True)
+            except OSError:
+                pass
+>           raise PersistentWorkspaceError("持久化目录无法完成受控写入核验；已拒绝打开。") from exc
+E           domain.persistent_app_workspace.PersistentWorkspaceError: 持久化目录无法完成受控写入核验；已拒绝打开。
+
+v2\app\domain\persistent_app_workspace.py:323: PersistentWorkspaceError
+___________ test_lock_probe_exception_is_unverified_and_fail_closed ___________
+
+root = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{c81c413e-cf7f-45dd-9997-31.../Temp/ee01-tests-1zlx8tpm/pytest-of-unknown/pytest-0/test_lock_probe_exception_is_u0/LocalAppData/ZhangdengV2/profile')
+
+    def _verify_write_access(root: Path) -> None:
+        probe = root / (".write-check-" + uuid.uuid4().hex)
+        try:
+>           fd = os.open(probe, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+E           FileNotFoundError: [Errno 2] No such file or directory: '<WINDOWS_PATH>
+
+v2\app\domain\persistent_app_workspace.py:311: FileNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_lock_probe_exception_is_u0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024CCD53DEE0>
+
+    @pytest.mark.skipif(os.name != "nt", reason="Windows CRT error classification")
+    def test_lock_probe_exception_is_unverified_and_fail_closed(tmp_path, monkeypatch):
+        import msvcrt
+    
+        local_app_data = tmp_path / "LocalAppData"
+        local_app_data.mkdir()
+>       profile_root = persistence.resolve_persistent_data_root(
+            local_app_data, profile="product",
+        )
+
+v2\app\tests\test_pfd_uat_fix01.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\persistent_app_workspace.py:355: in resolve_persistent_data_root
+    _verify_write_access(mode)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{c81c413e-cf7f-45dd-9997-31.../Temp/ee01-tests-1zlx8tpm/pytest-of-unknown/pytest-0/test_lock_probe_exception_is_u0/LocalAppData/ZhangdengV2/profile')
+
+    def _verify_write_access(root: Path) -> None:
+        probe = root / (".write-check-" + uuid.uuid4().hex)
+        try:
+            fd = os.open(probe, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            try:
+                os.write(fd, b"v2-persistent-store-check")
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            probe.unlink()
+        except OSError as exc:
+            try:
+                probe.unlink(missing_ok=True)
+            except OSError:
+                pass
+>           raise PersistentWorkspaceError("持久化目录无法完成受控写入核验；已拒绝打开。") from exc
+E           domain.persistent_app_workspace.PersistentWorkspaceError: 持久化目录无法完成受控写入核验；已拒绝打开。
+
+v2\app\domain\persistent_app_workspace.py:323: PersistentWorkspaceError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_pfd_uat_fix01.py::test_second_process_gets_confirmed_busy_and_first_process_data_stays_unchanged
+FAILED v2/app/tests/test_pfd_uat_fix01.py::test_access_denied_is_not_classified_as_another_instance
+FAILED v2/app/tests/test_pfd_uat_fix01.py::test_unrecognized_lock_failure_is_unverified_not_busy_or_access
+FAILED v2/app/tests/test_pfd_uat_fix01.py::test_lock_probe_exception_is_unverified_and_fail_closed
+4 failed, 21 passed in 5.85s

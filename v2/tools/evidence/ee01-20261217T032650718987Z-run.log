@@ -1,0 +1,45 @@
+...........F.............                                                [100%]
+================================== FAILURES ===================================
+_ test_second_process_gets_confirmed_busy_and_first_process_data_stays_unchanged _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_second_process_gets_confi0')
+
+    @pytest.mark.skipif(os.name != "nt", reason="Windows byte-range lock contract")
+    def test_second_process_gets_confirmed_busy_and_first_process_data_stays_unchanged(tmp_path):
+        local_app_data = tmp_path / "LocalAppData"
+        local_app_data.mkdir()
+        marker_token = secrets.token_hex(24)
+        (tmp_path / ".pfd-startup-lock-owned").write_text(marker_token, encoding="ascii")
+        profile_root = persistence.resolve_persistent_data_root(
+            local_app_data, profile="product",
+        )
+        first = persistence.PersistentDataLease(profile_root, profile="product")
+        lock_path = profile_root / persistence.LOCK_NAME
+        expected_after_close = {
+            persistence.LOCK_NAME: (1, hashlib.sha256(b"0").hexdigest()),
+        }
+        try:
+>           refused = _run_lock_child(local_app_data, marker_token)
+
+v2\app\tests\test_pfd_uat_fix01.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\test_pfd_uat_fix01.py:52: in _run_lock_child
+    return subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '-B', '<WINDOWS_PATH> ...],)
+kwargs = {'capture_output': True, 'cwd': '<WINDOWS_PATH> 'encoding': 'utf-8', 'shell': False, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:640: RuntimeError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_pfd_uat_fix01.py::test_second_process_gets_confirmed_busy_and_first_process_data_stays_unchanged
+1 failed, 24 passed in 5.69s

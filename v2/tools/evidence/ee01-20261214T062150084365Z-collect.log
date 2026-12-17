@@ -1,0 +1,144 @@
+
+=================================== ERRORS ====================================
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+_ ERROR collecting v2/app/tests/file_organization/test_file_organization_assembly.py _
+v2\app\tests\file_organization\test_file_organization_assembly.py:32: in <module>
+    APP_ROOT = Path(os.environ["ZD_PRODUCT_REPO"]) / "v2" / "app"
+<frozen os>:714: in __getitem__
+    ???
+E   KeyError: 'ZD_PRODUCT_REPO'
+=========================== short test summary info ===========================
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+ERROR v2/app/tests/file_organization/test_file_organization_assembly.py - Key...
+no tests collected, 14 errors in 0.59s
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_factory_accepts_only_product_and_approved_lab_profiles
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_factory_rejects_unapproved_profile_before_sidecar_creation
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_disconnected_bridge_cannot_create_or_execute_a_plan
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_planning_authorization_requires_explicit_confirmation
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_source_grant_requires_search_permission_even_if_directory_open_is_allowed
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_safe_error_allows_only_exact_reviewed_business_messages
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_direct_execution_remains_disabled_even_with_a_real_sidecar
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_recovery_confirmation_records_real_maintain_block_decision
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_recovery_confirmation_accepts_only_observed_no_effect_facts
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_recovery_refuses_user_decline_and_stale_observation
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_resolved_observation_does_not_unblock_another_unresolved_plan
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_recovery_labels_are_safe_and_files_page_renders_them_in_qt
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_search_bridge_change_refreshes_gate_without_getter_handle_reopens
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
+ERROR: not found: <REPO_ROOT>\v2\app\tests\file_organization\test_file_organization_assembly.py::test_search_bridge_rebind_disconnects_old_signal_and_close_is_idempotent
+(no name '<WINDOWS_PATH> in any of [<Module v2/app/tests/file_organization/test_file_organization_assembly.py>])
+
