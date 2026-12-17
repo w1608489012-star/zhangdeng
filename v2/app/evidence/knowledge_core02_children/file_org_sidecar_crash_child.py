@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import ntpath
 import os
 from pathlib import Path
 import re
@@ -81,7 +82,9 @@ def main() -> int:
     from domain.file_organization_permissions import FileOrganizationPermissions
     from domain.file_organization_plan import FileOrganizationPlanner
     from domain.file_organization_store import FileOrganizationStore
-    from domain.file_organization_windows import WindowsFileSystem
+    from domain.file_organization_windows import (
+        FileIdentity, VerifiedDirectory, WindowsFileSystem, _VERIFIED_DIRECTORY_TOKEN,
+    )
 
     class NoNativeFilesystem:
         @staticmethod
@@ -93,8 +96,54 @@ def main() -> int:
 
     store = FileOrganizationStore(sidecar, args.profile_id)
     permissions = FileOrganizationPermissions(store)
-    planner = FileOrganizationPlanner(store, permissions, NoNativeFilesystem())
-    executor = FileOrganizationExecutor(planner, planner.fs, store)
+    plan = store.query(
+        "SELECT source_directory_id,destination_directory_id FROM organize_plans "
+        "WHERE plan_id=? AND profile_id=?", (args.plan_id, args.profile_id),
+    )
+    if len(plan) != 1:
+        return 70
+    verified_roots = {}
+    for directory_id in (plan[0]["source_directory_id"], plan[0]["destination_directory_id"]):
+        rows = store.query(
+            "SELECT canonical_path,volume_serial_hex,file_id_hex FROM organize_directories "
+            "WHERE directory_id=? AND profile_id=?", (directory_id, args.profile_id),
+        )
+        if len(rows) != 1:
+            return 70
+        row = rows[0]
+        path = str(row["canonical_path"])
+        verified_roots[ntpath.normcase(ntpath.normpath(path))] = (
+            path, FileIdentity(str(row["volume_serial_hex"]), str(row["file_id_hex"])),
+        )
+
+    class SyntheticValidationFilesystem(NoNativeFilesystem):
+        """Only attests the two synthetic directory snapshots; performs no I/O."""
+
+        def verify_directory(self, path, expected=None):
+            key = ntpath.normcase(ntpath.normpath(str(path)))
+            matched = verified_roots.get(key)
+            if matched is None:
+                raise AssertionError("unexpected root outside synthetic claim fixture")
+            canonical, identity = matched
+            if expected is not None and expected != identity:
+                raise AssertionError("synthetic directory identity mismatch")
+            return VerifiedDirectory(canonical, identity, "synthetic-claim-only",
+                                     _VERIFIED_DIRECTORY_TOKEN)
+
+    synthetic_fs = SyntheticValidationFilesystem()
+    planner = FileOrganizationPlanner(store, permissions, synthetic_fs)
+    # FR-01 observes only the real _claim transaction boundary. Controlled
+    # validation is enabled for this isolated synthetic profile with exactly
+    # the two persisted grant roots above; the filesystem adapter rejects all
+    # native operations.
+    if args.scenario == "claim_precommit":
+        executor = FileOrganizationExecutor(
+            planner, synthetic_fs, store, execution_enabled=True,
+            controlled_validation=True, isolated_profile_id=args.profile_id,
+            allowed_roots=[row[0] for row in verified_roots.values()],
+        )
+    else:
+        executor = FileOrganizationExecutor(planner, synthetic_fs, store)
     boundary_marker = root / ".tg01-fr01-claim-boundary-hit"
 
     if args.scenario == "preserve_unknown":

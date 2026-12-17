@@ -399,6 +399,12 @@ def test_recovery_review_does_not_accept_ambiguous_observation(
     )
     observation = executor.inspect_incomplete_readonly(plan_id)[0]
     assert observation["outcome"] == "ambiguous"
+    # The read-only observer can describe facts without authorizing recovery.
+    # The actual review entry point must accept a valid current-process owner
+    # before issuing a one-time review grant.
+    positive_review = executor.recovery_review.inspect(plan_id, user_confirmed=True)
+    assert positive_review["outcome"] == "ambiguous"
+    assert positive_review["can_accept"] is False
     with pytest.raises(FileOrganizationExecutionError, match="现场仍有临时对象或歧义；必须保持 Profile 阻断"):
         executor.confirm_recovery_review(
             plan_id, "accept_observed_facts", observation["evidence_sha256"], user_confirmed=True
@@ -415,7 +421,7 @@ def test_recovery_review_does_not_accept_ambiguous_observation(
     with store.transaction() as connection:
         connection.execute("DELETE FROM organize_execution_owners WHERE plan_id=?", (missing_id,))
     with pytest.raises(FileOrganizationExecutionError, match="历史执行进程身份记录缺失"):
-        missing_executor.inspect_incomplete_readonly(missing_id)
+        missing_executor.recovery_review.inspect(missing_id, user_confirmed=True)
     assert store.query("SELECT audit_id FROM organize_audit WHERE plan_id=?", (missing_id,)) == []
 
     invalid_id, _item_id, invalid_executor, _invalid_fs = _recovery_case(
@@ -427,7 +433,7 @@ def test_recovery_review_does_not_accept_ambiguous_observation(
             ("0" * 32, invalid_id),
         )
     with pytest.raises(FileOrganizationExecutionError, match="无法确认原执行进程已退出"):
-        invalid_executor.inspect_incomplete_readonly(invalid_id)
+        invalid_executor.recovery_review.inspect(invalid_id, user_confirmed=True)
     assert store.query("SELECT audit_id FROM organize_audit WHERE plan_id=?", (invalid_id,)) == []
 
 
