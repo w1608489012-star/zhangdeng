@@ -1,0 +1,108 @@
+.F.F..                                                                   [100%]
+================================== FAILURES ===================================
+_ test_running_target_inside_owned_temp_root_blocks_cleanup_until_process_exit _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_running_target_inside_own0')
+
+    def test_running_target_inside_owned_temp_root_blocks_cleanup_until_process_exit(tmp_path):
+        h = realuse.Harness(tmp_path)
+        try:
+            target = _select_test_target(h, tmp_path, inside_isolated_root=True)
+            h.register_and_add()
+            _start_and_wait(h)
+            assert h.execution.state == "completed", h.execution.status
+            assert h.execution.process_active is True
+            root = Path(h.core.isolated_root)
+            database = Path(h.core.isolated_database_path)
+            assert target.is_relative_to(root)
+            assert h.execution.prepare_close() is False
+            assert root.exists() and database.is_file()
+            assert "临时" in h.execution.status or "目录" in h.execution.status
+    
+            assert _wait_process_exit(h.execution), "test application did not exit naturally"
+            assert h.execution.prepare_close() is True
+>           h.close()
+
+v2\app\tests\test_product_realuse02_fix01.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse02.Harness object at 0x0000014E57D60B90>
+
+    def close(self):
+        if self._closed:
+            return
+        self.execution_bridge._timer.stop()
+        worker = self.execution._worker
+        if worker is not None and worker.is_alive():
+            worker.join(timeout=15)
+            if worker.is_alive():
+                raise AssertionError("launch worker did not finish; isolated resources retained")
+            self.execution.poll()
+        if self.execution.state == "unknown":
+            self.execution.recheck()
+        if self.plan_adapter.can_cancel:
+            self.plan_adapter.cancel()
+        if self.execution._token:
+            self.execution.cancel_confirmation(self.execution._token)
+        if self.execution._result.get("process_id"):
+            deadline = time.monotonic() + 12
+            while self.execution.process_active and time.monotonic() < deadline:
+                QTest.qWait(100)
+>       assert self.execution.prepare_close(), self.execution.status
+E       AssertionError: 至少一个隔离目标进程状态无法核验；拒绝清理临时目录。
+E       assert False
+E        +  where False = <bound method WorkspaceExecutionLabAdapter.prepare_close of <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x0000014E57EB3AA0>>()
+E        +    where <bound method WorkspaceExecutionLabAdapter.prepare_close of <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x0000014E57EB3AA0>> = <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x0000014E57EB3AA0>.prepare_close
+E        +      where <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x0000014E57EB3AA0> = <test_product_realuse02.Harness object at 0x0000014E57D60B90>.execution
+
+v2\app\tests\test_product_realuse02.py:122: AssertionError
+____ test_committed_start_response_loss_is_unknown_until_readonly_recovery ____
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_committed_start_response_0')
+
+    def test_committed_start_response_loss_is_unknown_until_readonly_recovery(tmp_path):
+        h = realuse.Harness(tmp_path)
+        try:
+            _select_test_target(h, tmp_path)
+            h.register_and_add()
+            original = h.execution.plan.workspace_service.execute_launch_request
+    
+            def commit_then_lose_response(request, launcher):
+                original(request, launcher)
+                raise RuntimeError("injected committed start response loss")
+    
+            h.execution.plan.workspace_service.execute_launch_request = commit_then_lose_response
+>           token, run_id = _start_and_wait(h)
+
+v2\app\tests\test_product_realuse02_fix01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+h = <test_product_realuse02.Harness object at 0x0000014E57FEFC80>
+
+    def _start_and_wait(h, *, timeout=20):
+        token = h.authorize_and_preview()
+        before_runs = h.core.tasks.store.workspace_runs(limit=20)
+        assert len(before_runs) == 1
+        assert h.execution.confirm_and_start(token)
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            h.execution.poll()
+            if h.execution._worker is not None and not h.execution._worker.is_alive():
+                h.execution.poll()
+                break
+            QTest.qWait(25)
+>       assert h.execution._worker is not None and not h.execution._worker.is_alive(), h.execution.status
+E       AssertionError: V1 已取得一次性授权；所选应用正在由工作线程启动。
+E       assert (<Thread(zhangdeng-v2-workspace-launch-lab, started 11444)> is not None and not True)
+E        +  where <Thread(zhangdeng-v2-workspace-launch-lab, started 11444)> = <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x0000014E57EB0F80>._worker
+E        +    where <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x0000014E57EB0F80> = <test_product_realuse02.Harness object at 0x0000014E57FEFC80>.execution
+E        +  and   True = <bound method Thread.is_alive of <Thread(zhangdeng-v2-workspace-launch-lab, started 11444)>>()
+E        +    where <bound method Thread.is_alive of <Thread(zhangdeng-v2-workspace-launch-lab, started 11444)>> = <Thread(zhangdeng-v2-workspace-launch-lab, started 11444)>.is_alive
+E        +      where <Thread(zhangdeng-v2-workspace-launch-lab, started 11444)> = <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x0000014E57EB0F80>._worker
+E        +        where <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x0000014E57EB0F80> = <test_product_realuse02.Harness object at 0x0000014E57FEFC80>.execution
+
+v2\app\tests\test_product_realuse02_fix01.py:75: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse02_fix01.py::test_running_target_inside_owned_temp_root_blocks_cleanup_until_process_exit
+FAILED v2/app/tests/test_product_realuse02_fix01.py::test_committed_start_response_loss_is_unknown_until_readonly_recovery
+2 failed, 4 passed in 123.78s (0:02:03)
