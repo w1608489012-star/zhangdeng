@@ -1,0 +1,89 @@
+{
+ "source": "D:\\codex\\2026-10-29\\referenced-chatgpt-conversation-this-is-an\\work\\zhangdeng-qt",
+ "source_head": "164e8ae59ffb9bbf20e1f70bc4abf1dbf4827bb1",
+ "note": "Raw-byte preservation of working-tree files whose earlier WIP/snapshot copies were stored with CRLF converted to LF (system core.autocrlf=true). Files stored under original paths.",
+ "files": [
+  {
+   "path": ".github/workflows/windows-cloud-build.yml",
+   "status": "M ",
+   "ignored": false,
+   "class": "eol-only",
+   "staged_index_copy": ".preserve-staged-index/.github/workflows/windows-cloud-build.yml",
+   "staged_index_sha256": "6a700a1582b27a4b03332c5b14ead1e35133eaf72ea00c9f70e1892e5db388b3",
+   "sha256": "49f14edd717c5fde218c7d7afb6e642b50907fbc20fa1b42917bda9132cb88e1",
+   "size": 2281
+  },
+  {
+   "path": "build_windows_ci.ps1",
+   "status": "M ",
+   "ignored": false,
+   "class": "eol-only",
+   "staged_index_copy": ".preserve-staged-index/build_windows_ci.ps1",
+   "staged_index_sha256": "ffbc6cfcc2a8b08e5082b739a4f60fe8102d258fa0c88e620c7a877374683093",
+   "sha256": "1c79060d8517023991db2c1c502bb4207336ee937390fd0960d7e06c50680bb5",
+   "size": 6846
+  },
+  {
+   "path": "docs/QT-INTEGRATE01.md",
+   "status": "A ",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "dd18037e44e914b6109fbb7f5f2238873e73ebdd4f08f5d6d6c8cc10ee81c40a",
+   "size": 5345
+  },
+  {
+   "path": "pyproject.toml",
+   "status": "M ",
+   "ignored": false,
+   "class": "eol-only",
+   "staged_index_copy": ".preserve-staged-index/pyproject.toml",
+   "staged_index_sha256": "efb93dc3e76a62a79f18931583defef5cdf7895576f57cdf7c93b0ba72099ad6",
+   "sha256": "22c6385382f9f86a8b692f58078eb61b83d3dad5309441909b0ab7f756f0abd8",
+   "size": 671
+  },
+  {
+   "path": "requirements-build.txt",
+   "status": "M ",
+   "ignored": false,
+   "class": "eol-only",
+   "staged_index_copy": ".preserve-staged-index/requirements-build.txt",
+   "staged_index_sha256": "5e53f678b98aa3436b465cc01f4741c83c7cee930acdcbb880ad3659f49f6d1d",
+   "sha256": "881563acc6969915401f44984e62394c0d8108bd241129f1e72d314653c9f922",
+   "size": 119
+  },
+  {
+   "path": "src/super_brain/app.py",
+   "status": "M ",
+   "ignored": false,
+   "class": "eol-only",
+   "staged_index_copy": ".preserve-staged-index/src/super_brain/app.py",
+   "staged_index_sha256": "7010165707fa956b1f965e0139344ce2d7dceda1beb0a75b685e54259a68e378",
+   "sha256": "936d2b03ede3b34da96d52f7b3070fa534e3c541bb7dd0b26f1e80c8198367e3",
+   "size": 182091
+  },
+  {
+   "path": "src/super_brain/qml/Main.qml",
+   "status": "A ",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "d28145450631742b19400ae8da218346aa10e7a95b679e9f2347e869a34b77de",
+   "size": 19531
+  },
+  {
+   "path": "src/super_brain/qt_app.py",
+   "status": "A ",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "43332d470dc7e2a37a14afc282c9fc2536b9631b22a45fe8f274e925410f7f8d",
+   "size": 7789
+  },
+  {
+   "path": "tests/test_qt_readonly_ui.py",
+   "status": "A ",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "52b39e55d5da47e9b7fce21ec36b71619f58984a17aae35281907b9e85bb9902",
+   "size": 6589
+  }
+ ]
+}
