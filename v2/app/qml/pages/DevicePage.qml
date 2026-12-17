@@ -5,6 +5,8 @@ import QtQuick.Layouts
 Item {
     id: root
     objectName: "devicePage"
+    property bool historySectionActive: sections.currentIndex > 0 && sections.currentIndex < 3
+    property bool selfCheckActive: sections.currentIndex === 3
 
     ColumnLayout {
         anchors.fill: parent
@@ -38,6 +40,8 @@ Item {
             onCurrentIndexChanged: {
                 shell.setDeviceHistoryPageActive(currentIndex > 0 && currentIndex < 3
                                                  && shell.currentPage === "device")
+                if (typeof deviceCore04 !== "undefined")
+                    deviceCore04.setPageActive(currentIndex === 3 && shell.currentPage === "device")
                 if (currentIndex !== 2)
                     shell.clearDeviceHealthDetail()
                 if (currentIndex > 0 && currentIndex < 3)
@@ -59,18 +63,4 @@ Item {
         }
     }
 
-    Component.onCompleted: shell.setDeviceHistoryPageActive(false)
-
-    Connections {
-        target: shell
-        function onCurrentPageChanged() {
-            const active = shell.currentPage === "device"
-                && sections.currentIndex > 0 && sections.currentIndex < 3
-            shell.setDeviceHistoryPageActive(active)
-            if (!active)
-                shell.clearDeviceHealthDetail()
-            else if (active)
-                shell.refreshDeviceHistory()
-        }
-    }
 }

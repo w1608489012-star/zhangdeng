@@ -317,12 +317,13 @@ class DeviceCore04PreconditionRedTests(unittest.TestCase):
             self.assertEqual(preview["sampleCount"], 1)
             self.assertEqual(preview["frequencyMissing"], 1)
             self.assertEqual(preview["healthCounts"]["statuses"]["open"], 1)
+            self.assertEqual(preview["healthCounts"]["pendingQuestions"], 0)
             self.assertIsNone(adapter.export_health_report(token, confirmed=False))
             self.assertFalse(adapter.output_dir.exists(), "cancelled report must not create a file")
 
             stale_token, _stale_preview = adapter.preview_health_report(threading.Event())
             session.store.add_health_note(
-                case_id, "action", "new action after preview", provenance="manual",
+                case_id, "question", "new pending question after preview", provenance="manual",
                 evidence_source="synthetic test only",
             )
             with self.assertRaises(ValueError):
@@ -553,11 +554,10 @@ class DeviceCore04PreconditionRedTests(unittest.TestCase):
             "previewDiagnosticPackage", "previewDeviceHealthReport", "confirmDeviceHealthReport",
         ):
             self.assertIn(object_name, source)
-        self.assertIn("onAccepted: deviceCore04.createDiagnosticPackage(true)", source)
-        self.assertEqual(source.count("onRejected: deviceCore04.createDiagnosticPackage(false)"), 1)
-        self.assertIn("onAccepted: deviceCore04.createHealthReport(true)", source)
-        self.assertIn("onRejected: deviceCore04.createHealthReport(false)", source)
-        self.assertEqual(source.count("onRejected: deviceCore04.createHealthReport(false)"), 1)
+        self.assertIn("onAccepted: deviceCore04.createDiagnosticPackageForToken(root.diagnosticConfirmationToken, true)", source)
+        self.assertEqual(source.count("onRejected: deviceCore04.createDiagnosticPackageForToken(root.diagnosticConfirmationToken, false)"), 1)
+        self.assertIn("onAccepted: deviceCore04.createHealthReportForToken(root.healthConfirmationToken, true)", source)
+        self.assertEqual(source.count("onRejected: deviceCore04.createHealthReportForToken(root.healthConfirmationToken, false)"), 1)
         self.assertNotIn("FileDialog", source)
         device_page = (APP_ROOT / "qml" / "pages" / "DevicePage.qml").read_text(encoding="utf-8")
         self.assertIn("DeviceSelfCheckPanel {}", device_page)

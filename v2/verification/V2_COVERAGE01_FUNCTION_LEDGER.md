@@ -43,3 +43,16 @@ MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=�
 2. v2-settings-ui01 / v2-settings-pref01、v2-win11-visible-uat02、v2-v03b-diagnostic01 是只读参考支线。它们提供额外实现或证据，但没有并入 FIX02 commit tree；合并前不能称为这个基线的可用功能。
 3. 需要再统计各分支 tree 差异才能建立一个组合候选树；本盘点没有创建该组合，也没有复制任何业务源码。
 4. V03B 八项原生重命名失败继续 UNRESOLVED。UAT02 指定尺寸、完整键盘焦点、部分历史残留、设置截图等未完成项目各自维持原状态。
+
+## DEVICE-CORE-CLOSURE01 更新（2026-11-19）
+
+`v2-device-core-closure01` @ `828f8f3aacb71221d0ab59bbf916dc866f942dec` 以 `v2-device-core04` @ `9e765025119fcabcd1437372d8d1f968ba4d0060` 为产品基线。
+
+- 设备文件/健康报告导出使用 Windows 独占句柄身份与安全失败清理；健康报告在确认时重建有界摘要，过期内容拒绝导出。
+- 人工健康记录追加/确认/解决异常恢复核对精确目标、新笔记身份、完整父记录及相关问题事实；未知时不重试、不虚报成功。
+- App 路由承担设备页离开清理；旧异步详情及过期弹窗不重新绑定新对象。趋势截断提示使用样本摘要。CD-07 参数错误和重复 objectName 已修正。
+- 程序性回归：V2 292 PASS / 4 SKIP；V1 指定相关 168 PASS / 1 SKIP；V09 50 PASS / 30 SKIP。真实 GUI 未授权，Rendering `BLOCKED / NOT_RUN`；不能把自动化通过当成可见验收。
+- CD-02/03/04、CD-07：本批程序性关闭；CD-05、PR-01/02/03/04、DG-01 仍待治理。CD-06 只保留历史原文并承接 CORE04 报告的勘误：允许单独解决父记录，同时未确认问题继续待确认；解决不代表硬件修复。
+- V03B 八项原生重命名失败 `UNRESOLVED`，FILE-CORE03 `LOCKED`；不合并独立设置分支，不冻结路线。
+
+逐项证据、路径和责任见 `v2/construction/DEVICE_CORE_CLOSURE01_REPORT.md`。

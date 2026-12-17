@@ -78,6 +78,7 @@ class DeviceHistoryBridge(QObject):
         self._health_cases_limited = False
         self._data_fresh = False
         self._case_ids: dict[str, tuple[int, int]] = {}
+        self._health_note_drafts: dict[int, str] = {}
         self._note_ids: dict[str, tuple[int, int, int, str]] = {}
         self._selected_detail: dict = {}
         self._selected_token = ""
@@ -242,6 +243,28 @@ class DeviceHistoryBridge(QObject):
         self._note_ids.clear()
         self._status = "详情已收起；在途结果不会重新显示。"
         self.changed.emit()
+
+    def setHealthNoteDraft(self, token: str, text: str) -> None:
+        identity = self._case_ids.get(str(token))
+        if identity is None or identity[1] != self._generation or not self._view_active:
+            return
+        value = str(text)
+        if len(value) > 4000:
+            value = value[:4000]
+        case_id = int(identity[0])
+        if value:
+            self._health_note_drafts[case_id] = value
+        else:
+            self._health_note_drafts.pop(case_id, None)
+
+    def healthNoteDraft(self, token: str) -> str:
+        identity = self._case_ids.get(str(token))
+        if identity is None or identity[1] != self._generation:
+            return ""
+        return self._health_note_drafts.get(int(identity[0]), "")
+
+    def clearHealthNoteDraftForCase(self, case_id: int) -> None:
+        self._health_note_drafts.pop(int(case_id), None)
 
     def case_id_for_token(self, token: str) -> int | None:
         identity = self._case_ids.get(str(token))

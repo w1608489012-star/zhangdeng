@@ -1,0 +1,205 @@
+SANITIZED: absolute local paths redacted; failure text and assertions retained.
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+_ DeviceCoreClosure01RedTests.test_confirm_exception_does_not_claim_success_if_parent_state_also_changed _
+
+self = <test_device_core_closure01.DeviceCoreClosure01RedTests testMethod=test_confirm_exception_does_not_claim_success_if_parent_state_also_changed>
+
+    def test_confirm_exception_does_not_claim_success_if_parent_state_also_changed(self):
+        monitor = DeviceMonitorBridge(
+            enabled=True, database_path=self.database, sampler_factory=lambda: None,
+        )
+        try:
+            self.assertTrue(monitor.createManualObservation(
+                "Synthetic", "Other", "details", "initial observation",
+            ))
+            case_id = monitor.take_last_created_case_id()
+            session = monitor._ensure_session()
+            note_id = session.store.add_health_note(
+                case_id, "question", "synthetic question", evidence_source="synthetic",
+            )
+            original = session.confirm_health_question
+
+            def committed_then_extra_change(selected_case, selected_note):
+                original(selected_case, selected_note)
+                session.store.connection.execute(
+                    "UPDATE health_cases SET status='resolved', resolved_at_utc='2026-11-19T00:00:00+00:00' WHERE id=?",
+                    (case_id,),
+                )
+                session.store.connection.commit()
+                raise OSError("post-commit reply interruption")
+
+            with patch.object(
+                session, "confirm_health_question", side_effect=committed_then_extra_change,
+            ):
+>               self.assertFalse(monitor.confirm_health_question_internal(case_id, note_id))
+E               AssertionError: True is not false
+
+v2\app\tests\test_device_core_closure01.py:150: AssertionError
+_ DeviceCoreClosure01RedTests.test_diagnostic_creation_race_does_not_delete_preexisting_sentinel _
+
+self = <test_device_core_closure01.DeviceCoreClosure01RedTests testMethod=test_diagnostic_creation_race_does_not_delete_preexisting_sentinel>
+
+    def test_diagnostic_creation_race_does_not_delete_preexisting_sentinel(self):
+        snapshot = self.adapter.run_local_diagnostics(threading.Event())
+        race, state = self._install_racing_sentinel("diagnostics")
+        self.adapter._safe_output_path = race
+        with self.assertRaises(RuntimeError):
+            self.adapter.export_diagnostic_package(snapshot, confirmed=True)
+>       self.assertEqual(_identity(state["path"]), state["before"])
+
+v2\app\tests\test_device_core_closure01.py:67:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\test_device_core_closure01.py:26: in _identity
+    data = path.read_bytes()
+<PATH>:1019: in read_bytes
+    with self.open(mode='rb') as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{d553d5b0-1958-4de9-aeb8-f33c2c646355}/Temp/v2-device-closure01-1nskrjcq/device-core04-output/diagnostics-e0291d0c987f4bf6a8b64ca1ea5b960d.zip')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: '<PATH>'
+
+<PATH>:1013: FileNotFoundError
+_ DeviceCoreClosure01RedTests.test_health_report_creation_race_does_not_delete_preexisting_sentinel _
+
+self = <test_device_core_closure01.DeviceCoreClosure01RedTests testMethod=test_health_report_creation_race_does_not_delete_preexisting_sentinel>
+
+    def test_health_report_creation_race_does_not_delete_preexisting_sentinel(self):
+        token, _preview = self.adapter.preview_health_report(threading.Event())
+        race, state = self._install_racing_sentinel("health-report")
+        self.adapter._safe_output_path = race
+        with self.assertRaises(RuntimeError):
+            self.adapter.export_health_report(token, confirmed=True)
+>       self.assertEqual(_identity(state["path"]), state["before"])
+
+v2\app\tests\test_device_core_closure01.py:75:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\test_device_core_closure01.py:26: in _identity
+    data = path.read_bytes()
+<PATH>:1019: in read_bytes
+    with self.open(mode='rb') as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{d553d5b0-1958-4de9-aeb8-f33c2c646355}/Temp/v2-device-closure01-luhl8hyz/device-core04-output/health-report-22bd9e9fb80b490fb6b214988c938d94.html')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: '<PATH>'
+
+<PATH>:1013: FileNotFoundError
+_ DeviceCoreClosure01RedTests.test_health_report_expires_when_existing_case_status_changes_at_same_timestamp _
+
+self = <test_device_core_closure01.DeviceCoreClosure01RedTests testMethod=test_health_report_expires_when_existing_case_status_changes_at_same_timestamp>
+
+    def test_health_report_expires_when_existing_case_status_changes_at_same_timestamp(self):
+        store = LocalStore(self.database)
+        case_id = store.create_health_case(
+            "Synthetic observation", "Synthetic", evidence_source="synthetic",
+            created_at=__import__("datetime").datetime.fromisoformat("2026-11-18T00:00:00+00:00"),
+        )
+        store.close()
+        token, preview = self.adapter.preview_health_report(threading.Event())
+        self.assertEqual(preview["healthCounts"]["statuses"]["open"], 1)
+        connection = sqlite3.connect(self.database)
+        try:
+            connection.execute(
+                "UPDATE health_cases SET status='monitoring', updated_at_utc='2026-11-18T00:00:00+00:00' WHERE id=?",
+                (case_id,),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+>       with self.assertRaisesRegex(ValueError, "stale"):
+E       AssertionError: ValueError not raised
+
+v2\app\tests\test_device_core_closure01.py:119: AssertionError
+_ DeviceCoreClosure01RedTests.test_health_report_expires_when_existing_question_state_changes _
+
+self = <test_device_core_closure01.DeviceCoreClosure01RedTests testMethod=test_health_report_expires_when_existing_question_state_changes>
+
+    def test_health_report_expires_when_existing_question_state_changes(self):
+        store = LocalStore(self.database)
+        case_id = store.create_health_case(
+            "Synthetic observation", "Synthetic", evidence_source="synthetic",
+        )
+        note_id = store.add_health_note(
+            case_id, "question", "synthetic question", evidence_source="synthetic",
+        )
+        store.close()
+        token, preview = self.adapter.preview_health_report(threading.Event())
+        self.assertEqual(preview["healthCounts"]["pendingQuestions"], 1)
+        connection = sqlite3.connect(self.database)
+        try:
+            connection.execute(
+                "UPDATE health_notes SET resolved_at_utc = ? WHERE id = ?",
+                ("2026-11-19T00:00:00+00:00", note_id),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+>       with self.assertRaisesRegex(ValueError, "stale"):
+E       AssertionError: ValueError not raised
+
+v2\app\tests\test_device_core_closure01.py:97: AssertionError
+_ DeviceCoreClosure01RedTests.test_resolve_exception_does_not_claim_success_if_question_was_also_changed _
+
+self = <test_device_core_closure01.DeviceCoreClosure01RedTests testMethod=test_resolve_exception_does_not_claim_success_if_question_was_also_changed>
+
+    def test_resolve_exception_does_not_claim_success_if_question_was_also_changed(self):
+        monitor = DeviceMonitorBridge(
+            enabled=True, database_path=self.database, sampler_factory=lambda: None,
+        )
+        try:
+            self.assertTrue(monitor.createManualObservation(
+                "Synthetic", "Other", "details", "initial observation",
+            ))
+            case_id = monitor.take_last_created_case_id()
+            session = monitor._ensure_session()
+            note_id = session.store.add_health_note(
+                case_id, "question", "synthetic question", evidence_source="synthetic",
+            )
+            original = session.resolve_health_case
+
+            def committed_then_extra_change(selected_case):
+                original(selected_case)
+                session.store.connection.execute(
+                    "UPDATE health_notes SET resolved_at_utc='2026-11-19T00:00:00+00:00' WHERE id=?",
+                    (note_id,),
+                )
+                session.store.connection.commit()
+                raise OSError("post-commit reply interruption")
+
+            with patch.object(
+                session, "resolve_health_case", side_effect=committed_then_extra_change,
+            ):
+>               self.assertFalse(monitor.resolve_health_case_internal(case_id))
+E               AssertionError: True is not false
+
+v2\app\tests\test_device_core_closure01.py:190: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_confirm_exception_does_not_claim_success_if_parent_state_also_changed
+FAILED v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_diagnostic_creation_race_does_not_delete_preexisting_sentinel
+FAILED v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_health_report_creation_race_does_not_delete_preexisting_sentinel
+FAILED v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_health_report_expires_when_existing_case_status_changes_at_same_timestamp
+FAILED v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_health_report_expires_when_existing_question_state_changes
+FAILED v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_resolve_exception_does_not_claim_success_if_question_was_also_changed
+6 failed in 1.49s

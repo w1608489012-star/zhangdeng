@@ -3,9 +3,11 @@ import sqlite3
 from pathlib import Path
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 APP_ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +23,9 @@ from PySide6.QtTest import QTest
 from command_nav_bridge import CommandNavigationBridge
 from device_history_bridge import DeviceHistoryBridge
 from device_monitor_bridge import DeviceMonitorBridge
+from device_core04_bridge import DeviceCore04Bridge
 from domain.device_history import ReadOnlyLocalStore
+from domain.device_core04 import DeviceCore04Adapter
 from file_rename_preview_bridge import FileRenamePreviewBridge
 from file_search_bridge import FileSearchBridge
 from file_task_history_bridge import FileTaskHistoryBridge
@@ -76,6 +80,7 @@ class DeviceCore02QmlTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="v2-device-core02-qml-")
         self.database_path = Path(self.temporary.name) / "isolated.sqlite3"
+        LocalStore(self.database_path).close()
         self.shell = ShellBridge(session_mode="isolated_devicelab")
         self.core = WorkspaceCoreBridge()
         self.command = CommandNavigationBridge(None, self.core, self.shell)
@@ -95,6 +100,9 @@ class DeviceCore02QmlTests(unittest.TestCase):
             sampler_factory=sampler_factory,
         )
         self.history = DeviceHistoryBridge(enabled=True, database_path=self.database_path)
+        self.device_core04 = DeviceCore04Bridge(DeviceCore04Adapter(
+            isolated_root=Path(self.temporary.name), database_path=self.database_path,
+        ))
         self.shell.attach_device_monitor(self.device)
         self.shell.attach_device_history(self.history)
         self.engine = QQmlApplicationEngine()
@@ -107,14 +115,18 @@ class DeviceCore02QmlTests(unittest.TestCase):
         context.setContextProperty("fileSearch", self.search)
         context.setContextProperty("fileRenamePreview", self.rename)
         context.setContextProperty("fileTaskHistory", self.file_history)
+        context.setContextProperty("deviceCore04", self.device_core04)
         self.engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
         self.assertTrue(self.engine.rootObjects(), "App.qml did not create a QQuickWindow")
         self.window = self.engine.rootObjects()[0]
+        self._device_qml_refs = {}
+        self._device_page_ref = None
         self.window.show()
         QCoreApplication.processEvents()
 
     def tearDown(self):
         self.history.shutdown()
+        self.device_core04.shutdown()
         self.device.shutdown()
         self.window.close()
         self.engine.clearComponentCache()
@@ -124,6 +136,25 @@ class DeviceCore02QmlTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def find(self, name):
+        if self.shell.currentPage == "device":
+            loader = self.window.findChild(QObject, "pageLoader")
+            deadline = time.monotonic() + 2
+            page = loader.property("item") if loader is not None else None
+            while (page is None or page.objectName() != "devicePage") and time.monotonic() < deadline:
+                QCoreApplication.processEvents()
+                QTest.qWait(2)
+                page = loader.property("item") if loader is not None else None
+            # Keep a Python reference to the active Loader item. The QML
+            # Loader owns it; retaining the wrapper avoids PySide handing a
+            # short-lived wrapper for a child while a queued onLoaded callback
+            # is still settling.
+            self._device_page_ref = page
+            QCoreApplication.processEvents()
+            QTest.qWait(2)
+            current = page.findChild(QObject, name) if page is not None else None
+            if current is not None:
+                self._device_qml_refs[name] = current
+                return current
         item = self.window.findChild(QObject, name)
         if item is None:
             stack = [self.window.contentItem()]
@@ -176,6 +207,7 @@ class DeviceCore02QmlTests(unittest.TestCase):
         sections = self.find("deviceSectionTabs")
         sections.setProperty("currentIndex", 2)
         QCoreApplication.processEvents()
+        self.wait_history()
 
         title = self.find("deviceObservationTitle")
         title.setProperty("text", "风扇观察")
@@ -218,6 +250,7 @@ class DeviceCore02QmlTests(unittest.TestCase):
         self.shell.navigate("device")
         self.find("deviceSectionTabs").setProperty("currentIndex", 1)
         QCoreApplication.processEvents()
+        self.wait_history()
         self.assertTrue(self.find("deviceTrendsPanel").isVisible())
         self.assertTrue(self.find("deviceHistoryRefreshButton").property("enabled"))
 
@@ -232,6 +265,7 @@ class DeviceCore02QmlTests(unittest.TestCase):
         self.shell.navigate("device")
         self.find("deviceSectionTabs").setProperty("currentIndex", 1)
         QCoreApplication.processEvents()
+        self.wait_history()
         chart = self.find("deviceCpuTrendChart")
         chart.setProperty("renderEnabled", False)  # offscreen binding test, not rasterization
         chart.setProperty("points", [
@@ -361,6 +395,180 @@ class DeviceCore02QmlTests(unittest.TestCase):
         self.assertEqual(self.shell.deviceTrendSummary["sample_series"][1]["cpu_percent"], None)
         self.assertTrue(self.find("deviceCpuTrendChart").isVisible())
         self.assertFalse(self.find("deviceFrequencyUnavailableCard").isVisible())
+
+    def test_trend_sample_limit_notice_tracks_sample_series_not_health_list(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        self.wait_history()
+        notice = self.find("deviceTrendSampleLimitNotice")
+        scenarios = (
+            (True, False, True),
+            (False, True, False),
+            (True, True, True),
+            (False, False, False),
+        )
+        for sample_limited, health_limited, expected in scenarios:
+            self.history._summary = {"sample_series_limited": sample_limited}
+            self.history._health_cases_limited = health_limited
+            self.history.changed.emit()
+            QCoreApplication.processEvents()
+            self.assertEqual(
+                notice.property("visible"), expected,
+                f"sample_limited={sample_limited} health_limited={health_limited}",
+            )
+
+    def test_device_page_and_live_panel_object_names_are_unique(self):
+        self.shell.navigate("device")
+        QCoreApplication.processEvents()
+        matches = self.window.findChildren(QObject, "devicePage")
+        self.assertEqual(len(matches), 1)
+        self.assertIsNotNone(self.window.findChild(QObject, "deviceLivePanel"))
+
+    def test_route_leave_invalidates_inflight_health_detail_and_confirmation_dialog(self):
+        entered = threading.Event()
+        release = threading.Event()
+        service_module = __import__("domain.device_history", fromlist=["DeviceHistoryService"])
+        original = service_module.DeviceHistoryService.load_case_detail
+
+        def delayed_detail(service, case_id):
+            entered.set()
+            release.wait(3)
+            return original(service, case_id)
+
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "合成记录", "性能观察", "合成说明", "合成观察笔记",
+        ))
+        self.wait_history()
+        store = ReadOnlyLocalStore.open_existing(self.database_path)
+        try:
+            numeric_id = int(store.connection.execute(
+                "SELECT id FROM health_cases ORDER BY id DESC LIMIT 1"
+            ).fetchone()[0])
+        finally:
+            store.close()
+        writable = LocalStore(self.database_path)
+        note_id = writable.add_health_note(
+            numeric_id, "question", "合成待确认问题", evidence_source="synthetic",
+        )
+        writable.close()
+        self.history.refresh()
+        self.wait_history()
+        token = self.history.healthCases[0]["token"]
+
+        with patch.object(service_module.DeviceHistoryService, "load_case_detail", delayed_detail):
+            self.history.selectHealthCase(token)
+            self.assertTrue(entered.wait(2))
+            self.shell.navigate("home")
+            QCoreApplication.processEvents()
+            self.assertFalse(self.history._view_active)
+            self.assertFalse(self.history.selectedHealthDetail)
+            release.set()
+            self.wait_history()
+            QCoreApplication.processEvents()
+            self.assertFalse(self.history.selectedHealthDetail)
+            self.assertEqual(self.history.selectedHealthToken, "")
+
+    def test_confirmation_dialog_closes_when_selected_identity_is_cleared(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "合成问题", "其他", "合成详情", "初次观察",
+        ))
+        self.wait_history()
+        writable = LocalStore(self.database_path)
+        actual_id = int(writable.connection.execute(
+            "SELECT id FROM health_cases ORDER BY id DESC LIMIT 1"
+        ).fetchone()[0])
+        writable.add_health_note(actual_id, "question", "合成待确认", evidence_source="synthetic")
+        writable.close()
+        self.history.refresh()
+        self.wait_history()
+        token = self.history.healthCases[0]["token"]
+        self.history.selectHealthCase(token)
+        self.wait_history()
+        question = next(note for note in self.history.selectedHealthDetail["notes"]
+                        if note["note_kind"] == "question")
+        before = self._health_database_snapshot()
+        self.find("deviceHealthConfirmQuestionButton_" + question["token"]).clicked.emit()
+        QCoreApplication.processEvents()
+        dialog = self.find("deviceHealthConfirmQuestionDialog")
+        self.assertTrue(dialog.property("visible"))
+        self.history.clearHealthDetail()
+        QCoreApplication.processEvents()
+        self.assertFalse(dialog.property("visible"))
+        self.assertEqual(self._health_database_snapshot(), before)
+
+    def test_health_note_drafts_stay_bound_to_each_case_across_selection_and_route(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.wait_history()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "合成记录 A", "其他", "详情 A", "观察 A",
+        ))
+        self.wait_history()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "合成记录 B", "其他", "详情 B", "观察 B",
+        ))
+        self.wait_history()
+        rows = {row["title"]: row["token"] for row in self.history.healthCases}
+        self.history.selectHealthCase(rows["合成记录 A"])
+        self.wait_history()
+        text = self.find("deviceHealthContinueNoteText")
+        text.setProperty("text", "A 的合成暂存草稿")
+        self.assertEqual(self.history.healthNoteDraft(rows["合成记录 A"]), "A 的合成暂存草稿")
+
+        self.history.selectHealthCase(rows["合成记录 B"])
+        self.wait_history()
+        self.assertEqual(text.property("text"), "", "case B must not inherit case A draft")
+        text.setProperty("text", "B 的合成暂存草稿")
+        self.assertEqual(self.history.healthNoteDraft(rows["合成记录 A"]), "A 的合成暂存草稿")
+        self.assertEqual(self.history.healthNoteDraft(rows["合成记录 B"]), "B 的合成暂存草稿")
+
+        self.shell.navigate("home")
+        QCoreApplication.processEvents()
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.wait_history()
+        token_a = next(row["token"] for row in self.history.healthCases
+                       if row["title"] == "合成记录 A")
+        self.assertEqual(self.history.healthNoteDraft(token_a), "A 的合成暂存草稿",
+                         f"view={self.history._view_active} drafts={self.history._health_note_drafts!r} case_ids={self.history._case_ids!r}")
+        self.history.selectHealthCase(token_a)
+        self.wait_history()
+        self.assertEqual(self.find("deviceHealthContinueNoteText").property("text"), "A 的合成暂存草稿")
+
+    def test_device_page_leave_expires_health_report_confirmation_token(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 3)
+        QCoreApplication.processEvents()
+        self.assertTrue(self.device_core04.pageActive)
+        self.assertTrue(self.device_core04.previewHealthReport())
+        deadline = time.monotonic() + 8
+        while self.device_core04.busy and time.monotonic() < deadline:
+            QTest.qWait(5)
+            QCoreApplication.processEvents()
+        self.assertFalse(self.device_core04.busy)
+        token = self.device_core04.healthReportPreviewToken
+        self.assertTrue(token)
+        self.find("confirmDeviceHealthReport").clicked.emit()
+        QCoreApplication.processEvents()
+        dialog = self.find("healthReportConfirm")
+        self.assertTrue(dialog.property("visible"))
+
+        self.shell.navigate("home")
+        QCoreApplication.processEvents()
+        self.assertFalse(self.device_core04.pageActive)
+        self.assertEqual(self.device_core04.healthReportPreviewToken, "")
+        self.device_core04.createHealthReportForToken(token, True)
+        self.assertFalse(self.device_core04._adapter.output_dir.exists())
+        self.assertFalse(dialog.property("visible"))
 
     def test_qml_profile_marks_stored_fact_unverified_when_next_read_is_missing(self):
         self.device.shutdown()

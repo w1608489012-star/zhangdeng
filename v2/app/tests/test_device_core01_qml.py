@@ -27,6 +27,7 @@ from file_search_bridge import FileSearchBridge
 from file_rename_preview_bridge import FileRenamePreviewBridge
 from file_task_history_bridge import FileTaskHistoryBridge
 from device_monitor_bridge import DeviceMonitorBridge
+from device_core04_bridge import DeviceCore04Bridge
 
 
 class SyntheticSampler:
@@ -71,6 +72,7 @@ class DevicePageQmlTests(unittest.TestCase):
             sampler_factory=SyntheticSampler,
             timer_interval_ms=20,
         )
+        self.device_core04 = DeviceCore04Bridge(None)
         self.shell.attach_device_monitor(self.device)
         self.engine = QQmlApplicationEngine()
         context = self.engine.rootContext()
@@ -82,6 +84,7 @@ class DevicePageQmlTests(unittest.TestCase):
         context.setContextProperty("fileSearch", self.search)
         context.setContextProperty("fileRenamePreview", self.rename)
         context.setContextProperty("fileTaskHistory", self.file_history)
+        context.setContextProperty("deviceCore04", self.device_core04)
         self.engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
         self.assertTrue(self.engine.rootObjects(), "App.qml did not create a QQuickWindow")
         self.window = self.engine.rootObjects()[0]
@@ -90,6 +93,7 @@ class DevicePageQmlTests(unittest.TestCase):
 
     def tearDown(self):
         self.device.shutdown()
+        self.device_core04.shutdown()
         self.window.close()
         self.engine.clearComponentCache()
         self.engine.deleteLater()
