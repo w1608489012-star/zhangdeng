@@ -322,12 +322,13 @@ def test_recovery_confirmation_records_real_maintain_block_decision(
         store, permissions, source, destination, seed_plan_factory, seed_item_factory,
     )
     plan_id, item_id = plans[0]
-    observations = bridge.refreshRecovery()
-    assert observations[0]["outcome"] == "observed_no_effect"
-    result = bridge.recordRecoveryReview(plan_id, "maintain_block", True)
+    observation = bridge.inspectRecoveryWithConsent(plan_id, True)
+    assert observation["ok"] is True
+    assert observation["outcome"] == "observed_no_effect"
+    result = bridge.confirmLimitedRecovery(
+        plan_id, observation["review_token"], "maintain_block", True, False, ""
+    )
     assert result["ok"] is True
-    assert result["audit_recorded"] is True
-    assert result["profile_blocked"] is True
     assert result["filesystem_changed"] is False
     plan = store.query("SELECT state FROM organize_plans WHERE plan_id=?", (plan_id,))[0]
     item = store.query("SELECT state FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
@@ -337,11 +338,11 @@ def test_recovery_confirmation_records_real_maintain_block_decision(
     )
     assert plan["state"] == "unknown"
     assert item["state"] == "unknown"
-    assert len(audit) == 1
-    assert (audit[0]["actor_kind"], audit[0]["action"], audit[0]["decision"]) == (
-        "recovery_reviewer", "recovery_review_confirmed", "maintain_block",
-    )
-    details = json.loads(audit[0]["details_json"])
+    assert [(row["actor_kind"], row["action"], row["decision"]) for row in audit] == [
+        ("recovery_reviewer", "recovery_inspect_granted", "granted"),
+        ("recovery_reviewer", "recovery_review_confirmed", "maintain_block"),
+    ]
+    details = json.loads(audit[-1]["details_json"])
     assert details["automatic_retry"] is False
     assert details["compensation_attempted"] is False
 
@@ -354,10 +355,14 @@ def test_recovery_confirmation_accepts_only_observed_no_effect_facts(
         store, permissions, source, destination, seed_plan_factory, seed_item_factory,
     )
     plan_id, item_id = plans[0]
-    assert bridge.refreshRecovery()[0]["outcome"] == "observed_no_effect"
-    result = bridge.recordRecoveryReview(plan_id, "accept_observed_facts", True)
+    observation = bridge.inspectRecoveryWithConsent(plan_id, True)
+    assert observation["ok"] is True
+    assert observation["outcome"] == "observed_no_effect"
+    result = bridge.confirmLimitedRecovery(
+        plan_id, observation["review_token"], "accept_observed_facts", True, False, ""
+    )
     assert result["ok"] is True
-    assert result["profile_blocked"] is False
+    assert bridge.profileRecoveryBlocked is False
     plan = store.query("SELECT state FROM organize_plans WHERE plan_id=?", (plan_id,))[0]
     item = store.query("SELECT state FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
     audit = store.query(
@@ -366,8 +371,9 @@ def test_recovery_confirmation_accepts_only_observed_no_effect_facts(
     )
     assert plan["state"] == "failed"
     assert item["state"] == "failed_no_effect"
-    assert len(audit) == 1 and audit[0]["actor_kind"] == "recovery_reviewer"
-    details = json.loads(audit[0]["details_json"])
+    confirmations = [row for row in audit if row["action"] == "recovery_review_confirmed"]
+    assert len(confirmations) == 1 and confirmations[0]["actor_kind"] == "recovery_reviewer"
+    details = json.loads(confirmations[0]["details_json"])
     assert details["files_changed"] is False
     assert details["execution_resumed"] is False
     assert details["automatic_retry"] is False
@@ -382,20 +388,37 @@ def test_recovery_refuses_user_decline_and_stale_observation(
         store, permissions, source, destination, seed_plan_factory, seed_item_factory,
     )
     plan_id, item_id = plans[0]
-    bridge.refreshRecovery()
-    declined = bridge.recordRecoveryReview(plan_id, "maintain_block", False)
+    observation = bridge.inspectRecoveryWithConsent(plan_id, True)
+    assert observation["ok"] is True
+    cancelled = bridge.cancelLimitedRecovery(
+        observation["review_token"], observation["recovery_grant_id"]
+    )
+    assert cancelled is True
+    assert store.query(
+        "SELECT audit_id FROM organize_audit WHERE plan_id=? AND action='recovery_review_confirmed'",
+        (plan_id,),
+    ) == []
+    declined = bridge.confirmLimitedRecovery(
+        plan_id, observation["review_token"], "maintain_block", True, False, ""
+    )
     assert declined["ok"] is False
-    assert store.query("SELECT audit_id FROM organize_audit WHERE plan_id=?", (plan_id,)) == []
+    assert store.query("SELECT state FROM organize_plans WHERE plan_id=?", (plan_id,))[0][0] == "unknown"
 
-    bridge.refreshRecovery()
+    stale_observation = bridge.inspectRecoveryWithConsent(plan_id, True)
+    assert stale_observation["ok"] is True
     with store.transaction() as connection:
         connection.execute(
             "UPDATE organize_plan_items SET side_effect_code='intent_recorded' WHERE item_id=?",
             (item_id,),
         )
-    stale = bridge.recordRecoveryReview(plan_id, "maintain_block", True)
+    stale = bridge.confirmLimitedRecovery(
+        plan_id, stale_observation["review_token"], "maintain_block", True, False, ""
+    )
     assert stale["ok"] is False
-    assert store.query("SELECT audit_id FROM organize_audit WHERE plan_id=?", (plan_id,)) == []
+    assert store.query(
+        "SELECT audit_id FROM organize_audit WHERE plan_id=? AND action='recovery_review_confirmed'",
+        (plan_id,),
+    ) == []
     state = store.query("SELECT state FROM organize_plans WHERE plan_id=?", (plan_id,))[0][0]
     assert state == "unknown"
 
@@ -409,9 +432,12 @@ def test_resolved_observation_does_not_unblock_another_unresolved_plan(
     )
     observations = bridge.refreshRecovery()
     assert len(observations) == 2
-    result = bridge.recordRecoveryReview(plans[0][0], "accept_observed_facts", True)
+    observation = bridge.inspectRecoveryWithConsent(plans[0][0], True)
+    assert observation["ok"] is True
+    result = bridge.confirmLimitedRecovery(
+        plans[0][0], observation["review_token"], "accept_observed_facts", True, False, ""
+    )
     assert result["ok"] is True
-    assert result["profile_blocked"] is True
     remaining = store.query(
         "SELECT plan_id FROM organize_plans WHERE profile_id=? AND state IN ('running','cancel_requested','unknown','needs_manual')",
         (store.profile_id,),
@@ -429,11 +455,14 @@ def test_recovery_labels_are_safe_and_files_page_renders_them_in_qt(
     )
     raw = bridge.refreshRecovery()[0]
     assert raw["planState"] == "unknown"
-    assert raw["outcome"] == "observed_no_effect"
     assert raw["planStateLabel"] == "结果尚未确认"
-    assert raw["outcomeLabel"] == "只读核验未发现已记录的文件变化"
+    assert raw["reason"] == "请先授权一次只读核查；软件不会自动处理文件。"
+    assert "outcome" not in raw
     assert "unknown" not in raw["planStateLabel"]
-    assert "observed_no_effect" not in raw["outcomeLabel"]
+
+    observed = bridge.inspectRecoveryWithConsent(plans[0][0], True)
+    assert observed["ok"] is True
+    assert observed["outcome"] == "observed_no_effect"
 
     app = _ensure_qt_app()
     search = FileSearchBridge(_PersistentSearchViewAdapter(), None)
@@ -458,18 +487,30 @@ def test_recovery_labels_are_safe_and_files_page_renders_them_in_qt(
     label_expression = QQmlExpression(
         engine.rootContext(), root,
         '"待人工核验 · " + fileOrganization.recoveryObservations[0].planStateLabel '
-        '+ " · " + fileOrganization.recoveryObservations[0].outcomeLabel',
+        '+ " · 观察结果无法识别，需人工核验 · " + fileOrganization.recoveryObservations[0].reason',
     )
     rendered_label, evaluation_error = label_expression.evaluate()
     assert not label_expression.hasError(), label_expression.error().toString()
     assert evaluation_error is False
-    assert rendered_label == "待人工核验 · 结果尚未确认 · 只读核验未发现已记录的文件变化"
+    assert rendered_label == (
+        "待人工核验 · 结果尚未确认 · 观察结果无法识别，需人工核验 · "
+        "请先授权一次只读核查；软件不会自动处理文件。"
+    )
+    root.setProperty("limitedReview", observed)
+    outcome_expression = QQmlExpression(
+        engine.rootContext(), root,
+        'root.recoveryOutcomeText(root.limitedReview.items[0])',
+    )
+    rendered_outcome, outcome_error = outcome_expression.evaluate()
+    assert not outcome_expression.hasError(), outcome_expression.error().toString()
+    assert outcome_error is False
+    assert rendered_outcome == "来源仍在，未发现目标文件"
     repeater_models = [child.property("model") for child in root.findChildren(QObject)
                        if "Repeater" in child.metaObject().className()]
     assert any(model == bridge.recoveryObservations for model in repeater_models)
     qml_source = FILES_PAGE.read_text(encoding="utf-8")
     assert "modelData.planStateLabel" in qml_source
-    assert "modelData.outcomeLabel" in qml_source
+    assert "modelData.outcomeLabel || \"观察结果无法识别，需人工核验\"" in qml_source
     assert "modelData.planState +" not in qml_source
     assert "modelData.outcome +" not in qml_source
     assert "observed_no_effect" not in qml_source
