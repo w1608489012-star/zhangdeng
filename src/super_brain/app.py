@@ -3049,8 +3049,17 @@ class SuperBrainApp:
         ttk.Label(
             frame,
             text="汇总只描述数据库中实际记录的数据；缺失和采样空档会单独说明，不作预测。",
-            wraplength=850,
+            wraplength=850, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
+        status_var = tk.StringVar(value="正在读取本机已保存的趋势记录…")
+        status_card = ttk.LabelFrame(
+            frame, text="数据状态", padding=8, style="SB.Card.TLabelframe",
+        )
+        status_card.pack(fill="x", pady=(0, 8))
+        ttk.Label(
+            status_card, textvariable=status_var, style="SB.Subtitle.TLabel",
+            wraplength=820, justify="left",
+        ).pack(anchor="w")
         text = tk.Text(frame, wrap="word", state="disabled")
         y_scroll = ttk.Scrollbar(frame, orient="vertical", command=text.yview)
         text.configure(yscrollcommand=y_scroll.set)
@@ -3058,7 +3067,26 @@ class SuperBrainApp:
         y_scroll.pack(side="right", fill="y")
 
         def refresh() -> None:
-            content = self.trends.format_text()
+            summary = self.trends.summarize()
+            sample_count = int(summary.get("sample_count", 0) or 0)
+            if sample_count <= 0:
+                status_var.set("暂无有效采样；CPU、频率、内存和供电趋势暂不可计算。")
+                lines = [
+                    "暂无设备采样记录。开始本机监测并保存样本后，才会显示指标趋势。",
+                    "本页不会用 0 代替缺失数据。",
+                ]
+                event_count = int(summary.get("event_count", 0) or 0)
+                unresolved_count = len(summary.get("unresolved_cases", ()) or ())
+                if event_count:
+                    lines.append(f"已保存的本地候选异常事件：{event_count} 条。")
+                if unresolved_count:
+                    lines.append(f"尚有待处理或观察的健康记录：{unresolved_count} 条。")
+                content = "\n\n".join(lines)
+            else:
+                status_var.set(
+                    f"已读取 {sample_count} 条本机采样；以下汇总仅基于有效历史记录。"
+                )
+                content = self.trends.format_text(summary)
             text.configure(state="normal")
             text.delete("1.0", tk.END)
             text.insert("1.0", content)

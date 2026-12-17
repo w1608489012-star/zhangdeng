@@ -1,0 +1,71 @@
+{
+ "source": "D:\\codex\\zd-file-focus-fix01-clean-642ce-20261103",
+ "source_head": "8c2a2e8e1d9ec6d266a11da5a4d8315020ceb235",
+ "note": "Raw-byte preservation of working-tree files whose earlier WIP/snapshot copies were stored with CRLF converted to LF (system core.autocrlf=true). Files stored under original paths.",
+ "files": [
+  {
+   "path": "src/super_brain/app.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "a58dfdda333bb3c1b14d9af695c3f28a72fd73a4cb6e32644fa0bbeb0ea9d35b",
+   "size": 180963
+  },
+  {
+   "path": "src/super_brain/automation_gui.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "32c8fb52dc46f5ed8cbf7c2cbff9914a1330a49db157b68551c1b34c11e2324b",
+   "size": 73329
+  },
+  {
+   "path": "src/super_brain/file_gui.py",
+   "status": " M",
+   "ignored": false,
+   "class": "eol-only",
+   "sha256": "8c63e2ed6e890af9c74cccc09c187960dac375bf6f50054a9ec582ba357fefcd",
+   "size": 68040
+  },
+  {
+   "path": "src/super_brain/settings_gui.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "4d2373548124875e688e8e9972a58d4d5921dadc8aaa51f893d2611852dc91c9",
+   "size": 24541
+  },
+  {
+   "path": "src/super_brain/workflow_gui.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "cb30a6a4b8312996881a81d9e76ee9e616deb8082bcaeea6c6ca1353a4d57fa4",
+   "size": 37444
+  },
+  {
+   "path": "tests/test_zd_final_uat_file_window_layout.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "cf7d5b3e8559f4b20739268af410536ab3a7f81f74142dc1c2842d7b4cf050b7",
+   "size": 5182
+  },
+  {
+   "path": "tests/test_zd_ui_s1_theme.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "4db4992f90c6a1b4c621844e12f79c6e78bcb5fb758e13de09f980900f283c91",
+   "size": 27330
+  },
+  {
+   "path": "tests/test_zd_ux_fix01_visual_hierarchy.py",
+   "status": " M",
+   "ignored": false,
+   "class": "exact",
+   "sha256": "216bbf50610594ce1e0afa3a251ed48bf3e8a230c247d31996a7c313eab7c15a",
+   "size": 16952
+  }
+ ]
+}
