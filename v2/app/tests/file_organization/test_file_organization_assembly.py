@@ -17,7 +17,7 @@ from PySide6.QtTest import QSignalSpy
 from domain.file_organization_executor import FileOrganizationExecutor
 from domain.file_organization_permissions import FileOrganizationPermissions
 from domain.file_organization_plan import FileOrganizationPlanner
-from domain.file_organization_store import FileOrganizationStore
+from domain.file_organization_store import FileOrganizationStore, PROCESS_INSTANCE
 from domain.file_organization_windows import (
     DirectoryEntry, FileIdentity, VerifiedDirectory, _VERIFIED_DIRECTORY_TOKEN,
 )
@@ -188,6 +188,11 @@ def _new_recovery_bridge(store, permissions, source, destination,
         item_id = seed_item_factory(store, plan_id, source, destination, state="unknown")
         row = store.query("SELECT * FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
         with store.transaction() as connection:
+            # Synthetic owner identity mirrors the executor's persisted claim.
+            connection.execute(
+                "INSERT INTO organize_execution_owners VALUES (?,?,?)",
+                (plan_id, PROCESS_INSTANCE, os.getpid()),
+            )
             connection.execute(
                 "UPDATE organize_plan_items SET operation_started_at_utc=? WHERE item_id=?",
                 (datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"), item_id),

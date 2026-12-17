@@ -185,15 +185,23 @@ def test_child_environment_rejects_qt_pytest_and_import_path_injection(tmp_path:
         "SYSTEMROOT": str(tmp_path), "WINDIR": str(tmp_path),
         "PATH": str(Path(runner.sys.executable).resolve().parent) + runner.os.pathsep + str(tmp_path / "System32"),
         "TEMP": str(temp), "TMP": str(temp),
-        "PYTHONPATH": runner.os.pathsep.join(runner.reviewed_pythonpath(info)),
+        "PYTHONPATH": runner.os.pathsep.join(
+            runner.reviewed_pythonpath(info, "file_organization_contract01")
+        ),
         "PYTHONUTF8": "0", "PYTHONIOENCODING": "utf-8",
         "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "software",
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTEST_ADDOPTS": "", "PYTEST_PLUGINS": "",
     }
     runner.validate_child_environment(env, info, temp)
     shared_site = dict(info, pytest_site=info["pyside_site"])
-    shared_env = dict(env, PYTHONPATH=runner.os.pathsep.join(runner.reviewed_pythonpath(shared_site)))
+    shared_env = dict(env, PYTHONPATH=runner.os.pathsep.join(
+        runner.reviewed_pythonpath(shared_site, "file_organization_contract01")
+    ))
     runner.validate_child_environment(shared_env, shared_site, temp)
+    assert str(runner.ROOT / "src") in runner.reviewed_pythonpath(
+        info, "file_organization_contract01"
+    )
+    assert str(runner.ROOT / "src") not in runner.reviewed_pythonpath(info, "efficiency_smoke")
     for key, value, expected in (
         ("QT_QPA_PLATFORM", "windows", "offscreen"),
         ("PYTEST_ADDOPTS", "-k unsafe", "ambient pytest"),

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import threading
@@ -25,6 +26,7 @@ from domain.file_organization_plan import FileOrganizationPlanner
 from domain.file_organization_plan import FileOrganizationPlanError
 from domain.file_organization_store import (
     FileOrganizationStore,
+    PROCESS_INSTANCE,
     StoreOutcomeUnknown,
 )
 from domain.file_organization_windows import (
@@ -172,6 +174,12 @@ def _recovery_case(store, permissions, source, destination,
                    seed_plan_factory, seed_item_factory, case):
     plan_id = seed_plan_factory(store, source, destination, "unknown")
     item_id = seed_item_factory(store, plan_id, source, destination, state="unknown")
+    # Synthetic same-process owner evidence mirrors the executor's _claim record.
+    with store.transaction() as connection:
+        connection.execute(
+            "INSERT INTO organize_execution_owners VALUES (?,?,?)",
+            (plan_id, PROCESS_INSTANCE, os.getpid()),
+        )
     row = store.query("SELECT * FROM organize_plan_items WHERE item_id=?", (item_id,))[0]
     source_file = FileIdentity(str(row["source_file_volume_hex"]), str(row["source_file_id_hex"]))
     changed_source = FileIdentity(source_file.volume_serial_hex, "e" * 32)
@@ -391,7 +399,7 @@ def test_recovery_review_does_not_accept_ambiguous_observation(
     )
     observation = executor.inspect_incomplete_readonly(plan_id)[0]
     assert observation["outcome"] == "ambiguous"
-    with pytest.raises(FileOrganizationExecutionError, match="保持 Profile 阻断"):
+    with pytest.raises(FileOrganizationExecutionError, match="现场证据不足；保持阻断"):
         executor.confirm_recovery_review(
             plan_id, "accept_observed_facts", observation["evidence_sha256"], user_confirmed=True
         )
@@ -400,6 +408,27 @@ def test_recovery_review_does_not_accept_ambiguous_observation(
         "SELECT audit_id FROM organize_audit WHERE plan_id=? AND action='recovery_review_confirmed'",
         (plan_id,),
     ) == []
+
+    missing_id, _item_id, missing_executor, _missing_fs = _recovery_case(
+        store, permissions, source, destination, seed_plan_factory, seed_item_factory, "no_effect"
+    )
+    with store.transaction() as connection:
+        connection.execute("DELETE FROM organize_execution_owners WHERE plan_id=?", (missing_id,))
+    with pytest.raises(FileOrganizationExecutionError, match="历史执行进程身份记录缺失"):
+        missing_executor.inspect_incomplete_readonly(missing_id)
+    assert store.query("SELECT audit_id FROM organize_audit WHERE plan_id=?", (missing_id,)) == []
+
+    invalid_id, _item_id, invalid_executor, _invalid_fs = _recovery_case(
+        store, permissions, source, destination, seed_plan_factory, seed_item_factory, "no_effect"
+    )
+    with store.transaction() as connection:
+        connection.execute(
+            "UPDATE organize_execution_owners SET process_instance=? WHERE plan_id=?",
+            ("0" * 32, invalid_id),
+        )
+    with pytest.raises(FileOrganizationExecutionError, match="无法确认原执行进程已退出"):
+        invalid_executor.inspect_incomplete_readonly(invalid_id)
+    assert store.query("SELECT audit_id FROM organize_audit WHERE plan_id=?", (invalid_id,)) == []
 
 
 def test_batch_monotonic_deadline_is_120_seconds_and_timeout_audit_is_unique(
