@@ -81,6 +81,7 @@ class FileSearchPermit:
     canonical_path: str
     recursive: bool
     _issuer_token: object = field(repr=False, compare=False)
+    expected_identity: DirectoryIdentity
 
 
 @dataclass(frozen=True)
@@ -582,6 +583,22 @@ class PermissionService:
             )
             if error is None and str(task["target_path"]) != directory_path:
                 error = "搜索任务目标目录与当前授权目录不一致"
+            expected_identity = None
+            if error is None:
+                directory = connection.execute(
+                    "SELECT directory_identity_json FROM file_directories WHERE id = ?",
+                    (authorization.directory_id,),
+                ).fetchone()
+                try:
+                    if directory is None:
+                        raise ValueError("directory record missing")
+                    expected_identity = DirectoryIdentity.from_mapping(
+                        json.loads(str(directory["directory_identity_json"])),
+                    )
+                except (TypeError, ValueError, KeyError, json.JSONDecodeError):
+                    error = "搜索授权目录身份记录无法读取"
+            if error is None and expected_identity is None:
+                error = "搜索授权目录身份记录无法读取"
             if error:
                 self._record_file_claim_failure(
                     connection, authorization.task_id, "file.search", authorization.directory_id,
@@ -613,9 +630,11 @@ class PermissionService:
             )
             connection.commit()
             assert directory_path is not None
+            assert expected_identity is not None
             return FileSearchPermit(
                 authorization.task_id, authorization.directory_id,
                 directory_path, recursive, _FILE_SEARCH_PERMIT_ISSUER,
+                expected_identity=expected_identity,
             )
         except PermissionDenied:
             if connection.in_transaction:
